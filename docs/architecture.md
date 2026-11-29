@@ -11,7 +11,7 @@
 
 ## System Overview
 `my-plugins` is one Claude Code plugin that bundles five earlier plugins by WooHyung Choi: aws-blog-skills
-1.2.2, aws-diagrams 1.0.0, kor-writing 1.0.0, aws-deck 1.0.0 and aws-reports 1.0.0. It ships fourteen skills and five slash
+1.2.2, aws-diagrams 1.0.0, kor-writing 1.0.0, aws-deck 1.0.0 and aws-reports 1.0.0. It ships fifteen skills and five slash
 commands. Each skill is Markdown instructions plus bundled Python, Bash or Node.js scripts that Claude runs on
 the user's machine when the workflow calls for them. Skills call each other inside the plugin with the Skill
 tool as `my-plugins:<skill>`, and reach each other's files only by paths relative to their own folder.
@@ -40,6 +40,7 @@ Output goes to the user's current directory, never into the plugin cache.
 | `html-report` | new | One shareable HTML page in the common report design (bilingual, light and dark), filled from a fixed template and checked |
 | `techblogs` | new | Posts for the author's personal tech blog: a bilingual report page and a front matter file built from work-folder fragments and a fixed template, checked, then placed into the blog repository |
 | `aws-infographic` | new | Fact-checked technical infographics (16:9 dark and light SVG and PNG, 4:5 on request) and the same content as an editable PowerPoint deck built through aws-ppt-skills |
+| `hands-on-workshop` | the author's my-workshop plugin, renamed | Hands-on workshop handbooks written from a real repository: Markdown chapters, prompt cards and facilitator notes in a new folder of that project, built there into a static reader and a reading ZIP |
 | `ui-deslop` | heydamir/unslop (CC BY 4.0), vendored | AI-slop removal for UI: audit, a direction taken from the product, ordered passes on an existing screen |
 | `eng-deslop` | blader/humanizer (MIT), vendored | AI-slop removal for English text by the source's numbered patterns, content unchanged |
 | `setup` | new | Checks and installs the external tools and fonts the other skills need |
@@ -65,6 +66,10 @@ Output goes to the user's current directory, never into the plugin cache.
 - aws-infographic — `infokit.py` (SVG builder: palette, text metrics, components, icons), `buildkit.py` (render with
   Playwright, layout QA, text lint), `icon_png.py` (bundle icons as PNG for a deck), `check_editable.py` (a deck holds
   only text boxes, shapes, tables, charts and icon pictures; standard library)
+- hands-on-workshop — `create_workshop.py` (copies the reader template into a new folder; refuses an existing folder,
+  a symlinked parent and any path inside the skill folder); in the copied template `scripts/build.mjs` (Markdown to the
+  static reader with unified, remark and rehype; link, time-budget and output-ownership checks), `pwa.mjs` (a service
+  worker scoped to the handbook) and `package_handbook.py` (the reading ZIP and its SHA-256, standard library)
 - setup — `scripts/setup.sh` (check, `install`, `install --sudo`)
 
 ### Dependency Layer
@@ -101,6 +106,7 @@ flowchart LR
     HTML["html-report"]
     TB["techblogs"]
     INFO["aws-infographic"]
+    HOW["hands-on-workshop"]
     CMDS["commands: export-diagram, import-drawio, import-mermaid"]
     LIB["aws-blog-skills/scripts/diagram_lib.py"]
     ASSETS[("aws-diagram-design/assets: aws-icons, fonts/ttf")]
@@ -130,6 +136,13 @@ flowchart LR
     TB -->|"../aws-blog-skills/scripts/lint_prose.py, check_urls.py"| BLOG
     INFO -->|Skill tool| PPT
     INFO -->|Skill tool| SETUP
+    HOW -->|Skill tool| DESLOP
+    HOW -->|Skill tool| ENGDESLOP
+    HOW -->|Skill tool| UIDESLOP
+    HOW -->|"../aws-blog-skills/scripts/lint_prose.py"| BLOG
+    HOW -->|Skill tool| DIAG
+    HOW -->|Skill tool| DD
+    HOW -->|Skill tool| SETUP
     INFO -->|"../aws-diagram/assets/icons.json"| DIAG
     PPT -->|"../aws-infographic/scripts/icon_png.py, check_editable.py"| INFO
     CMDS -->|follow references/| DD
@@ -179,7 +192,7 @@ flowchart LR
 | Path | Ships to installers | Loaded as plugin component | Notes |
 |---|---|---|---|
 | `.claude-plugin/` | yes | yes | Manifests |
-| `skills/<name>/` (14 skills) | yes | yes | Description always, body and references on invoke |
+| `skills/<name>/` (15 skills) | yes | yes | Description always, body and references on invoke |
 | `commands/` | yes | yes | Five Markdown prompts of aws-diagram-design, written by the sync from the source's commands; the only root component directory |
 | `.mcp.json` | yes | yes | Must stay `{"mcpServers": {}}` |
 | `skills/CLAUDE.md` | yes | no | Module doc, outside any skill folder |
@@ -231,6 +244,9 @@ aws-diagram-design and aws-diagram icons and fonts (about 9 MB).
   `check_gate.py` recomputes the verdict, `md_to_wordpress.py` writes the WordPress form, and `package_blog.sh`
   writes no zip without a gate report it accepts
   ([ADR-010](decisions/ADR-010-blog-precheck-adapted-into-aws-blog-skills.md)).
+- **A workshop skill moved in, not vendored** — hands-on-workshop is the author's my-workshop plugin under a new name.
+  It is edited in this repository like the author's other skills, and the reader's identifiers keep the earlier name so
+  that handbooks already built keep working ([ADR-011](decisions/ADR-011-hands-on-workshop-moved-in-from-my-workshop.md)).
 - **aws-blog-skills targets Claude Code** — `${CLAUDE_SKILL_DIR}` paths, a work folder, checks on the assembled
   bundle ([ADR-001](decisions/ADR-001-claude-code-skill-conventions.md)).
 - **Scripts for mechanical rules** — banned words, structure, URLs, diagram geometry and deck lint are scripts
@@ -249,7 +265,7 @@ aws-diagram-design and aws-diagram icons and fonts (about 9 MB).
 # 한국어
 
 ## 시스템 개요
-`my-plugins`는 WooHyung Choi의 플러그인 다섯 개(aws-blog-skills 1.2.2, aws-diagrams 1.0.0, kor-writing 1.0.0, aws-deck 1.0.0, aws-reports 1.0.0)를 묶은 Claude Code 플러그인 하나입니다. skill 14개와 슬래시 command 5개를 배포합니다. 각 skill은 Markdown 지침과 함께 배포되는 Python, Bash, Node.js 스크립트로 이루어지며, 워크플로가 필요로 할 때 Claude가 사용자 머신에서 스크립트를 실행합니다. skill끼리는 플러그인 안에서 Skill 도구로 `my-plugins:<skill>`을 부르고, 다른 skill의 파일은 자기 폴더 기준 상대 경로로만 찾습니다. 결과물은 사용자의 현재 디렉터리에 만들며 플러그인 캐시에는 쓰지 않습니다.
+`my-plugins`는 WooHyung Choi의 플러그인 다섯 개(aws-blog-skills 1.2.2, aws-diagrams 1.0.0, kor-writing 1.0.0, aws-deck 1.0.0, aws-reports 1.0.0)를 묶은 Claude Code 플러그인 하나입니다. skill 15개와 슬래시 command 5개를 배포합니다. 각 skill은 Markdown 지침과 함께 배포되는 Python, Bash, Node.js 스크립트로 이루어지며, 워크플로가 필요로 할 때 Claude가 사용자 머신에서 스크립트를 실행합니다. skill끼리는 플러그인 안에서 Skill 도구로 `my-plugins:<skill>`을 부르고, 다른 skill의 파일은 자기 폴더 기준 상대 경로로만 찾습니다. 결과물은 사용자의 현재 디렉터리에 만들며 플러그인 캐시에는 쓰지 않습니다.
 
 ## 구성 요소
 
@@ -272,6 +288,7 @@ aws-diagram-design and aws-diagram icons and fonts (about 9 MB).
 | `html-report` | 신규 | 고정 템플릿을 채우고 검사하는 공통 디자인의 공유용 단일 HTML 보고서(한영 전환, 라이트와 다크) |
 | `techblogs` | 신규 | 글쓴이 개인 기술 블로그에 올릴 글. 작업 폴더의 조각 파일과 고정 템플릿으로 한영 리포트 페이지와 front matter 파일을 빌드하고 검사한 뒤 블로그 저장소에 배치 |
 | `aws-infographic` | 신규 | 사실 검증한 기술 인포그래픽(16:9 다크와 라이트 SVG, PNG, 요청하면 4:5)과 같은 내용을 aws-ppt-skills로 만든 편집 가능한 PowerPoint 덱 |
+| `hands-on-workshop` | 글쓴이의 my-workshop 플러그인(이름 변경) | 실제 저장소를 읽고 만드는 핸즈온 워크숍 교재. 그 프로젝트의 새 폴더에 Markdown 장, 프롬프트 카드, 진행자 안내를 쓰고 그 폴더에서 정적 리더와 읽기용 ZIP으로 빌드 |
 | `ui-deslop` | heydamir/unslop(CC BY 4.0)에서 가져옴 | 화면의 AI 슬롭 제거: 점검, 제품에서 정한 방향, 기존 화면에 정해진 순서로 수정 |
 | `eng-deslop` | blader/humanizer(MIT)에서 가져옴 | 원본의 패턴 목록으로 영어 글의 AI 슬롭 제거. 내용은 그대로 |
 | `setup` | 신규 | 다른 skill이 쓰는 외부 프로그램과 폰트 점검·설치 |
@@ -288,6 +305,7 @@ aws-diagram-design and aws-diagram icons and fonts (about 9 MB).
 - html-report — `check_html.py`(디자인 계약, `--dump-ko`), `embed_images.py`(그림을 data URI로, 페이지 폴더 안만), `preview.py`(Playwright, 화면 네 가지)
 - techblogs — `import_aws_post.py`(게시된 AWS 블로그 글을 작업 폴더로), `build_post.py`(조각 파일을 템플릿에 채움), `check_post.py`(디자인 계약, `--dump-ko`, `--urls`), `place_post.py`(블로그 저장소에 복사, `--build`로 Jekyll 빌드, git 실행 없음), `preview.py`(Playwright, 리포트 페이지와 그 페이지를 넣은 글 페이지)
 - aws-infographic — `infokit.py`(SVG 빌더: 팔레트, 글자 폭 측정, 컴포넌트, 아이콘), `buildkit.py`(Playwright 렌더, 레이아웃 QA, 문구 lint), `icon_png.py`(번들 아이콘을 덱용 PNG로), `check_editable.py`(덱이 텍스트 상자, 도형, 표, 차트, 아이콘 그림으로만 되어 있는지 검사, 표준 라이브러리)
+- hands-on-workshop — `create_workshop.py`(리더 템플릿을 새 폴더에 복사. 이미 있는 폴더, 심볼릭 링크가 낀 경로, skill 폴더 안의 경로는 거부). 복사된 템플릿의 `scripts/build.mjs`(unified, remark, rehype로 Markdown을 정적 리더로 빌드. 링크, 시간 예산, 출력 폴더 소유 검사), `pwa.mjs`(교재 범위의 서비스 워커), `package_handbook.py`(읽기용 ZIP과 SHA-256, 표준 라이브러리)
 - setup — `scripts/setup.sh`(점검, `install`, `install --sudo`)
 
 ### Dependency Layer
@@ -321,6 +339,7 @@ flowchart LR
     HTML["html-report"]
     TB["techblogs"]
     INFO["aws-infographic"]
+    HOW["hands-on-workshop"]
     CMDS["commands: export-diagram, import-drawio, import-mermaid"]
     LIB["aws-blog-skills/scripts/diagram_lib.py"]
     ASSETS[("aws-diagram-design/assets: aws-icons, fonts/ttf")]
@@ -350,6 +369,13 @@ flowchart LR
     TB -->|"../aws-blog-skills/scripts/lint_prose.py, check_urls.py"| BLOG
     INFO -->|Skill tool| PPT
     INFO -->|Skill tool| SETUP
+    HOW -->|Skill tool| DESLOP
+    HOW -->|Skill tool| ENGDESLOP
+    HOW -->|Skill tool| UIDESLOP
+    HOW -->|"../aws-blog-skills/scripts/lint_prose.py"| BLOG
+    HOW -->|Skill tool| DIAG
+    HOW -->|Skill tool| DD
+    HOW -->|Skill tool| SETUP
     INFO -->|"../aws-diagram/assets/icons.json"| DIAG
     PPT -->|"../aws-infographic/scripts/icon_png.py, check_editable.py"| INFO
     CMDS -->|follow references/| DD
@@ -391,7 +417,7 @@ flowchart LR
 | 경로 | 설치자에게 배포 | 플러그인 구성 요소로 로드 | 비고 |
 |---|---|---|---|
 | `.claude-plugin/` | 예 | 예 | 매니페스트 |
-| `skills/<name>/`(skill 14개) | 예 | 예 | description은 항상, 본문과 참조 파일은 호출할 때 |
+| `skills/<name>/`(skill 15개) | 예 | 예 | description은 항상, 본문과 참조 파일은 호출할 때 |
 | `commands/` | 예 | 예 | Markdown 프롬프트 3개. 루트의 유일한 구성 요소 폴더 |
 | `.mcp.json` | 예 | 예 | `{"mcpServers": {}}` 유지 |
 | `skills/CLAUDE.md` | 예 | 아니요 | 모듈 문서, skill 폴더 밖 |
@@ -412,6 +438,7 @@ flowchart LR
 - **가져온 skill은 pull request로 동기화** — `ui-deslop`과 `eng-deslop`은 heydamir/unslop과 blader/humanizer를 고정한 커밋에서 복사한 것입니다. `scripts/upstream-skills.json`이 원본, 커밋, 파일별 해시를 기록하고, `sync_upstream_skills.py`가 폴더를 쓰면서 `name`과 `description`만 바꿉니다. 주간 워크플로는 원본이 바뀌면 pull request를 열 뿐 병합하거나 릴리스하지 않습니다([ADR-008](decisions/ADR-008-vendored-skills-synced-by-pull-request.md)).
 - **aws-diagram-design은 변환 규칙으로 원본에서 다시 만듦** — 이 skill은 cathrynlavery/diagram-design의 AWS 판입니다. `scripts/upstream/aws-diagram-design/recipe.json`이 AWS 판에서 바꾸는 내용(토큰 치환, 원본 문장을 기준으로 한 편집, AWS 판의 파일)을 적고, `sync_upstream_skills.py`가 이 규칙으로 skill과 command 5개를 원본에서 다시 만듭니다. 변환 규칙이 다루지 않는 변경은 쓰기 전에 거부합니다. 두 번째 워크플로가 2주에 한 번 실행되어 pull request나 issue를 엽니다([ADR-009](decisions/ADR-009-derived-skill-rebuilt-by-recipe.md)).
 - **블로그 사전 점검은 aws-blog-skills 안에 두고 게이트는 스크립트가 판정** — 여섯 기준, 최저선, 리포트 형식은 comeddy/blog-precheck-plugin(MIT)을 따르고, 측정은 이 skill의 검사 스크립트로 합니다. `check_gate.py`가 판정을 다시 계산하고, `md_to_wordpress.py`가 WordPress 형식을 만들며, `package_blog.sh`는 통과한 게이트 리포트가 없으면 zip을 만들지 않습니다([ADR-010](decisions/ADR-010-blog-precheck-adapted-into-aws-blog-skills.md)).
+- **워크숍 skill은 가져와서 이 저장소에서 관리** — hands-on-workshop은 글쓴이의 my-workshop 플러그인에 새 이름을 붙인 것입니다. 글쓴이의 다른 skill처럼 이 저장소에서 수정합니다. 리더의 식별자는 이전 이름을 유지해서 이미 만든 교재가 계속 동작합니다([ADR-011](decisions/ADR-011-hands-on-workshop-moved-in-from-my-workshop.md)).
 - **옆 skill 기준 상대 경로** — 다른 skill의 파일은 `../<skill>/...`로 찾고, 플러그인 캐시 glob은 대비책으로만 씁니다([ADR-002](decisions/ADR-002-merge-four-plugins-into-one.md)).
 - **의존 프로그램은 `setup`으로** — 스크립트 하나가 모든 외부 프로그램과 폰트를 점검하고 설치하며, sudo는 요청할 때만 씁니다([런북](runbooks/setup-dependencies.md)).
 - **aws-blog-skills는 Claude Code 대상** — `${CLAUDE_SKILL_DIR}` 경로, 작업 폴더, 조립한 번들 검사([ADR-001](decisions/ADR-001-claude-code-skill-conventions.md)).

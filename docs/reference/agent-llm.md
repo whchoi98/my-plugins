@@ -7,7 +7,7 @@
 ## English
 
 ### 1. Overview
-The plugin's "model logic" is fourteen skills and three command prompts: Markdown instructions Claude follows
+The plugin's "model logic" is fifteen skills and three command prompts: Markdown instructions Claude follows
 inside the user's Claude Code session. There is no SDK call, prompt template file, subagent or model
 configuration. Claude Code loads every skill and command `description` in every session, the SKILL.md body when
 one fires, and reference files only when a step asks for them. Skills chain through the Skill tool as
@@ -27,6 +27,7 @@ one fires, and reference files only when a step asks for them. Skills chain thro
 | html-report | `skills/html-report/SKILL.md` | Pick research or general, gather content, sources and the sharing scope, copy the template, fill Korean and English pairs, embed images, run `check_html.py` and `lint_prose.py` on the Korean text, look at the four previews | `references/design-spec.md` (read once), `assets/template.html` |
 | techblogs | `skills/techblogs/SKILL.md` | Fix the material and scope (a new post, or a published AWS blog post brought in with `import_aws_post.py`), verify facts and links, write the Korean fragment, remove AI tells, write the English fragment, build with `build_post.py`, run `check_post.py`, `lint_prose.py` and `check_urls.py`, place into the blog repository with `place_post.py --build`, look at the previews | `references/design-spec.md` (before writing), `references/publish.md` (when placing); aws-blog-skills `references/style.md`, `humanize-checklist.md`, `verification.md` |
 | aws-infographic | `skills/aws-infographic/SKILL.md` | Fix the scope in one round of questions (sizes, sources, AWS mapping, deck theme and audience), verify every number against primary sources, design sections around one visual each, write the page modules, build with `buildkit.py` until the QA report is empty, then rebuild the content as an editable deck through aws-ppt-skills and run `check_editable.py` | `references/ppt-deck.md` (before the deck) |
+| hands-on-workshop | `skills/hands-on-workshop/SKILL.md` | Read the repository and fix the scope (participants, result, time; 120 minutes when none is given), create the course folder with `create_workshop.py`, write the chapters, prompt cards and facilitator notes from the writing templates, edit `course.json`, remove AI slop from the text (`lint_prose.py` with `hard_findings=0`, then kor-deslop check-only), then run `npm ci`, `npm run check` and `npm run package` in that folder and report the paths, the checks that ran and what was not verified | `references/authoring.md`, `references/reader.md`, `references/verification.md`, `assets/chapter.md`, `assets/prompt.md`, `assets/facilitator.md` |
 | ui-deslop | `skills/ui-deslop/SKILL.md` | Audit the screen against the signs, decide how much to change, write a five-line direction and wait for the user, fix in ordered passes (spacing, color, icons, copy, type, layout, details, visuals, motion), check and report; a story video on request | `references/signs.md`, `tokens.md`, `visuals.md`, `effects.md`, `rtl.md`, `refs.md` |
 | eng-deslop | `skills/eng-deslop/SKILL.md` | Mark the tells, draft the rewrite, check that no fact changed, write the final text; pasted-text, file and embedded modes | none (the patterns are in the body) |
 | setup | `skills/setup/SKILL.md` | Check, install user-level items, ask before the sudo step, re-check and report `missing:` | none |
@@ -44,31 +45,33 @@ one fires, and reference files only when a step asks for them. Skills chain thro
 | html-report | `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design`, `my-plugins:kor-deslop` (check-only) | Figures; an optional AI-tell check on the Korean text |
 | techblogs | `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design`, `my-plugins:kor-deslop` (check-only) | Figures (step 4); the AI-tell check after the Korean draft (step 3) |
 | aws-infographic | `my-plugins:aws-ppt-skills` | The editable deck once the infographic passes QA (step 9) |
-| aws-blog-skills, aws-ppt-skills, consulting-ppt-white-ppt, aws-reports, html-report, techblogs, aws-infographic | `my-plugins:setup` | A tool or font is missing |
+| hands-on-workshop | `my-plugins:kor-deslop` (check-only), `my-plugins:eng-deslop`, `my-plugins:ui-deslop`, `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design` | AI slop in the course text after the draft (step 4): Korean, English, and the screen when it was changed; the overview figure of the course (an SVG) |
+| aws-blog-skills, aws-ppt-skills, consulting-ppt-white-ppt, aws-reports, html-report, techblogs, aws-infographic, hands-on-workshop | `my-plugins:setup` | A tool or font is missing, or the Node version is outside the range of the workshop reader |
 
 Charts and comparison figures specific to the blog are drawn by aws-blog-skills itself with `diagram_lib.py`,
 which reads icons and fonts from `../aws-diagram-design/assets` (see [architecture.md](../architecture.md)).
 
-**Token cost** (`claude --plugin-dir . plugin details my-plugins`, 2026-11-25; estimates):
+**Token cost** (`claude --plugin-dir . plugin details my-plugins`, 2026-11-29; estimates):
 
 | Component | Always-on | On invoke |
 |---|---|---|
-| aws-blog-skills | ~620 | ~6.4k |
-| aws-diagram | ~670 | ~3.5k |
-| aws-diagram-design | ~780 | ~18.8k |
-| kor-deslop | ~210 | ~1.4k |
-| aws-ppt-skills | ~420 | ~33.4k |
-| consulting-ppt-white-ppt | ~580 | ~7.2k |
-| pptx-template-fill | ~570 | ~3.6k |
-| aws-reports | ~540 | ~3.8k |
-| html-report | ~360 | ~2.8k |
-| techblogs | ~470 | ~6.9k |
-| aws-infographic | ~390 | ~4.9k |
-| ui-deslop | ~410 | ~15.6k |
-| eng-deslop | ~370 | ~16.5k |
-| setup | ~400 | ~1.5k |
-| export-diagram, import-drawio, import-excalidraw, import-mermaid, import-plantuml | ~60, ~70, ~80, ~70, ~90 | ~1.8k, ~1.5k, ~1.6k, ~1.7k, ~1.6k |
-| **Total always-on** | **~7.2k** | |
+| aws-blog-skills | ~640 | ~6.5k |
+| aws-diagram | ~690 | ~3.6k |
+| aws-diagram-design | ~800 | ~19.3k |
+| kor-deslop | ~220 | ~1.4k |
+| aws-ppt-skills | ~440 | ~34.3k |
+| consulting-ppt-white-ppt | ~590 | ~7.4k |
+| pptx-template-fill | ~580 | ~3.7k |
+| aws-reports | ~550 | ~3.9k |
+| html-report | ~370 | ~2.8k |
+| techblogs | ~490 | ~7k |
+| aws-infographic | ~400 | ~5k |
+| hands-on-workshop | ~450 | ~3.5k |
+| ui-deslop | ~430 | ~16k |
+| eng-deslop | ~380 | ~17k |
+| setup | ~410 | ~1.7k |
+| export-diagram, import-drawio, import-excalidraw, import-mermaid, import-plantuml | ~70, ~80, ~80, ~70, ~90 | ~1.8k, ~1.6k, ~1.7k, ~1.8k, ~1.6k |
+| **Total always-on** | **~7.8k** | |
 
 References come on top of the on-invoke figure. A chained run pays for each skill that fires: a blog post with
 a structure diagram loads aws-blog-skills, aws-diagram-design and kor-deslop bodies in the same session.
@@ -89,6 +92,10 @@ a structure diagram loads aws-blog-skills, aws-diagram-design and kor-deslop bod
 - aws-infographic keeps one source of content for two outputs: the page modules hold the text in a `T` dict,
   `buildkit.py` checks the drawing, and the deck is rebuilt from the same text with native PowerPoint objects
   instead of a pasted picture ([ADR-006](../decisions/ADR-006-infographic-editable-deck.md)).
+- hands-on-workshop writes a course as Markdown and `course.json` in a folder of the target project; the model does
+  not write the reader's HTML. `build.mjs` renders the pages and fails on a missing document, a broken link or a time
+  budget that does not add up, and the reader's identifiers keep the skill's earlier name
+  ([ADR-011](../decisions/ADR-011-hands-on-workshop-moved-in-from-my-workshop.md)).
 - Descriptions route between neighbours: aws-diagram and aws-diagram-design each name the other "in this
   plugin" for the other kind of figure; consulting-ppt-white-ppt names aws-ppt-skills for seminar decks;
   aws-blog-skills states that it takes precedence over kor-deslop for blog drafts.
@@ -135,6 +142,8 @@ a structure diagram loads aws-blog-skills, aws-diagram-design and kor-deslop bod
 - `skills/techblogs/SKILL.md`
 - `skills/techblogs/references/design-spec.md`
 - `skills/aws-infographic/SKILL.md`
+- `skills/hands-on-workshop/SKILL.md`
+- `skills/hands-on-workshop/references/reader.md`
 - `skills/aws-infographic/references/ppt-deck.md`
 - `skills/setup/SKILL.md`
 - `commands/export-diagram.md`
@@ -147,7 +156,8 @@ a structure diagram loads aws-blog-skills, aws-diagram-design and kor-deslop bod
   [ADR-003](../decisions/ADR-003-one-report-skill-global-npm.md),
   [ADR-004](../decisions/ADR-004-html-report-template-fill.md),
   [ADR-005](../decisions/ADR-005-techblogs-personal-blog-workflow.md),
-  [ADR-006](../decisions/ADR-006-infographic-editable-deck.md)
+  [ADR-006](../decisions/ADR-006-infographic-editable-deck.md),
+  [ADR-011](../decisions/ADR-011-hands-on-workshop-moved-in-from-my-workshop.md)
 - Related runbooks: [release-plugin.md](../runbooks/release-plugin.md),
   [setup-dependencies.md](../runbooks/setup-dependencies.md)
 
@@ -155,7 +165,7 @@ a structure diagram loads aws-blog-skills, aws-diagram-design and kor-deslop bod
 ## 한국어
 
 ### 1. 개요
-이 플러그인의 "모델 로직"은 skill 14개와 command 프롬프트 3개입니다. 사용자의 Claude Code 세션 안에서 Claude가 따르는 Markdown 지침이며, SDK 호출, 프롬프트 템플릿 파일, 하위 에이전트, 모델 설정은 없습니다. Claude Code는 모든 skill과 command의 `description`을 매 세션 로드하고, skill이 실행될 때 SKILL.md 본문을, 단계가 요구할 때만 참조 파일을 읽습니다. skill끼리는 Skill 도구로 `my-plugins:<skill>`을 불러 이어지며, 결정적 검사는 모델이 눈으로 판단하는 대신 실행해야 하는 함께 배포되는 스크립트입니다.
+이 플러그인의 "모델 로직"은 skill 15개와 command 프롬프트 3개입니다. 사용자의 Claude Code 세션 안에서 Claude가 따르는 Markdown 지침이며, SDK 호출, 프롬프트 템플릿 파일, 하위 에이전트, 모델 설정은 없습니다. Claude Code는 모든 skill과 command의 `description`을 매 세션 로드하고, skill이 실행될 때 SKILL.md 본문을, 단계가 요구할 때만 참조 파일을 읽습니다. skill끼리는 Skill 도구로 `my-plugins:<skill>`을 불러 이어지며, 결정적 검사는 모델이 눈으로 판단하는 대신 실행해야 하는 함께 배포되는 스크립트입니다.
 
 ### 2. 구성요소
 | skill | 진입점 | 모델이 하는 일 | 필요할 때 읽는 것 |
@@ -171,6 +181,7 @@ a structure diagram loads aws-blog-skills, aws-diagram-design and kor-deslop bod
 | html-report | `skills/html-report/SKILL.md` | 조사 보고서인지 일반 보고서인지 정하고, 내용과 출처와 공유 범위를 모은 뒤, 템플릿을 복사해 한국어와 영어 짝을 채우고, 그림을 넣고, `check_html.py`와 한국어 글의 `lint_prose.py`를 실행하고, 미리보기 네 가지 화면을 확인 | `references/design-spec.md`(한 번), `assets/template.html` |
 | techblogs | `skills/techblogs/SKILL.md` | 소재와 범위를 정하고(새 글, 또는 `import_aws_post.py`로 가져온 게시된 AWS 블로그 글) 사실과 링크를 검증한 뒤 한국어 조각을 쓰고 AI 티를 없앤 다음 영어 조각을 쓰고 `build_post.py`로 빌드해 `check_post.py`, `lint_prose.py`, `check_urls.py`를 실행하고 `place_post.py --build`로 블로그 저장소에 배치한 뒤 미리보기 화면을 확인 | `references/design-spec.md`(본문을 쓰기 전), `references/publish.md`(배치할 때), aws-blog-skills의 `references/style.md`, `humanize-checklist.md`, `verification.md` |
 | aws-infographic | `skills/aws-infographic/SKILL.md` | 범위를 한 번에 확인하고(크기, 원본, AWS 연계, 덱 테마와 청중 규모) 모든 수치를 1차 출처로 검증한 뒤 섹션마다 시각 표현 하나를 정해 장 모듈을 쓰고 `buildkit.py`로 QA 이슈가 0건이 될 때까지 빌드. 이어서 같은 내용을 aws-ppt-skills로 편집 가능한 덱으로 다시 만들고 `check_editable.py` 실행 | `references/ppt-deck.md`(덱을 만들기 전) |
+| hands-on-workshop | `skills/hands-on-workshop/SKILL.md` | 저장소를 읽고 범위를 정한 뒤(참가자, 결과, 시간. 시간을 주지 않으면 120분) `create_workshop.py`로 교재 폴더를 만들고, 작성 템플릿으로 장과 프롬프트 카드, 진행자 안내를 쓰고 `course.json`을 편집한 뒤 문장의 AI 슬롭을 빼고(`lint_prose.py`의 `hard_findings=0`, 이어서 kor-deslop 점검만) 그 폴더에서 `npm ci`, `npm run check`, `npm run package`를 실행하고 경로, 실행한 검사, 검증하지 못한 범위를 보고 | `references/authoring.md`, `references/reader.md`, `references/verification.md`, `assets/chapter.md`, `assets/prompt.md`, `assets/facilitator.md` |
 | ui-deslop | `skills/ui-deslop/SKILL.md` | 화면을 흔적 목록과 대조해 점검하고, 수정 범위를 정하고, 다섯 줄 방향을 써서 사용자 답을 기다린 뒤, 정해진 순서(간격, 색, 아이콘, 문구, 글꼴, 레이아웃, 세부, 그림, 모션)로 수정하고 확인해 보고. 요청하면 스토리 영상 | `references/signs.md`, `tokens.md`, `visuals.md`, `effects.md`, `rtl.md`, `refs.md` |
 | eng-deslop | `skills/eng-deslop/SKILL.md` | 흔적 표시, 다시 쓴 초안, 사실이 바뀌지 않았는지 확인, 최종본 작성. 붙여 넣은 글, 파일, 다른 작업에 포함된 글의 세 방식 | 없음(패턴이 본문에 있음) |
 | setup | `skills/setup/SKILL.md` | 점검, 사용자 영역 설치, sudo 단계 전에 허락받기, 재점검과 `missing:` 보고 | 없음 |
@@ -188,30 +199,32 @@ a structure diagram loads aws-blog-skills, aws-diagram-design and kor-deslop bod
 | html-report | `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design`, `my-plugins:kor-deslop`(점검만) | 그림, 한국어 글의 AI 티 점검(선택) |
 | techblogs | `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design`, `my-plugins:kor-deslop`(점검만) | 그림(4단계), 한국어 초안을 쓴 뒤의 AI 티 점검(3단계) |
 | aws-infographic | `my-plugins:aws-ppt-skills` | 인포그래픽 QA가 끝난 뒤의 편집 가능한 덱(9단계) |
-| aws-blog-skills, aws-ppt-skills, consulting-ppt-white-ppt, aws-reports, html-report, techblogs, aws-infographic | `my-plugins:setup` | 도구나 폰트가 없을 때 |
+| hands-on-workshop | `my-plugins:kor-deslop`(점검만), `my-plugins:eng-deslop`, `my-plugins:ui-deslop`, `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design` | 초안을 쓴 뒤 교재 문장의 AI 슬롭 점검(4단계): 한국어, 영어, 화면을 바꿨을 때의 화면. 과정의 개요 그림(SVG) |
+| aws-blog-skills, aws-ppt-skills, consulting-ppt-white-ppt, aws-reports, html-report, techblogs, aws-infographic, hands-on-workshop | `my-plugins:setup` | 도구나 폰트가 없을 때, Node 버전이 워크숍 리더의 범위 밖일 때 |
 
 블로그 고유의 차트와 비교 그림은 aws-blog-skills가 `diagram_lib.py`로 직접 그리며, 아이콘과 폰트는 `../aws-diagram-design/assets`에서 읽습니다([architecture.md](../architecture.md) 참고).
 
-**토큰 비용**(`claude --plugin-dir . plugin details my-plugins`, 2026-11-25, 추정치):
+**토큰 비용**(`claude --plugin-dir . plugin details my-plugins`, 2026-11-29, 추정치):
 
 | 구성 요소 | 항상 로드 | 호출할 때 |
 |---|---|---|
-| aws-blog-skills | ~620 | ~6.4k |
-| aws-diagram | ~670 | ~3.5k |
-| aws-diagram-design | ~780 | ~18.8k |
-| kor-deslop | ~210 | ~1.4k |
-| aws-ppt-skills | ~420 | ~33.4k |
-| consulting-ppt-white-ppt | ~580 | ~7.2k |
-| pptx-template-fill | ~570 | ~3.6k |
-| aws-reports | ~540 | ~3.8k |
-| html-report | ~360 | ~2.8k |
-| techblogs | ~470 | ~6.9k |
-| aws-infographic | ~390 | ~4.9k |
-| ui-deslop | ~410 | ~15.6k |
-| eng-deslop | ~370 | ~16.5k |
-| setup | ~400 | ~1.5k |
-| export-diagram, import-drawio, import-excalidraw, import-mermaid, import-plantuml | ~60, ~70, ~80, ~70, ~90 | ~1.8k, ~1.5k, ~1.6k, ~1.7k, ~1.6k |
-| **항상 로드 합계** | **~7.2k** | |
+| aws-blog-skills | ~640 | ~6.5k |
+| aws-diagram | ~690 | ~3.6k |
+| aws-diagram-design | ~800 | ~19.3k |
+| kor-deslop | ~220 | ~1.4k |
+| aws-ppt-skills | ~440 | ~34.3k |
+| consulting-ppt-white-ppt | ~590 | ~7.4k |
+| pptx-template-fill | ~580 | ~3.7k |
+| aws-reports | ~550 | ~3.9k |
+| html-report | ~370 | ~2.8k |
+| techblogs | ~490 | ~7k |
+| aws-infographic | ~400 | ~5k |
+| hands-on-workshop | ~450 | ~3.5k |
+| ui-deslop | ~430 | ~16k |
+| eng-deslop | ~380 | ~17k |
+| setup | ~410 | ~1.7k |
+| export-diagram, import-drawio, import-excalidraw, import-mermaid, import-plantuml | ~70, ~80, ~80, ~70, ~90 | ~1.8k, ~1.6k, ~1.7k, ~1.8k, ~1.6k |
+| **항상 로드 합계** | **~7.8k** | |
 
 참조 파일은 호출 비용에 더해집니다. 이어서 실행하면 실행된 skill마다 비용이 붙습니다. 구조 다이어그램이 있는 블로그 원고는 한 세션에서 aws-blog-skills, aws-diagram-design, kor-deslop 본문을 모두 로드합니다.
 
@@ -222,6 +235,7 @@ a structure diagram loads aws-blog-skills, aws-diagram-design and kor-deslop bod
 - html-report는 원고를 변환하지 않고 고정 템플릿을 채웁니다. 모델은 내용만 고치고, `check_html.py`가 짝, 순서, 번호, 토큰을 확인합니다([ADR-004](../decisions/ADR-004-html-report-template-fill.md)).
 - techblogs는 조각 파일로 페이지를 빌드합니다. 모델은 `meta.json`과 언어별 본문 조각을 쓰고 `build_post.py`가 템플릿의 `<style>`과 `<script>`를 그대로 옮기며 `check_post.py`가 두 언어를 비교합니다([ADR-005](../decisions/ADR-005-techblogs-personal-blog-workflow.md)).
 - aws-infographic은 결과물 두 가지가 같은 내용을 씁니다. 장 모듈의 `T` dict가 문구를 갖고 `buildkit.py`가 그림을 검사하며, 덱은 그림을 붙이지 않고 같은 문구를 PowerPoint 기본 개체로 다시 만듭니다([ADR-006](../decisions/ADR-006-infographic-editable-deck.md)).
+- hands-on-workshop은 과정을 대상 프로젝트의 폴더에 Markdown과 `course.json`으로 씁니다. 모델은 리더의 HTML을 쓰지 않습니다. `build.mjs`가 페이지를 만들고 문서 누락, 끊어진 링크, 맞지 않는 시간 예산에서 실패합니다. 리더의 식별자는 skill의 이전 이름을 유지합니다([ADR-011](../decisions/ADR-011-hands-on-workshop-moved-in-from-my-workshop.md)).
 - description이 이웃 skill로 안내: aws-diagram과 aws-diagram-design은 다른 종류의 그림에는 "이 플러그인의" 상대 skill을 쓰라고 적고, consulting-ppt-white-ppt는 세미나 덱에 aws-ppt-skills를 안내하며, aws-blog-skills는 블로그 원고에서 kor-deslop보다 자신이 우선한다고 적습니다.
 - ui-deslop과 eng-deslop은 다른 저작자의 프롬프트를 고정한 커밋에서 복사한 것이고 수정하지 않으므로, 이 플러그인이 정하는 것은 `name`과 `description`뿐입니다. 세 deslop skill의 description은 서로를 안내합니다. 한국어 글은 kor-deslop, 영어 글은 eng-deslop, 화면은 ui-deslop으로 갑니다([ADR-008](../decisions/ADR-008-vendored-skills-synced-by-pull-request.md)).
 - aws-diagram-design은 원본의 프롬프트에 변환 규칙으로 AWS 판의 글을 넣은 것입니다. SKILL.md의 §0, AWS 판 규칙, 체크리스트 묶음은 `scripts/upstream/aws-diagram-design/blocks/`의 블록이고, 나머지는 글꼴, 색, 이름을 치환한 원본의 글입니다. AWS 판의 규칙은 규칙 블록 한 곳에 결과물의 모습으로 적고, 값은 스타일 가이드에 둡니다([ADR-009](../decisions/ADR-009-derived-skill-rebuilt-by-recipe.md)).
@@ -254,6 +268,8 @@ a structure diagram loads aws-blog-skills, aws-diagram-design and kor-deslop bod
 - `skills/techblogs/SKILL.md`
 - `skills/techblogs/references/design-spec.md`
 - `skills/aws-infographic/SKILL.md`
+- `skills/hands-on-workshop/SKILL.md`
+- `skills/hands-on-workshop/references/reader.md`
 - `skills/aws-infographic/references/ppt-deck.md`
 - `skills/setup/SKILL.md`
 - `commands/export-diagram.md`
@@ -261,5 +277,5 @@ a structure diagram loads aws-blog-skills, aws-diagram-design and kor-deslop bod
 
 ### 5. 상호 참조
 - 관련 모듈: `skills/`(`skills/CLAUDE.md`)
-- 관련 ADR: [ADR-001](../decisions/ADR-001-claude-code-skill-conventions.md), [ADR-002](../decisions/ADR-002-merge-four-plugins-into-one.md), [ADR-003](../decisions/ADR-003-one-report-skill-global-npm.md), [ADR-004](../decisions/ADR-004-html-report-template-fill.md), [ADR-005](../decisions/ADR-005-techblogs-personal-blog-workflow.md), [ADR-006](../decisions/ADR-006-infographic-editable-deck.md)
+- 관련 ADR: [ADR-001](../decisions/ADR-001-claude-code-skill-conventions.md), [ADR-002](../decisions/ADR-002-merge-four-plugins-into-one.md), [ADR-003](../decisions/ADR-003-one-report-skill-global-npm.md), [ADR-004](../decisions/ADR-004-html-report-template-fill.md), [ADR-005](../decisions/ADR-005-techblogs-personal-blog-workflow.md), [ADR-006](../decisions/ADR-006-infographic-editable-deck.md), [ADR-011](../decisions/ADR-011-hands-on-workshop-moved-in-from-my-workshop.md)
 - 관련 런북: [release-plugin.md](../runbooks/release-plugin.md), [setup-dependencies.md](../runbooks/setup-dependencies.md)

@@ -1,0 +1,31 @@
+{
+  "id": "workshop-starter",
+  "title": "작은 도구를 만들며 익히는 실습 워크숍",
+  "subtitle": "환경 확인부터 구현, 결과 검증과 기록까지",
+  "brand": "My Workshop",
+  "brandSubtitle": "실습 교재",
+  "eyebrow": "HANDS-ON WORKSHOP",
+  "intro": "이 과정은 리더의 동작을 확인하는 예제입니다. 실제 교육에서는 대상 프로젝트의 코드와 실행 명령으로 교체합니다.",
+  "terminalLabel": "교재 폴더의 터미널에서 실행",
+  "diagram": {
+    "asset": "architecture.svg",
+    "title": "실습 진행 흐름",
+    "caption": "환경 확인, 작은 구현, 결과 확인을 한 번씩 수행하고 관찰 내용을 남깁니다."
+  },
+  "language": "ko",
+  "includePromptCards": true,
+  "coreChapterCount": 4,
+  "bufferMinutes": 10,
+  "targetMinutes": 60,
+  "chapters": [
+    {"id": "00", "slug": "00-orientation", "title": "이번 실습에서 만들 것", "day": 1, "minutes": 5, "summary": "결과물과 진행 순서, 확인할 증거를 정합니다."},
+    {"id": "01", "slug": "01-setup", "title": "환경과 작업 폴더 확인", "day": 1, "minutes": 10, "summary": "Node와 Python을 확인하고 교재 리더를 빌드합니다."},
+    {"id": "02", "slug": "02-hands-on", "title": "작은 도구를 구현하고 실행", "day": 1, "minutes": 25, "summary": "문자열 목록을 정리하는 함수를 실행하고 입력 경계를 살펴봅니다."},
+    {"id": "03", "slug": "03-validation", "title": "결과 확인과 마무리", "day": 1, "minutes": 10, "summary": "확인 명령을 실행하고 교재 ZIP과 관찰 기록을 만듭니다."},
+    {"id": "04", "slug": "04-extension", "title": "프로젝트에 연결하기", "day": 2, "minutes": 15, "summary": "같은 실습 구조를 실제 프로젝트의 기능 하나에 적용합니다."}
+  ],
+  "references": [
+    {"slug": "facilitator", "title": "진행자 준비와 체크포인트"},
+    {"slug": "offline-start", "title": "오프라인 교재 읽기"}
+  ]
+}

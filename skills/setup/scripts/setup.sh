@@ -128,6 +128,21 @@ check_ui() {
   info "ui-deslop의 라이브 페이지 저장과 스토리 영상은 작업하는 프로젝트의 Node Playwright를 사용합니다(npm install -D playwright, npx playwright install chromium)"
 }
 
+check_workshop() {
+  # hands-on-workshop의 리더 빌드는 Node 24 계열을 쓴다(템플릿 package.json의 engines: >=24.18.1 <25).
+  # Node는 사용자가 설치하므로 버전이 달라도 [miss]로 세지 않는다. 리더의 npm 패키지는 교재 폴더에서 npm ci로 설치한다
+  local v a b c
+  if ! have node; then info "Node.js 없음: hands-on-workshop의 리더 빌드에 Node 24.18.1 이상(24 계열)이 필요합니다"; return; fi
+  v=$(node -p 'process.versions.node' 2>/dev/null || true)
+  IFS=. read -r a b c <<<"$v"
+  case "$a$b$c" in ''|*[!0-9]*) a=0; b=0; c=0 ;; esac
+  if [ "$a" -eq 24 ] && { [ "$b" -gt 18 ] || { [ "$b" -eq 18 ] && [ "$c" -ge 1 ]; }; }; then
+    ok "node 24" "$v"
+  else
+    info "Node.js ${v:-버전 확인 실패}: hands-on-workshop의 리더 빌드는 Node 24.18.1 이상(24 계열)을 씁니다. nvm 등으로 직접 설치하세요"
+  fi
+}
+
 run_checks() {
   echo "== 기본 도구"; check_base
   echo "== 다이어그램 렌더 (aws-blog-skills, aws-diagram-design export, aws-infographic)"; check_render
@@ -135,6 +150,7 @@ run_checks() {
   echo "== 덱 (aws-ppt-skills, consulting-ppt-white-ppt, pptx-template-fill)"; check_deck
   echo "== 보고서 (aws-reports)"; check_reports
   echo "== 화면 (ui-deslop, 선택 항목)"; check_ui
+  echo "== 워크숍 교재 (hands-on-workshop)"; check_workshop
 }
 
 # --------------------------------------------------------------------------- 설치

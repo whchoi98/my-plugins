@@ -46,6 +46,7 @@ plugins (`aws-blog-skills@aws-blog-skills`, `aws-diagrams@aws-diagrams`, `kor-wr
 | Export and import commands | `commands/*.md`, which follow `skills/aws-diagram-design/references/export.md` and `import-*.md` |
 | Korean AI-tell rules | `skills/kor-deslop/SKILL.md` and its rulebook in `references/` |
 | Deck skills | `skills/aws-ppt-skills/`, `skills/consulting-ppt-white-ppt/`, `skills/pptx-template-fill/` |
+| Workshop handbooks | `skills/hands-on-workshop/SKILL.md`, `references/` (authoring, reader, verification), `assets/workshop-template/` (the reader that is copied into a course folder) |
 | External tools and fonts | `skills/setup/scripts/setup.sh`, `skills/setup/SKILL.md` |
 | Diagram guides and samples | `docs/diagrams/` |
 
@@ -93,6 +94,7 @@ claude --plugin-dir .        # loads this checkout as a plugin for one session
 | 내보내기와 가져오기 command | `commands/*.md`. `skills/aws-diagram-design/references/export.md`와 `import-*.md`를 따름 |
 | 한국어 AI 티 규칙 | `skills/kor-deslop/SKILL.md`와 `references/`의 규칙집 |
 | 덱 skill | `skills/aws-ppt-skills/`, `skills/consulting-ppt-white-ppt/`, `skills/pptx-template-fill/` |
+| 워크숍 교재 | `skills/hands-on-workshop/SKILL.md`, `references/`(집필, 리더, 검증), `assets/workshop-template/`(교재 폴더로 복사되는 리더) |
 | 외부 프로그램과 폰트 | `skills/setup/scripts/setup.sh`, `skills/setup/SKILL.md` |
 | 다이어그램 가이드와 샘플 | `docs/diagrams/` |
 

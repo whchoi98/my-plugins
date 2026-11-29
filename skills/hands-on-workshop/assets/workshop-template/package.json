@@ -1,0 +1,22 @@
+{
+  "name": "my-workshop-reader",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node --test tests/*.test.mjs",
+    "package": "npm run build && python3 scripts/package_handbook.py"
+  },
+  "engines": {
+    "node": ">=24.18.1 <25"
+  },
+  "dependencies": {
+    "rehype-sanitize": "6.0.0",
+    "rehype-stringify": "10.0.1",
+    "remark-gfm": "4.0.1",
+    "remark-parse": "11.0.0",
+    "remark-rehype": "11.1.2",
+    "unified": "11.0.5"
+  }
+}

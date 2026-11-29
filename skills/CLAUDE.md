@@ -16,6 +16,7 @@ Shipped skills. Each directory is one skill, invoked as `/my-plugins:<name>`. Th
 | `html-report/` | new | SKILL.md, `references/design-spec.md` (tokens, page order, language pairs, components), `assets/template.html`, `scripts/` (check_html, embed_images, preview) |
 | `techblogs/` | new (replaces the user-level techblogs skill) | SKILL.md, `references/design-spec.md` (meta.json keys, fragment markup, text rules), `references/publish.md` (placing, build, viewing, git rules), `assets/template.html`, `scripts/` (import_aws_post, build_post, check_post, place_post, preview) |
 | `aws-infographic/` | new (replaces the claude.ai-synced aws-infographic skill) | SKILL.md, `scripts/` (infokit: SVG builder; buildkit: render, layout QA, text lint; icon_png: icons for a deck; check_editable: deck made of editable objects only), `assets/page_template.py`, `references/ppt-deck.md` (content mapping, deck helpers, example) |
+| `hands-on-workshop/` | the author's my-workshop plugin (whchoi98/my-workshop at `c88aad7`), renamed and adapted | SKILL.md, `references/` (authoring: a course written from a repository; reader: the screen and `course.json`; verification: checks and the report); SKILL.md step 4 removes AI slop from the course text (`lint_prose.py`, then kor-deslop check-only), `scripts/create_workshop.py` (a new course folder, never an existing one and never inside the skill), `assets/` (chapter, prompt and facilitator writing templates; `workshop-template/`: the standalone reader with `build.mjs`, `pwa.mjs`, `package_handbook.py`, its tests, local NanumSquare WOFF and a 60-minute example course) |
 | `ui-deslop/` | heydamir/unslop (CC BY 4.0), vendored | SKILL.md (audit, direction, ordered passes on an existing screen), `references/` (signs, tokens, visuals, effects, rtl, refs and `refs/*.webp`), `scripts/` (snapshot.mjs, story.mjs, story-path.mjs: Node Playwright and ffmpeg, both optional). Never edited by hand |
 | `eng-deslop/` | blader/humanizer (MIT), vendored | SKILL.md only (numbered patterns for English text). Never edited by hand |
 | `setup/` | new | SKILL.md, `scripts/setup.sh` (check, install, install --sudo) |
@@ -38,6 +39,10 @@ Shipped skills. Each directory is one skill, invoked as `/my-plugins:<name>`. Th
   `apply_template.py` and `check_deck.py`
 - aws-ppt-skills → `../aws-infographic/scripts/icon_png.py`, `check_editable.py` and `references/ppt-deck.md`
   (editable decks, `addIcon()`)
+- hands-on-workshop → `my-plugins:kor-deslop` (check-only), `my-plugins:eng-deslop` (a course in English),
+  `my-plugins:ui-deslop` (a changed reader screen), `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design` (the
+  overview figure), `my-plugins:setup` (the Node version); `../aws-blog-skills/scripts/lint_prose.py` and
+  `../aws-blog-skills/references/style.md` (the Korean text of a course, step 4)
 - setup → `../aws-diagram-design/assets/fonts/ttf` (Amazon Ember), `../aws-ppt-skills/scripts/install_fonts.sh`
 - ui-deslop, eng-deslop → no other skill and no file outside their folders; the three deslop descriptions name each other (`my-plugins:kor-deslop` for Korean text, `my-plugins:eng-deslop` for English text, `my-plugins:ui-deslop` for a screen)
 
@@ -57,5 +62,10 @@ Shipped skills. Each directory is one skill, invoked as `/my-plugins:<name>`. Th
   The recipe lists the edition's own files as `local`; every other file there, and `commands/*.md`, is written by
   `scripts/sync_upstream_skills.py update` and checked by `verify`. A rule of the edition goes into a block of the
   recipe (`blocks/skill-section-0.md` for SKILL.md) or into `references/style-guide.md`, never into a rebuilt file.
+- `hands-on-workshop/` keeps the earlier name in the reader's identifiers (`my-workshop/v1` in `build.mjs` and
+  `package_handbook.py`, the storage namespace in `theme.js`, the cache prefix in `pwa.mjs`, the package name
+  `my-workshop-reader`, the default brand "My Workshop"): handbooks built before the rename and their reading records
+  depend on them. SKILL.md lists them and `tests/structure/test-hands-on-workshop.sh` fails when the earlier name
+  appears in any other file. No `agents/` folder, Codex manifest, `node_modules/`, `site/` or `.local/` ships in the skill.
 - A user who also installs the sources (`unslop@heydamir`, `humanizer@humanizer`) or another humanizer skill gets two
   skills for the same request; the README says so.

@@ -8,7 +8,9 @@ reports as MS Word + HTML), plus the new html-report skill (common-design biling
 techblogs skill (posts for the author's personal tech blog) and the new aws-infographic skill (fact-checked
 infographics and an editable deck of the same content), and two skills vendored from other authors' repositories:
 ui-deslop (heydamir/unslop, AI slop in UI) and eng-deslop (blader/humanizer, AI slop in English text). aws-diagram-design
-is the AWS edition of cathrynlavery/diagram-design, rebuilt from that repository by a recipe. It ships fourteen
+is the AWS edition of cathrynlavery/diagram-design, rebuilt from that repository by a recipe. hands-on-workshop
+(workshop handbooks written from a real repository and built into an offline reader) is the author's my-workshop
+plugin under a new name. It ships fifteen
 skills, five slash commands, and Python, Bash and Node.js scripts that Claude runs on the user's machine. The `setup`
 skill checks and installs the external tools and fonts the other skills need.
 
@@ -23,7 +25,8 @@ Public repo `github.com/whchoi98/my-plugins`, MIT (bundled third-party files kee
   build, check and placement; infographic SVG builder, render QA and the editable-deck check), Playwright for Python (`uv run --no-project --with playwright`),
   Node.js + pptxgenjs v4 (deck builds), Node.js + docx 9 + marked 18 (report builds, `report.mjs`),
   Bash (`package_blog.sh`, `install_fonts.sh`, `setup.sh`), the ES modules of ui-deslop (Node Playwright and ffmpeg,
-  both optional and left to the user)
+  both optional and left to the user); the course generator, the reader build (Node.js 24 with unified, remark and
+  rehype, installed in each workshop folder by `npm ci`) and the handbook packager of hands-on-workshop
 - **Render QA tools** — LibreOffice `soffice`, Poppler `pdftoppm`/`pdftotext`, `rsvg-convert` or cairosvg
 - **Packaging** — Claude Code plugin manifests (`.claude-plugin/plugin.json`, `marketplace.json`), JSON
 - **Harness** — Bash 5 hooks and tests, `jq` 1.7, Python 3; `scripts/sync_upstream_skills.py` and two GitHub Actions
@@ -36,7 +39,7 @@ Public repo `github.com/whchoi98/my-plugins`, MIT (bundled third-party files kee
 skills/           - Shipped skills; module doc skills/CLAUDE.md                        [ships, loaded]
   aws-blog-skills/  aws-diagram/  aws-diagram-design/  kor-deslop/
   aws-ppt-skills/  consulting-ppt-white-ppt/  pptx-template-fill/  aws-reports/  html-report/  techblogs/
-  aws-infographic/  ui-deslop/  eng-deslop/  setup/
+  aws-infographic/  hands-on-workshop/  ui-deslop/  eng-deslop/  setup/
 commands/         - export-diagram, import-drawio, import-excalidraw, import-mermaid, import-plantuml
                     (aws-diagram-design; written by the sync from the source's commands)  [ships, loaded]
 third_party/      - upstream licenses and notices                                        [ships, inert]
@@ -122,6 +125,21 @@ a plugin component there. Everything under `.claude/` is only active when this r
     of an infographic holds text boxes, shapes, tables, charts and `icon:` PNG pictures only, so a rule about it
     goes into `references/ppt-deck.md`, `scripts/check_editable.py` and the aws-ppt-skills `addIcon()` and
     `check_deck.py` together (one `ICON_MAX_IN`).
+  - hands-on-workshop: the author's my-workshop plugin (whchoi98/my-workshop at `c88aad7`) under a new name, moved in
+    and edited here, not vendored ([ADR-011](docs/decisions/ADR-011-hands-on-workshop-moved-in-from-my-workshop.md)). The reader's identifiers keep the earlier
+    name (`my-workshop/v1` in `build.mjs` and `package_handbook.py`, the storage namespace in `theme.js`, the cache
+    prefix in `pwa.mjs`, the package name `my-workshop-reader`, the default brand "My Workshop"): a change breaks
+    handbooks already built, SKILL.md lists them, and the earlier name appears in no other file. `create_workshop.py`
+    creates a course only in a new folder outside the skill folder; `npm ci` and the build run in that folder. The
+    Node range (`>=24.18.1 <25`) is one value in the template's `package.json` and lock, `.nvmrc` (inside it), SKILL.md,
+    the template's `README.md` and `AGENTS.md`, `check_workshop()` of `setup.sh` and the setup SKILL.md. A field of
+    `course.json` goes into `references/reader.md` and `build.mjs` together. The skill ships no `agents/` folder, Codex
+    manifest, `node_modules/`, `site/` or `.local/`. AI slop is removed from a course in SKILL.md step 4 (user rule of
+    2026-11-29): the word and format rules, `../aws-blog-skills/scripts/lint_prose.py` on every chapter, reference
+    document and card (`hard_findings=0`), then `my-plugins:kor-deslop` check-only (`my-plugins:eng-deslop` for English
+    text, `my-plugins:ui-deslop` for a changed screen); code fences and `ai-prompt` blocks that were run stay as they
+    are. The example course and the three writing templates are text the checker accepts, with titles written
+    `# 00. 제목`.
   - aws-diagram-design: the AWS edition of cathrynlavery/diagram-design (MIT), `"mode": "derived"` in
     `scripts/upstream-skills.json`. `sync_upstream_skills.py update` rebuilds it from the source by
     `scripts/upstream/aws-diagram-design/recipe.json`: literal replacements (AWS colors, Amazon Ember, plugin names),
@@ -185,6 +203,7 @@ After exiting Plan mode (`/plan`), before starting implementation:
 - New or changed aws-blog-skills script -> Update its SKILL.md and `tests/structure/test-aws-blog-skills-scripts.sh`
 - Changed `skills/aws-ppt-skills/scripts/deck_to_html.py`, `preview_html_deck.py` or `assets/html/` -> Run `bash tests/run-all.sh aws-ppt-skills` with the deck tools and a cached Playwright (the fixture deck is converted and opened in a browser there)
 - Changed deck helper in `skills/aws-infographic/references/ppt-deck.md` or `addIcon()` -> Run `bash tests/run-all.sh aws-infographic` with the deck tools installed (the example deck is built there)
+- Changed `skills/hands-on-workshop/assets/workshop-template/` or `scripts/create_workshop.py` -> Run `bash tests/run-all.sh hands-on-workshop` with Node 24 and the reader's packages in the npm cache (the example course is built and packaged there; without them that part is skipped)
 - Vendored skill (`skills/ui-deslop`, `skills/eng-deslop`) -> Change it only with `scripts/sync_upstream_skills.py` (`update`, or `render` for the description), read the source's diff first, run `bash tests/run-all.sh upstream-skills` (`docs/runbooks/sync-upstream-skills.md`)
 - aws-diagram-design -> Never edit a file of the source or `commands/*.md` by hand. Change `scripts/upstream/aws-diagram-design/recipe.json` or a block, run `python3 scripts/sync_upstream_skills.py update --skill aws-diagram-design --pinned`, then `bash tests/run-all.sh upstream` and `bash tests/run-all.sh 'aws-diagram-design$'`. An edition file (`local` in the recipe) is edited directly (`docs/runbooks/sync-upstream-skills.md`)
 - New vendored skill -> Manifest entry, NOTICE.md row, the lists of a new skill above, and the expected names in `tests/structure/test-upstream-skills.sh`

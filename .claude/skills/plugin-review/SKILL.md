@@ -78,6 +78,19 @@ Everything in the repo root ships to users (`marketplace.json` has `"source": ".
 - The helper and example blocks in `references/ppt-deck.md` build with the aws-ppt-skills helper block
   (`bash tests/run-all.sh aws-infographic` builds the example when the deck tools are installed)
 
+**hands-on-workshop**
+- The earlier name `my-workshop` stays only in the reader's identifiers (`my-workshop/v1` in `build.mjs` and
+  `package_handbook.py`, the storage namespace in `theme.js`, the cache prefix in `pwa.mjs`, the package name, the
+  default brand) and in the SKILL.md note that lists them; a change there breaks handbooks already built
+- `create_workshop.py` writes only into a new folder outside the skill folder; the skill ships no `agents/` folder,
+  Codex manifest, `node_modules/`, `site/` or `.local/`
+- The Node range is the same in the template's `package.json` and lock, SKILL.md, the template's README and AGENTS.md,
+  `setup.sh` and the setup SKILL.md; a `course.json` field is in `references/reader.md` and `build.mjs` together
+  (`bash tests/run-all.sh hands-on-workshop` builds the example course when Node 24 and the npm cache allow it)
+- AI slop is removed in SKILL.md step 4, before the build: the rules, `../aws-blog-skills/scripts/lint_prose.py` on
+  every chapter, reference document and card (`hard_findings=0`), then kor-deslop check-only; code fences and
+  `ai-prompt` blocks that were run stay as they are. The example course and the writing templates pass the checker
+
 **Deck skills (aws-ppt-skills, consulting-ppt-white-ppt, pptx-template-fill)**
 - Slides keep the template's background, logo, footer and page numbers; no `·` or `—` in slide copy
 - `node` build steps set `NODE_PATH="$(npm root -g)"` first; templates in `assets/templates/` are never edited

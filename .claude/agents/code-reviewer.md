@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Review changes to the my-plugins plugin (fourteen skills, five commands, bundled scripts, setup.sh, manifests, harness) for broken invariants, contradictions, and release-hygiene gaps with confidence-based filtering. Reports only high-confidence issues (75+). Use proactively after editing skills/ or commands/, or before committing.
+description: Review changes to the my-plugins plugin (fifteen skills, five commands, bundled scripts, setup.sh, manifests, harness) for broken invariants, contradictions, and release-hygiene gaps with confidence-based filtering. Reports only high-confidence issues (75+). Use proactively after editing skills/ or commands/, or before committing.
 tools: Read, Glob, Grep, Bash(git diff:*), Bash(git log:*)
 model: sonnet
 color: green
@@ -46,6 +46,12 @@ as `my-plugins@my-plugins` and call `/my-plugins:<skill>`.
      `icon_png.py` write nothing into the skill folder; the deck step never places the infographic, an SVG or any
      picture other than an `icon:` PNG, and `references/ppt-deck.md`, `check_editable.py`, the aws-ppt-skills
      `addIcon()` and `check_deck.py` agree on that rule and on `ICON_MAX_IN`.
+   - hands-on-workshop: the earlier name `my-workshop` stays only in the reader's identifiers and the SKILL.md note
+     that lists them; `create_workshop.py` writes only into a new folder outside the skill folder; no `agents/`
+     folder, Codex manifest or generated state ships; the Node range is one value in the template, SKILL.md and
+     `setup.sh`; a `course.json` field is in `references/reader.md` and `build.mjs` together. Step 4 of SKILL.md
+     removes AI slop before the build (`lint_prose.py` with `hard_findings=0`, then kor-deslop check-only) without
+     touching code fences or `ai-prompt` blocks that were run, and the example course passes that checker.
    - aws-ppt-skills and the deck skills: slides keep the template's background, logo, footer and page numbers;
      no `·` or `—` in slide copy; build steps set `NODE_PATH="$(npm root -g)"` before `node`.
    - aws-diagram-design and `commands/`: the commands follow `references/export.md`, `import-drawio.md`,

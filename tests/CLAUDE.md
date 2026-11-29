@@ -1,7 +1,7 @@
 # Tests Module
 
 ## Role
-Harness tests for the dev hooks, for invariants of the shipped my-plugins plugin (fourteen skills, five
+Harness tests for the dev hooks, for invariants of the shipped my-plugins plugin (fifteen skills, five
 commands, manifests, licenses, docs), and for the behavior of the scripts it ships. Bash + `jq` + Python 3;
 no model calls. Network: only a local HTTP server on 127.0.0.1 for the URL checker. Optional tools
 (`node`, `claude`) are skipped when absent. Run with `bash tests/run-all.sh [filter]`.
@@ -139,6 +139,28 @@ no model calls. Network: only a local HTTP server on 127.0.0.1 for the URL check
   `ppt-deck.md`, built, templated, passed through `check_deck.py` (0 errors, 0 warnings) and `check_editable.py`; the
   same deck with a timeline (`addLanes()`) and a table without a header row (`addGrid(s, null, rows)`); and the same
   deck with one pasted picture refused. Skipped parts say why. `buildkit.py build` (Playwright) is not run.
+- `structure/test-hands-on-workshop.sh` — hands-on-workshop: skill files, description routing, the SKILL.md statements
+  (skill folder as the plugin cache, the generator call, existing handbooks, the source-material guard, build commands,
+  the Node range, the calls to other skills), and what must not ship (an `agents/` folder or Codex manifest, generated
+  state, symlinks, the Codex invocation). The AI-slop step (user rule of 2026-11-29): the sections of SKILL.md in
+  order, the statements of step 4 (meaning kept, the word and format rules, the `lint_prose.py` loop with
+  `hard_findings=0`, kor-deslop check-only, eng-deslop, ui-deslop, `ai-prompt` blocks that were run left alone), the
+  result in the report of step 6 and in the description; `lint_prose.py` on the example course and the writing
+  templates (16 files, nothing found), titles written `# NN. 제목`, and no middle dot, dash, arrow, 계약 or 절 for a
+  part of a text in any Markdown file of the skill. The earlier name `my-workshop` appears only in the reader's kept identifiers
+  and the SKILL.md note, and `build.mjs`, `package_handbook.py`, `theme.js` and `pwa.mjs` hold the values SKILL.md
+  names. The template: `course.json` against its documents, cards, references, time budget, days and diagram; one
+  `ai-prompt` block per card; every manifest field of `references/reader.md` read by `build.mjs`; pinned packages equal
+  to the lock; one Node range (`24.18.1`) in SKILL.md, the template's README and AGENTS.md, `setup.sh` and the setup
+  SKILL.md, with `.nvmrc` inside it; the fonts next to their license and the NOTICE.md row. `create_workshop.py` in
+  `$TEST_TMP`: a new folder under a path with a space and Korean, every template file copied, an existing folder
+  refused and left as it was, an id that is not a slug, no course inside the skill folder. The unit tests of
+  `fixtures/hands-on-workshop/test_workshop.py` (8). With Node 24.18.1+ of the 24 line and the reader's packages in the
+  npm cache: `npm ci --offline`, `npm run check` and `npm run package` in the generated course, then the marker, the
+  archive root, the entry point, the checksum, the local fonts and the brand; skipped otherwise with the reason.
+  `check_workshop()` of `setup.sh`, cut out of the script and run with a `node` that reports a given version: three
+  versions inside the range, five outside (a note, never a `[miss]`), and no node. The rows in `skills/CLAUDE.md`, the
+  README in both languages and `docs/reference/agent-llm.md`. The skill folder is the same before and after.
 - `structure/test-aws-ppt-skills.sh` — aws-ppt-skills: the output format asked first in the Workflow (five items, the
   three answers, the question, the aws-infographic default), the HTML Deck section (commands, never edited by hand,
   `--no-notes`), the bundled-assets rows, `references/html-deck.md` (every key of the page's own help listed, tools,
@@ -205,7 +227,7 @@ no model calls. Network: only a local HTTP server on 127.0.0.1 for the URL check
   skills, the skill inventory (skills/CLAUDE.md table, README tables, `my-plugins:<name>` references), and the
   word rules of 2026-11-18 and 2026-11-22 kept by the skills themselves: no `절` for a part of a text, no `견주다`
   and no `대가가 있다` in the
-  documents and scripts of aws-blog-skills, techblogs, html-report and kor-deslop (rule statements, the E-5
+  documents and scripts of aws-blog-skills, techblogs, html-report, kor-deslop and hands-on-workshop (rule statements, the E-5
   rows, regex definitions and `lint_prose.py` are left out; the templates are not read).
 - `fixtures/secret-samples.txt` — TAB-separated `name / prefix / body`; joined at runtime so no full
   token is stored. `fixtures/false-positives.txt` — one non-secret per line.
@@ -214,6 +236,9 @@ no model calls. Network: only a local HTTP server on 127.0.0.1 for the URL check
 - `fixtures/techblogs/` — `work/` (a made-up two-section post: `meta.json`, `ko.body.html`, `en.body.html`, one 8x8 PNG)
   and `aws-post.html` (a made-up saved AWS blog page without images). Invented text only: no real customer, account
   or internal data.
+- `fixtures/hands-on-workshop/test_workshop.py` — the unit tests of the generator and the handbook packager, carried
+  over from the tests of the skill's source (whchoi98/my-workshop). They load the two scripts by path and write only
+  into a temporary folder; `test-hands-on-workshop.sh` runs them with the bytecode cache in `$TEST_TMP`.
 
 ## Rules
 - Test files are sourced, not executed: do not `exit`, do not `set -e`, guard commands that may return
