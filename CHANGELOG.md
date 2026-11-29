@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-11-29
+
 ### Changed
 - `aws-ppt-skills`: a diagram in a deck is drawn from PowerPoint objects and no longer placed as a picture (user rule of 2026-11-29). An AWS architecture is group rectangles, one official icon picture per service and one line per arrow segment; a structure diagram (flowchart, sequence, swimlane, tree and the others) is one shape per node with its text inside, lines with arrowheads and text boxes. Every box, label, arrow and icon can be selected and changed in PowerPoint. `references/diagrams.md` is rewritten around the rule and carries the helpers `addNode()`, `addService()`, `addGroup()` and `addArrow()` as a second block pasted after the helper block of SKILL.md, the icon export, the AWS group colors and an example. `/my-plugins:aws-diagram` and `/my-plugins:aws-diagram-design` give icon names and the choice of form only; nothing they render goes on a slide. `addDiagram()` is no longer in the helper block, and `addPhoto()` is new for a screenshot or photo the user supplied ([ADR-012](docs/decisions/ADR-012-deck-diagrams-drawn-from-shapes.md))
 - `aws-ppt-skills`: `check_deck.py` reports a picture as an error unless it is an AWS icon (`icon:<set/name>`, up to 1.2 in) or a user-supplied picture (`photo:<file>`, listed as a warning so that the report names it). An SVG inside a picture and a picture with any other name were a pass and a warning before. A build script written for 1.13.0 or earlier that places a diagram with `addDiagram()` fails the lint until the diagram is drawn from shapes. `svg_to_png.py`, the `svg:` picture step of `apply_template.py` and the SVG path of `deck_to_html.py` are unchanged and no longer used by a new deck
@@ -236,7 +238,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The aws-diagram-design references named the export and import commands `/aws-diagram-design:...`, which never existed; they are now `/my-plugins:...`
 - aws-ppt-skills called `/aws-diagram` and `/aws-diagram-design` without a plugin namespace
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.13.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.14.0...HEAD
+[1.14.0]: https://github.com/whchoi98/my-plugins/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/whchoi98/my-plugins/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/whchoi98/my-plugins/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/whchoi98/my-plugins/compare/v1.10.0...v1.11.0
@@ -269,6 +272,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+## [1.14.0] - 2026-11-29
 
 ### Changed
 - `aws-ppt-skills`: 덱의 다이어그램을 그림으로 넣지 않고 PowerPoint 개체로 그리도록 변경(2026-11-29 사용자 규칙). AWS 구성도는 그룹 사각형, 서비스마다 공식 아이콘 그림 한 개, 화살표 구간마다 선 하나로 구성. 구조 다이어그램(흐름도, 시퀀스, 스윔레인, 트리 등)은 노드마다 글자를 품은 도형 하나, 화살촉이 있는 선, 텍스트 상자로 구성. 상자, 라벨, 화살표, 아이콘을 PowerPoint에서 하나씩 선택해 수정 가능. `references/diagrams.md`를 이 규칙에 맞춰 다시 작성: SKILL.md의 helper 블록 뒤에 붙이는 두 번째 블록에 `addNode()`, `addService()`, `addGroup()`, `addArrow()`를 담고 아이콘 내보내기, AWS 그룹 색, 예시를 수록. `/my-plugins:aws-diagram`과 `/my-plugins:aws-diagram-design`에서는 아이콘 이름과 형태 선택만 가져오고, 두 skill이 렌더한 것은 슬라이드에 넣지 않음. helper 블록에서 `addDiagram()`을 빼고, 사용자가 준 화면 캡처나 사진을 놓는 `addPhoto()`를 추가([ADR-012](docs/decisions/ADR-012-deck-diagrams-drawn-from-shapes.md))
@@ -491,7 +496,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - aws-diagram-design references가 내보내기와 가져오기 command를 존재한 적 없는 `/aws-diagram-design:...`으로 적던 것을 `/my-plugins:...`로 수정
 - aws-ppt-skills가 `/aws-diagram`, `/aws-diagram-design`을 플러그인 이름 공간 없이 부르던 것을 수정
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.13.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.14.0...HEAD
+[1.14.0]: https://github.com/whchoi98/my-plugins/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/whchoi98/my-plugins/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/whchoi98/my-plugins/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/whchoi98/my-plugins/compare/v1.10.0...v1.11.0
