@@ -14,7 +14,9 @@ It also
   * embeds the vector SVG for pictures named "svg:<file.svg>" (PNG stays as the fallback). The
     embedded copy gets an opaque backdrop in the slide color, xlink:href and an intrinsic size,
     and the PNG fallback is flattened onto the same color, so dark-theme diagrams never vanish
-    in viewers that draw transparency as white,
+    in viewers that draw transparency as white. Only a build script written before diagrams
+    became shapes names a picture that way: a new deck draws its diagrams from shapes, lines and
+    icon pictures (references/diagrams.md), and check_deck.py reports an SVG picture as an error,
   * clones the template's slide-number placeholder where the template's own sample
     slides carry one (white theme), and drops the template's sample slides and sections.
 

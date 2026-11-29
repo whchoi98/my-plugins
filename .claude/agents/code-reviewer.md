@@ -46,6 +46,10 @@ as `my-plugins@my-plugins` and call `/my-plugins:<skill>`.
      `icon_png.py` write nothing into the skill folder; the deck step never places the infographic, an SVG or any
      picture other than an `icon:` PNG, and `references/ppt-deck.md`, `check_editable.py`, the aws-ppt-skills
      `addIcon()` and `check_deck.py` agree on that rule and on `ICON_MAX_IN`.
+   - aws-ppt-skills: a diagram is drawn from shapes, lines and `icon:` PNG pictures, never placed as a PNG or SVG
+     picture. SKILL.md ("Charts and Diagrams"), `references/diagrams.md` (the helper block, the group table, the
+     example) and the picture rules of `scripts/check_deck.py` say the same; no code block calls `addImage()` for
+     a figure or names an `.svg` file, and `addPhoto()` is only for a picture the user supplied.
    - hands-on-workshop: the earlier name `my-workshop` stays only in the reader's identifiers and the SKILL.md note
      that lists them; `create_workshop.py` writes only into a new folder outside the skill folder; no `agents/`
      folder, Codex manifest or generated state ships; the Node range is one value in the template, SKILL.md and

@@ -59,12 +59,17 @@ for ig_c in "my-plugins:aws-ppt-skills" "references/ppt-deck.md" "SVG, PNG를 �
 done
 assert_contains "aws-infographic step 1 asks the deck questions in the same round" \
     "$(printf '%s\n' "$IG_SKILL" | sed -n '/^## 1\. 범위 확인/,/^## 2\./p')" "PPT 덱"
-for ig_c in "addDiagram()" "svg_to_png.py" "function addGrid(" "function addSteps(" "function addIconRow(" "function addLanes(" \
+for ig_c in "addNode()" "addService()" "addGroup()" "addArrow()" "function addGrid(" "function addSteps(" "function addIconRow(" "function addLanes(" \
             "addIcon(" "addNativeChart(" "addDefBox(" "icon_png.py" "check_editable.py" "check_deck.py" \
             "apply_template.py" "newSlide(\"COVER\")" "newSlide(\"CLOSING\")" "s.addNotes("; do
     assert_contains "ppt-deck.md: $ig_c" "$IG_DECK" "$ig_c"
 done
-assert_contains "ppt-deck.md: addDiagram() is named as not used" "$IG_DECK" "\`addDiagram()\`, \`svg_to_png.py\`를 쓰지 않는다"
+assert_contains "ppt-deck.md: flows and architectures are drawn with the aws-ppt-skills diagram helpers" "$IG_DECK" \
+    "aws-ppt-skills의 \`references/diagrams.md\`에 있는 도형 helper(\`addNode()\`, \`addService()\`, \`addGroup()\`, \`addArrow()\`)로 그린다"
+assert_contains "ppt-deck.md: no SVG of the diagram skills" "$IG_DECK" "\`my-plugins:aws-diagram\`, \`my-plugins:aws-diagram-design\`의 SVG로 넣지 않는다"
+assert_contains "ppt-deck.md: addPhoto() is not used in this deck" "$IG_DECK" "\`addPhoto()\`는 이 덱에서 쓰지 않는다"
+assert_not_contains "ppt-deck.md: the helper taken out of aws-ppt-skills is not named" "$IG_DECK" "addDiagram"
+assert_not_contains "ppt-deck.md: QA item 17 is no longer set aside" "$IG_DECK" "17번"
 assert_contains "ppt-deck.md: a lint warning is not written around" "$IG_DECK" "문장을 바꿔 검사를 피하지 않는다"
 assert_contains "ppt-deck.md: section numbers stay in the slide titles" "$IG_DECK" "제목은 번호를 붙인 섹션 제목"
 assert_contains "ppt-deck.md: the content comes from T and the verification log" "$IG_DECK" "\`T\` dict와 검증 로그(\`\$W/sources.md\`)"
@@ -104,6 +109,22 @@ assert_eq "infokit --icons: the copy follows .aws-icon-bundle" "$IG_REPO/skills/
 printf '{"sets": {}}\n' > "$IG_W/empty-icons.json"
 IG_OUT=$(env AWS_ICON_BUNDLE="$IG_W/empty-icons.json" HOME="$IG_W/home" "${IG_PYI[@]}" "$IG_W/work/infokit.py" --icons 2>&1)
 assert_eq "infokit --icons: AWS_ICON_BUNDLE wins over the pointer" "$IG_W/empty-icons.json" "$IG_OUT"
+
+# --- infokit.icon_source: the dark tint lightens glyph-only icons and leaves an icon with its own tile alone ---
+IG_OUT=$(env -u AWS_ICON_BUNDLE HOME="$IG_W/home" "${IG_PYI[@]}" - "$IG_REPO/$IG_DIR/scripts" <<'PY' 2>&1
+import sys
+sys.path.insert(0, sys.argv[1])
+import infokit
+for ref in ("resource/Users", "group/AWS-Cloud_32_Dark", "group/AWS-Cloud_32", "group/AWS-Cloud-logo_32_Dark", "service/Amazon-Bedrock"):
+    light, dark = infokit.icon_source(ref, "light")[1], infokit.icon_source(ref, "dark")[1]
+    print(ref, "same" if light == dark else "lightened", "ink=%s" % bool(infokit._ICON_INK.search(dark.decode())))
+PY
+)
+assert_contains "infokit.icon_source: a glyph-only icon is lightened for a dark slide" "$IG_OUT" "resource/Users lightened ink=False"
+assert_contains "infokit.icon_source: the AWS Cloud badge for dark slides keeps its dark glyph" "$IG_OUT" "group/AWS-Cloud_32_Dark same ink=True"
+assert_contains "infokit.icon_source: the AWS Cloud badge for light slides keeps its dark tile" "$IG_OUT" "group/AWS-Cloud_32 same ink=True"
+assert_contains "infokit.icon_source: the AWS logo badge keeps its colors" "$IG_OUT" "group/AWS-Cloud-logo_32_Dark same ink=True"
+assert_contains "infokit.icon_source: a service icon is the same in both themes" "$IG_OUT" "service/Amazon-Bedrock same ink=False"
 
 # --- infokit.py: font lookup by file name (INFOKIT_FONTS first, any folder layout) ---
 mkdir -p "$IG_W/fonts/nanumsquare-otf" "$IG_W/fonts/d2coding"
@@ -213,37 +234,57 @@ assert_eq "check_editable: a missing file exits 2" "2" "$IG_RC"
 IG_PPT_SKILL=$(cat "$IG_PPT/SKILL.md" 2>/dev/null)
 assert_contains "aws-ppt-skills: addIcon() helper" "$IG_PPT_SKILL" "function addIcon(s, i)"
 assert_contains "aws-ppt-skills: addIcon() names the picture icon:<ref>" "$IG_PPT_SKILL" 'objectName: "icon:" + i.ref'
-assert_contains "aws-ppt-skills: names the editable deck as its own case" "$IG_PPT_SKILL" "- **Editable decks** ("
-assert_contains "aws-ppt-skills: editable decks use no addDiagram() and no SVG" "$IG_PPT_SKILL" "no \`addDiagram()\` and no SVG anywhere"
-assert_contains "aws-ppt-skills: editable decks end with check_editable.py" "$IG_PPT_SKILL" "../aws-infographic/scripts/check_editable.py"
+assert_contains "aws-ppt-skills: every deck draws its diagrams" "$IG_PPT_SKILL" "**A diagram is drawn, never pasted.**"
+assert_not_contains "aws-ppt-skills: no addDiagram() left" "$IG_PPT_SKILL" "addDiagram"
+assert_contains "aws-ppt-skills: an infographic deck also runs check_editable.py" "$IG_PPT_SKILL" \
+    'it also runs `python3 "$SKILL_DIR/../aws-infographic/scripts/check_editable.py" <DeckName>.pptx` (0 errors, no `photo:` picture either)'
 assert_contains "aws-ppt-skills: icon PNG source" "$IG_PPT_SKILL" "../aws-infographic/scripts/icon_png.py"
 assert_eq "check_deck.py and check_editable.py use one icon size limit" "ICON_MAX_IN = 1.2|ICON_MAX_IN = 1.2|" \
     "$(grep -ho '^ICON_MAX_IN = [0-9.]*' "$IG_PPT/scripts/check_deck.py" "$IG_DIR/scripts/check_editable.py" 2>/dev/null | tr '\n' '|')"
-if "${IG_PY[@]}" -c "import pptx, PIL" >/dev/null 2>&1; then
+if "${IG_PY[@]}" -c "import pptx, PIL, lxml" >/dev/null 2>&1; then
     (cd "$IG_W" && "${IG_PY[@]}" - <<'PY' 2>&1
+from lxml import etree
 from PIL import Image
 from pptx import Presentation
 from pptx.util import Inches
 Image.new("RGB", (8, 8), (255, 153, 0)).save("dot.png")
-for fname, pic_name, size in (("pd-icon.pptx", "icon:service/Amazon-Bedrock", 0.53),
-                              ("pd-plain.pptx", "Picture 1", 0.53),
-                              ("pd-bigicon.pptx", "icon:service/Amazon-Bedrock", 3.0)):
+A = "http://schemas.openxmlformats.org/drawingml/2006/main"
+ASVG = "http://schemas.microsoft.com/office/drawing/2016/SVG/main"
+for fname, pic_name, size, svg in (("pd-icon.pptx", "icon:service/Amazon-Bedrock", 0.53, False),
+                                   ("pd-plain.pptx", "Picture 1", 0.53, False),
+                                   ("pd-bigicon.pptx", "icon:service/Amazon-Bedrock", 3.0, False),
+                                   ("pd-photo.pptx", "photo:console.png", 3.0, False),
+                                   ("pd-svg.pptx", "Diagram arch", 3.0, True),
+                                   ("pd-svgicon.pptx", "icon:service/Amazon-Bedrock", 0.53, True)):
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     pic = slide.shapes.add_picture("dot.png", Inches(1), Inches(1), Inches(size), Inches(size))
     pic._element.nvPicPr.cNvPr.set("name", pic_name)
+    if svg:   # what apply_template.py leaves in a deck built before diagrams became shapes
+        blip = pic._element.blipFill.find("{%s}blip" % A)
+        ext = etree.SubElement(etree.SubElement(blip, "{%s}extLst" % A), "{%s}ext" % A, uri="{96DAC541-7B7A-43D3-8B79-37D633B846F1}")
+        etree.SubElement(ext, "{%s}svgBlip" % ASVG, nsmap={"asvg": ASVG})
     prs.save(fname)
 PY
     )
+    # one deck per picture rule: <deck> <exit code> <text the output holds>
+    while IFS='|' read -r ig_deck_name ig_want_rc ig_want; do
+        IG_OUT=$("${IG_PY[@]}" "$IG_PPT/scripts/check_deck.py" "$IG_W/$ig_deck_name.pptx" 2>&1); IG_RC=$?
+        assert_eq "check_deck: $ig_deck_name exits $ig_want_rc" "$ig_want_rc" "$IG_RC"
+        assert_contains "check_deck: $ig_deck_name says '${ig_want:0:60}'" "$IG_OUT" "$ig_want"
+    done <<'CASES'
+pd-icon|0|1 slides, 0 error(s)
+pd-plain|1|ERROR slide 1: picture 'Picture 1' (0.53 x 0.53 in) is neither an AWS icon (addIcon) nor a user-supplied photo (addPhoto) - draw a diagram from shapes, lines and addIcon() pictures (references/diagrams.md)
+pd-bigicon|1|ERROR slide 1: icon picture 'icon:service/Amazon-Bedrock' is 3.00 x 3.00 in, over the 1.2 in limit
+pd-photo|0|WARN  slide 1: picture 'photo:console.png' (3.00 x 3.00 in) - only a screenshot or photo the user supplied
+pd-svg|1|ERROR slide 1: picture 'Diagram arch' holds an SVG
+pd-svgicon|1|ERROR slide 1: picture 'icon:service/Amazon-Bedrock' holds an SVG
+CASES
     IG_OUT=$("${IG_PY[@]}" "$IG_PPT/scripts/check_deck.py" "$IG_W/pd-icon.pptx" 2>&1)
-    assert_not_contains "check_deck: an icon: picture of icon size is not asked for a vector SVG" "$IG_OUT" "has no vector SVG"
-    IG_OUT=$("${IG_PY[@]}" "$IG_PPT/scripts/check_deck.py" "$IG_W/pd-plain.pptx" 2>&1)
-    assert_contains "check_deck: any other picture still is" "$IG_OUT" "picture 'Picture 1' has no vector SVG"
-    IG_OUT=$("${IG_PY[@]}" "$IG_PPT/scripts/check_deck.py" "$IG_W/pd-bigicon.pptx" 2>&1)
-    assert_contains "check_deck: a figure named icon: is not exempt" "$IG_OUT" "picture 'icon:service/Amazon-Bedrock' has no vector SVG"
+    assert_not_contains "check_deck: an icon: picture of icon size is named in no line" "$IG_OUT" "picture '"
 else
-    skip "check_deck.py icon exemption" "python-pptx or Pillow is not importable; run my-plugins:setup install"
+    skip "check_deck.py picture rules" "python-pptx, lxml or Pillow is not importable; run my-plugins:setup install"
 fi
 
 # --- The example deck: helper blocks + example content, built, templated, linted and checked ---

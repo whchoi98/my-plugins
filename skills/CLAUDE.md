@@ -9,7 +9,7 @@ Shipped skills. Each directory is one skill, invoked as `/my-plugins:<name>`. Th
 | `aws-diagram/` | aws-diagrams 1.0.0 | SKILL.md, `scripts/find_icon.py`, `embed.py`, `build_bundle.py`, `assets/` (icon bundle) |
 | `aws-diagram-design/` | cathrynlavery/diagram-design (MIT), AWS edition rebuilt by a recipe (first from aws-diagrams 1.0.0) | SKILL.md (§0 and the AWS edition rules are the edition's blocks), `references/` (the edition's `style-guide.md` and `primitive-aws-icons.md`; the source's types, profiles, onboarding, export, import), `scripts/` (the source's self_check, verify_geometry, four extractors, export_svg, export_png; the edition's aws_check, build_aws_icons), `assets/` (templates in the AWS skin, the source's examples, `aws-icons/`, `fonts/`). Files of the source are never edited by hand |
 | `kor-deslop/` | kor-writing 1.0.0 | SKILL.md, `references/patterns.md` (A~K, 81 patterns) |
-| `aws-ppt-skills/` | aws-deck 1.0.0 | SKILL.md (output format asked first: PPT, HTML or both), `scripts/` (apply_template, check_deck, svg_to_png, install_fonts.sh; deck_to_html and preview_html_deck for the HTML deck), `assets/templates/`, `assets/fonts/`, `assets/html/` (deck.css, deck.js: the page's stage, controls and presenter view), `references/` (diagrams, html-deck) |
+| `aws-ppt-skills/` | aws-deck 1.0.0 | SKILL.md (output format asked first: PPT, HTML or both; a diagram is drawn from shapes, lines and AWS icons, never placed as a picture), `scripts/` (apply_template, check_deck, install_fonts.sh; deck_to_html and preview_html_deck for the HTML deck; svg_to_png for build scripts from before the drawing rule), `assets/templates/`, `assets/fonts/`, `assets/html/` (deck.css, deck.js: the page's stage, controls and presenter view), `references/` (diagrams, html-deck) |
 | `consulting-ppt-white-ppt/` | aws-deck 1.0.0 | SKILL.md, `lib/consult_helpers.js`, `tools/` (fix_pptx, fix_notes, extract_brand_color), `examples/` |
 | `pptx-template-fill/` | aws-deck 1.0.0 | SKILL.md, `scripts/` (tfill, inventory, qa_check, swap_font) |
 | `aws-reports/` | aws-reports 1.0.0 | SKILL.md (report type, then one procedure; step 7 removes AI slop from the manuscript before the build), `references/` (markdown-spec, style-rules, benchmark-structure, poc-structure, poc-verdict-rules), `scripts/` (report.mjs, check_report.py, chart_style.py, fonts.py, preview.py, svg2png.py, style_terms.json), `assets/examples/` (benchmark, poc) |
@@ -24,7 +24,9 @@ Shipped skills. Each directory is one skill, invoked as `/my-plugins:<name>`. Th
 ## Cross-skill links
 - aws-blog-skills → `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design`, `my-plugins:kor-deslop`,
   `my-plugins:setup`; `scripts/diagram_lib.py` reads `../aws-diagram-design/assets` (fonts, icons)
-- aws-ppt-skills → `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design`, `my-plugins:setup`;
+- aws-ppt-skills → `../aws-diagram/scripts/find_icon.py` (icon names) and §3 of `../aws-diagram-design/SKILL.md` with
+  its `references/type-*.md` (the form of a structure diagram), read as knowledge: nothing those two skills render
+  goes on a slide; `my-plugins:setup`;
   `scripts/deck_to_html.py` reads `../aws-diagram-design/assets/fonts/ttf` (Amazon Ember, for diagram SVGs that name it)
 - aws-reports → `my-plugins:aws-diagram` (architecture figures), `my-plugins:kor-deslop` (check-only),
   `my-plugins:setup` (npm packages, fonts); `../aws-blog-skills/scripts/lint_prose.py` and
@@ -38,8 +40,8 @@ Shipped skills. Each directory is one skill, invoked as `/my-plugins:<name>`. Th
 - aws-infographic → `my-plugins:aws-ppt-skills` (the editable deck), `my-plugins:setup` (Pillow, Playwright, fonts,
   deck tools); `../aws-diagram/assets/icons.json` and `scripts/find_icon.py` (icons), `../aws-ppt-skills/scripts/`
   `apply_template.py` and `check_deck.py`
-- aws-ppt-skills → `../aws-infographic/scripts/icon_png.py`, `check_editable.py` and `references/ppt-deck.md`
-  (editable decks, `addIcon()`)
+- aws-ppt-skills → `../aws-infographic/scripts/icon_png.py` (the icons of every deck, `addIcon()`), and
+  `check_editable.py` and `references/ppt-deck.md` (the extra check and the helpers of an infographic deck)
 - hands-on-workshop → `my-plugins:kor-deslop` (check-only), `my-plugins:eng-deslop` (a course in English),
   `my-plugins:ui-deslop` (a changed reader screen), `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design` (the
   overview figure), `my-plugins:setup` (the Node version); `../aws-blog-skills/scripts/lint_prose.py` and

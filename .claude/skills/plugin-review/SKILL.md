@@ -73,8 +73,11 @@ Everything in the repo root ships to users (`marketplace.json` has `"source": ".
 - The code is in `scripts/` (copied into the work folder), never pasted into SKILL.md; the icon bundle lookup in
   `infokit.py` matches the `.aws-icon-bundle` step in SKILL.md; nothing is written into the skill folder
 - The deck of an infographic holds text boxes, shapes, native tables, native charts and `icon:` PNG pictures only:
-  no `addDiagram()`, no SVG, no picture of the infographic. `references/ppt-deck.md`, `scripts/check_editable.py`
+  no SVG, no `photo:` picture, no picture of the infographic. `references/ppt-deck.md`, `scripts/check_editable.py`
   and the aws-ppt-skills `addIcon()` and `check_deck.py` change together and share `ICON_MAX_IN`
+- Every aws-ppt-skills deck draws its diagrams from shapes, lines and `icon:` PNG pictures (ADR-012): the rule in
+  SKILL.md, the helper block and group table of `references/diagrams.md` and the picture rules of `check_deck.py`
+  agree; no helper places a diagram as a picture, and `addPhoto()` is only for a picture the user supplied
 - The helper and example blocks in `references/ppt-deck.md` build with the aws-ppt-skills helper block
   (`bash tests/run-all.sh aws-infographic` builds the example when the deck tools are installed)
 

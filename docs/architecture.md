@@ -33,7 +33,7 @@ Output goes to the user's current directory, never into the plugin cache.
 | `aws-diagram` | aws-diagrams 1.0.0 | AWS architecture SVG with the official AWS and Bedrock AgentCore icon bundle |
 | `aws-diagram-design` | cathrynlavery/diagram-design (MIT), AWS edition rebuilt by a recipe | Structure diagrams and charts in the source's visual types as HTML/SVG/PNG, with draw.io, Mermaid, Excalidraw and PlantUML import; holds the shared `assets/` |
 | `kor-deslop` | kor-writing 1.0.0 | Korean AI-tell removal in one pass from an 81-pattern rulebook, content unchanged |
-| `aws-ppt-skills` | aws-deck 1.0.0 | Seminar decks on the bundled 2026 black or white template with pptxgenjs, delivered as PowerPoint, as one HTML file presented in a browser, or both |
+| `aws-ppt-skills` | aws-deck 1.0.0 | Seminar decks on the bundled 2026 black or white template with pptxgenjs, delivered as PowerPoint, as one HTML file presented in a browser, or both; diagrams are drawn from editable shapes and AWS icons |
 | `consulting-ppt-white-ppt` | aws-deck 1.0.0 | Dense, light consulting-report decks with a customer brand accent |
 | `pptx-template-fill` | aws-deck 1.0.0 | Fills a user-supplied .pptx in place with python-pptx |
 | `aws-reports` | aws-reports 1.0.0 | Benchmark and PoC result reports as MS Word + standalone HTML from one Markdown draft |
@@ -117,8 +117,8 @@ flowchart LR
     BLOG -->|Skill tool| DESLOP
     BLOG -->|Skill tool| SETUP
     BLOG -->|references/diagrams.md| CMDS
-    PPT -->|Skill tool| DIAG
-    PPT -->|Skill tool| DD
+    PPT -->|"find_icon.py (icon names)"| DIAG
+    PPT -->|"SKILL.md §3 (form of a diagram)"| DD
     PPT -->|Skill tool| SETUP
     CONS -->|Skill tool| SETUP
     REPORTS -->|Skill tool| DIAG
@@ -224,6 +224,11 @@ aws-diagram-design and aws-diagram icons and fonts (about 9 MB).
   rebuilds each section from text boxes, shapes, native tables, native charts and icon PNGs. The picture of the
   infographic never goes on a slide, and `check_editable.py` refuses a deck that has one
   ([ADR-006](decisions/ADR-006-infographic-editable-deck.md)).
+- **Deck diagrams drawn from shapes** — a diagram in an aws-ppt-skills deck is group rectangles, one shape per node
+  with its text inside, one line per arrow segment and one PNG per AWS icon, built with the helpers of
+  `references/diagrams.md`. No diagram is placed as a PNG or SVG picture, the diagram skills give icon names and the
+  choice of form only, and `check_deck.py` reports any picture that is not an icon or a user-supplied photo
+  ([ADR-012](decisions/ADR-012-deck-diagrams-drawn-from-shapes.md)).
 - **HTML deck converted from the finished deck** — aws-ppt-skills asks for the output format first (PPT, HTML or
   both). The HTML deck is never authored: `deck_to_html.py` reads the final `.pptx` and writes one self-contained
   page with the slide content as HTML and SVG, the template chrome as pictures rendered by LibreOffice, subset
@@ -281,7 +286,7 @@ aws-diagram-design and aws-diagram icons and fonts (about 9 MB).
 | `aws-diagram` | aws-diagrams 1.0.0 | 공식 AWS 아이콘과 Bedrock AgentCore 아이콘 묶음으로 그리는 AWS 아키텍처 SVG |
 | `aws-diagram-design` | cathrynlavery/diagram-design(MIT)의 AWS 판, 변환 규칙으로 다시 만듦 | 원본의 시각 유형으로 그리는 구조 다이어그램과 차트 HTML/SVG/PNG. draw.io, Mermaid, Excalidraw, PlantUML 가져오기. 공용 `assets/`를 가짐 |
 | `kor-deslop` | kor-writing 1.0.0 | 패턴 81개 규칙집으로 한국어 AI 티를 한 번에 제거. 내용은 그대로 |
-| `aws-ppt-skills` | aws-deck 1.0.0 | 포함된 2026 블랙·화이트 템플릿 위에 pptxgenjs로 만드는 세미나 덱. PowerPoint, 브라우저에서 발표하는 HTML 한 파일, 또는 둘 다로 전달 |
+| `aws-ppt-skills` | aws-deck 1.0.0 | 포함된 2026 블랙·화이트 템플릿 위에 pptxgenjs로 만드는 세미나 덱. PowerPoint, 브라우저에서 발표하는 HTML 한 파일, 또는 둘 다로 전달. 다이어그램은 편집 가능한 도형과 AWS 아이콘으로 그림 |
 | `consulting-ppt-white-ppt` | aws-deck 1.0.0 | 고객 브랜드 색을 쓰는 밝은 고밀도 컨설팅 리포트 덱 |
 | `pptx-template-fill` | aws-deck 1.0.0 | 사용자가 준 .pptx를 python-pptx로 제자리에서 채우기 |
 | `aws-reports` | aws-reports 1.0.0 | Markdown 원고 하나로 만드는 벤치마크·PoC 결과 보고서(MS Word + 단일 HTML) |
@@ -350,8 +355,8 @@ flowchart LR
     BLOG -->|Skill tool| DESLOP
     BLOG -->|Skill tool| SETUP
     BLOG -->|references/diagrams.md| CMDS
-    PPT -->|Skill tool| DIAG
-    PPT -->|Skill tool| DD
+    PPT -->|"find_icon.py (icon names)"| DIAG
+    PPT -->|"SKILL.md §3 (form of a diagram)"| DD
     PPT -->|Skill tool| SETUP
     CONS -->|Skill tool| SETUP
     REPORTS -->|Skill tool| DIAG
@@ -434,6 +439,7 @@ flowchart LR
 - **고정 템플릿으로 만드는 HTML 보고서** — html-report는 `assets/template.html`을 복사해 내용만 채웁니다. 디자인 규격, 템플릿, 검사기가 같은 값을 갖고, 한국어와 영어는 한 파일 안의 요소 짝입니다([ADR-004](decisions/ADR-004-html-report-template-fill.md)).
 - **조각 파일로 빌드하는 블로그 글** — techblogs는 `meta.json`과 언어별 본문 조각을 쓰고 `build_post.py`가 skill의 템플릿에 채웁니다. 이 템플릿은 블로그의 report 레이아웃이 의존하는 이름을 유지해야 하므로 html-report와 공유하지 않습니다([ADR-005](decisions/ADR-005-techblogs-personal-blog-workflow.md)).
 - **인포그래픽 내용을 편집 가능한 덱으로 다시 만들기** — aws-infographic은 내용을 aws-ppt-skills에 넘겨 섹션마다 텍스트 상자, 도형, 표, 차트, 아이콘 PNG로 다시 만듭니다. 인포그래픽 그림은 슬라이드에 넣지 않고, 그림이 들어간 덱은 `check_editable.py`가 거부합니다([ADR-006](decisions/ADR-006-infographic-editable-deck.md)).
+- **덱의 다이어그램은 도형으로 그리기** — aws-ppt-skills 덱의 다이어그램은 그룹 사각형, 글자를 품은 노드 도형, 화살표 구간마다 선 하나, AWS 아이콘마다 PNG 한 개로 만듭니다. `references/diagrams.md`의 helper를 씁니다. 다이어그램을 PNG나 SVG 그림으로 넣지 않고, 다이어그램 skill에서는 아이콘 이름과 형태 선택만 가져옵니다. 아이콘도 사용자가 준 사진도 아닌 그림은 `check_deck.py`가 ERROR로 알립니다([ADR-012](decisions/ADR-012-deck-diagrams-drawn-from-shapes.md)).
 - **완성한 덱을 변환해 만드는 HTML 덱** — aws-ppt-skills는 출력 형식(PPT, HTML, 둘 다)을 먼저 묻습니다. HTML 덱은 따로 작성하지 않습니다. `deck_to_html.py`가 최종 `.pptx`를 읽어 한 파일짜리 페이지를 만듭니다. 슬라이드 내용은 HTML과 SVG로, 템플릿의 배경과 로고는 LibreOffice가 그린 그림으로 들어가고, 글꼴은 쓰인 글자만 포함하며, 노트는 발표자 보기에 나옵니다([ADR-007](decisions/ADR-007-html-deck-converted-from-pptx.md)).
 - **가져온 skill은 pull request로 동기화** — `ui-deslop`과 `eng-deslop`은 heydamir/unslop과 blader/humanizer를 고정한 커밋에서 복사한 것입니다. `scripts/upstream-skills.json`이 원본, 커밋, 파일별 해시를 기록하고, `sync_upstream_skills.py`가 폴더를 쓰면서 `name`과 `description`만 바꿉니다. 주간 워크플로는 원본이 바뀌면 pull request를 열 뿐 병합하거나 릴리스하지 않습니다([ADR-008](decisions/ADR-008-vendored-skills-synced-by-pull-request.md)).
 - **aws-diagram-design은 변환 규칙으로 원본에서 다시 만듦** — 이 skill은 cathrynlavery/diagram-design의 AWS 판입니다. `scripts/upstream/aws-diagram-design/recipe.json`이 AWS 판에서 바꾸는 내용(토큰 치환, 원본 문장을 기준으로 한 편집, AWS 판의 파일)을 적고, `sync_upstream_skills.py`가 이 규칙으로 skill과 command 5개를 원본에서 다시 만듭니다. 변환 규칙이 다루지 않는 변경은 쓰기 전에 거부합니다. 두 번째 워크플로가 2주에 한 번 실행되어 pull request나 issue를 엽니다([ADR-009](decisions/ADR-009-derived-skill-rebuilt-by-recipe.md)).

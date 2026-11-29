@@ -11,7 +11,8 @@
 ## 2. 편집 가능 규칙
 
 - 인포그래픽 SVG, PNG를 슬라이드에 넣지 않는다. 일부를 잘라 넣는 것도 같다.
-- 이 덱에서는 aws-ppt-skills의 `addDiagram()`, `svg_to_png.py`를 쓰지 않는다. 구조도와 흐름도도 `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design`의 SVG로 넣지 않고 도형으로 만든다.
+- 구조도와 흐름도는 `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design`의 SVG로 넣지 않는다. aws-ppt-skills의 `references/diagrams.md`에 있는 도형 helper(`addNode()`, `addService()`, `addGroup()`, `addArrow()`)로 그린다. 이 규칙은 aws-ppt-skills로 만드는 모든 덱에 같이 적용된다.
+- 사용자가 준 화면 캡처를 넣는 `addPhoto()`는 이 덱에서 쓰지 않는다. `check_editable.py`가 아이콘이 아닌 그림을 모두 ERROR로 알린다.
 - 그림은 AWS 아이콘만 쓴다. 아이콘도 SVG가 아니라 `icon_png.py`가 만든 PNG를 `addIcon()`으로 하나씩 놓는다.
 - 글자를 그림으로 굽지 않는다. 도형 안의 글자는 그 도형 위에 놓은 텍스트 상자다.
 - 슬라이드의 모든 요소는 아래 표의 PowerPoint 기본 개체로 만든다.
@@ -56,7 +57,8 @@
 | 계층 사다리 | 층마다 `roundRect`와 텍스트 상자, 층 사이는 `line` |
 | 칩, 태그, 알약 | `roundRect`(`rectRadius`는 높이의 절반)와 텍스트 상자 |
 | 이름표와 한 줄 내용이 반복되는 행 | `addGrid(s, null, rows)` (머리글 없는 표) |
-| 상자와 화살표로 그린 흐름, 갈림 | 상자는 `roundRect`와 텍스트 상자, 화살표는 `line`에 `endArrowType: "triangle"` |
+| 상자와 화살표로 그린 흐름, 갈림 | `addNode()`와 `addArrow()`. aws-ppt-skills `references/diagrams.md` 5번의 helper 블록을 이 문서의 helper 블록 앞에 붙인다 |
+| AWS 서비스 구성(Cloud, VPC, 서브넷 안의 서비스와 경로) | `addGroup()`, `addService()`, `addArrow()` (같은 블록) |
 | 주의, 경고 상자 | `addDefBox()`. label을 "주의"처럼 뜻이 드러나는 말로 쓴다 |
 | 체크, 엑스 표시 | 표 안의 "있음", "없음" 같은 글자. 덱 본문 폰트에는 "✓", "✗", "•" 글리프가 없다 |
 | AWS 아이콘과 이름, 설명 | `addIconRow()`. 한 줄에 2개, 설명이 짧으면 3개까지 놓고 더 많으면 줄을 나눠 다시 부른다 |
@@ -233,5 +235,5 @@ soffice --headless --convert-to pdf <DeckName>.pptx && rm -f qa-*.jpg && pdftopp
 - `check_deck.py`의 WARN은 하나씩 읽고 고친다. 내용인 시간 값(예: "IP당 5분 300회")에 뜬 발표 시간 경고는 그대로 두고 최종 답변에 적는다. 문장을 바꿔 검사를 피하지 않는다.
 - `check_editable.py`는 슬라이드에 연결된 SVG, 아이콘이 아닌 그림, 1.2 in보다 큰 아이콘을 ERROR로 알린다. ERROR가 있으면 그 요소를 도형, 표, 차트로 다시 만든다. `--icon-max`를 올려서 통과시키지 않는다.
 - 슬라이드마다 텍스트와 도형, 선, 표, 차트, 아이콘의 개수가 나온다. 내용 슬라이드인데 표와 차트가 0이고 도형이 서너 개뿐이면 인포그래픽의 구조가 빠진 것이므로 대응표를 다시 본다.
-- 렌더한 `qa-*.jpg`를 한 장씩 보고 글자 넘침, 줄바꿈, 겹침을 고친다. 점검 항목은 aws-ppt-skills의 Pre-Delivery QA Checklist를 따른다. 다만 17번(다이어그램은 SVG)은 이 덱에 적용하지 않고, 15번의 GitHub 링크는 사용자가 저장소를 알려 준 경우에만 넣는다.
+- 렌더한 `qa-*.jpg`를 한 장씩 보고 글자 넘침, 줄바꿈, 겹침을 고친다. 점검 항목은 aws-ppt-skills의 Pre-Delivery QA Checklist를 따른다. 다만 15번의 GitHub 링크는 사용자가 저장소를 알려 준 경우에만 넣는다.
 - PowerPoint에서 표의 셀, 도형, 아이콘이 하나씩 선택되는지는 사용자가 열어 보고 확인한다. 최종 답변에 그 확인이 남아 있다고 적는다.

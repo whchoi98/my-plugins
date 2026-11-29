@@ -6,11 +6,15 @@ Checks
   ERROR  footer text drawn on a slide (copyright belongs to the template)
   ERROR  middle dot (U+00B7) or em-dash (U+2014) in slide text or notes
   ERROR  native chart without an embedded Excel workbook (chart would not be editable)
+  ERROR  a diagram, a graph or a figure placed as a picture: an SVG inside a picture, a picture that is neither
+         an AWS icon ("icon:<set/name>", addIcon()) nor a user-supplied screenshot or photo ("photo:<file>",
+         addPhoto()), or an icon picture wider or taller than 1.2 in. Diagrams are drawn from shapes, lines
+         and icon pictures (references/diagrams.md), graphs with addNativeChart()
   WARN   presentation time on the Agenda or in speaker notes (10분, 30분 동안, 시간 관계상),
          slide text ending in a predicate (~합니다, ~입니다 ...) instead of a noun phrase,
          fonts other than NanumSquareOTF Bold / D2Coding, top-anchored text outside code boxes,
-         speaker notes shorter than 4 lines, pictures without a vector SVG (charts must be native;
-         an icon picture named "icon:<set/name>" by addIcon(), up to 1.2 in, needs none)
+         speaker notes shorter than 4 lines, each "photo:" picture (named so that the report can say
+         which screenshots or photos the deck holds)
 
 Usage
   python3 check_deck.py <Deck>.pptx
@@ -27,6 +31,7 @@ C = "{http://schemas.openxmlformats.org/drawingml/2006/chart}"
 P = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
 ALLOWED_FONTS = {"NanumSquareOTF Bold", "D2Coding"}
 ICON_MAX_IN = 1.2   # same limit as ../../aws-infographic/scripts/check_editable.py
+REDRAW = "draw a diagram from shapes, lines and addIcon() pictures (references/diagrams.md), a graph with addNativeChart()"
 BAD_CHARS = {"·": "middle dot", "—": "em-dash"}
 # Slide copy must end in a noun phrase ("컨테이너 이미지로 배포"), not a predicate ("배포합니다.").
 PREDICATE_END = re.compile(r"(습니다|합니다|입니다|됩니다|있습니다|없습니다|십시오|하세요|해요|이다|한다|된다)[.!?]?\s*$")
@@ -93,11 +98,17 @@ def main() -> int:
         for pic in sp_tree.iter(f"{P}pic"):
             name = pic.find(f"{P}nvPicPr/{P}cNvPr").get("name", "")
             ext = pic.find(f"{P}spPr/{A}xfrm/{A}ext")
-            side = max(int(ext.get("cx", "0")), int(ext.get("cy", "0"))) / 914400 if ext is not None else 0.0
-            if name.startswith("icon:") and side <= ICON_MAX_IN:
-                continue  # AWS icon placed by addIcon(): a small PNG, not a chart or a diagram
-            if not any(e.tag.endswith("}svgBlip") for e in pic.iter()):
-                warns.append(f"{tag}: picture '{name}' has no vector SVG - charts must use addNativeChart, diagrams addDiagram")
+            pw, ph = (int(ext.get("cx", "0")) / 914400, int(ext.get("cy", "0")) / 914400) if ext is not None else (0.0, 0.0)
+            size = f"{pw:.2f} x {ph:.2f} in"
+            if any(e.tag.endswith("}svgBlip") for e in pic.iter()):
+                errors.append(f"{tag}: picture '{name}' holds an SVG - {REDRAW}")
+            elif name.startswith("icon:"):
+                if max(pw, ph) > ICON_MAX_IN:   # a figure pasted under the icon name
+                    errors.append(f"{tag}: icon picture '{name}' is {size}, over the {ICON_MAX_IN} in limit - {REDRAW}")
+            elif name.startswith("photo:"):
+                warns.append(f"{tag}: picture '{name}' ({size}) - only a screenshot or photo the user supplied; name it in the report")
+            else:
+                errors.append(f"{tag}: picture '{name}' ({size}) is neither an AWS icon (addIcon) nor a user-supplied photo (addPhoto) - {REDRAW}")
         for gf in slide.shapes:
             if getattr(gf, "has_chart", False) and gf.has_chart:
                 part = gf.chart.part

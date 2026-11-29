@@ -20,7 +20,7 @@ one fires, and reference files only when a step asks for them. Skills chain thro
 | aws-diagram | `skills/aws-diagram/SKILL.md` | Map the system to AWS services, look up exact icons with `find_icon.py`, compose SVG, inline icons with `embed.py` | `references/diagram_guide.md` (read in full) |
 | aws-diagram-design | `skills/aws-diagram-design/SKILL.md` | Apply the AWS edition rules (§0 and the block after it), pick a semantic pattern and one of the source's visual types, state the plan, draw HTML/SVG on the 4px grid, render and look, pass the taste gate, export | `references/type-*.md` for the chosen type, `style-guide.md` and `primitive-aws-icons.md` (the edition's), `primitives-core.md`, `layout-budget.md`, `semantic-patterns.md`, `animation.md`, `profiles.md`, export and import references |
 | kor-deslop | `skills/kor-deslop/SKILL.md` | One pass: rule priority, meaning preservation, severity-based fixes, six self-checks, three output modes | `references/patterns.md` (81 patterns and principles, read once per run) |
-| aws-ppt-skills | `skills/aws-ppt-skills/SKILL.md` | Confirm the output format (PPT, HTML or both), theme, audience, presenter and content; paste the pptxgenjs helpers; build, apply template, lint, render, inspect; for an HTML deck convert the checked `.pptx` and check the page in a browser | `references/diagrams.md`, `references/html-deck.md` |
+| aws-ppt-skills | `skills/aws-ppt-skills/SKILL.md` | Confirm the output format (PPT, HTML or both), theme, audience, presenter and content; paste the pptxgenjs helpers; build, apply template, lint, render, inspect; a diagram is drawn from shapes, lines and AWS icons with the helpers of `references/diagrams.md`, never placed as a picture; for an HTML deck convert the checked `.pptx` and check the page in a browser | `references/diagrams.md` (before the first diagram), `references/html-deck.md` |
 | consulting-ppt-white-ppt | `skills/consulting-ppt-white-ppt/SKILL.md` | Confirm client, logo and chapters; derive the accent; compose with `consult_helpers.js`; fix and render | `examples/build_sample.js` |
 | pptx-template-fill | `skills/pptx-template-fill/SKILL.md` | Inventory shapes, write a mapping table, fill runs, cells and chart caches in place, unify fonts, QA | `references/recipes.md` |
 | aws-reports | `skills/aws-reports/SKILL.md` | Pick the report type (benchmark or PoC), gather data and the PoC success criteria, compute numbers and verdicts in Python, write one Markdown draft, remove AI slop from it (step 7: `lint_prose.py` with `hard_findings=0`, then kor-deslop check-only), build Word + HTML with `report.mjs`, run `check_report.py --profile`, look at the previews | `references/` per type: `benchmark-structure.md`, or `poc-structure.md` + `poc-verdict-rules.md`; always `markdown-spec.md`, `style-rules.md`; `assets/examples/<type>/` |
@@ -40,7 +40,7 @@ one fires, and reference files only when a step asks for them. Skills chain thro
 | aws-blog-skills | `my-plugins:aws-diagram` | AWS service architecture figures (step 4) |
 | aws-blog-skills | `my-plugins:aws-diagram-design`, then `/my-plugins:export-diagram`; `/my-plugins:import-drawio`, `/my-plugins:import-mermaid` | Structure diagrams, and redrawing existing draw.io or Mermaid figures (step 4, `references/diagrams.md`) |
 | aws-blog-skills | `my-plugins:kor-deslop` (check-only) | Self-check for remaining AI tells after the draft and before packaging (step 3, `references/humanize-checklist.md`) |
-| aws-ppt-skills | `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design` | Architecture and structure diagrams; graphs stay native pptxgenjs charts |
+| aws-ppt-skills | files of `aws-diagram` and `aws-diagram-design`, without a Skill call | Icon names from `find_icon.py` and the form of a structure diagram from §3 of the design skill. The diagram itself is drawn from shapes in the deck, and graphs stay native pptxgenjs charts |
 | aws-reports | `my-plugins:aws-diagram` | Architecture figure in the method section, converted with `svg2png.py` |
 | aws-reports | `my-plugins:kor-deslop` (check-only) | AI slop in the manuscript after the draft and before the build (step 7) |
 | html-report | `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design`, `my-plugins:kor-deslop` (check-only), `my-plugins:eng-deslop` | Figures; AI slop in the Korean and the English text before the page is bundled (step 5) |
@@ -83,8 +83,10 @@ a structure diagram loads aws-blog-skills, aws-diagram-design and kor-deslop bod
 - aws-reports is one skill with two report types: one description (~430 always-on tokens; two skills cost ~980),
   and SKILL.md sends the model to the benchmark or PoC references after it picks the type
   ([ADR-003](../decisions/ADR-003-one-report-skill-global-npm.md)).
-- Delegate, don't copy: aws-blog-skills and aws-ppt-skills call the diagram skills and kor-deslop through the
-  Skill tool instead of copying their rules ([ADR-002](../decisions/ADR-002-merge-four-plugins-into-one.md)).
+- Delegate, don't copy: aws-blog-skills calls the diagram skills and kor-deslop through the Skill tool instead of
+  copying their rules ([ADR-002](../decisions/ADR-002-merge-four-plugins-into-one.md)). aws-ppt-skills reads the icon
+  finder and the selection step of the diagram skills, and draws the diagram itself from shapes
+  ([ADR-012](../decisions/ADR-012-deck-diagrams-drawn-from-shapes.md)).
 - html-report fills a fixed template instead of rendering a draft: the model edits content only, and
   `check_html.py` verifies pairs, order, numbering and tokens ([ADR-004](../decisions/ADR-004-html-report-template-fill.md)).
 - techblogs builds the page from fragments: the model writes `meta.json` and one body fragment per language,
@@ -158,7 +160,8 @@ a structure diagram loads aws-blog-skills, aws-diagram-design and kor-deslop bod
   [ADR-004](../decisions/ADR-004-html-report-template-fill.md),
   [ADR-005](../decisions/ADR-005-techblogs-personal-blog-workflow.md),
   [ADR-006](../decisions/ADR-006-infographic-editable-deck.md),
-  [ADR-011](../decisions/ADR-011-hands-on-workshop-moved-in-from-my-workshop.md)
+  [ADR-011](../decisions/ADR-011-hands-on-workshop-moved-in-from-my-workshop.md),
+  [ADR-012](../decisions/ADR-012-deck-diagrams-drawn-from-shapes.md)
 - Related runbooks: [release-plugin.md](../runbooks/release-plugin.md),
   [setup-dependencies.md](../runbooks/setup-dependencies.md)
 
@@ -175,7 +178,7 @@ a structure diagram loads aws-blog-skills, aws-diagram-design and kor-deslop bod
 | aws-diagram | `skills/aws-diagram/SKILL.md` | 시스템을 AWS 서비스로 대응시키고, `find_icon.py`로 정확한 아이콘을 찾아 SVG를 짜고, `embed.py`로 아이콘을 내장 | `references/diagram_guide.md`(전체를 읽음) |
 | aws-diagram-design | `skills/aws-diagram-design/SKILL.md` | AWS 판 규칙(§0과 그 뒤 블록)을 적용하고, 의미 패턴과 원본의 시각 유형 중 하나를 골라 계획을 밝힌 뒤 4px 그리드로 HTML/SVG를 그리고, 렌더해서 확인하고 taste gate를 통과시킨 뒤 내보내기 | 고른 유형의 `references/type-*.md`, AWS 판의 `style-guide.md`와 `primitive-aws-icons.md`, `primitives-core.md`, `layout-budget.md`, `semantic-patterns.md`, `animation.md`, `profiles.md`, 내보내기와 가져오기 참조 |
 | kor-deslop | `skills/kor-deslop/SKILL.md` | 한 번에 처리: 규칙 우선순위, 의미 보존, 심각도별 수정, 자체 점검 6항목, 결과 전달 방식 3가지 | `references/patterns.md`(패턴과 원칙 81개, 실행마다 한 번) |
-| aws-ppt-skills | `skills/aws-ppt-skills/SKILL.md` | 출력 형식(PPT, HTML, 둘 다), 테마, 청중, 발표자, 내용을 확인하고 pptxgenjs 헬퍼를 붙여 빌드, 템플릿 적용, lint, 렌더, 눈으로 확인. HTML 덱은 확인을 마친 `.pptx`를 변환한 뒤 브라우저에서 확인 | `references/diagrams.md`, `references/html-deck.md` |
+| aws-ppt-skills | `skills/aws-ppt-skills/SKILL.md` | 출력 형식(PPT, HTML, 둘 다), 테마, 청중, 발표자, 내용을 확인하고 pptxgenjs 헬퍼를 붙여 빌드, 템플릿 적용, lint, 렌더, 눈으로 확인. HTML 덱은 확인을 마친 `.pptx`를 변환한 뒤 브라우저에서 확인. 다이어그램은 그림으로 넣지 않고 `references/diagrams.md`의 helper로 도형, 선, AWS 아이콘을 써서 그림 | `references/diagrams.md`(첫 다이어그램을 그리기 전), `references/html-deck.md` |
 | consulting-ppt-white-ppt | `skills/consulting-ppt-white-ppt/SKILL.md` | 고객 이름, 로고, 챕터를 확인하고 강조색을 뽑은 뒤 `consult_helpers.js`로 짜고, 고치고 렌더 | `examples/build_sample.js` |
 | pptx-template-fill | `skills/pptx-template-fill/SKILL.md` | 도형 인벤토리, 매핑 표 작성, run, 표 셀, 차트 캐시를 제자리에서 채우고 폰트 통일, QA | `references/recipes.md` |
 | aws-reports | `skills/aws-reports/SKILL.md` | 보고서 유형(벤치마크, PoC)을 고르고 데이터와 PoC 성공 기준을 모아 숫자와 판정을 Python으로 계산한 뒤, Markdown 원고 하나를 쓰고 원고의 AI 슬롭을 뺀 뒤(7단계: `lint_prose.py`의 `hard_findings=0`, 이어서 kor-deslop 점검만) `report.mjs`로 Word + HTML을 빌드하고 `check_report.py --profile`로 검사하고 미리보기를 확인 | 유형별 `references/`: `benchmark-structure.md` 또는 `poc-structure.md` + `poc-verdict-rules.md`, 항상 `markdown-spec.md`, `style-rules.md`, `assets/examples/<유형>/` |
@@ -195,7 +198,7 @@ a structure diagram loads aws-blog-skills, aws-diagram-design and kor-deslop bod
 | aws-blog-skills | `my-plugins:aws-diagram` | AWS 서비스 아키텍처 그림(4단계) |
 | aws-blog-skills | `my-plugins:aws-diagram-design` 뒤 `/my-plugins:export-diagram`, `/my-plugins:import-drawio`, `/my-plugins:import-mermaid` | 구조 다이어그램, 기존 draw.io나 Mermaid 그림 다시 그리기(4단계, `references/diagrams.md`) |
 | aws-blog-skills | `my-plugins:kor-deslop`(점검만) | 초안 완성 직후와 패키징 직전의 자가 점검에서 남은 AI 티 확인(3단계, `references/humanize-checklist.md`) |
-| aws-ppt-skills | `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design` | 아키텍처와 구조 다이어그램. 그래프는 pptxgenjs 기본 차트로 유지 |
+| aws-ppt-skills | `aws-diagram`과 `aws-diagram-design`의 파일(Skill 호출 없음) | 아이콘 이름은 `find_icon.py`에서, 구조 다이어그램의 형태는 design skill의 3번에서 가져옴. 다이어그램은 덱에서 도형으로 그리고, 그래프는 pptxgenjs 기본 차트로 유지 |
 | aws-reports | `my-plugins:aws-diagram` | 측정 환경 섹션의 구성도. `svg2png.py`로 PNG 변환 |
 | aws-reports | `my-plugins:kor-deslop`(점검만) | 원고를 쓴 뒤 빌드하기 전의 AI 슬롭 점검(7단계) |
 | html-report | `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design`, `my-plugins:kor-deslop`(점검만), `my-plugins:eng-deslop` | 그림, 묶기 전 한국어와 영어 글의 AI 슬롭 점검(5단계) |
@@ -233,7 +236,7 @@ a structure diagram loads aws-blog-skills, aws-diagram-design and kor-deslop bod
 ### 3. 주요 결정
 - 점진적 공개: description만 항상 로드하고 본문과 참조 파일은 호출할 때 로드합니다. 참조 파일은 단계마다 읽으므로 문장 교정 때 다이어그램 프로필까지 불러오지 않습니다.
 - aws-reports는 보고서 유형 둘을 담은 skill 하나입니다. description이 하나라 항상 로드 비용이 ~430토큰이고(skill 두 개면 ~980), SKILL.md가 유형을 고른 뒤 벤치마크나 PoC 참조 파일로 보냅니다([ADR-003](../decisions/ADR-003-one-report-skill-global-npm.md)).
-- 복사하지 않고 위임: aws-blog-skills와 aws-ppt-skills는 다이어그램 skill과 kor-deslop의 규칙을 복사하지 않고 Skill 도구로 부릅니다([ADR-002](../decisions/ADR-002-merge-four-plugins-into-one.md)).
+- 복사하지 않고 위임: aws-blog-skills는 다이어그램 skill과 kor-deslop의 규칙을 복사하지 않고 Skill 도구로 부릅니다([ADR-002](../decisions/ADR-002-merge-four-plugins-into-one.md)). aws-ppt-skills는 다이어그램 skill의 아이콘 찾기와 형태 선택 단계를 읽고, 다이어그램은 도형으로 직접 그립니다([ADR-012](../decisions/ADR-012-deck-diagrams-drawn-from-shapes.md)).
 - html-report는 원고를 변환하지 않고 고정 템플릿을 채웁니다. 모델은 내용만 고치고, `check_html.py`가 짝, 순서, 번호, 토큰을 확인합니다([ADR-004](../decisions/ADR-004-html-report-template-fill.md)).
 - techblogs는 조각 파일로 페이지를 빌드합니다. 모델은 `meta.json`과 언어별 본문 조각을 쓰고 `build_post.py`가 템플릿의 `<style>`과 `<script>`를 그대로 옮기며 `check_post.py`가 두 언어를 비교합니다([ADR-005](../decisions/ADR-005-techblogs-personal-blog-workflow.md)).
 - aws-infographic은 결과물 두 가지가 같은 내용을 씁니다. 장 모듈의 `T` dict가 문구를 갖고 `buildkit.py`가 그림을 검사하며, 덱은 그림을 붙이지 않고 같은 문구를 PowerPoint 기본 개체로 다시 만듭니다([ADR-006](../decisions/ADR-006-infographic-editable-deck.md)).

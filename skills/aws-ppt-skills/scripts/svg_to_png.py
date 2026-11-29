@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Render an SVG diagram to a transparent PNG preview for the deck.
 
-The PNG is what addDiagram() places on the slide; apply_template.py then embeds the
-original SVG next to it, so PowerPoint shows the vector version and other viewers
-(LibreOffice, previews) fall back to this PNG.
+Kept for build scripts written before diagrams became shapes. A new deck does not use it:
+its diagrams are drawn from shapes, lines and icon pictures (references/diagrams.md), and
+check_deck.py reports a diagram placed as a picture as an error.
+
+In those older scripts the PNG is what addDiagram() places on the slide; apply_template.py
+then embeds the original SVG next to it, so PowerPoint shows the vector version and other
+viewers (LibreOffice, previews) fall back to this PNG.
 
 Usage
   python3 svg_to_png.py in.svg out.png [--width 2400] [--background 000000]

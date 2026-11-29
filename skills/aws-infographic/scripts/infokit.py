@@ -144,8 +144,16 @@ THEMES = {
 }
 
 
+_ICON_INK = re.compile(r"#2[34]2F3[DE]")
+_ICON_WHITE = re.compile(r'#fff(?:fff)?\b|fill="white"', re.I)
+
+
 def icon_source(ref, theme="light"):
-    """(mime type, bytes) of a bundle icon such as 'service/Amazon-Bedrock'. Dark themes lighten squid-ink glyphs."""
+    """(mime type, bytes) of a bundle icon such as 'service/Amazon-Bedrock'. Dark themes lighten squid-ink glyphs.
+
+    An icon that also draws white keeps its own colors. The AWS Cloud badges are a tile and a glyph in those two
+    colors, so the tint would leave the glyph almost as light as the tile.
+    """
     setname, _, name = ref.partition("/")
     try:
         e = BUNDLE[setname][name]
@@ -155,8 +163,8 @@ def icon_source(ref, theme="light"):
     if e["type"] == "svg":
         data = e["data"]
         tint = THEMES[theme].get("icon")
-        if tint:
-            data = re.sub(r"#2[34]2F3[DE]", tint, data)
+        if tint and not _ICON_WHITE.search(data):
+            data = _ICON_INK.sub(tint, data)
         return "image/svg+xml", data.encode()
     return "image/png", base64.b64decode(e["data"])
 

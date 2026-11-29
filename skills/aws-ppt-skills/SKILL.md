@@ -1,6 +1,6 @@
 ---
 name: "aws-ppt-skills"
-description: "AWS Korea V-team standard presentation design system. Builds 16:9 PowerPoint decks with pptxgenjs helpers on the bundled 2026 AWS black or white template, which supplies backgrounds, AWS logo, copyright footer and page numbers, and on request the same deck as one self-contained HTML file presented in a browser (presenter view with speaker notes, slide list, laser pointer). Asks which output the user wants: PPT, HTML or both. Includes theme palettes, Korean speaker scripts, native editable charts with embedded Excel data, and AWS architecture and structure diagrams via /my-plugins:aws-diagram and /my-plugins:aws-diagram-design."
+description: "AWS Korea V-team standard presentation design system. Builds 16:9 PowerPoint decks with pptxgenjs helpers on the bundled 2026 AWS black or white template, which supplies backgrounds, AWS logo, copyright footer and page numbers, and on request the same deck as one self-contained HTML file presented in a browser (presenter view with speaker notes, slide list, laser pointer). Asks which output the user wants: PPT, HTML or both. Includes theme palettes, Korean speaker scripts, native editable charts with embedded Excel data, and AWS architecture and structure diagrams drawn from editable shapes, lines and AWS icons, never placed as a PNG or SVG picture."
 ---
 
 # AWS Korea V-team Standard Presentation Design System
@@ -59,15 +59,16 @@ Source material the user supplies or that you fetch (GitHub repos, documents, PD
 | `assets/fonts/D2Coding-Ver1.3.2-20180524.ttf` | Code font (naver/d2codingfont, SIL OFL 1.1) |
 | `scripts/install_fonts.sh` | Installs both fonts and the fontconfig aliases so LibreOffice QA renders the real typefaces |
 | `scripts/apply_template.py` | Stage 2: re-homes built slides onto the template layouts |
-| `scripts/check_deck.py` | Rule lint: template applied, no drawn footer, punctuation, noun phrases, fonts, chart workbooks, notes, pictures (vector SVG, or an `icon:` picture of icon size) |
-| `scripts/svg_to_png.py` | PNG preview for SVG diagrams (the SVG itself is embedded by `apply_template.py`) |
+| `scripts/check_deck.py` | Rule lint: template applied, no drawn footer, punctuation, noun phrases, fonts, chart workbooks, notes, pictures (an `icon:` picture of icon size or a `photo:` picture the user supplied; an SVG or any other picture is an error) |
 | `scripts/deck_to_html.py` | HTML deck: converts the finished `.pptx` into one self-contained `.html` (slide content as HTML and SVG, template chrome as pictures, subset fonts, notes for the presenter view) |
 | `scripts/preview_html_deck.py` | HTML deck QA: screenshots every slide, the slide list and the presenter view, and tries the keys (Playwright) |
 | `assets/html/deck.css`, `assets/html/deck.js` | The page's stage, controls and presenter view. `deck_to_html.py` puts both into every page unchanged |
 | `references/html-deck.md` | HTML deck: what the page carries, options, warnings, limits, and the presenter guide (`발표자 안내`) handed over with the file |
-| `references/diagrams.md` | Chart and diagram routing, `/my-plugins:aws-diagram` and `/my-plugins:aws-diagram-design` settings, theme skin tokens |
+| `references/diagrams.md` | Chart and diagram routing, the diagram helpers (`addNode()`, `addService()`, `addGroup()`, `addArrow()`), AWS icon export, group colors, an example |
 
 The templates are read-only sources of truth: never edit them and never ship them as the deliverable.
+
+`scripts/svg_to_png.py` and the `svg:` picture step of `apply_template.py` stay for build scripts written before diagrams became shapes. A new deck uses neither, and `check_deck.py` reports the picture they produce.
 
 ---
 
@@ -732,25 +733,27 @@ function addNativeChart(s, kind, data, opts = {}) {
   });
 }
 
-// ── Diagram picture: PNG preview + vector SVG (svg is embedded by apply_template.py) ──
-// For /my-plugins:aws-diagram (AWS architecture) and /my-plugins:aws-diagram-design (structure diagrams) output only.
-// d = { svg: "arch.svg", png: "arch.png", x, y, w, h, alt } - image is fitted (contain) and centered in the box.
+// ── Screenshot or photo the user supplied: the only picture besides AWS icons ──
+// Never a diagram, a graph or text: those are shapes, lines, native charts and text boxes (references/diagrams.md).
+// p = { path: "shots/console.png", x, y, w, h, alt } - a PNG is fitted (contain) and centered in the box.
+// The picture is named "photo:<file>"; check_deck.py lists it as a warning so that the report names it.
 function pngSize(file) {
   const b = fs.readFileSync(file);
   return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
 }
-function addDiagram(s, d) {
-  const box = { x: d.x ?? 0.42, y: d.y ?? 1.50, w: d.w ?? 9.16, h: d.h ?? 3.00 };
-  const px = pngSize(d.png), r = Math.min(box.w / px.w, box.h / px.h);
-  const w = px.w * r, h = px.h * r;
-  s.addImage({ path: d.png, x: box.x + (box.w - w) / 2, y: box.y + (box.h - h) / 2, w: w, h: h,
-    altText: d.alt || "", objectName: d.svg ? "svg:" + d.svg : undefined });
+function addPhoto(s, p) {
+  let box = { x: p.x, y: p.y, w: p.w, h: p.h };
+  if (/\.png$/i.test(p.path)) {
+    const px = pngSize(p.path), r = Math.min(p.w / px.w, p.h / px.h);
+    box = { x: p.x + (p.w - px.w * r) / 2, y: p.y + (p.h - px.h * r) / 2, w: px.w * r, h: px.h * r };
+  }
+  s.addImage({ path: p.path, ...box, altText: p.alt || "", objectName: "photo:" + p.path.split("/").pop() });
 }
 
-// ── AWS icon beside a label: one small PNG picture (no SVG), for decks where every element stays editable ──
+// ── AWS icon: one small PNG picture (no SVG), beside a label or inside a diagram ──
 // i = { png: "icons/service-Amazon-Bedrock.png", ref: "service/Amazon-Bedrock", x, y, size: 0.40, alt }
-// PNG from ../aws-infographic/scripts/icon_png.py. The picture is named "icon:<ref>": only a picture with that
-// name, up to 1.2 in, passes check_deck.py without a vector SVG. Charts, diagrams and figures never go here.
+// PNG from ../aws-infographic/scripts/icon_png.py. The picture is named "icon:<ref>": check_deck.py passes a
+// picture with that name up to 1.2 in. Charts, diagrams and figures never go here: they are drawn, not pasted.
 function addIcon(s, i) {
   const size = i.size ?? 0.40;
   s.addImage({ path: i.png, x: i.x, y: i.y, w: size, h: size, altText: i.alt || i.ref, objectName: "icon:" + i.ref });
@@ -785,19 +788,22 @@ pres.writeFile({ fileName: "<DeckName>_raw.pptx" });
 
 ## Charts and Diagrams
 
+**A diagram is drawn, never pasted.** Every diagram on a slide is made of PowerPoint objects (shapes with their text inside, lines, text boxes, one picture per AWS icon), so the person who gets the deck can select, move, retype or delete each box, arrow, label and icon. No diagram, graph or text goes on a slide as a PNG, an SVG or a screenshot, whole or cropped.
+
 | Content | Tool | How it lands on the slide |
 |---|---|---|
-| Data graphs: column, bar, stacked, line, area, pie, doughnut, scatter, radar, Gantt | `addNativeChart()` | Native PowerPoint chart with an embedded Excel workbook ("Edit Data" works). Never an image |
-| AWS architecture / cloud infrastructure | `/my-plugins:aws-diagram` | Official-icon SVG → `svg_to_png.py` → `addDiagram()` |
-| Structure of a slide's content: flowchart, sequence, timeline, swimlane, quadrant, funnel/pyramid, Venn, loop, tree, org chart, layer stack, ER, state | `/my-plugins:aws-diagram-design` | Its visual-type selection (§3) decides the form → SVG export → `svg_to_png.py` → `addDiagram()` |
+| Data graphs: column, bar, stacked, line, area, pie, doughnut, scatter, radar, Gantt | `addNativeChart()` | Native PowerPoint chart with an embedded Excel workbook ("Edit Data" works) |
+| AWS architecture / cloud infrastructure | `addGroup()`, `addService()`, `addArrow()` | Group rectangles (AWS Cloud, Region, VPC, subnets), one official icon picture per service with its label, one line per arrow segment |
+| Structure of a slide's content: flowchart, sequence, timeline, swimlane, quadrant, funnel/pyramid, Venn, loop, tree, org chart, layer stack, ER, state | `addNode()`, `addArrow()`, plain shapes | One shape per node with its text inside, lines with arrowheads, text boxes for labels |
 | Simple 2-4 element structures | `addSplitCompare()`, `addBudgetBars()`, 4-layer and step-flow patterns | Native shapes |
 | AWS service icon beside a label | `addIcon()` | One PNG picture per icon, named `icon:<set/name>`, 0.30-0.60 design. PNG from `../aws-infographic/scripts/icon_png.py` |
+| Screenshot or photo the user supplied | `addPhoto()` | One picture named `photo:<file>`. Never used for a diagram, a graph or text |
 
-- Graphs are always native: when `/my-plugins:aws-diagram-design` points to a bar, line, scatter, Gantt or radar type, keep its type choice and emphasis but build the chart with `addNativeChart()` from the same data.
-- Invoke `/my-plugins:aws-diagram` and `/my-plugins:aws-diagram-design` through the Skill tool, with the theme settings in `references/diagrams.md` (dark variants on black, light on white, `NanumSquareOTF Bold` labels, accent = `C.subtitleOrange`, full-canvas background in the slide color). On the black theme use the white-stroke `agentcore-light` icons; `agentcore-dark` icons are black and disappear on dark slides.
-- Size each diagram's viewBox to its box (full body 9.16 x 3.00 design ≈ 3:1, e.g. `0 0 1200 400`).
-- **Editable decks** (the user asks for a deck whose elements can all be edited, or `/my-plugins:aws-infographic` builds one from an infographic): no `addDiagram()` and no SVG anywhere. Build every structure from text boxes, shapes, native tables and native charts, place AWS icons with `addIcon()`, and finish with `python3 "$SKILL_DIR/../aws-infographic/scripts/check_editable.py" <DeckName>.pptx` (0 errors). The content mapping and the extra helpers are in `../aws-infographic/references/ppt-deck.md`.
-- `addDiagram()` names the picture `svg:<file>`; `apply_template.py` embeds that SVG next to the PNG so PowerPoint shows the vector (and can convert it to shapes). The embedded copy gets an opaque slide-color backdrop and `xlink:href`, and the PNG fallback is flattened, so dark-theme diagrams stay visible in viewers that draw transparency as white.
+- Read `references/diagrams.md` before the first diagram of a deck. It holds the diagram helpers (a second block pasted after the helper block above), the icon export, the group colors and an example. The four helpers return the geometry of what they drew, so an arrow runs from one node's side to the next (`addArrow(s, { from: a.r, to: b.l })`).
+- `/my-plugins:aws-diagram` and `/my-plugins:aws-diagram-design` give knowledge here, not pictures: icon names from `../aws-diagram/scripts/find_icon.py`, and the form of a structure diagram from §3 of `../aws-diagram-design/SKILL.md` with its `references/type-<type>.md`. Nothing they render is placed on a slide.
+- Graphs are always native: when that selection points to a bar, line, scatter, Gantt or radar type, keep its type choice and emphasis and build the chart with `addNativeChart()` from the same data.
+- Every AWS service is shown with its official icon; none is drawn from shapes. On the black theme use the `agentcore-light` icons (white strokes) and the `group/AWS-Cloud_32_Dark` badge; `agentcore-dark` icons are black and disappear on dark slides.
+- `check_deck.py` enforces the rule: a picture is an `icon:` picture up to 1.2 in or a `photo:` picture, and an SVG inside a picture, a picture with any other name or a larger `icon:` picture is an error. When `/my-plugins:aws-infographic` builds the deck, it also runs `python3 "$SKILL_DIR/../aws-infographic/scripts/check_editable.py" <DeckName>.pptx` (0 errors, no `photo:` picture either); its content mapping and the helpers `addGrid()`, `addSteps()`, `addIconRow()` and `addLanes()` are in `../aws-infographic/references/ppt-deck.md`.
 
 ---
 
@@ -827,9 +833,9 @@ Common content patterns (use these names when sketching the deck outline):
 - **2-column comparison**: Bad pattern (gray, `✗`) vs Good pattern (orange-accent, `✓`)
 - **4-card grid**: `addFourCardGrid()` - label / title (2 lines) / hairline / body
 - **5x2 or 6x1 entity grid**: Smaller cards, fewer text lines per card
-- **Architecture 4-layer**: Edge → Compute → AI → Data with chevron `›` separators (real AWS architecture → `/my-plugins:aws-diagram`)
+- **Architecture 4-layer**: Edge → Compute → AI → Data with chevron `›` separators (real AWS architecture → `addGroup()`, `addService()`, `addArrow()`)
 - **6-row table**: Stack/Resources/Value columns for IaC breakdowns
-- **6-step flow**: Horizontal step boxes with chevron separators + security chain row below (branching or multi-actor flow → `/my-plugins:aws-diagram-design`)
+- **6-step flow**: Horizontal step boxes with chevron separators + security chain row below (branching or multi-actor flow → `addNode()`, `addArrow()`)
 - **2-column deep-dive**: Service A on left, Service B on right with bullet lists
 - **3-column comparison**: 3 large cards side-by-side (e.g., for I/J/K scenarios)
 - **Two-column compare**: `add2Col()` - two `bgCard` cards, each with an orange label + hairline + bulleted lines. For A-vs-B, Chat-vs-Cowork, do/don't. The hairline sits 0.08" below the label box (y + 0.52) so it does not hug the orange text; bullets share the text color and font.
@@ -839,7 +845,7 @@ Common content patterns (use these names when sketching the deck outline):
 - **Token/budget bars**: `addBudgetBars()` - a full-width track = the budget (context/tokens), an orange segment sized to a percentage, gray remainder. Use for occupancy or any "X of total" comparison.
 - **Split compare (monolithic vs layered)**: `addSplitCompare()` - left = one solid orange block (all-at-once / heavy), right = stacked layer boxes (staged / on-demand; orange marks the active layer).
 - **Native chart**: `addNativeChart()` - column/bar/stacked/line/area/pie/doughnut/scatter/radar with theme styling; single accent highlight (50명 미만) or multi palette (100명 이상). Two charts side by side: w 5.30 + 3.68 with a 0.18 gap.
-- **Diagram**: `addDiagram()` - `/my-plugins:aws-diagram` or `/my-plugins:aws-diagram-design` SVG fitted into the body zone, vector embedded with PNG fallback.
+- **Diagram**: `addGroup()`, `addService()`, `addNode()`, `addArrow()` (`references/diagrams.md`) - shapes, lines and one picture per AWS icon in the body zone; every box, arrow and icon stays editable.
 
 **Diagram & stat-band density** (both audiences): single accent `subtitleOrange` for the highlighted/heavy element only; grayscale (`bgCard` track, `slate` labels, `bg` neutral boxes) for everything else; `hairlineSoft` lines on neutral boxes; text on accent fills uses `C.onAccent`; never a top accent bar. A diagram or chart normally replaces the stat band on its slide (the numbers live inside it).
 
@@ -855,19 +861,20 @@ SKILL_DIR=<base directory of this skill>
 # 0. Once per session: bundled fonts for faithful QA rendering (NanumSquareOTF Bold, D2Coding)
 bash "$SKILL_DIR/scripts/install_fonts.sh"
 
-# 1. Diagrams only: SVG from /my-plugins:aws-diagram or /my-plugins:aws-diagram-design, then the PNG preview
-python3 "$SKILL_DIR/scripts/svg_to_png.py" arch.svg arch.png --background 000000   # FFFFFF on the white theme
+# 1. AWS icons only: one PNG per icon into icons/ (names from ../aws-diagram/scripts/find_icon.py)
+uv run --no-project --with playwright==1.64.1 --with pillow python -B "$SKILL_DIR/../aws-infographic/scripts/icon_png.py" \
+  icons --theme dark service/Amazon-Bedrock group/AWS-Cloud_32_Dark   # --theme light on the white theme
 
 # 2. Build on the 13.333 x 7.5 canvas (THEME / AUDIENCE set in the helper block)
 #    pptxgenjs is installed globally (npm install -g), which require() does not search by default
 export NODE_PATH="$(npm root -g)"
 node build_<deck>.js                 # → <DeckName>_raw.pptx
-#    missing tools (pptxgenjs, python-pptx, LibreOffice, Poppler, rsvg-convert): run the my-plugins:setup skill
+#    missing tools (pptxgenjs, python-pptx, LibreOffice, Poppler, Playwright Chromium): run the my-plugins:setup skill
 
 # 3. Apply the template recorded by the build (backgrounds, logo, copyright, page numbers)
 python3 "$SKILL_DIR/scripts/apply_template.py" <DeckName>_raw.pptx --out <DeckName>.pptx
 
-# 4. Lint: template applied, no drawn footer, punctuation, noun phrases, fonts, chart workbooks, notes
+# 4. Lint: template applied, no drawn footer, punctuation, noun phrases, fonts, chart workbooks, notes, pictures
 python3 "$SKILL_DIR/scripts/check_deck.py" <DeckName>.pptx
 
 # 5. Render for visual QA
@@ -881,7 +888,7 @@ python3 "$SKILL_DIR/scripts/deck_to_html.py" <DeckName>.pptx      # → <DeckNam
 #    (claude.ai only: cp them to /mnt/user-data/outputs/)
 ```
 
-Keep diagram SVG/PNG files next to the build script (or pass `--assets-dir`) so `apply_template.py` can embed the SVGs. The theme comes from the build (`pres.subject`); a conflicting `--theme` is refused.
+Keep the icon PNG files in `icons/` next to the build script. The theme comes from the build (`pres.subject`); a conflicting `--theme` is refused.
 
 ---
 
@@ -900,7 +907,7 @@ uv run --no-project --with playwright==1.64.1 python "$SKILL_DIR/scripts/preview
 #   missing tools (LibreOffice, Poppler, Pillow, fontTools, Playwright Chromium): run the my-plugins:setup skill
 ```
 
-- **What the page holds**: every slide as real HTML at the deck's coordinates (text, shapes, tables), charts drawn as SVG from the chart data, diagrams as their vector SVG, the template's background, logo, copyright and page numbers as pictures rendered from the template, and the notes for the presenter view (key N). It is one self-contained file: it opens from a disk, a mail attachment or a static host with no other file and no network.
+- **What the page holds**: every slide as real HTML at the deck's coordinates (text, shapes, tables), charts drawn as SVG from the chart data, diagrams as the same shapes, lines and icon pictures, the template's background, logo, copyright and page numbers as pictures rendered from the template, and the notes for the presenter view (key N). It is one self-contained file: it opens from a disk, a mail attachment or a static host with no other file and no network.
 - **Never write or edit the HTML by hand.** A change goes into `build_<deck>.js`; then build, apply the template, lint and convert again, so the page and the deck cannot differ.
 - **Check**: `deck_to_html.py` exits 0 and every `WARN` line is resolved or reported to the user; `preview_html_deck.py` exits 0; compare `qa-html/<DeckName>-NN.png` with the deck's `qa-NN.jpg` slide by slide (same text, same positions, same chart values) and look at `<DeckName>-presenter.png` (current slide, next slide, notes).
 - **Notes are readable by anyone who has the file.** Before delivering a page that will be published or sent outside the team, ask whether the notes may go with it, and convert with `--no-notes` when they should stay private.
@@ -929,7 +936,7 @@ Run `check_deck.py` (0 errors, warnings resolved), then visually inspect every s
 14. Dividers: 56pt bold orange chapter number with NO underline accent; template gradient, logo and copyright visible.
 15. Closing has the template "Thank you!" + GitHub link + Presenter line + Email/LinkedIn line.
 16. Charts are native (`addNativeChart`): data editable in PowerPoint, highlight or palette per policy, labels legible, no chart images.
-17. Diagrams: AWS architecture from `/my-plugins:aws-diagram`, structure diagrams from `/my-plugins:aws-diagram-design`; theme-matched colors (black theme: light labels, `agentcore-light` icons), `NanumSquareOTF Bold` labels, opaque slide-color background, vector SVG embedded with PNG fallback.
+17. Diagrams are drawn from shapes, lines and `addIcon()` pictures with the helpers of `references/diagrams.md`: no diagram, graph or text placed as a PNG or SVG picture, an official icon for every AWS service, theme-matched colors (black theme: light labels, `agentcore-light` icons, the `group/AWS-Cloud_32_Dark` badge), arrows that end on a node's edge and cross no icon or label.
 18. Speaker notes present on EVERY slide, 4+ sentences, one sentence per line.
 19. All text boxes use `valign: "middle"`; body text `lineSpacingMultiple: 1.5` (code boxes: `valign: "top"`, 1.25; cover/Agenda/divider display text: 1.0-1.2).
 20. Diagram helpers (`addBudgetBars` / `addSplitCompare`): only the highlighted element is orange, neutrals are grayscale with hairlines, text on orange fills is `C.onAccent`, no label overflows.
@@ -946,13 +953,15 @@ Run `check_deck.py` (0 errors, warnings resolved), then visually inspect every s
 - ❌ Drawing "Thank you!" on the closing slide (the template has it)
 - ❌ Editing the template files, or shipping a deck that skipped `apply_template.py`
 - ❌ Chart images (PNG/SVG/screenshots of graphs) - graphs are native `addNativeChart()` charts
+- ❌ A diagram placed as a picture (PNG, SVG, a screenshot of a figure, an export of `/my-plugins:aws-diagram` or `/my-plugins:aws-diagram-design`) - diagrams are shapes, lines and AWS icons that stay editable
+- ❌ An AWS icon drawn from shapes, or a figure placed under an `icon:` or `photo:` name
 - ❌ Top-accent bars on cards (`AI tell`)
 - ❌ Header divider lines under titles (`AI tell`)
 - ❌ Decorative full-width colored bars
 - ❌ Empty bottom thirds (fill by growing content height; add a stat band only when it carries key numbers)
 - ❌ Middle dots `·` and em-dashes `—` (use `, /` and `-`)
 - ❌ Predicate endings (`~합니다`, `~입니다`) in slide copy
-- ❌ Colors outside the theme palette (no generic blue/teal palettes)
+- ❌ Colors outside the theme palette (no generic blue/teal palettes; the AWS group border colors of an architecture diagram are the one exception)
 - ❌ Top alignment in text boxes (always `middle`, code boxes excepted)
 - ❌ Card body that wraps to a 4th line without resizing region
 - ❌ NDA notice on cover; page number on cover

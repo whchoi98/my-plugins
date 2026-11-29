@@ -102,7 +102,12 @@ a plugin component there. Everything under `.claude/` is only active when this r
   - aws-ppt-skills: slides keep the template's background, logo, footer and page numbers; no `·` or `—`. The HTML
     deck is only ever converted from the finished `.pptx` (`scripts/deck_to_html.py`); a key or a control of the page
     goes into `assets/html/deck.js`, the key table of `references/html-deck.md` and `scripts/preview_html_deck.py`
-    together, and the output format (PPT, HTML or both) stays the first question of the Workflow.
+    together, and the output format (PPT, HTML or both) stays the first question of the Workflow. A diagram is
+    drawn from shapes, lines and `icon:` PNG pictures and never placed as a PNG or SVG picture
+    ([ADR-012](docs/decisions/ADR-012-deck-diagrams-drawn-from-shapes.md)): the rule lives in SKILL.md ("Charts and
+    Diagrams"), `references/diagrams.md` (the helper block and the group table must agree) and
+    `scripts/check_deck.py` together; `addPhoto()` is only for a picture the user supplied; `svg_to_png.py` and the
+    `svg:` step of `apply_template.py` stay until a major version and are not used by a new deck.
   - aws-reports: a wording correction goes into `references/style-rules.md` and `scripts/style_terms.json`
     together (`"profiles": ["poc"]` for PoC-only terms); a layout rule goes into `report.mjs` `tableLayout()`
     and `check_report.py` together; example numbers come from each example's `make_charts.py`. `report.mjs`
@@ -226,6 +231,7 @@ After exiting Plan mode (`/plan`), before starting implementation:
 - New or changed aws-blog-skills script -> Update its SKILL.md and `tests/structure/test-aws-blog-skills-scripts.sh`
 - Changed `skills/aws-ppt-skills/scripts/deck_to_html.py`, `preview_html_deck.py` or `assets/html/` -> Run `bash tests/run-all.sh aws-ppt-skills` with the deck tools and a cached Playwright (the fixture deck is converted and opened in a browser there)
 - Changed deck helper in `skills/aws-infographic/references/ppt-deck.md` or `addIcon()` -> Run `bash tests/run-all.sh aws-infographic` with the deck tools installed (the example deck is built there)
+- Changed `skills/aws-ppt-skills/references/diagrams.md` (helper block, group table, example) or the picture rules of `check_deck.py` -> Run `bash tests/run-all.sh aws-ppt-skills` and `bash tests/run-all.sh aws-infographic` with the deck tools installed (the example of `diagrams.md` is built on both templates)
 - Changed `skills/hands-on-workshop/assets/workshop-template/` or `scripts/create_workshop.py` -> Run `bash tests/run-all.sh hands-on-workshop` with Node 24 and the reader's packages in the npm cache (the example course is built and packaged there; without them that part is skipped)
 - Vendored skill (`skills/ui-deslop`, `skills/eng-deslop`) -> Change it only with `scripts/sync_upstream_skills.py` (`update`, or `render` for the description), read the source's diff first, run `bash tests/run-all.sh upstream-skills` (`docs/runbooks/sync-upstream-skills.md`)
 - aws-diagram-design -> Never edit a file of the source or `commands/*.md` by hand. Change `scripts/upstream/aws-diagram-design/recipe.json` or a block, run `python3 scripts/sync_upstream_skills.py update --skill aws-diagram-design --pinned`, then `bash tests/run-all.sh upstream` and `bash tests/run-all.sh 'aws-diagram-design$'`. An edition file (`local` in the recipe) is edited directly (`docs/runbooks/sync-upstream-skills.md`)

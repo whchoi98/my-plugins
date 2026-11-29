@@ -15,6 +15,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- `aws-ppt-skills`: a diagram in a deck is drawn from PowerPoint objects and no longer placed as a picture (user rule of 2026-11-29). An AWS architecture is group rectangles, one official icon picture per service and one line per arrow segment; a structure diagram (flowchart, sequence, swimlane, tree and the others) is one shape per node with its text inside, lines with arrowheads and text boxes. Every box, label, arrow and icon can be selected and changed in PowerPoint. `references/diagrams.md` is rewritten around the rule and carries the helpers `addNode()`, `addService()`, `addGroup()` and `addArrow()` as a second block pasted after the helper block of SKILL.md, the icon export, the AWS group colors and an example. `/my-plugins:aws-diagram` and `/my-plugins:aws-diagram-design` give icon names and the choice of form only; nothing they render goes on a slide. `addDiagram()` is no longer in the helper block, and `addPhoto()` is new for a screenshot or photo the user supplied ([ADR-012](docs/decisions/ADR-012-deck-diagrams-drawn-from-shapes.md))
+- `aws-ppt-skills`: `check_deck.py` reports a picture as an error unless it is an AWS icon (`icon:<set/name>`, up to 1.2 in) or a user-supplied picture (`photo:<file>`, listed as a warning so that the report names it). An SVG inside a picture and a picture with any other name were a pass and a warning before. A build script written for 1.13.0 or earlier that places a diagram with `addDiagram()` fails the lint until the diagram is drawn from shapes. `svg_to_png.py`, the `svg:` picture step of `apply_template.py` and the SVG path of `deck_to_html.py` are unchanged and no longer used by a new deck
+- `aws-infographic`: `references/ppt-deck.md` draws flows and AWS architectures with the aws-ppt-skills diagram helpers and no longer sets QA item 17 aside. "No picture of a figure" is now the rule of every aws-ppt-skills deck; `check_editable.py` stays the extra check of an infographic deck, which holds no `photo:` picture either
+- Tests: `test-aws-ppt-skills.sh` reads the rule in SKILL.md and `references/diagrams.md`, compares the group table with the helper, builds the example of `diagrams.md` on both templates and passes it through `check_deck.py` and `check_editable.py`, and refuses a pasted figure; the fixture deck has a slide drawn from shapes whose arrowheads, dashes and tint are read back from the HTML page. `test-aws-infographic.sh` has one deck per picture rule of `check_deck.py`
+
+### Fixed
+- `aws-infographic`: `infokit.icon_source()` no longer lightens an icon that also draws white. On a dark theme the tint turned the AWS Cloud badges (`group/AWS-Cloud_32`, `group/AWS-Cloud_32_Dark` and the two logo badges) and `service/AWS-Marketplace_*` into a pale tile with a glyph that could hardly be seen, in an infographic and in the PNG that `icon_png.py` exports for a deck. Glyph-only icons (`resource/*`) are lightened as before
+
 ## [1.13.0] - 2026-11-29
 
 ### Added
@@ -260,6 +269,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+### Changed
+- `aws-ppt-skills`: 덱의 다이어그램을 그림으로 넣지 않고 PowerPoint 개체로 그리도록 변경(2026-11-29 사용자 규칙). AWS 구성도는 그룹 사각형, 서비스마다 공식 아이콘 그림 한 개, 화살표 구간마다 선 하나로 구성. 구조 다이어그램(흐름도, 시퀀스, 스윔레인, 트리 등)은 노드마다 글자를 품은 도형 하나, 화살촉이 있는 선, 텍스트 상자로 구성. 상자, 라벨, 화살표, 아이콘을 PowerPoint에서 하나씩 선택해 수정 가능. `references/diagrams.md`를 이 규칙에 맞춰 다시 작성: SKILL.md의 helper 블록 뒤에 붙이는 두 번째 블록에 `addNode()`, `addService()`, `addGroup()`, `addArrow()`를 담고 아이콘 내보내기, AWS 그룹 색, 예시를 수록. `/my-plugins:aws-diagram`과 `/my-plugins:aws-diagram-design`에서는 아이콘 이름과 형태 선택만 가져오고, 두 skill이 렌더한 것은 슬라이드에 넣지 않음. helper 블록에서 `addDiagram()`을 빼고, 사용자가 준 화면 캡처나 사진을 놓는 `addPhoto()`를 추가([ADR-012](docs/decisions/ADR-012-deck-diagrams-drawn-from-shapes.md))
+- `aws-ppt-skills`: `check_deck.py`가 AWS 아이콘(`icon:<set/name>`, 1.2 in 이하)과 사용자가 준 그림(`photo:<file>`, 보고에 이름이 남도록 WARN으로 표시)이 아닌 그림을 ERROR로 알리도록 변경. 이전에는 SVG가 든 그림은 통과했고 다른 이름의 그림은 WARN이었음. 1.13.0 이하에서 `addDiagram()`으로 다이어그램을 넣도록 만든 빌드 스크립트는 다이어그램을 도형으로 다시 그리기 전까지 검사를 통과하지 못함. `svg_to_png.py`, `apply_template.py`의 `svg:` 그림 단계, `deck_to_html.py`의 SVG 경로는 그대로 두었고 새 덱은 쓰지 않음
+- `aws-infographic`: `references/ppt-deck.md`가 흐름과 AWS 구성을 aws-ppt-skills의 다이어그램 helper로 그리도록 변경하고, QA 17번을 적용하지 않는다는 예외를 삭제. "도식을 그림으로 넣지 않는다"는 규칙이 aws-ppt-skills의 모든 덱에 적용됨. `check_editable.py`는 인포그래픽 덱의 추가 검사로 남고, 그 덱에는 `photo:` 그림도 없음
+- 테스트: `test-aws-ppt-skills.sh`가 SKILL.md와 `references/diagrams.md`의 규칙을 읽고, 그룹 표와 helper를 대조하고, `diagrams.md`의 예시를 두 템플릿에서 빌드해 `check_deck.py`와 `check_editable.py`에 통과시키고, 그림으로 붙인 도식이 거부되는지 확인. fixture 덱에 도형으로 그린 슬라이드를 넣고 HTML 페이지에서 화살촉, 점선, 옅은 채움을 확인. `test-aws-infographic.sh`는 `check_deck.py`의 그림 규칙마다 덱 하나로 확인
+
+### Fixed
+- `aws-infographic`: `infokit.icon_source()`가 흰색을 함께 쓰는 아이콘은 밝게 바꾸지 않도록 수정. 다크 테마에서 색 변환이 AWS Cloud 배지(`group/AWS-Cloud_32`, `group/AWS-Cloud_32_Dark`, 로고 배지 2개)와 `service/AWS-Marketplace_*`를 옅은 사각형과 거의 보이지 않는 글리프로 바꾸던 문제. 인포그래픽과 `icon_png.py`가 덱용으로 내보내는 PNG에 모두 해당. 글리프만 있는 아이콘(`resource/*`)은 이전과 같이 밝게 변환
 
 ## [1.13.0] - 2026-11-29
 

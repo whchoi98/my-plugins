@@ -158,13 +158,17 @@ no model calls. Network: only a local HTTP server on 127.0.0.1 for the URL check
 - `structure/test-aws-infographic.sh` — aws-infographic: skill files, description routing, sections, the script
   calls in SKILL.md and no claude.ai-only paths, the PPT step (deck through `my-plugins:aws-ppt-skills`, no picture of
   the infographic, `addIcon()`, `check_editable.py`) and the same rule in `references/ppt-deck.md`, whose code blocks
-  call neither `addDiagram()` nor an SVG. `infokit.py`: icon bundle lookup (sibling skill, `.aws-icon-bundle` next to
-  a copy, `AWS_ICON_BUNDLE`, exit 1 with a scratch `HOME`), font lookup by file name under `INFOKIT_FONTS`, and no
+  place no figure and name no SVG, and which draws flows and AWS architectures with the aws-ppt-skills diagram helpers
+  (no `addPhoto()`, QA item 17 no longer set aside). `infokit.py`: icon bundle lookup (sibling skill, `.aws-icon-bundle` next to
+  a copy, `AWS_ICON_BUNDLE`, exit 1 with a scratch `HOME`), the dark tint of `icon_source()` (a glyph-only icon is
+  lightened; the AWS Cloud badges, which draw white as well, and a service icon stay as they are), font lookup by file name under `INFOKIT_FONTS`, and no
   module-level Pillow or Playwright import. With Pillow: the page template rendered in both themes and sizes with a
   clean `buildkit.lint`, the lint rules on a made-up SVG, and `icon_png.py` (unknown name, a PNG icon without a
   browser). `check_editable.py` on decks zipped in `$TEST_TMP`, one per rule (linked SVG, SVG inside a picture,
   picture that is not an icon, oversized icon, `--icon-max`, no slides, XML with a DTD). The aws-ppt-skills side:
-  `addIcon()`, one `ICON_MAX_IN`, and with python-pptx the `icon:` exemption in `check_deck.py`. With node, pptxgenjs,
+  `addIcon()`, one `ICON_MAX_IN`, the drawing rule named in SKILL.md, and with python-pptx, lxml and Pillow the picture
+  rules of `check_deck.py`, one deck per rule (an icon of icon size passes; any other picture, an oversized icon and an
+  SVG inside a picture, also under the icon name, are errors; a `photo:` picture is a warning). With node, pptxgenjs,
   python-pptx and lxml: the example deck assembled from the aws-ppt-skills helper block and the two blocks of
   `ppt-deck.md`, built, templated, passed through `check_deck.py` (0 errors, 0 warnings) and `check_editable.py`; the
   same deck with a timeline (`addLanes()`) and a table without a header row (`addGrid(s, null, rows)`); and the same
@@ -195,15 +199,29 @@ no model calls. Network: only a local HTTP server on 127.0.0.1 for the URL check
   three answers, the question, the aws-infographic default), the HTML Deck section (commands, never edited by hand,
   `--no-notes`), the bundled-assets rows, `references/html-deck.md` (every key of the page's own help listed, tools,
   limits, presenter guide), and the runtime files (`deck.css`, `deck.js`: one stage size, nothing from the network,
-  `.pic` without a background shorthand). With python-pptx and lxml: the helpers of `deck_to_html.py` that need no
+  `.pic` without a background shorthand). The drawing rule of 2026-11-29 (a diagram is drawn from shapes, lines and
+  AWS icons, never placed as a picture): the statements in SKILL.md (description, "Charts and Diagrams", the helper
+  block with `addPhoto()` and without `addDiagram()`, the build workflow, QA item 17, the forbidden list) and in
+  `references/diagrams.md`, whose code blocks call no `addImage()` and name no SVG; the group table of `diagrams.md`
+  against the colors of its helper; and no name shared by the three helper blocks (SKILL.md, `diagrams.md`, the
+  infographic's `ppt-deck.md`). With python-pptx and lxml: the helpers of `deck_to_html.py` that need no
   deck (number formats, tick scale, preset shapes, color and font-name checks, the external-file pattern), `--help`,
   a missing file and a file that is not a deck. With node, pptxgenjs, Pillow, `soffice` and `pdftoppm`: the fixture
-  deck (`fixtures/aws-ppt-skills/html-deck.js` behind the SKILL.md helper block) built, templated and converted, and
-  the page read back (one section and one notes block per slide, one chrome picture per layout plus page-number
-  patches, `deck.css` and `deck.js` in the page unchanged, no network load, embedded fonts, charts as SVG, the table,
-  pictures, escaped slide and note text, a `javascript:` link dropped, number formats in data labels); the page
+  deck (`fixtures/aws-ppt-skills/html-deck.js` behind the SKILL.md helper block and the diagram helpers) built,
+  templated and converted, and the page read back (one section and one notes block per slide, one chrome picture per
+  layout plus page-number patches, `deck.css` and `deck.js` in the page unchanged, no network load, embedded fonts,
+  charts as SVG, the table, pictures, escaped slide and note text, a `javascript:` link dropped, number formats in
+  data labels, and the slide drawn from shapes: node text, the decision polygon, arrowheads at either end, a dashed
+  arrow, the dashed Region boundary and the subnet tint); `check_deck.py` on that deck, whose one picture named
+  `svg:` is its only error; the page
   without fontTools (shadowed module: whole fonts, PNG diagram), `--no-notes`, `--lang`, `--title`; a raw deck, a
-  `PATH` without `soffice` and a bad `--chrome-width` refused without writing a page. With uv and a cached
+  `PATH` without `soffice` and a bad `--chrome-width` refused without writing a page. With node, pptxgenjs,
+  python-pptx and lxml: the example of `diagrams.md` behind both helper blocks, built on the black and the white
+  template, passed through `check_deck.py` (0 errors, 0 warnings) and `check_editable.py` (lines and icon pictures
+  counted per slide, no slide linking an SVG), its objects read with python-pptx (a node is one shape that holds its
+  text, the decision is a diamond, one arrowhead per arrow and the dashes on each segment, the 14% tint of both
+  subnets, icon pictures only), then the same deck with a figure pasted as one picture (an error) and with
+  `addPhoto()` (a warning that names it; refused by `check_editable.py`). With uv and a cached
   Playwright 1.64.1 (offline): `preview_html_deck.py` on the page (a picture per slide, the list, the presenter view
   following the audience window) and on a copy whose `go()` does nothing (exit 1 with WARN lines, no traceback).
   Skipped parts say why.
@@ -261,8 +279,10 @@ no model calls. Network: only a local HTTP server on 127.0.0.1 for the URL check
   rows, regex definitions and `lint_prose.py` are left out; the templates are not read).
 - `fixtures/secret-samples.txt` — TAB-separated `name / prefix / body`; joined at runtime so no full
   token is stored. `fixtures/false-positives.txt` — one non-secret per line.
-- `fixtures/aws-ppt-skills/` — `html-deck.js` (deck content with one slide per kind of element the HTML deck carries;
-  the test puts the SKILL.md helper block in front of it) and `arch.svg` (a three-box diagram). Invented text only.
+- `fixtures/aws-ppt-skills/` — `html-deck.js` (deck content with one slide per kind of element the HTML deck carries,
+  among them a diagram drawn from shapes; the test puts the SKILL.md helper block and the diagram helpers of
+  `references/diagrams.md` in front of it) and `arch.svg` (a three-box diagram for the one picture named `svg:`, the
+  way a deck built before the drawing rule carries a diagram). Invented text only.
 - `fixtures/techblogs/` — `work/` (a made-up two-section post: `meta.json`, `ko.body.html`, `en.body.html`, one 8x8 PNG)
   and `aws-post.html` (a made-up saved AWS blog page without images). Invented text only: no real customer, account
   or internal data.

@@ -4,6 +4,9 @@
 # tick scale, preset shapes); and, when the deck tools are installed, a deck built from the SKILL.md helper
 # block, templated, converted to HTML and opened in a browser (sourced by tests/run-all.sh). The deck content is
 # tests/fixtures/aws-ppt-skills/html-deck.js. Nothing is written into skills/ (Python bytecode goes to $TEST_TMP).
+# Also the rule that a diagram is drawn from shapes, lines and AWS icons and never placed as a picture: the
+# statements in SKILL.md and references/diagrams.md, the helper blocks, and the example of diagrams.md built,
+# templated and passed through check_deck.py and check_editable.py.
 
 PP_DIR=skills/aws-ppt-skills
 PP_FIX=tests/fixtures/aws-ppt-skills
@@ -24,6 +27,95 @@ for pp_f in SKILL.md scripts/deck_to_html.py scripts/preview_html_deck.py assets
             references/html-deck.md; do
     assert_file_exists "aws-ppt-skills: $pp_f" "$PP_DIR/$pp_f"
 done
+
+# --- Diagrams are drawn from shapes, lines and AWS icons, never placed as a picture (user rule of 2026-11-29) ---
+assert_file_exists "aws-ppt-skills: references/diagrams.md" "$PP_DIR/references/diagrams.md"
+PP_DG=$(cat "$PP_DIR/references/diagrams.md" 2>/dev/null)
+assert_contains "description: diagrams are editable shapes, never a picture" "$PP_DESC" \
+    "drawn from editable shapes, lines and AWS icons, never placed as a PNG or SVG picture"
+PP_CD=$(printf '%s\n' "$PP_SKILL" | sed -n '/^## Charts and Diagrams$/,/^## Korean Speaker Script Rules$/p')
+for pp_t in '**A diagram is drawn, never pasted.**' \
+            'No diagram, graph or text goes on a slide as a PNG, an SVG or a screenshot, whole or cropped.' \
+            '| AWS architecture / cloud infrastructure | `addGroup()`, `addService()`, `addArrow()` |' \
+            '| `addNode()`, `addArrow()`, plain shapes |' \
+            '| Screenshot or photo the user supplied | `addPhoto()` |' \
+            'Read `references/diagrams.md` before the first diagram of a deck.' \
+            'give knowledge here, not pictures' 'Nothing they render is placed on a slide.' \
+            'Every AWS service is shown with its official icon; none is drawn from shapes.' \
+            '`check_deck.py` enforces the rule'; do
+    assert_contains "Charts and Diagrams: '$pp_t'" "$PP_CD" "$pp_t"
+done
+assert_not_contains "SKILL.md: addDiagram() is gone" "$PP_SKILL" "addDiagram"
+PP_BLOCK=$(printf '%s\n' "$PP_SKILL" | sed -n '/^## Reusable Helper Functions/,/^Deck content then follows this shape:/p')
+assert_contains "helper block: addPhoto() for a picture the user supplied" "$PP_BLOCK" "function addPhoto(s, p)"
+assert_contains "helper block: addPhoto() names the picture photo:<file>" "$PP_BLOCK" 'objectName: "photo:" + p.path.split("/").pop()'
+assert_contains "helper block: addIcon() names the picture icon:<ref>" "$PP_BLOCK" 'objectName: "icon:" + i.ref'
+assert_not_contains "helper block: no picture named svg:" "$PP_BLOCK" '"svg:'
+assert_not_contains "helper block: no .svg file" "$PP_BLOCK" ".svg"
+PP_BUILD=$(printf '%s\n' "$PP_SKILL" | sed -n '/^## Build Workflow Detail/,/^## HTML Deck/p')
+assert_contains "build workflow: icons are exported as PNG" "$PP_BUILD" '"$SKILL_DIR/../aws-infographic/scripts/icon_png.py"'
+assert_not_contains "build workflow: no SVG is rendered to a PNG" "$PP_BUILD" "svg_to_png.py"
+assert_not_contains "build workflow: no --assets-dir" "$PP_BUILD" "assets-dir"
+assert_contains "QA checklist: item 17 is the drawing rule" "$(printf '%s\n' "$PP_SKILL" | grep '^17\. ')" \
+    "no diagram, graph or text placed as a PNG or SVG picture"
+PP_FORBID=$(printf '%s\n' "$PP_SKILL" | sed -n '/^## Forbidden/,/^## Default Presenter/p')
+assert_contains "forbidden list: a diagram placed as a picture" "$PP_FORBID" "A diagram placed as a picture (PNG, SVG, a screenshot of a figure"
+assert_contains "forbidden list: an icon drawn from shapes, a figure under an icon or photo name" "$PP_FORBID" \
+    'An AWS icon drawn from shapes, or a figure placed under an `icon:` or `photo:` name'
+for pp_t in '## 1. The rule: a diagram is drawn, never pasted' \
+            'No diagram goes on a slide as a picture: no PNG, no SVG, no screenshot of a figure' \
+            'No text is baked into a picture.' 'Never draw an icon from shapes.' \
+            'The two diagram skills are sources of knowledge here, not of pictures' 'Do not run its export.' \
+            '"$SKILL_DIR/../aws-diagram/scripts/find_icon.py"' '"$SKILL_DIR/../aws-infographic/scripts/icon_png.py"' \
+            'function addNode(s, n)' 'function addService(s, v)' 'function addGroup(s, g)' 'function addArrow(s, a)' \
+            'The lines are not glued to the boxes' '12 nodes or fewer on one slide' \
+            'confirmed by the user who opens the file'; do
+    assert_contains "diagrams.md: '$pp_t'" "$PP_DG" "$pp_t"
+done
+assert_not_contains "diagrams.md: addDiagram() is gone" "$PP_DG" "addDiagram"
+assert_not_contains "diagrams.md: no SVG is rendered to a PNG" "$PP_DG" "svg_to_png"
+PP_DGJS=$("${PP_PYI[@]}" - "$PP_DIR/references/diagrams.md" <<'PY' 2>/dev/null || true
+import re, sys
+print("\n".join(re.findall(r"```javascript\n(.*?)```", open(sys.argv[1], encoding="utf-8").read(), flags=re.S)))
+PY
+)
+assert_not_contains "diagrams.md code: no .svg file" "$PP_DGJS" ".svg"
+assert_not_contains "diagrams.md code: no picture besides addIcon()" "$PP_DGJS" "addImage("
+# the group table and the helper name the same kinds and colors; the three helper blocks share no name
+PP_KINDS=$("${PP_PYI[@]}" - "$PP_DIR/SKILL.md" "$PP_DIR/references/diagrams.md" skills/aws-infographic/references/ppt-deck.md <<'PY' 2>&1
+import re, sys
+skill, dg_path, deck = (open(p, encoding="utf-8").read() for p in sys.argv[1:])
+dg = dict(re.findall(r'\b(\w+): "([0-9A-F]{6})"', re.search(r"const DG = \{(.*?)\};", dg_path, flags=re.S).group(1)))
+cloud = re.search(r'cloud: THEME === "black" \? "([0-9A-F]{6})" : "([0-9A-F]{6})"', dg_path).groups()
+rows = [r for r in re.findall(r"^\| [^|]+ \| `(\w+)` \| ([^|]+) \|", dg_path, flags=re.M) if r[0] != "kind"]   # not the header row
+bad = []
+for kind, border in rows:
+    if kind == "cloud":
+        ok = all("#" + c in border for c in cloud)
+    elif kind == "plain":
+        ok = "C.steel" in border
+    else:
+        ok = kind in dg and "#" + dg[kind] in border
+    if not ok:
+        bad.append("%s: %s" % (kind, border.strip()))
+print("kinds %s" % ("ok %d" % len(rows) if not bad else "; ".join(bad)))
+def names(md, marker):
+    block = [b for b in re.findall(r"```javascript\n(.*?)```", md, flags=re.S) if marker in b]
+    return set(re.findall(r"^(?:function|const|let) (\w+)", block[0], flags=re.M)) if len(block) == 1 else {"<%d blocks>" % len(block)}
+main, helpers, info = names(skill, "function newSlide("), names(dg_path, "function addArrow("), names(deck, "function addGrid(")
+print("shared names %s" % sorted((main & helpers) | (main & info) | (helpers & info)))
+print("helpers %s" % sorted(helpers))
+PY
+)
+assert_contains "diagrams.md: the group table and the helper agree on every kind and color" "$PP_KINDS" "kinds ok 7"
+assert_contains "the three helper blocks share no name (main, diagrams, infographic)" "$PP_KINDS" "shared names []"
+assert_contains "diagrams.md: the helper block defines the four helpers and their two tables" "$PP_KINDS" \
+    "helpers ['DG', 'DG_SZ', 'addArrow', 'addGroup', 'addNode', 'addService', 'boxGeo', 'textW']"
+PP_CHK=$(cat "$PP_DIR/scripts/check_deck.py" 2>/dev/null)
+assert_contains "check_deck.py: a picture that is neither an icon nor a photo is an error" "$PP_CHK" 'errors.append(f"{tag}: picture'
+assert_not_contains "check_deck.py: no pointer to addDiagram()" "$PP_CHK" "addDiagram"
+assert_contains "html-deck.md: diagrams are carried as shapes" "$PP_REF" \
+    '| Diagrams (`addNode()`, `addService()`, `addGroup()`, `addArrow()`) | The same shapes with their text, lines with their arrowheads and dashes, and one picture per icon |'
 
 # --- Description: both outputs are named, and it still triggers on decks ---
 for pp_t in "PowerPoint" "HTML" "presenter view" "browser"; do
@@ -169,13 +261,15 @@ fi
 PP_HTML="$PP_W/deck/fixture.html"
 if [ -n "$PP_NODE_PATH" ] && "${PP_PY[@]}" -c "import pptx, lxml, PIL" >/dev/null 2>&1 \
    && command -v soffice >/dev/null 2>&1 && command -v pdftoppm >/dev/null 2>&1; then
-    "${PP_PYI[@]}" - "$PP_DIR/SKILL.md" "$PP_FIX/html-deck.js" "$PP_W/deck/build_fixture.js" "$PP_W/deck/icons/service-Amazon-Bedrock.png" "$PP_W/deck/arch.png" <<'PY' 2>&1
+    "${PP_PYI[@]}" - "$PP_DIR/SKILL.md" "$PP_DIR/references/diagrams.md" "$PP_FIX/html-deck.js" "$PP_W/deck/build_fixture.js" "$PP_W/deck/icons/service-Amazon-Bedrock.png" "$PP_W/deck/arch.png" <<'PY' 2>&1
 import re, struct, sys, zlib
-skill, content, out, icon, arch = sys.argv[1:]
-hit = [b for b in re.findall(r"```javascript\n(.*?)```", open(skill, encoding="utf-8").read(), flags=re.S) if "function newSlide(" in b]
-if len(hit) != 1:
-    sys.exit("SKILL.md: %d javascript blocks with newSlide(), expected 1" % len(hit))
-open(out, "w", encoding="utf-8").write(hit[0] + "\n" + open(content, encoding="utf-8").read())
+skill, dg, content, out, icon, arch = sys.argv[1:]
+def one(path, marker):
+    hit = [b for b in re.findall(r"```javascript\n(.*?)```", open(path, encoding="utf-8").read(), flags=re.S) if marker in b]
+    if len(hit) != 1:
+        sys.exit("%s: %d javascript blocks with %r, expected 1" % (path, len(hit), marker))
+    return hit[0]
+open(out, "w", encoding="utf-8").write(one(skill, "function newSlide(") + "\n" + one(dg, "function addArrow(") + "\n" + open(content, encoding="utf-8").read())
 def png(path, w, h, rgba):
     def chunk(kind, data):
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff)
@@ -195,8 +289,8 @@ PY
     assert_eq "deck_to_html.py: converts the fixture deck (exit 0)" "0" "$PP_RC"
     [ "$PP_RC" -eq 0 ] || echo "    $PP_OUT" | head -5
     assert_file_exists "deck_to_html.py: writes <Deck>.html next to the deck by default" "$PP_HTML"
-    assert_contains "deck_to_html.py: reports slides and notes" "$PP_OUT" "슬라이드 8장, 노트 8장"
-    assert_contains "deck_to_html.py: reports charts, the table and the pictures" "$PP_OUT" "차트 3, 표 1, 그림 2"
+    assert_contains "deck_to_html.py: reports slides and notes" "$PP_OUT" "슬라이드 9장, 노트 9장"
+    assert_contains "deck_to_html.py: reports charts, the table and the pictures" "$PP_OUT" "차트 3, 표 1, 그림 4"
     PP_PAGE=$(cat "$PP_HTML" 2>/dev/null)
     PP_FACTS=$("${PP_PY[@]}" - "$PP_HTML" "$PP_DIR/assets/html/deck.css" "$PP_DIR/assets/html/deck.js" "$PP_W/deck/fixture.pptx" <<'PY' 2>&1
 import re, sys
@@ -230,25 +324,25 @@ print("lang %s" % re.search(r'<html lang="(\w+)"', page).group(1))
 print("first slide title %s" % re.search(r'id="s1"[^>]*data-title="([^"]*)"', page).group(1))
 PY
 )
-    assert_contains "page: one section per slide" "$PP_FACTS" "slides 8 of 8"
-    assert_contains "page: every slide carries its notes" "$PP_FACTS" "notes 8"
+    assert_contains "page: one section per slide" "$PP_FACTS" "slides 9 of 9"
+    assert_contains "page: every slide carries its notes" "$PP_FACTS" "notes 9"
     assert_contains "page: template chrome behind every slide" "$PP_FACTS" "chrome on every slide True"
     assert_contains "page: one chrome picture per layout" "$PP_FACTS" "chrome pictures 5 for 5 layouts"
-    assert_contains "page: content slides after the first get a page-number patch" "$PP_FACTS" "page-number patches 3 on 4 content slides"
+    assert_contains "page: content slides after the first get a page-number patch" "$PP_FACTS" "page-number patches 4 on 5 content slides"
     assert_contains "page: deck.css is in the page unchanged" "$PP_FACTS" "runtime css verbatim True"
     assert_contains "page: deck.js is in the page unchanged" "$PP_FACTS" "runtime js verbatim True"
     assert_contains "page: one script, the runtime" "$PP_FACTS" "scripts 1"
     assert_contains "page: nothing is loaded from the network" "$PP_FACTS" "network loads 0"
     assert_contains "page: both deck fonts are embedded" "$PP_FACTS" "font faces ['D2Coding', 'NanumSquareOTF Bold']"
-    assert_contains "page: charts are SVG, the table is a table, pictures are there" "$PP_FACTS" "charts 3 tables 1 pictures 2"
+    assert_contains "page: charts are SVG, the table is a table, pictures are there" "$PP_FACTS" "charts 3 tables 1 pictures 4"
     assert_contains "page: only the http link becomes a link" "$PP_FACTS" "links ['https://aws.amazon.com/bedrock/']"
     assert_contains "page: title from the cover" "$PP_FACTS" "title HTML 덱 변환 검증"
     assert_contains "page: Korean controls for a Korean deck" "$PP_FACTS" "lang ko"
     assert_contains "page: slide title for the list" "$PP_FACTS" "first slide title HTML 덱 변환 검증"
     if "${PP_PY[@]}" -c "import fontTools" >/dev/null 2>&1; then
         assert_contains "page: fonts are WOFF subsets" "$PP_PAGE" 'format("woff")'
-        assert_contains "page: the diagram is the vector SVG" "$PP_FACTS" "svg pictures 1"
-        assert_contains "deck_to_html.py: reports the SVG picture" "$PP_OUT" "그림 2(SVG 1)"
+        assert_contains "page: a picture with an SVG inside (a deck from before the rule) is the vector SVG" "$PP_FACTS" "svg pictures 1"
+        assert_contains "deck_to_html.py: reports the SVG picture" "$PP_OUT" "그림 4(SVG 1)"
         PP_SIZE=$(wc -c < "$PP_HTML")
         [ "$PP_SIZE" -lt 3000000 ] && pass "page: under 3 MB with subset fonts ($PP_SIZE bytes)" || fail "page: under 3 MB with subset fonts" "$PP_SIZE bytes"
     else
@@ -266,6 +360,20 @@ PY
     assert_not_contains "page: no raw value under a percent format" "$PP_PAGE" ">11000%</text>"
     assert_contains "page: the picture keeps its description" "$PP_PAGE" 'aria-label="요청 흐름 그림"'
     assert_contains "page: bullets" "$PP_PAGE" 'class="bu '
+    # the diagram drawn from shapes: every object of it is in the page as its own element
+    assert_contains "page: a diagram node keeps its text" "$PP_PAGE" "요청 처리"
+    assert_contains "page: the decision is a polygon" "$PP_PAGE" '<svg class="geo"'
+    assert_contains "page: arrowheads at the end of diagram lines" "$PP_PAGE" 'marker-end="url(#m'
+    assert_contains "page: an arrowhead at the start of a two-way arrow" "$PP_PAGE" 'marker-start="url(#m'
+    assert_contains "page: a dashed arrow stays dashed" "$PP_PAGE" 'stroke-dasharray="'
+    assert_contains "page: the Region boundary is dashed in its color" "$PP_PAGE" "dashed #00A4A6;"
+    assert_contains "page: the subnet keeps its 14% tint" "$PP_PAGE" "rgba(0,164,166,0.14)"
+    # check_deck.py on the same deck: the one picture named svg: is the only error
+    PP_OUT=$("${PP_PY[@]}" "$PP_DIR/scripts/check_deck.py" "$PP_W/deck/fixture.pptx" 2>&1); PP_RC=$?
+    assert_eq "check_deck.py: the fixture deck fails on its SVG picture (exit 1)" "1" "$PP_RC"
+    assert_contains "check_deck.py: names the SVG picture and how a diagram is made" "$PP_OUT" \
+        "ERROR slide 7: picture 'Diagram arch' holds an SVG - draw a diagram from shapes, lines and addIcon() pictures (references/diagrams.md)"
+    assert_contains "check_deck.py: the diagram drawn from shapes raises nothing" "$PP_OUT" "9 slides, 1 error(s), 0 warning(s)"
 
     # without fontTools the page still comes out: whole font files, and the diagram's PNG instead of its SVG
     mkdir -p "$PP_W/nofont/fontTools" && printf 'raise ImportError("shadowed by the test")\n' > "$PP_W/nofont/fontTools/__init__.py"
@@ -304,6 +412,113 @@ else
     skip "aws-ppt-skills HTML deck end to end" "node with pptxgenjs, python-pptx, lxml, Pillow, soffice or pdftoppm not reachable; run my-plugins:setup install"
 fi
 
+# --- The example of references/diagrams.md: both helper blocks and the example, built, templated, checked ---
+if [ -n "$PP_NODE_PATH" ] && "${PP_PY[@]}" -c "import pptx, lxml" >/dev/null 2>&1; then
+    mkdir -p "$PP_W/dg/icons"
+    PP_OUT=$("${PP_PYI[@]}" - "$PP_DIR/SKILL.md" "$PP_DIR/references/diagrams.md" "$PP_W/dg" <<'PY' 2>&1
+import re, struct, sys, zlib
+skill, dg, out = sys.argv[1:]
+def one(path, marker):
+    hit = [b for b in re.findall(r"```javascript\n(.*?)```", open(path, encoding="utf-8").read(), flags=re.S) if marker in b]
+    if len(hit) != 1:
+        sys.exit("%s: %d javascript blocks with %r, expected 1" % (path, len(hit), marker))
+    return hit[0]
+main, helpers = one(skill, "function newSlide("), one(dg, "function addArrow(")
+example = one(dg, 'pres.writeFile({ fileName: "diagram_raw.pptx" });')
+def chunk(kind, data):
+    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff)
+raw = b"".join(b"\x00" + b"\xff\x99\x00\xff" * 8 for _ in range(8))
+png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 8, 8, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+refs = sorted(set(re.findall(r'"((?:service|group|resource)/[\w-]+)"', example)))
+for ref in refs:
+    open("%s/icons/%s.png" % (out, ref.replace("/", "-")), "wb").write(png)
+for theme in ("black", "white"):
+    src = main.replace('const THEME    = "black";', 'const THEME    = "%s";' % theme)
+    if ('const THEME    = "%s";' % theme) not in src:
+        sys.exit("helper block: the THEME line was not found")
+    open("%s/build_%s.js" % (out, theme), "w", encoding="utf-8").write(
+        src + "\n" + helpers + "\n" + example.replace("diagram_raw.pptx", "diagram_%s_raw.pptx" % theme))
+# the same deck with a figure pasted as one picture, and with a screenshot the user supplied
+black = open(out + "/build_black.js", encoding="utf-8").read()
+tail = 'pres.writeFile({ fileName: "diagram_black_raw.pptx" });'
+if black.count(tail) != 1:
+    sys.exit("example: the writeFile line was not found once")
+open(out + "/build_pasted.js", "w", encoding="utf-8").write(black.replace(tail,
+    's.addImage({ path: "icons/service-Amazon-Aurora.png", x: 0.42, y: 1.50, w: 9.16, h: 3.00 });\npres.writeFile({ fileName: "pasted_raw.pptx" });'))
+open(out + "/build_photo.js", "w", encoding="utf-8").write(black.replace(tail,
+    'addPhoto(s, { path: "icons/service-Amazon-Aurora.png", x: 0.42, y: 4.40, w: 1.20, h: 0.60, alt: "콘솔 화면" });\npres.writeFile({ fileName: "photo_raw.pptx" });'))
+print("icons %d" % len(refs))
+PY
+)
+    assert_eq "diagram example: an icon file for every icon it names" "icons 10" "$PP_OUT"
+    for pp_th in black white; do
+        PP_OUT=$( (cd "$PP_W/dg" && NODE_PATH="$PP_NODE_PATH" node "build_$pp_th.js" 2>&1 \
+            && "${PP_PY[@]}" "$PP_REPO/$PP_DIR/scripts/apply_template.py" "diagram_${pp_th}_raw.pptx" --out "diagram_$pp_th.pptx" 2>&1) ); PP_RC=$?
+        assert_eq "diagram example ($pp_th): builds and takes the template (exit 0)" "0" "$PP_RC"
+        [ "$PP_RC" -eq 0 ] || echo "    $PP_OUT" | head -5
+        PP_OUT=$("${PP_PY[@]}" "$PP_DIR/scripts/check_deck.py" "$PP_W/dg/diagram_$pp_th.pptx" 2>&1)
+        assert_contains "diagram example ($pp_th): check_deck.py has no errors and no warnings" "$PP_OUT" "2 slides, 0 error(s), 0 warning(s)"
+        PP_OUT=$("${PP_PYI[@]}" skills/aws-infographic/scripts/check_editable.py "$PP_W/dg/diagram_$pp_th.pptx" 2>&1); PP_RC=$?
+        assert_eq "diagram example ($pp_th): check_editable.py passes (exit 0)" "0" "$PP_RC"
+        assert_contains "diagram example ($pp_th): the architecture is lines and icon pictures" \
+            "$(printf '%s\n' "$PP_OUT" | grep '^slide 1:')" "선 4, 표 0, 차트 0, 아이콘 9"
+        assert_contains "diagram example ($pp_th): the flowchart has one line per arrow segment" \
+            "$(printf '%s\n' "$PP_OUT" | grep '^slide 2:')" "선 9, 표 0, 차트 0, 아이콘 1"
+        # the white template carries SVG artwork of its own, so the slides' links are read, not the file list
+        assert_eq "diagram example ($pp_th): no slide links an SVG" "" \
+            "$(unzip -p "$PP_W/dg/diagram_$pp_th.pptx" 'ppt/slides/_rels/*.rels' 2>/dev/null | grep -io 'Target="[^"]*\.svg"' | tr '\n' ' ')"
+    done
+    PP_OUT=$("${PP_PY[@]}" - "$PP_W/dg/diagram_black.pptx" <<'PY' 2>&1
+import sys
+from pptx import Presentation
+A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+P = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
+arch, flow = (s.shapes._spTree for s in Presentation(sys.argv[1]).slides)
+def prst(sp):
+    g = sp.find(f"{P}spPr/{A}prstGeom")
+    return g.get("prst") if g is not None else None
+def text(sp):
+    return "|".join("".join(t.text or "" for t in p.iter(f"{A}t")) for p in sp.iter(f"{A}p"))
+def end(sp, tag):
+    el = sp.find(f"{P}spPr/{A}ln/{A}{tag}")
+    return el.get("type") if el is not None else None
+def dash(sp):
+    el = sp.find(f"{P}spPr/{A}ln/{A}prstDash")
+    return el.get("val") if el is not None else "solid"
+nodes = {text(sp): prst(sp) for sp in flow.iter(f"{P}sp") if prst(sp) in ("roundRect", "diamond")}
+print("node %s" % nodes.get("테스트 실행|단위, 통합"))
+print("decision %s" % nodes.get("통과 여부"))
+lines = [sp for sp in flow.iter(f"{P}sp") if prst(sp) == "line"]
+print("flow lines %d heads %d dashed %d" % (len(lines), sum(1 for sp in lines if end(sp, "tailEnd") == "triangle"),
+                                         sum(1 for sp in lines if dash(sp) != "solid")))
+print("subnet tints %s" % sorted(a.get("val") for a in arch.iter(f"{A}alpha")))
+names = [p.find(f"{P}nvPicPr/{P}cNvPr").get("name") for p in arch.iter(f"{P}pic")]
+print("pictures %d, all icons %s" % (len(names), all(n.startswith("icon:") for n in names)))
+PY
+)
+    assert_contains "diagram example: a node is one shape that holds its own text" "$PP_OUT" "node roundRect"
+    assert_contains "diagram example: a decision is a diamond with its text inside" "$PP_OUT" "decision diamond"
+    assert_contains "diagram example: five arrows on nine segments, the three of the way back dashed" "$PP_OUT" "flow lines 9 heads 5 dashed 3"
+    assert_contains "diagram example: both subnets carry the 14% tint" "$PP_OUT" "subnet tints ['14000', '14000']"
+    assert_contains "diagram example: every picture of the architecture is an icon" "$PP_OUT" "pictures 9, all icons True"
+    # a figure pasted as one picture is an error; a screenshot the user supplied passes with its name in a warning
+    PP_OUT=$( (cd "$PP_W/dg" && NODE_PATH="$PP_NODE_PATH" node build_pasted.js >/dev/null 2>&1 \
+        && "${PP_PY[@]}" "$PP_REPO/$PP_DIR/scripts/apply_template.py" pasted_raw.pptx --out pasted.pptx >/dev/null 2>&1; \
+        "${PP_PY[@]}" "$PP_REPO/$PP_DIR/scripts/check_deck.py" pasted.pptx 2>&1) ); PP_RC=$?
+    assert_eq "pasted figure: check_deck.py fails (exit 1)" "1" "$PP_RC"
+    assert_contains "pasted figure: named as neither an icon nor a photo" "$PP_OUT" "(12.21 x 4.00 in) is neither an AWS icon (addIcon) nor a user-supplied photo (addPhoto)"
+    PP_OUT=$( (cd "$PP_W/dg" && NODE_PATH="$PP_NODE_PATH" node build_photo.js >/dev/null 2>&1 \
+        && "${PP_PY[@]}" "$PP_REPO/$PP_DIR/scripts/apply_template.py" photo_raw.pptx --out photo.pptx >/dev/null 2>&1; \
+        "${PP_PY[@]}" "$PP_REPO/$PP_DIR/scripts/check_deck.py" photo.pptx 2>&1) ); PP_RC=$?
+    assert_eq "user-supplied picture: check_deck.py passes (exit 0)" "0" "$PP_RC"
+    assert_contains "user-supplied picture: fitted into its box and named in a warning" "$PP_OUT" \
+        "WARN  slide 2: picture 'photo:service-Amazon-Aurora.png' (0.80 x 0.80 in) - only a screenshot or photo the user supplied"
+    PP_OUT=$("${PP_PYI[@]}" skills/aws-infographic/scripts/check_editable.py "$PP_W/dg/photo.pptx" 2>&1); PP_RC=$?
+    assert_eq "user-supplied picture: check_editable.py of an infographic deck refuses it (exit 1)" "1" "$PP_RC"
+else
+    skip "aws-ppt-skills diagram example build" "node with pptxgenjs, python-pptx or lxml not reachable; run my-plugins:setup install"
+fi
+
 # --- In a browser: every slide is shown, the keys work, the presenter window follows (offline: cached Playwright only) ---
 if [ -f "$PP_HTML" ] && command -v uv >/dev/null 2>&1 \
    && (cd "$TEST_TMP" && UV_OFFLINE=1 uv run --quiet --no-project --with playwright==1.64.1 python -c 'import playwright') >/dev/null 2>&1; then
@@ -314,7 +529,7 @@ if [ -f "$PP_HTML" ] && command -v uv >/dev/null 2>&1 \
     else
         assert_eq "preview_html_deck.py: the fixture page passes (exit 0)" "0" "$PP_RC"
         [ "$PP_RC" -eq 0 ] || echo "    $PP_OUT" | grep -v '\.png$' | head -5
-        assert_eq "preview_html_deck.py: one picture per slide" "8" "$(find "$PP_W/shots" -name 'fixture-[0-9][0-9].png' | wc -l | tr -d ' ')"
+        assert_eq "preview_html_deck.py: one picture per slide" "9" "$(find "$PP_W/shots" -name 'fixture-[0-9][0-9].png' | wc -l | tr -d ' ')"
         assert_file_exists "preview_html_deck.py: the slide list picture" "$PP_W/shots/fixture-list.png"
         assert_file_exists "preview_html_deck.py: the presenter view picture" "$PP_W/shots/fixture-presenter.png"
         # a page whose script is broken must not pass
@@ -340,6 +555,9 @@ assert_contains "README (Korean): fonttools among the dependencies" "$PP_README_
 assert_contains "README (English): the aws-ppt-skills row names the HTML deck" "$(printf '%s\n' "$PP_README_EN" | grep '^| `/my-plugins:aws-ppt-skills`')" "one HTML file presented in a browser"
 assert_contains "README (Korean): the aws-ppt-skills row names the HTML deck" "$(printf '%s\n' "$PP_README_KO" | grep '^| `/my-plugins:aws-ppt-skills`')" "브라우저에서 발표하는 HTML 한 파일"
 assert_file_exists "ADR-007 records the conversion decision" "docs/decisions/ADR-007-html-deck-converted-from-pptx.md"
+assert_file_exists "ADR-012 records the drawing rule" "docs/decisions/ADR-012-deck-diagrams-drawn-from-shapes.md"
+assert_contains "README (English): the aws-ppt-skills row names the drawing rule" "$(printf '%s\n' "$PP_README_EN" | grep '^| `/my-plugins:aws-ppt-skills`')" "Diagrams are drawn from editable shapes and AWS icons, never pasted as a picture"
+assert_contains "README (Korean): the aws-ppt-skills row names the drawing rule" "$(printf '%s\n' "$PP_README_KO" | grep '^| `/my-plugins:aws-ppt-skills`')" "다이어그램은 그림으로 넣지 않고 편집 가능한 도형과 AWS 아이콘으로 그림"
 
 assert_eq "aws-ppt-skills: nothing written into the skill folder" "" \
     "$(find "$PP_DIR" \( -name __pycache__ -o -newer "$PP_W/before" \) -print 2>/dev/null | tr '\n' ' ')"
