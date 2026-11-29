@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-11-29
+
 ### Added
 - `hands-on-workshop`: new skill, moved into the plugin from the author's my-workshop plugin ([whchoi98/my-workshop](https://github.com/whchoi98/my-workshop), commit `c88aad7`) under a new name. It reads a real repository, fixes what participants show at the end, and writes a workshop handbook in a new folder of that project: Korean Markdown chapters (goal, starting state, run, check, troubleshooting), prompt cards and facilitator notes from three writing templates, and a `course.json`. `npm ci`, `npm run check` and `npm run package` in that folder build a static reader (side contents, terminal windows and AI prompt cards with copy buttons, dark mode, reading record, offline PWA, local NanumSquare fonts) and a reading ZIP with its SHA-256. `scripts/create_workshop.py` copies the reader template and never writes into an existing folder or into the skill folder. Step 4 removes AI slop from the course text before the build: word and format rules for a handbook, `../aws-blog-skills/scripts/lint_prose.py` on every chapter, reference document and card until `hard_findings=0`, then `my-plugins:kor-deslop` check-only (`my-plugins:eng-deslop` for a course in English, `my-plugins:ui-deslop` when the reader's screen was changed); code fences and `ai-prompt` blocks that were run are left as they are, and the result goes into the final report. The example course and the writing templates pass that check, with titles written `# 00. 제목`. SKILL.md follows this plugin's form: `${CLAUDE_SKILL_DIR}` paths, the source-material guard, `my-plugins:kor-deslop` for the Korean text, `my-plugins:aws-diagram` and `my-plugins:aws-diagram-design` for the overview figure, `my-plugins:setup` for tools, and a `CLAUDE.md` that points at the generated `AGENTS.md` for a course folder edited with Claude Code. The reader's identifiers keep the earlier name (`my-workshop/v1`, the storage and cache names, the package name `my-workshop-reader`, the default brand "My Workshop") so that handbooks already built and their reading records keep working. The Codex agent file of the source is not shipped ([ADR-011](docs/decisions/ADR-011-hands-on-workshop-moved-in-from-my-workshop.md))
 - Tests: `tests/structure/test-hands-on-workshop.sh` and the generator and packager unit tests in `tests/fixtures/hands-on-workshop/test_workshop.py`. The reader is built offline from the npm cache when Node 24 is there, and skipped otherwise
@@ -225,7 +227,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The aws-diagram-design references named the export and import commands `/aws-diagram-design:...`, which never existed; they are now `/my-plugins:...`
 - aws-ppt-skills called `/aws-diagram` and `/aws-diagram-design` without a plugin namespace
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.12.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.13.0...HEAD
+[1.13.0]: https://github.com/whchoi98/my-plugins/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/whchoi98/my-plugins/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/whchoi98/my-plugins/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/whchoi98/my-plugins/compare/v1.9.1...v1.10.0
@@ -257,6 +260,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+## [1.13.0] - 2026-11-29
 
 ### Added
 - `hands-on-workshop`: 새 skill 추가. 글쓴이의 my-workshop 플러그인([whchoi98/my-workshop](https://github.com/whchoi98/my-workshop), 커밋 `c88aad7`)을 새 이름으로 플러그인에 옮김. 실제 저장소를 읽고 참가자가 수업 끝에 보여 줄 결과를 정한 뒤 그 프로젝트의 새 폴더에 워크숍 교재를 씀: 한국어 Markdown 장(목표, 시작 상태, 실행, 확인, 문제 해결), 작성 템플릿 세 개로 쓰는 프롬프트 카드와 진행자 안내, `course.json`. 그 폴더에서 `npm ci`, `npm run check`, `npm run package`를 실행하면 정적 리더(왼쪽 목차, 복사 버튼이 있는 터미널 창과 AI 프롬프트 카드, 다크 모드, 읽기 기록, 오프라인 PWA, 로컬 나눔스퀘어 폰트)와 읽기용 ZIP, SHA-256이 만들어짐. `scripts/create_workshop.py`는 리더 템플릿을 복사하며 이미 있는 폴더와 skill 폴더 안에는 쓰지 않음. 4단계에서 빌드 전에 교재 문장의 AI 슬롭을 뺌: 교재용 낱말 규칙과 표기 규칙, 장과 참고 문서, 카드마다 `../aws-blog-skills/scripts/lint_prose.py`(`hard_findings=0`까지), 이어서 `my-plugins:kor-deslop` 점검만(영어 과정은 `my-plugins:eng-deslop`, 리더 화면을 바꿨으면 `my-plugins:ui-deslop`). 코드 펜스와 실행해서 확인한 `ai-prompt` 블록은 그대로 두고 점검 결과를 마지막 보고에 적음. 예제 과정과 작성 템플릿도 이 검사를 통과하며 제목은 `# 00. 제목`으로 씀. SKILL.md를 이 플러그인의 형식으로 다시 씀: `${CLAUDE_SKILL_DIR}` 경로, 입력 자료 규칙, 한국어 문장 점검은 `my-plugins:kor-deslop`, 개요 그림은 `my-plugins:aws-diagram`과 `my-plugins:aws-diagram-design`, 도구 점검은 `my-plugins:setup`, Claude Code로 편집할 교재 폴더에는 생성된 `AGENTS.md`를 가리키는 `CLAUDE.md` 추가. 리더의 식별자(`my-workshop/v1`, 저장 공간과 캐시 이름, 패키지 이름 `my-workshop-reader`, 기본 brand "My Workshop")는 이전 이름을 유지해 이미 만든 교재와 읽기 기록이 이어짐. 원본의 Codex용 agent 파일은 배포하지 않음([ADR-011](docs/decisions/ADR-011-hands-on-workshop-moved-in-from-my-workshop.md))
@@ -468,7 +473,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - aws-diagram-design references가 내보내기와 가져오기 command를 존재한 적 없는 `/aws-diagram-design:...`으로 적던 것을 `/my-plugins:...`로 수정
 - aws-ppt-skills가 `/aws-diagram`, `/aws-diagram-design`을 플러그인 이름 공간 없이 부르던 것을 수정
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.12.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.13.0...HEAD
+[1.13.0]: https://github.com/whchoi98/my-plugins/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/whchoi98/my-plugins/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/whchoi98/my-plugins/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/whchoi98/my-plugins/compare/v1.9.1...v1.10.0
