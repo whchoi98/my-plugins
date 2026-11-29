@@ -125,6 +125,19 @@ no model calls. Network: only a local HTTP server on 127.0.0.1 for the URL check
   references; an image on another host is warned about, not fetched); `place_post.py` runs on a fake blog repository
   with `git` and `bundle` stubbed (existing slug, `--replace`, category and icon checks). `preview.py` and `--build`
   are not run.
+  The writing rules of 2026-11-29: `references/writing-rules.md` (five groups, the twenty rules word for word, not for
+  republished posts), the SKILL.md statements that apply them (scope, body, polishing, figures, checks, report, rule
+  registration), the analogy as a condition and no fixed lead-in sentence, the same rules in `storylines.md` (no analogy
+  in a `measure` post), `design-spec.md` and `publish.md`, and the limits of the documents equal to the checker's
+  (`TITLE_NUM_MAX`, `RECENT`, `EMPHASIS`, `BASIS_KO` and `BASIS`, twelve titles that do or do not hold a number).
+  `check_post.py` on copies of the fixture page: no basis line, a basis line without a type (ERROR), without the number
+  of runs, a post written from documents; three and two titles with a number; key points with and without a summary
+  section; a three-digit value in two sections and a two-digit one; a paragraph that opens or closes on a question, one
+  with a question inside and a quoted one; emphasis words. With `--blog` on a fake repository: no other post, a twin
+  (opening, make-up of the sections), a post of the same day with the same figures, the same ending of the opening
+  sentence, the three newest only, republished posts and the post itself left out. `build_post.py`: an unknown basis
+  type, a basis without English, a new post without basis (WARN), a `docs` basis. `new_post.py`: the basis TODO and the
+  line that names the rule file.
 - `structure/test-aws-infographic.sh` — aws-infographic: skill files, description routing, sections, the script
   calls in SKILL.md and no claude.ai-only paths, the PPT step (deck through `my-plugins:aws-ppt-skills`, no picture of
   the infographic, `addIcon()`, `check_editable.py`) and the same rule in `references/ppt-deck.md`, whose code blocks

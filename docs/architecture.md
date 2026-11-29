@@ -61,7 +61,7 @@ Output goes to the user's current directory, never into the plugin cache.
 - html-report — `check_html.py` (design contract, `--dump-ko`), `embed_images.py` (images as data URIs, page folder
   only), `preview.py` (Playwright, four views)
 - techblogs — `import_aws_post.py` (a published AWS blog post into a work folder), `build_post.py` (fragments into the
-  template), `check_post.py` (design contract, `--dump-ko`, `--urls`), `place_post.py` (copy into the blog repository,
+  template), `check_post.py` (design contract, the writing rules a script can see, `--dump-ko`, `--urls`, and with `--blog` the new post next to the three most recent posts), `place_post.py` (copy into the blog repository,
   `--build` for Jekyll, no git), `preview.py` (Playwright, the report page and the post page that embeds it)
 - aws-infographic — `infokit.py` (SVG builder: palette, text metrics, components, icons), `buildkit.py` (render with
   Playwright, layout QA, text lint), `icon_png.py` (bundle icons as PNG for a deck), `check_editable.py` (a deck holds
@@ -303,7 +303,7 @@ aws-diagram-design and aws-diagram icons and fonts (about 9 MB).
 - pptx-template-fill — `tfill.py`, `inventory.py`, `swap_font.py`, `qa_check.py`, `example_fill.py`
 - aws-reports — `report.mjs`(Markdown을 docx + HTML로, Node.js), `check_report.py`(스타일 계약, `--profile benchmark|poc`), `chart_style.py`, `fonts.py`(글꼴 부분집합), `preview.py`(Playwright), `svg2png.py`
 - html-report — `check_html.py`(디자인 계약, `--dump-ko`), `embed_images.py`(그림을 data URI로, 페이지 폴더 안만), `preview.py`(Playwright, 화면 네 가지)
-- techblogs — `import_aws_post.py`(게시된 AWS 블로그 글을 작업 폴더로), `build_post.py`(조각 파일을 템플릿에 채움), `check_post.py`(디자인 계약, `--dump-ko`, `--urls`), `place_post.py`(블로그 저장소에 복사, `--build`로 Jekyll 빌드, git 실행 없음), `preview.py`(Playwright, 리포트 페이지와 그 페이지를 넣은 글 페이지)
+- techblogs — `import_aws_post.py`(게시된 AWS 블로그 글을 작업 폴더로), `build_post.py`(조각 파일을 템플릿에 채움), `check_post.py`(디자인 계약, 스크립트가 볼 수 있는 글쓰기 규칙, `--dump-ko`, `--urls`, `--blog`를 주면 새 글을 최근 글 세 편과 나란히 놓음), `place_post.py`(블로그 저장소에 복사, `--build`로 Jekyll 빌드, git 실행 없음), `preview.py`(Playwright, 리포트 페이지와 그 페이지를 넣은 글 페이지)
 - aws-infographic — `infokit.py`(SVG 빌더: 팔레트, 글자 폭 측정, 컴포넌트, 아이콘), `buildkit.py`(Playwright 렌더, 레이아웃 QA, 문구 lint), `icon_png.py`(번들 아이콘을 덱용 PNG로), `check_editable.py`(덱이 텍스트 상자, 도형, 표, 차트, 아이콘 그림으로만 되어 있는지 검사, 표준 라이브러리)
 - hands-on-workshop — `create_workshop.py`(리더 템플릿을 새 폴더에 복사. 이미 있는 폴더, 심볼릭 링크가 낀 경로, skill 폴더 안의 경로는 거부). 복사된 템플릿의 `scripts/build.mjs`(unified, remark, rehype로 Markdown을 정적 리더로 빌드. 링크, 시간 예산, 출력 폴더 소유 검사), `pwa.mjs`(교재 범위의 서비스 워커), `package_handbook.py`(읽기용 ZIP과 SHA-256, 표준 라이브러리)
 - setup — `scripts/setup.sh`(점검, `install`, `install --sudo`)

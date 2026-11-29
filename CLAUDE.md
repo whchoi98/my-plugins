@@ -120,6 +120,15 @@ a plugin component there. Everything under `.claude/` is only active when this r
     series): SKILL.md steps 0, 2 and 5, `references/storylines.md`, `references/design-spec.md`, the WARN of
     `scripts/check_post.py` and the line `scripts/new_post.py` prints change together, and `READ_CHARS_PER_MIN`
     is the same number in `scripts/build_post.py` and `scripts/check_post.py`.
+    A new post follows the writing rules of `references/writing-rules.md` (user rules of 2026-11-29: sentences,
+    structure, evidence, length, publishing). An analogy is a condition, no longer a step of every post (none in a
+    `measure` post, no fixed lead-in sentence); a figure only for what a table or a list cannot show; one value in
+    the summary and in one section; a `basis` line at the top (`meta.json` `basis`, put into the date row by
+    `build_post.py`); and before publishing the post is set next to the three most recent posts of the blog
+    (`check_post.py --blog` prints `INFO` rows and warns). A rule changes in `writing-rules.md`, the SKILL.md step
+    that applies it, `references/storylines.md`, `references/design-spec.md` and the WARN of `check_post.py` together
+    (`TITLE_NUM_MAX`, `RECENT`, `EMPHASIS`, and `BASIS_KO` equal to `BASIS` of `build_post.py`). No rule puts the same
+    step or element into every post: that is what the rules of 2026-11-29 took out.
   - aws-infographic: the code lives in `scripts/` and is copied into the work folder, never pasted into SKILL.md;
     the icon bundle lookup in `infokit.py` and the `.aws-icon-bundle` step in SKILL.md change together; the deck
     of an infographic holds text boxes, shapes, tables, charts and `icon:` PNG pictures only, so a rule about it

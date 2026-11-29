@@ -22,7 +22,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/place_post.py" "$W/out" <블로그 저장�
 ```
 
 1. 같은 slug의 글이 있으면 멈춘다. 고친 글을 다시 올릴 때만 `--replace`를 붙인다.
-2. 배치한 파일에 `check_post.py --blog`를 다시 실행한다(분류, 아이콘, `report_src` 확인).
+2. 배치한 파일에 `check_post.py --blog`를 다시 실행한다(분류, 아이콘, `report_src` 확인). 새 글이면 최근 글 세 편과 나란히 놓은 `INFO` 줄과 같은 날 게시한 글이 있다는 `WARN`도 여기서 나온다.
 3. `--build`는 블로그 저장소에 `scripts/build-lab-zip.sh`가 있으면 먼저 실행하고, `~/.local/share/gem/ruby/*/bin`을 PATH에 더한 뒤 `bundle exec jekyll build -d _site`를 실행한다. 그 다음 글 페이지와 리포트가 `_site`에 생겼는지 본다. Bundler와 Jekyll은 블로그 저장소의 README대로 설치한다(이 플러그인의 setup은 설치하지 않는다).
 4. 마지막에 `git add <파일>` 줄을 파일마다 출력한다. 스크립트는 git을 실행하지 않는다.
 
@@ -63,5 +63,7 @@ PNG를 Read 도구로 열어 본다. 확인할 것은 다음과 같다.
 
 ## 공개 전 확인
 
+- 발행 간격을 독자가 따라 읽을 수 있는 속도로 유지한다. 하루에 여러 편을 올리지 않는다. 같은 날 게시한 글이 있다는 `WARN`이 나오면 사용자에게 알리고 게시일(`meta.json`의 `date`)을 정하게 한다. 연재도 편마다 날을 나눈다.
+- 게시 전에 최근 글 세 편과 나란히 놓고 본다. `check_post.py --blog`의 `INFO` 줄에서 도입 문장, 챕터 순서, 그림 구성이 같으면 배치하기 전에 다시 쓴다(writing-rules.md의 "발행과 운영").
 - 계정 ID, 내부 주소, 고객 이름, 시크릿이 본문, 코드, 그림에 없는가. 사내 자료에서 가져온 내용은 공개 문서로 확인되는 것만 싣는다.
 - 다른 곳에 먼저 게시한 글이면 `origin`으로 원문을 밝혔는가. 전문을 다시 싣는 것이 원래 게시처의 기준에 맞는지는 사용자가 판단한다.

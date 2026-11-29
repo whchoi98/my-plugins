@@ -198,7 +198,7 @@ skills/
 ├── pptx-template-fill/  # fill an existing template
 ├── aws-reports/         # benchmark and PoC reports: Word + HTML engine, references, examples
 ├── html-report/         # common-design HTML reports: template, design spec, checker
-├── techblogs/           # personal tech blog posts: storylines, template, design spec, new post, import, build, check, place
+├── techblogs/           # personal tech blog posts: storylines, writing rules, template, design spec, new post, import, build, check, place
 ├── aws-infographic/     # fact-checked infographics: SVG builder, build and QA, page template, editable deck rules and checks
 ├── hands-on-workshop/   # workshop handbooks: authoring guide, reader format, checks, generator, standalone reader template
 ├── ui-deslop/           # AI-slop removal for UI, vendored from heydamir/unslop (CC BY 4.0)
@@ -422,7 +422,7 @@ skills/
 ├── pptx-template-fill/  # 기존 템플릿 채우기
 ├── aws-reports/         # 벤치마크·PoC 보고서: Word + HTML 변환기, references, 예제
 ├── html-report/         # 공통 디자인 HTML 보고서: 템플릿, 디자인 규격, 검사기
-├── techblogs/           # 개인 기술 블로그 글: 스토리라인, 템플릿, 디자인 규격, 새 글 시작, 가져오기, 빌드, 검사, 배치
+├── techblogs/           # 개인 기술 블로그 글: 스토리라인, 글쓰기 규칙, 템플릿, 디자인 규격, 새 글 시작, 가져오기, 빌드, 검사, 배치
 ├── aws-infographic/     # 사실 검증 인포그래픽: SVG 빌더, 빌드와 QA, 장 템플릿, 편집 가능한 덱 규칙과 검사
 ├── hands-on-workshop/   # 워크숍 교재: 집필 가이드, 리더 형식, 검증 안내, 생성기, 독립 실행 리더 템플릿
 ├── ui-deslop/           # UI의 AI 슬롭 제거, heydamir/unslop(CC BY 4.0)에서 가져옴

@@ -151,7 +151,7 @@ def main():
     pair = {"ko": "TODO", "en": "TODO"}
     meta = {
         "slug": slug, "category": "TODO", "category_dir": "TODO", "icon": "TODO", "date": date, "minutes": 0,
-        "storyline": key, "tags": [],
+        "storyline": key, "basis": {"type": "TODO", "ko": "TODO", "en": "TODO"}, "tags": [],
         "title": dict(pair), "excerpt": dict(pair), "thesis": dict(pair), "facts": [],
         "author": dict(pair), "note": dict(pair), "sources": [],
     }
@@ -166,6 +166,8 @@ def main():
     print("서두(요약 문단, 요점, 첫 챕터)는 테스트 결과가 아니라 의미로 엽니다. 측정값은 한 곳에 둘까지 쓰고 나머지는 결과를 다루는 "
           "챕터에 둡니다: " + item["meaning"])
     print("읽는 시간은 15분 이하로 씁니다(한국어 본문 약 10,500자, 코드 상자 제외). 넘으면 줄이거나 연재로 나눕니다.")
+    print("meta.json의 basis에 글의 유형(type: test는 직접 테스트, docs는 문서 정리)과 환경, 반복 횟수를 한 줄로 씁니다. "
+          "문장, 구조, 근거, 분량, 발행 규칙은 references/writing-rules.md에 있습니다.")
     print("TODO와 안내 주석을 모두 채우고 지운 뒤 build_post.py를 실행합니다. 챕터는 소재에 맞게 더하거나 뺄 수 있습니다.")
 
 

@@ -41,6 +41,11 @@ def attr(s):
     return html.escape(str(s), quote=True)
 
 
+# The line at the top of a new post that says what it rests on (references/writing-rules.md, "근거").
+# check_post.py reads the Korean words (BASIS_KO there).
+BASIS = {"test": ("직접 테스트", "Tested first-hand"), "docs": ("문서 정리", "From the documentation")}
+
+
 def pair(ko, en):
     return '<span class="l-ko">%s</span><span class="l-en">%s</span>' % (ko, en)
 
@@ -145,6 +150,13 @@ def main():
     meta_top = ['<span class="mono">%s</span>' % pair("게시 " + esc(meta["date"]), "Published " + esc(meta["date"])),
                 "<span>%s</span>" % esc(meta["category"]),
                 "<span>%s</span>" % pair("읽는 시간 %d분" % minutes, "%d min read" % minutes)]
+    basis = meta.get("basis") or {}
+    if basis:
+        if not isinstance(basis, dict) or basis.get("type") not in BASIS:
+            die('meta.json: basis.type은 "test"(직접 테스트)나 "docs"(문서 정리)입니다.')
+        b_ko, b_en = both(meta, "basis")
+        kind_ko, kind_en = BASIS[basis["type"]]
+        meta_top.append('<span class="wide basis">%s</span>' % pair("%s: %s" % (kind_ko, esc(b_ko)), "%s: %s" % (kind_en, esc(b_en))))
     if origin.get("url"):
         name_ko, name_en = both(origin, "name")
         link = '<a href="%s" target="_blank" rel="noopener">%%s</a>' % attr(origin["url"])
@@ -220,6 +232,8 @@ def main():
         print("storyline: " + storyline)
     elif not origin.get("url"):
         print("WARN  meta.json에 storyline이 없습니다. 새 글은 references/storylines.md에서 스토리라인을 골라 적습니다.")
+    if not basis and not origin.get("url"):
+        print("WARN  meta.json에 basis가 없습니다. 새 글은 머리에 유형(직접 테스트, 문서 정리)과 환경, 반복 횟수를 한 줄로 밝힙니다.")
     print("deliverables:")
     print("  " + report)
     print("  " + md)

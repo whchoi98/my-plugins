@@ -7,7 +7,8 @@ Usage: python3 check_post.py <slug>-report.html [--front <slug>.md] [--blog <blo
 
 ERROR lines are rule violations and make the exit code 1. WARN lines need a human decision.
 --front   front matter file to check (default: <slug>.md next to the report, when it exists)
---blog    blog repository; the category and icon are checked against its _config.yml and assets/icons
+--blog    blog repository; the category and icon are checked against its _config.yml and assets/icons, and a new
+          post is set next to the three most recent posts there (opening sentence, chapters, figures, date)
 --dump-ko write the Korean text as Markdown for lint_prose.py (tables and code are left out)
 --urls    write every outside link of the page (not the canonical link), one per line, for check_urls.py
 """
@@ -33,6 +34,18 @@ _VALUE = (r"\d+(?:[.,]\d+)*(?:\s?(?:[kKM]|천|만|억))?"
           r"(?:\s?(?:ms|%|USD|KB|MB|GB|TB|rps|RPS|TPS|QPS|밀리초|퍼센트|토큰|달러|바이트|시간)"
           r"|(?:(?<=[kKM천만억])\s)?(?:초|분|배|건|회|원))")
 MEASURE = re.compile(r"(?<![\w.])%s(?:\s%s)*" % (_VALUE, _VALUE))
+# 글쓰기 규칙(references/writing-rules.md, 2026-11-29 확정)의 검사 값
+TITLE_NUM_MAX = 2  # 숫자를 넣은 제목과 챕터 제목의 수 ("구조")
+SPREAD_DIGITS = 3  # 같은 측정값이 여러 챕터에 있는지 볼 때 세는 값: 숫자가 이만큼 이상인 값만 ("2배"는 여러 뜻으로 쓰인다)
+RECENT = 3  # 게시 전에 나란히 놓고 보는 최근 글의 수 ("발행과 운영")
+SAME_HEAD = 10  # 도입 문장이 같다고 보는 길이: 공백을 뺀 앞이나 뒤의 글자 수
+# 개수로 묶는 표현: "7가지", "세 단계", "3개의". 한 글자 단위(개, 종, 편, 곳)는 숫자에 붙고 뒤에 조사만 올 때 센다.
+# "3개월"과 "2편집"은 세지 않는다.
+COUNTED = re.compile(r"(?<![\w.])(?:(?:\d+|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s?(?:가지|단계|번째)"
+                     r"|\d+\s?(?:개|종|편|곳)(?=[의를을가이는은로에와과만도]?(?![가-힣])))")
+EMPHASIS = ("핵심", "근본적으로", "한눈에")  # 수치와 조건으로 바꿔 쓸 강조어 ("문장")
+BASIS_KO = ("직접 테스트", "문서 정리")  # 머리의 유형 줄이 시작하는 말 (build_post.py의 BASIS와 같은 값)
+RUNS = re.compile(r"\d+\s?(?:회|번|차례)")  # 유형 줄의 반복 횟수
 # 낱말 규칙: (정규식, 메시지에 보일 낱말, 대신 쓸 말). 낱말이 None이면 찾은 글자를 그대로 보인다.
 # ../aws-blog-skills/references/style.md의 금지어 표와 같고, 정규식은 lint_prose.py의 HARD_RE와 같다.
 # lint_prose.py는 표를 읽지 않으므로 표, 캡션, 참고 자료의 종류 이름은 여기서 본다.
@@ -136,6 +149,56 @@ def measures(node_or_text):
     """The measured values in a node or a text: numbers with a unit of time, ratio, tokens, requests, money or size."""
     text = node_or_text if isinstance(node_or_text, str) else " ".join(strings(node_or_text))
     return [squash(m.group(0)) for m in MEASURE.finditer(squash(text))]
+
+
+def title_numbers(node):
+    """Numbers used as a device in a title: measured values and counting expressions ("54회", "42%", "7가지")."""
+    text = squash(" ".join(strings(node)))
+    return measures(text) + [squash(m.group(0)) for m in COUNTED.finditer(text)]
+
+
+def first_sentence(text):
+    parts = [p for p in re.split(r"(?<=[.?!])\s+", squash(text)) if p]
+    return parts[0] if parts else ""
+
+
+def ko_sections(root):
+    cols = [n for n in root.find("div", "col") if "l-ko" in n.cls()]
+    return [n for n in (cols[0].kids if cols else []) if isinstance(n, Node) and n.tag == "section"]
+
+
+def outline(root):
+    """What a post looks like from the outside (Korean side): date, opening sentence, chapter titles, what each chapter holds."""
+    secs = ko_sections(root)
+    top = " ".join(squash(d.text()) for d in root.find("div", "meta-top"))
+    date = re.search(r"\d{4}-\d{2}-\d{2}", top)
+    thesis = [sp for p in root.find("p", "thesis") for sp in p.find("span", "l-ko")]
+    return {
+        "date": date.group(0) if date else "",
+        "republished": any(squash(b.text()) == "원문" for f in root.find("footer", "foot") for b in f.find("b")),
+        "opening": first_sentence(thesis[0].text(skip=("code",))) if thesis else "",
+        "titles": [squash(h.text()) for s in secs for h in s.find("h2")[:1]],
+        "figures": [len(s.find("figure", "fig")) for s in secs],
+        "kinds": [(bool(s.find("figure", "fig")), bool(s.find("table")), bool(s.find("div", "snippet"))) for s in secs],
+    }
+
+
+def recent_posts(blog, path):
+    """The newest posts of the blog repository that were written for it (not republished), without this one."""
+    found = []
+    for d in sorted(os.listdir(os.path.join(blog, "docs", "techblog"))):
+        folder = os.path.join(blog, "docs", "techblog", d)
+        for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+            if not name.endswith("-report.html") or name == os.path.basename(path):
+                continue
+            try:
+                o = outline(parse(open(os.path.join(folder, name), encoding="utf-8").read()))
+            except (OSError, UnicodeDecodeError):
+                continue
+            if o["date"] and not o["republished"]:
+                o["slug"] = name[:-len("-report.html")]
+                found.append(o)
+    return sorted(found, key=lambda o: (o["date"], o["slug"]), reverse=True)
 
 
 def read_minutes(col):
@@ -343,6 +406,93 @@ def main():
     if not republished and read_minutes(cols["ko"]) > MAX_MINUTES:
         W("읽는 시간이 %d분입니다. 새 글은 %d분을 넘기지 않습니다. 겹치는 내용을 줄이거나 연재(1부, 2부)로 나눕니다. "
           "이전에 올린 글은 사용자가 요청할 때 고칩니다." % (read_minutes(cols["ko"]), MAX_MINUTES))
+    # 글쓰기 규칙(references/writing-rules.md): 스크립트가 볼 수 있는 것만 알린다. 문장이 어느 글에나 들어갈 말인지,
+    # 비유와 그림이 필요한지, 근거를 구분했는지는 쓰는 사람이 본다. 옮겨 싣는 글은 보지 않는다.
+    infos = []
+    if not republished:
+        old = "이전에 올린 글은 사용자가 요청할 때 고칩니다"
+        me = outline(root)
+        secs = ko_sections(root)
+        # 근거: 머리의 유형 줄
+        basis = [squash(sp.text()) for d in root.find("div", "meta-top") for b in d.find("span", "basis")
+                 for sp in b.find("span", "l-ko")]
+        if not basis:
+            W("머리에 글의 유형을 밝히는 줄이 없습니다. meta.json의 basis에 유형(직접 테스트, 문서 정리)과 환경, 반복 횟수를 "
+              "한 줄로 씁니다. %s." % old)
+        elif not basis[0].startswith(BASIS_KO):
+            E("머리의 유형 줄은 '%s'로 시작합니다: %s" % ("'이나 '".join(BASIS_KO), basis[0][:40]))
+        elif basis[0].startswith(BASIS_KO[0]) and not RUNS.search(basis[0]):
+            W("유형 줄에 반복 횟수가 없습니다(%s). 직접 테스트한 글은 환경과 함께 몇 번 실행했는지 씁니다." % basis[0][:50])
+        # 구조: 숫자를 넣은 제목, 요약의 중복, 같은 수치가 있는 챕터
+        heads = [sp for h in root.find("h1") for sp in h.find("span", "l-ko")] + [h for s in secs for h in s.find("h2")[:1]]
+        numbered = [squash(h.text())[:30] for h in heads if title_numbers(h)]
+        if len(numbered) > TITLE_NUM_MAX:
+            W("숫자를 넣은 제목이 %d개입니다(%s%s). 제목과 챕터 제목에 숫자를 넣는 방식은 글마다 %d번까지 씁니다. %s."
+              % (len(numbered), " / ".join(numbered[:3]), " 등" if len(numbered) > 3 else "", TITLE_NUM_MAX, old))
+        recap = [t for t in me["titles"] if "요약" in t]
+        if recap and root.find("ul", "facts"):
+            W("머리의 요점 목록과 요약 챕터(%s)가 함께 있습니다. 요약 목록과 결과 요약 챕터는 하나만 둡니다. %s." % (recap[0][:30], old))
+        where = {}
+        for n, s in enumerate(secs, 1):
+            for v in set(measures(s)):
+                if len(re.sub(r"\D", "", v)) >= SPREAD_DIGITS:
+                    where.setdefault(v, []).append(n)
+        spread = sorted((v, ns) for v, ns in where.items() if len(ns) > 1)
+        if spread:
+            W("같은 측정값이 여러 챕터에 있습니다(%s%s). 같은 수치는 요약과 해당 챕터 두 곳에만 둡니다. 서로 다른 것을 잰 값이면 "
+              "둡니다. %s." % ("; ".join("%s: 챕터 %s" % (v, ", ".join(map(str, ns))) for v, ns in spread[:3]),
+                           " 등" if len(spread) > 3 else "", old))
+        # 문장: 물음으로 열거나 닫는 문단, 강조어
+        asks, strong, first_hit = [], {}, ""
+        for s in secs:
+            for p in s.find("p") + s.find("li"):
+                if p.inside("table") or p.inside("blockquote") or p.inside("pre") or "cap" in p.cls():
+                    continue
+                t = squash(p.text(skip=("pre", "code")))
+                parts = [x for x in re.split(r"(?<=[.?!])\s+", t) if x]
+                if p.tag == "p" and parts and (parts[0].endswith("?") or parts[-1].endswith("?")):
+                    asks.append(t[:40])
+                for w in EMPHASIS:
+                    if w in t:
+                        strong[w] = strong.get(w, 0) + t.count(w)
+                        first_hit = first_hit or t[:50]
+        if asks:
+            W("문단을 물음으로 열거나 닫는 곳이 %d곳 있습니다: %s. 수사 의문문으로 문단을 열거나 닫지 않습니다. 독자의 실제 질문을 "
+              "옮긴 곳이면 둡니다." % (len(asks), asks[0]))
+        if strong:
+            W("강조어가 있습니다(%s). 강조어 대신 수치와 조건을 씁니다: %s"
+              % (", ".join("%s %d" % (w, strong[w]) for w in EMPHASIS if w in strong), first_hit))
+        # 발행과 운영: 블로그 저장소의 최근 글과 나란히 놓는다
+        if "--blog" in opts:
+            posts = recent_posts(opts["--blog"], path)
+            same_day = [o["slug"] for o in posts if me["date"] and o["date"] == me["date"]]
+            if same_day:
+                W("같은 날(%s) 게시한 글이 있습니다: %s. 하루에 여러 편을 올리지 않습니다. 게시일은 사용자가 정합니다."
+                  % (me["date"], ", ".join(same_day[:3])))
+            def row(name, o):
+                return "%s | %s | 챕터 %d: %s | 그림 %s" % (name, o["opening"][:50], len(o["titles"]),
+                                                     " / ".join(t[:16] for t in o["titles"]), ",".join(map(str, o["figures"])))
+            if posts:
+                infos.append("최근 글 %d편과 나란히 놓은 것(도입 문장, 챕터 제목, 챕터별 그림 수). 같으면 다시 씁니다." % len(posts[:RECENT]))
+                infos.append("  " + row("이 글", me))
+            def edge(s):
+                s = re.sub(r"\s+", "", s)
+                return s[:SAME_HEAD], s[-SAME_HEAD:]
+            for o in posts[:RECENT]:
+                infos.append("  " + row("%s (%s)" % (o["slug"], o["date"]), o))
+                a, b = edge(me["opening"]), edge(o["opening"])
+                if me["opening"] and o["opening"] and min(len(re.sub(r"\s+", "", x)) for x in (me["opening"], o["opening"])) >= SAME_HEAD \
+                        and (a[0] == b[0] or a[1] == b[1]):
+                    how = "시작합니다" if a[0] == b[0] else "끝납니다"
+                    part = me["opening"][:SAME_HEAD + 4] if a[0] == b[0] else me["opening"][-(SAME_HEAD + 4):]
+                    W("요약 문단의 첫 문장이 최근 글 %s와 같은 말로 %s('%s'). 도입 문장이 같으면 다시 씁니다."
+                      % (o["slug"], how, part.strip()))
+                if len(me["kinds"]) > 1 and me["kinds"] == o["kinds"]:
+                    W("챕터 구성이 최근 글 %s와 같습니다(챕터 %d개, 그림과 표와 코드 상자가 있는 자리가 같음). 챕터의 순서를 이 글의 "
+                      "내용에 맞게 바꿉니다." % (o["slug"], len(me["kinds"])))
+                elif sum(me["figures"]) > 0 and me["figures"] == o["figures"]:
+                    W("그림 구성이 최근 글 %s와 같습니다(챕터별 그림 수 %s). 표나 목록에 없는 정보를 주는 그림만 남깁니다."
+                      % (o["slug"], ",".join(map(str, me["figures"]))))
     imgs = {lang: [i.attrs.get("src", "") for i in col.find("img")] for lang, col in cols.items()}
     # The English side shows the same file or its English version: <name>-en.<ext> for <name>.<ext>.
     if len(imgs["ko"]) != len(imgs["en"]) or any(e not in (k, "%s-en%s" % os.path.splitext(k))
@@ -470,6 +620,8 @@ def main():
     else:
         W("front matter 파일을 찾지 못해 검사하지 않았습니다: %s" % front)
 
+    for i in infos:
+        print("INFO  " + i)
     for e in errors:
         print("ERROR " + e)
     for w in warns:

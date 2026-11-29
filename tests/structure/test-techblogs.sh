@@ -102,7 +102,7 @@ tb_place() {
 }
 
 # --- skill files and SKILL.md ---
-for tb_f in SKILL.md references/design-spec.md references/publish.md references/storylines.md assets/template.html \
+for tb_f in SKILL.md references/design-spec.md references/publish.md references/storylines.md references/writing-rules.md assets/template.html \
             scripts/build_post.py scripts/check_post.py scripts/import_aws_post.py scripts/new_post.py scripts/place_post.py \
             scripts/preview.py; do
     assert_file_exists "techblogs: $tb_f" "$TB_DIR/$tb_f"
@@ -121,11 +121,18 @@ for tb_n in 0 1 2 3 4 5 6 7; do
 done
 assert_contains "techblogs SKILL.md: commit and push only when the user says so" "$TB_SKILL" \
     "커밋과 push는 사용자가 하라고 한 때에만 한다"
-assert_contains "techblogs SKILL.md: a new post explains its core concept with an analogy" "$TB_SKILL" \
+# Writing rules of 2026-11-29: an analogy is no longer a step of every post
+assert_not_contains "techblogs SKILL.md: no rule puts an analogy into every new post" "$TB_SKILL" \
     "새로 쓰는 글에는 핵심 개념을 익숙한 상황에 빗댄 비유를 넣는다"
+for tb_t in "### 비유는 조건이 맞을 때만" "비유는 넣는 것이 기본이 아니다. 독자가 처음 보는 개념이고 비유가 그 구조를 정확히 옮길 때만 쓴다." \
+            '측정 글(`measure`)과 측정 결과를 다루는 챕터에는 넣지 않는다.' \
+            "비유를 여는 문장을 정해 두지 않는다." "비유의 틀은 글 하나에 하나만 쓴다"; do
+    assert_contains "techblogs SKILL.md analogy: '$tb_t'" "$TB_SKILL" "$tb_t"
+done
+assert_not_contains "techblogs SKILL.md: the analogy example has no fixed lead-in sentence" "$TB_SKILL" "> 회의에 비유하면 이해하기 쉽습니다."
 assert_contains "techblogs SKILL.md: an analogy does not replace the facts" "$TB_SKILL" "비유는 사실을 대신하지 않는다"
 assert_contains "techblogs SKILL.md: polishing keeps the explanatory analogy" "$TB_SKILL" \
-    "2단계에서 넣은 설명용 비유는 윤문하면서 지우지 않는다"
+    "2단계에서 조건이 맞아 넣은 비유는 윤문하면서 지우지 않는다"
 assert_contains "techblogs SKILL.md: new posts do not all share one skeleton" "$TB_SKILL" "새 글을 모두 같은 뼈대로 쓰지 않는다"
 # Opening (2026-11-28): a new post opens with the meaning or the insight of its content, not with test results
 assert_contains "techblogs SKILL.md: opening with the meaning has its own part of step 2" "$TB_SKILL" '### 의미로 서두 열기'
@@ -182,7 +189,7 @@ assert_contains "techblogs SKILL.md: a new post does not keep the reading-time w
 assert_contains "techblogs SKILL.md: a post from before the rule is not cut or split unless asked" "$TB_SKILL" \
     '**읽는 시간 규칙 전에 올린 글**: 다시 빌드하면 `check_post.py`가 15분을 넘는다는 `WARN`을 낼 수 있다. 사용자가 요청하지 않았으면 줄이거나 나누지 않고'
 assert_contains "techblogs SKILL.md: the section order follows the chosen storyline" "$TB_SKILL" \
-    "챕터의 순서는 0단계에서 고른 스토리라인을 따른다"
+    "챕터의 순서는 0단계에서 고른 스토리라인에서 출발해 이 글의 내용에 맞춘다"
 assert_contains "techblogs SKILL.md: the first section does not repeat the conclusion list" "$TB_SKILL" \
     "본문 첫 챕터에서 같은 내용을 목록으로 되풀이하지 않는다"
 assert_contains "techblogs SKILL.md: the first and last section titles are not fixed" "$TB_SKILL" \
@@ -667,6 +674,247 @@ else
     fail "techblogs: built fixture" "build_post.py did not write $TB_OUT/$TB_SLUG-report.html: $TB_MSG"
 fi
 
+# --- Writing rules (2026-11-29): references/writing-rules.md, where the skill applies them, what check_post.py sees ---
+TB_RULES=$(cat "$TB_DIR/references/writing-rules.md" 2>/dev/null)
+assert_file_exists "techblogs: references/writing-rules.md" "$TB_DIR/references/writing-rules.md"
+assert_eq "writing-rules.md: the five groups in order" "문장|구조|근거|분량|발행과 운영|검사기가 알려 주는 것|" \
+    "$(grep '^## ' "$TB_DIR/references/writing-rules.md" | sed 's/^## //' | tr '\n' '|')"
+# The twenty rules, in the words of the skill (챕터 for 절, 직접 측정한 for 실측)
+while IFS= read -r tb_t; do
+    [ -n "$tb_t" ] && assert_contains "writing-rules.md: '${tb_t:0:40}'" "$TB_RULES" "- $tb_t"
+done <<'RULES'
+주제만 바꾸면 어느 글에나 들어갈 문장은 지운다. 지워도 뜻이 같은 문장도 지운다.
+수사 의문문, "A가 아니라 B" 격언, 선언형 결론으로 문단을 열거나 닫지 않는다. 대조는 두 값이 실제로 다를 때만 쓴다.
+강조어(핵심, 근본적으로, 한눈에) 대신 수치와 조건을 쓴다.
+맺음은 독자가 다음에 할 일이나 남은 한계로 끝낸다. 바람이나 요약 반복으로 끝내지 않는다.
+글마다 골격을 내용에 맞춘다. 측정 글, 문서 정리 글, 구축 글이 같은 챕터 순서를 쓰지 않는다.
+비유는 개념이 낯설고 비유가 구조를 정확히 옮길 때만 쓴다. 도입 문장을 고정하지 않고 측정 글에는 넣지 않는다.
+개수로 묶는 표현은 개수가 정보일 때만 쓴다. 제목과 챕터 제목에 숫자를 넣는 방식은 글마다 한두 번으로 제한한다.
+그림은 표나 목록에 없는 정보(구조, 경로, 분포)를 줄 때만 넣는다.
+같은 수치는 요약과 해당 챕터 두 곳에만 둔다. 요약 목록과 결과 요약 챕터는 하나만 둔다.
+직접 측정한 것, 문서에서 가져온 것, 추정한 것을 문장 단위로 구분한다. 문서에서 온 오류 코드나 수치를 직접 측정한 것처럼 쓰지 않는다.
+글 상단에 유형(직접 테스트, 문서 정리)과 환경, 반복 횟수를 한 줄로 밝힌다.
+가상의 사례는 그 자리에서 가상이라고 밝힌다. 캡션이나 각주에만 두지 않는다.
+문서와 실제가 달랐던 지점, 실패한 시도, 확인하지 못한 항목을 남긴다. 이 부분이 사람이 쓴 글이라는 가장 강한 증거다.
+글 하나는 질문 하나에 답한다. 제목 범위 밖의 챕터는 다른 글로 나눈다.
+대상 독자를 하나로 정한다. 입문용 풀이와 구현 세부를 한 글에 함께 넣지 않고 용어 풀이는 그 독자가 모를 것만 남긴다.
+공식 문서를 옮긴 표는 링크로 대신하고 글에는 문서에 없는 판단, 예시, 확인 순서만 남긴다.
+시리즈에서는 발견을 한 편에만 쓰고 다른 편에서는 링크한다.
+발행 간격을 독자가 따라 읽을 수 있는 속도로 유지한다. 하루에 여러 편을 올리지 않는다.
+틀은 글이 아니라 글을 만드는 워크플로우에서 고친다. 템플릿이나 skill에 비유 단계와 표마다 그림을 넣는 규칙이 있으면 모든 글이 같아진다.
+게시 전에 최근 글 세 편과 나란히 놓고 본다. 도입 문장, 챕터 순서, 그림 구성이 같으면 다시 쓴다.
+RULES
+assert_eq "writing-rules.md: twenty rules in the five groups" "20" \
+    "$(sed -n '/^## 문장/,/^## 검사기가 알려 주는 것/p' "$TB_DIR/references/writing-rules.md" | grep -c '^- ')"
+assert_contains "writing-rules.md: not for republished posts, and published posts change only on request" "$TB_RULES" \
+    '옮겨 싣는 글(`origin`이 있는 글)에는 적용하지 않는다. 이미 올린 글은 사용자가 요청할 때 고친다.'
+# Where SKILL.md applies them
+for tb_t in '[references/writing-rules.md](references/writing-rules.md) | 새 글의 범위를 정할 때(0단계) 한 번 읽고' \
+            "글이 답할 질문 하나, 대상 독자 하나, 글의 유형(직접 테스트, 문서 정리)도 함께 정한다" \
+            "그림 목록에는 표나 목록에 없는 정보(구조, 경로, 분포)를 주는 그림만 넣는다" \
+            '| 질문과 독자 | 새 글 하나는 질문 하나에 답하고 대상 독자는 하나다.' \
+            '| 유형과 환경 | 새 글은 `meta.json`의 `basis`에 유형(`type`: `test`는 직접 테스트, `docs`는 문서 정리)과 환경, 반복 횟수를 한 줄로 쓴다.' \
+            '| 게시일 간격 | 새 글의 게시일이 블로그의 다른 글과 같은 날이면 사용자에게 알린다. 하루에 여러 편을 올리지 않는다.' \
+            "스토리라인의 챕터 흐름은 출발점이다. 소재에 없는 단계는 빼고 순서를 이 글의 내용에 맞춘다." \
+            "근거를 문장 단위로 구분한다." "가상의 사례는 그 문장에서 가상이라고 밝힌다." \
+            "문서와 실제가 달랐던 지점, 실패한 시도, 확인하지 못한 항목은 지우지 않고 남긴다" \
+            "같은 수치는 요약(요약 문단과 요점)과 그 결과를 다루는 챕터 두 곳에만 둔다." \
+            "머리의 요점이 요약 목록이므로 본문에 결과 요약 챕터를 따로 두지 않는다." \
+            "닫는 챕터는 결과 표를 다시 싣지 않고 판단과 조건을 쓴다." \
+            "공식 문서를 옮긴 표는 링크로 대신하고 글에는 문서에 없는 판단, 예시, 확인 순서를 쓴다." \
+            "숫자를 넣은 제목과 챕터 제목은 글 전체에서 둘까지다." \
+            "본문이 답할 질문은 물음표로 끝내지 않고 평서문으로 쓴다." \
+            "주제만 바꾸면 어느 글에나 들어갈 문장은 지운다." \
+            '수사 의문문, "A가 아니라 B" 격언, 선언형 결론으로 문단을 열거나 닫지 않는다.' \
+            "강조어(핵심, 근본적으로, 한눈에) 대신 수치와 조건을 쓴다." \
+            "맺음은 독자가 다음에 할 일이나 남은 한계로 끝낸다." \
+            "문서와 실제가 달랐던 지점, 실패한 시도, 확인하지 못한 항목을 적은 문장도 군더더기로 보고 지우지 않는다." \
+            "그림은 표나 목록에 없는 정보(구조, 경로, 분포)를 줄 때만 넣는다. 표마다 그림을 붙이지 않고 표와 같은 수치를 다시 보여 주는 차트는 만들지 않는다." \
+            '스토리라인의 "그림" 줄은 후보이고 그 가운데 이 글에 필요한 것만 그린다.' \
+            '게시 전에 최근 글 세 편과 나란히 놓고 본다. `--blog`를 주면 `check_post.py`가 이 글과 최근 글 세 편의 도입 문장, 챕터 제목, 챕터별 그림 수를 `INFO` 줄로 출력한다.' \
+            "도입 문장, 챕터 순서, 그림 구성이 같으면 다시 쓴다." \
+            "틀은 글이 아니라 글을 만드는 워크플로우에서 고친다." \
+            "모든 글에 같은 단계나 같은 요소를 넣게 하는 규칙은 등록하지 않는다." \
+            '**글쓰기 규칙 전에 올린 글**: 다시 빌드하면 `check_post.py`가 유형 줄, 숫자를 넣은 제목, 같은 측정값, 강조어에 `WARN`을 낼 수 있다. 사용자가 요청하지 않았으면 고치지 않고'; do
+    assert_contains "techblogs SKILL.md writing rules: '${tb_t:0:44}'" "$TB_SKILL" "$tb_t"
+done
+# storylines.md: the flow is a start, the analogy and the figures are conditional, measure posts get no analogy
+for tb_t in "- 챕터 흐름은 출발점이다. 소재에 없는 단계는 빼고 순서를 이 글의 내용에 맞춘다." \
+            "- 비유는 넣는 것이 기본이 아니다. 개념이 낯설고 비유가 구조를 정확히 옮길 때만" \
+            '- 각 스토리라인의 "그림" 줄은 후보다. 표나 목록에 없는 정보(구조, 경로, 분포)를 주는 그림만 넣고 표마다 그림을 붙이지 않는다.' \
+            "- 같은 수치는 요약(요약 문단과 요점)과 그 결과를 다루는 챕터 두 곳에만 둔다. 요점 목록을 두면 결과 요약 챕터를 두지 않는다." \
+            "숫자를 넣은 제목과 챕터 제목은 글 전체에서 둘까지 쓴다." \
+            "독자가 다음에 할 일을 주거나 남은 한계를 밝힌다. 바람이나 다짐으로 끝내지 않는다." \
+            "물음표로 끝내지 않고 평서문으로 쓴다"; do
+    assert_contains "techblogs storylines.md writing rules: '${tb_t:0:40}'" "$TB_STORYDOC" "$tb_t"
+done
+assert_contains "storylines.md: a measure post has no place for an analogy" \
+    "$(sed -n '/^## measure: /,/^## compare: /p' "$TB_DIR/references/storylines.md")" "- **비유의 자리**: 넣지 않는다. 측정 대상의 동작도 조건과 수치로 설명한다."
+# design-spec.md and publish.md
+for tb_t in '"basis": {"type": "test", "ko": "서울 리전 EKS 1.33, 조건마다 5회 반복", "en": "EKS 1.33 in the Seoul Region, 5 runs per condition"},' \
+            '| `basis` | 새 글의 유형과 환경을 밝히는 한 줄. `type`은 `test`(직접 테스트)나 `docs`(문서 정리)이고' \
+            '`span.wide.basis`로 들어가고 "직접 테스트: "나 "문서 정리: "로 시작한다.' \
+            '새 글의 머리에 유형 줄(`basis`)이 없으면 WARN이다.' \
+            "새 글에서 숫자를 넣은 제목과 챕터 제목이 둘을 넘으면 WARN이다." \
+            '새 글에 머리의 요점(`facts`)과 제목에 "요약"이 든 챕터가 함께 있으면 WARN이다.' \
+            "새 글에서 같은 측정값이 두 챕터 이상에 있으면 WARN이다. 숫자가 세 자리 이상인 값만 본다." \
+            "새 글에서 문단의 첫 문장이나 끝 문장이 물음표로 끝나면 WARN이다." \
+            '`--blog`를 주면 새 글을 블로그의 최근 글 세 편과 나란히 놓는다.'; do
+    assert_contains "techblogs design-spec.md writing rules: '${tb_t:0:40}'" "$(cat "$TB_SPEC")" "$tb_t"
+done
+for tb_t in "발행 간격을 독자가 따라 읽을 수 있는 속도로 유지한다. 하루에 여러 편을 올리지 않는다." \
+            "게시 전에 최근 글 세 편과 나란히 놓고 본다." '최근 글 세 편과 나란히 놓은 `INFO` 줄'; do
+    assert_contains "techblogs publish.md writing rules: '${tb_t:0:40}'" "$(cat "$TB_DIR/references/publish.md")" "$tb_t"
+done
+# One value in the documents and in the checker
+TB_RULEVALS=$("${TB_PY[@]}" - "$TB_CHECK" "$TB_BUILD" "$TB_DIR/references/writing-rules.md" 2>&1 <<'PY' || true
+import importlib.util, pathlib, re, sys
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
+c, b = load("check_post", sys.argv[1]), load("build_post", sys.argv[2])
+doc = pathlib.Path(sys.argv[3]).read_text(encoding="utf-8")
+ko = {1: "한", 2: "둘", 3: "세"}
+bad = []
+if "숫자를 넣은 제목과 챕터 제목(측정값과 개수 표현)은 글 전체에서 %s까지다" % ko[c.TITLE_NUM_MAX] not in doc:
+    bad.append("TITLE_NUM_MAX")
+if "최근 글 %s 편" % ko[c.RECENT] not in doc:
+    bad.append("RECENT")
+if "강조어(%s)" % ", ".join(c.EMPHASIS) not in doc:
+    bad.append("EMPHASIS")
+if tuple(v[0] for v in b.BASIS.values()) != tuple(c.BASIS_KO) or list(b.BASIS) != ["test", "docs"]:
+    bad.append("BASIS")
+if "숫자 세 자리 이상" not in doc or c.SPREAD_DIGITS != 3:
+    bad.append("SPREAD_DIGITS")
+t = lambda s: c.title_numbers(c.parse("<h2>%s</h2>" % s))
+cases = {"LLM 서빙의 캐시 4가지": ["4가지"], "세 단계로 나눈 배포": ["세 단계"], "3개의 리전에서": ["3개"], "54회 실행으로 잰 방법": ["54회"],
+         "토큰 42% 감소": ["42%"], "3개월 동안의 기록": [], "GPT-6.2와 Claude 5": [], "AWS Transit Gateway 1:1 NAT": [],
+         "제한 단계 없이": [], "첫 번째 가설": [], "EKS 1.33 노드 5대": [], "2편집 모드": []}
+bad += ["title %s -> %s" % (k, t(k)) for k, v in cases.items() if t(k) != v]
+print(c.TITLE_NUM_MAX, c.RECENT, c.SAME_HEAD, " ".join(bad))
+PY
+)
+assert_eq "writing rules: the limits in writing-rules.md are the checker's, and a title number is a measured value or a count" "2 3 10 " "$TB_RULEVALS"
+
+if [ -f "$TB_OUT/$TB_SLUG-report.html" ]; then
+    # The line at the top: type, environment, runs
+    TB_BASIS='<span class="wide basis"><span class="l-ko">직접 테스트: 지어낸 배치 작업, 조건마다 3회 실행</span><span class="l-en">Tested first-hand: a made-up batch job, 3 runs per condition</span></span>'
+    assert_contains "build_post: the basis line sits in the date row of the head" "$(cat "$TB_OUT/$TB_SLUG-report.html")" "$TB_BASIS"
+    tb_case nobasis && tb_edit "$TB_R" "$TB_BASIS" '' \
+        && tb_check "a new post without the basis line warns" \
+            '머리에 글의 유형을 밝히는 줄이 없습니다. meta.json의 basis에 유형(직접 테스트, 문서 정리)과 환경, 반복 횟수를 한 줄로 씁니다. 이전에 올린 글은 사용자가 요청할 때 고칩니다.' 0
+    tb_case badbasis && tb_edit "$TB_R" '직접 테스트: 지어낸' '시험함: 지어낸' \
+        && tb_check "a basis line that names no type is an error" "머리의 유형 줄은 '직접 테스트'이나 '문서 정리'로 시작합니다: 시험함: 지어낸 배치 작업" 1
+    tb_case noruns && tb_edit "$TB_R" '조건마다 3회 실행' '조건을 바꿔 가며 실행' \
+        && tb_check "a tested post without the number of runs warns" '유형 줄에 반복 횟수가 없습니다(직접 테스트: 지어낸 배치 작업, 조건을 바꿔 가며 실행).' 0
+    tb_case docsbasis && tb_edit "$TB_R" '직접 테스트: 지어낸 배치 작업, 조건마다 3회 실행' '문서 정리: 예시 안내서, 2026-01-15 확인' \
+        && tb_check "a post written from documents needs no number of runs" '결과: ERROR 0 / WARN 0' 0
+    # Numbers in the title and the section titles: two at most
+    tb_case titles3 && tb_edit "$TB_R" '예시 배치 작업의 실행 시간 줄이기' '예시 배치 작업을 줄이는 3가지 방법' \
+            '<h2>문제와 측정</h2>' '<h2>세 단계로 본 문제</h2>' '<h2>읽기 단계 나누기</h2>' '<h2>읽기 단계를 4개로 나누기</h2>' \
+        && tb_check "three titles with a number warn and are listed" \
+            '숫자를 넣은 제목이 3개입니다(예시 배치 작업을 줄이는 3가지 방법 / 세 단계로 본 문제 / 읽기 단계를 4개로 나누기). 제목과 챕터 제목에 숫자를 넣는 방식은 글마다 2번까지 씁니다.' 0
+    tb_case titles2 && tb_edit "$TB_R" '예시 배치 작업의 실행 시간 줄이기' '예시 배치 작업을 줄이는 3가지 방법' '<h2>읽기 단계 나누기</h2>' '<h2>읽기 단계를 4개로 나누기</h2>' \
+        && tb_check "two titles with a number are within the limit" '결과: ERROR 0 / WARN 0' 0
+    # One summary: the key points of the head, or a summary section
+    tb_case recap && tb_edit "$TB_R" '<h2>읽기 단계 나누기</h2>' '<h2>결과 요약</h2>' \
+        && tb_check "key points and a summary section together warn" \
+            '머리의 요점 목록과 요약 챕터(결과 요약)가 함께 있습니다. 요약 목록과 결과 요약 챕터는 하나만 둡니다.' 0
+    tb_case recaponly && tb_edit "$TB_R" '<h2>읽기 단계 나누기</h2>' '<h2>결과 요약</h2>' \
+        && tb_resub "$TB_R" '<ul class="facts">.*?</ul>' '' \
+        && tb_check "a summary section without key points is the one summary" '결과: ERROR 0 / WARN 0' 0
+    # The same measured value in two sections (three digits or more)
+    tb_case spread && tb_edit "$TB_R" '<p>단계별로 시간을 재면 읽기 단계가 전체의 절반을 차지합니다.</p>' '<p>단계별로 시간을 재면 읽기 단계가 1,200초로 전체의 절반을 차지합니다.</p>' \
+            '20분이 6분으로 줄어듭니다.' '1,200초가 360초로 줄어듭니다.' \
+        && tb_check "a measured value in two sections warns with the sections" \
+            '같은 측정값이 여러 챕터에 있습니다(1,200초: 챕터 1, 2). 같은 수치는 요약과 해당 챕터 두 곳에만 둡니다. 서로 다른 것을 잰 값이면 둡니다.' 0
+    assert_not_contains "check_post: a two-digit value in two sections (40분 in the fixture) is not reported" \
+        "$("${TB_PY[@]}" "$TB_CHECK" "$TB_OUT/$TB_SLUG-report.html" 2>&1)" "같은 측정값"
+    # Paragraphs that open or close on a question, and emphasis words
+    tb_case ask && tb_edit "$TB_R" '<p>읽기 단계를 네 개로 나누어' '<p>왜 읽기 단계가 느릴까요? 읽기 단계를 네 개로 나누어' \
+        && tb_check "a paragraph that opens on a question warns" '문단을 물음으로 열거나 닫는 곳이 1곳 있습니다: 왜 읽기 단계가 느릴까요?' 0
+    tb_case askend && tb_edit "$TB_R" '<p>단계별로 시간을 재면 읽기 단계가 전체의 절반을 차지합니다.</p>' '<p>단계별로 시간을 재면 읽기 단계가 전체의 절반을 차지합니다. 그렇다면 무엇을 줄여야 할까요?</p>' \
+        && tb_check "a paragraph that closes on a question warns" '문단을 물음으로 열거나 닫는 곳이 1곳 있습니다' 0
+    tb_case askmid && tb_edit "$TB_R" '20분이 6분으로 줄어듭니다. 설정은' '20분이 6분으로 줄어듭니다. 왜일까요? 네 작업이 동시에 읽기 때문입니다. 설정은' \
+        && tb_check "a question inside a paragraph is not reported" '결과: ERROR 0 / WARN 0' 0
+    tb_case askquote && tb_edit "$TB_R" '<blockquote><p>전체 실행 시간은 40분에서 26분으로 줄어듭니다.</p></blockquote>' '<blockquote><p>전체 실행 시간은 얼마나 줄어듭니까?</p></blockquote>' \
+        && tb_check "a quoted question is not reported" '결과: ERROR 0 / WARN 0' 0
+    tb_case strong && tb_edit "$TB_R" '동시에 실행하면 20분이' '한눈에 보이도록 동시에 실행하면 20분이' '설정은 <a' '핵심 설정은 <a' \
+        && tb_check "emphasis words warn with their counts" '강조어가 있습니다(핵심 1, 한눈에 1). 강조어 대신 수치와 조건을 씁니다:' 0
+
+    # Next to the three most recent posts of the blog: --blog
+    tb_blog recent
+    # tb_other SLUG DATE [OLD NEW ...]: another post of the blog, made from the fixture page
+    tb_other() {
+        local slug="$1" date="$2"; shift 2
+        cp "$TB_OUT/$TB_SLUG-report.html" "$TB_BLOG/docs/techblog/sample/$slug-report.html"
+        tb_edit "$TB_BLOG/docs/techblog/sample/$slug-report.html" '게시 2026-01-15' "게시 $date" 'Published 2026-01-15' "Published $date" "$@"
+    }
+    tb_case blognone && tb_check "a blog without other posts prints no comparison" '결과: ERROR 0 / WARN 0' 0 --blog "$TB_BLOG" \
+        && assert_not_contains "check_post: no INFO line without other posts" "$("${TB_PY[@]}" "$TB_CHECK" "$TB_R" --blog "$TB_BLOG" 2>&1)" "INFO"
+    # the same page under another name and date: same opening, same sections, same figures
+    tb_other twin 2026-01-10
+    tb_case blogtwin
+    TB_MSG=$("${TB_PY[@]}" "$TB_CHECK" "$TB_R" --blog "$TB_BLOG" 2>&1); TB_RC=$?
+    assert_eq "check_post --blog: a post like a recent one has warnings, no error (exit 0)" "0" "$TB_RC"
+    assert_contains "check_post --blog: the comparison is printed as INFO lines" "$TB_MSG" \
+        'INFO  최근 글 1편과 나란히 놓은 것(도입 문장, 챕터 제목, 챕터별 그림 수). 같으면 다시 씁니다.'
+    assert_contains "check_post --blog: the row of this post" "$TB_MSG" \
+        'INFO    이 글 | 가상의 집계 배치는 읽기 단계가 전체 시간의 절반을 차지합니다. | 챕터 2: 문제와 측정 / 읽기 단계 나누기 | 그림 1,0'
+    assert_contains "check_post --blog: the row of the other post, with its date" "$TB_MSG" 'INFO    twin (2026-01-10) | 가상의 집계 배치는'
+    assert_contains "check_post --blog: the same opening sentence warns" "$TB_MSG" \
+        "요약 문단의 첫 문장이 최근 글 twin와 같은 말로 시작합니다('가상의 집계 배치는 읽기'). 도입 문장이 같으면 다시 씁니다."
+    assert_contains "check_post --blog: the same make-up of the sections warns" "$TB_MSG" \
+        '챕터 구성이 최근 글 twin와 같습니다(챕터 2개, 그림과 표와 코드 상자가 있는 자리가 같음).'
+    assert_not_contains "check_post --blog: another day is not reported" "$TB_MSG" "같은 날"
+    # the same start of the opening sentence, another ending
+    tb_other starting 2026-01-03 '가상의 집계 배치는 읽기 단계가 전체 시간의 절반을 차지합니다.' '가상의 집계 배치는 읽기 작업부터 줄여야 합니다.'
+    assert_contains "check_post --blog: the same start of the opening sentence warns" "$("${TB_PY[@]}" "$TB_CHECK" "$TB_R" --blog "$TB_BLOG" 2>&1)" \
+        "요약 문단의 첫 문장이 최근 글 starting와 같은 말로 시작합니다('가상의 집계 배치는 읽기')."
+    # the same day, another opening, the same figures in sections that hold other things
+    tb_other sameday 2026-01-15 '가상의 집계 배치는 읽기 단계가 전체 시간의 절반을 차지합니다.' '읽기 단계를 먼저 줄여야 전체 시간이 줄어듭니다.'
+    tb_resub "$TB_BLOG/docs/techblog/sample/sameday-report.html" '<div class="scroll"><table>.*?</table></div>\s*<p class="cap">.*?</p>' ''
+    TB_MSG=$("${TB_PY[@]}" "$TB_CHECK" "$TB_R" --blog "$TB_BLOG" 2>&1)
+    assert_contains "check_post --blog: a post of the same day warns" "$TB_MSG" \
+        '같은 날(2026-01-15) 게시한 글이 있습니다: sameday. 하루에 여러 편을 올리지 않습니다. 게시일은 사용자가 정합니다.'
+    assert_contains "check_post --blog: the same figures in other sections warn" "$TB_MSG" \
+        '그림 구성이 최근 글 sameday와 같습니다(챕터별 그림 수 1,0). 표나 목록에 없는 정보를 주는 그림만 남깁니다.'
+    assert_not_contains "check_post --blog: another opening sentence is not reported" "$TB_MSG" "최근 글 sameday와 같은 말로"
+    # the same ending of the opening sentence
+    tb_other ending 2026-01-12 '가상의 집계 배치는 읽기 단계가 전체 시간의 절반을 차지합니다.' '밤마다 도는 정산 작업도 읽기 단계가 전체 시간의 절반을 차지합니다.'
+    assert_contains "check_post --blog: the same ending of the opening sentence warns" "$("${TB_PY[@]}" "$TB_CHECK" "$TB_R" --blog "$TB_BLOG" 2>&1)" \
+        "요약 문단의 첫 문장이 최근 글 ending와 같은 말로 끝납니다('시간의 절반을 차지합니다.')."
+    # only the three newest posts, republished posts left out, the post itself left out
+    tb_other oldest 2026-01-02
+    tb_other reposted 2026-01-14 '<footer class="foot">' '<footer class="foot"><p><b>원문</b> 다른 곳</p>'
+    cp "$TB_R" "$TB_BLOG/docs/techblog/sample/$TB_SLUG-report.html"
+    TB_MSG=$("${TB_PY[@]}" "$TB_CHECK" "$TB_R" --blog "$TB_BLOG" 2>&1)
+    assert_contains "check_post --blog: three posts are set next to the new one" "$TB_MSG" 'INFO  최근 글 3편과 나란히 놓은 것'
+    assert_eq "check_post --blog: the three newest by date, newest first" "sameday ending twin " \
+        "$(printf '%s\n' "$TB_MSG" | sed -n 's/^INFO    \([a-z]*\) (20.*/\1/p' | tr '\n' ' ')"
+    assert_not_contains "check_post --blog: a republished post is not compared" "$TB_MSG" "reposted"
+    assert_not_contains "check_post --blog: the post itself is not compared" "$TB_MSG" "$TB_SLUG ("
+    # a republished post is not compared with anything
+    tb_case blogrepub && tb_edit "$TB_R" '<footer class="foot">' '<footer class="foot"><p><b>원문</b> 다른 곳</p>' \
+        && assert_not_contains "check_post --blog: a republished post gets no comparison and no writing-rule warning" \
+            "$("${TB_PY[@]}" "$TB_CHECK" "$TB_R" --blog "$TB_BLOG" 2>&1)" "INFO"
+else
+    fail "check_post: writing-rule cases" "the fixture page was not built"
+fi
+# build_post.py: the basis key
+tb_work basis-bad && tb_meta '.basis.type = "guess"' \
+    && tb_build_fails "an unknown basis type stops the build" 'meta.json: basis.type은 "test"(직접 테스트)나 "docs"(문서 정리)입니다.'
+tb_work basis-half && tb_meta '.basis.en = ""' && tb_build_fails "a basis without the English text stops the build" 'meta.json: basis 에 ko와 en 값이 모두 있어야 합니다.'
+tb_work basis-none && tb_meta 'del(.basis)'
+TB_MSG=$("${TB_PY[@]}" "$TB_BUILD" "$TB_WK" 2>&1); TB_RC=$?
+assert_eq "build_post: a new post without basis still builds (exit 0)" "0" "$TB_RC"
+assert_contains "build_post: a new post without basis gets a warning" "$TB_MSG" \
+    'WARN  meta.json에 basis가 없습니다. 새 글은 머리에 유형(직접 테스트, 문서 정리)과 환경, 반복 횟수를 한 줄로 밝힙니다.'
+tb_work basis-docs && tb_meta '.basis = {"type": "docs", "ko": "예시 안내서, 2026-01-15 확인", "en": "the example guide, read on 2026-01-15"}'
+TB_MSG=$("${TB_PY[@]}" "$TB_BUILD" "$TB_WK" 2>&1)
+assert_contains "build_post: a post written from documents says so in both languages" "$(cat "$TB_WK/out/$TB_SLUG-report.html" 2>/dev/null)" \
+    '<span class="l-ko">문서 정리: 예시 안내서, 2026-01-15 확인</span><span class="l-en">From the documentation: the example guide, read on 2026-01-15</span>'
+
 # --- build_post.py: an origin moves the canonical link; missing or unfinished input stops the build ---
 tb_work origin
 tb_meta '.origin = {name: {ko: "예시 블로그", en: "Example blog"}, url: "https://example.com/blog/original-post/", date: "2026-01-10"}'
@@ -934,6 +1182,11 @@ for tb_k in qa troubleshoot measure compare build anatomy change retro; do
         "서두(요약 문단, 요점, 첫 챕터)는 테스트 결과가 아니라 의미로 엽니다. 측정값은 한 곳에 둘까지 쓰고 나머지는 결과를 다루는 챕터에 둡니다: $tb_mean"
     assert_contains "new_post $tb_k: the output states the reading-time limit" "$TB_NP" \
         "읽는 시간은 15분 이하로 씁니다(한국어 본문 약 10,500자, 코드 상자 제외). 넘으면 줄이거나 연재로 나눕니다."
+    # Writing rules (2026-11-29): the basis line is a TODO of every new work folder, and the output names the rule file
+    assert_eq "new_post $tb_k: meta.json asks for the basis line" '{"type":"TODO","ko":"TODO","en":"TODO"}' \
+        "$(jq -c .basis "$TB_W/np-$tb_k/meta.json" 2>/dev/null)"
+    assert_contains "new_post $tb_k: the output names the basis line and the writing rules" "$TB_NP" \
+        "meta.json의 basis에 글의 유형(type: test는 직접 테스트, docs는 문서 정리)과 환경, 반복 횟수를 한 줄로 씁니다. 문장, 구조, 근거, 분량, 발행 규칙은 references/writing-rules.md에 있습니다."
 done
 assert_eq "new_post: the troubleshoot template has the six steps of storylines.md" "6" \
     "$(grep -c 'id="ko-s' "$TB_W/np-troubleshoot/ko.body.html" 2>/dev/null)"
