@@ -3,7 +3,7 @@
 """Sweep an AWS Korea Tech Blog Markdown draft for prohibited words and AI-tell patterns.
 
 Usage: python3 lint_prose.py <draft.md>
-Exit code 1 when a hard-prohibited term or a sentence over 140 characters is found (so it can gate packaging).
+Exit code 1 when a hard-prohibited term, an emoji or a sentence over 140 characters is found (so it can gate packaging).
 The term lists mirror references/style.md and humanize-checklist.md; when a rule is added there, add it here too.
 Tables, code blocks, image lines, frontmatter and the author bio are excluded from the sweep;
 the title (H1/frontmatter) is excluded from the dash check only.
@@ -21,6 +21,7 @@ HARD = [  # term, replacement hint
     ("암시적 캐싱", "묵시적 캐싱(Implicit Prompt Caching)"),
     ("미국 본토", "미국 리전"),
     ("변경 기록", "Changelog (영어 그대로 쓴다, 2026-11-17 확정)"), ("변경기록", "Changelog (영어 그대로 쓴다, 2026-11-17 확정)"),
+    ("제어 평면", "컨트롤 플레인 (2026-11-21 확정)"), ("제어평면", "컨트롤 플레인 (2026-11-21 확정)"),
     ("문서가 짚는", "직접 서술"), ("문서가 안내합니다", "직접 서술"),
     ("다음과 같습니다", "도입구 삭제"), ("크게 세 가지", "도입구 삭제"),
     ("하세요", "~하는 것을 권고합니다"),
@@ -44,6 +45,14 @@ HARD_RE = [
     (r"(?<![가-힣])대가가\s?있", "트레이드 오프가 있다 (2026-11-22 확정)"),
 ]
 
+# 이모지: 그림 문자, 날씨와 표지 기호, 체크와 가위표, 별, 키캡. 뒤따르는 변형 선택자(U+FE0F)는 같은 글자로 센다.
+# 프롬프트 기호(U+276F), 원 숫자(U+2776~), 저작권과 상표 기호, 화살표(U+2192)는 이모지로 보지 않는다.
+# 표와 코드 블록은 검사 범위 밖이므로 표의 상태 표시는 잡지 않는다 (style.md "AI 슬롭", 2026-11-29 추가)
+EMOJI_RE = re.compile(
+    "(?:[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u2767\u2795-\u2797\u27A1\u27B0\u27BF"
+    "\u231A\u231B\u23E9-\u23F3\u23F8-\u23FA\u2B05-\u2B07\u2B1B\u2B1C\u2B50\u2B55]"
+    "|[0-9#*]\uFE0F?\u20E3)\uFE0F?")
+
 SENT_WARN, SENT_HARD = 120, 140  # 2026-11-01 확정: 120자 초과는 분리 검토, 140자 초과는 반드시 분리
 
 COUNT = [  # pattern, threshold, note
@@ -51,9 +60,9 @@ COUNT = [  # pattern, threshold, note
     (r"에 대해", 2, "번역투 A-1"),
     (r"할 수 있습니다", 4, "A-10 단언으로"),
     (r"^(또한|따라서|즉|나아가|아울러|게다가|더욱이)[ ,]", 5, "문두 접속사 H-1"),
-    (r"결론적으로|요약하면|정리하자면|이를 통해", 3, "결산 lexicon D-1"),
+    (r"결론적으로|요약하면|정리하자면|이를 통해|[라다]고 할 수 있", 3, "결산 lexicon D-1"),
     (r"시사하는 바|주목할 만|매우 중요", 1, "의의 과장 D-2"),
-    (r"혁신적|획기적|압도적|파격적|폭발적|전례 없는", 1, "hype D-4"),
+    (r"혁신적|획기적|압도적|파격적|폭발적|전례 없는|강력한|완벽한|막강한|대대적", 1, "hype D-4"),
     (r"가 아니라 ", 2, "대구 C-8"),
     (r"\*\*[^*]+\*\*", 3, "본문 볼드 J-1 (저자 소개 제외)"),
     (r"가지고 있", 1, "A-7"),
@@ -79,6 +88,11 @@ COUNT = [  # pattern, threshold, note
     (r"^이는 |^이 점에서", 3, "지시 반복 H-3"),
     (r"이 필요합니다|가 필요합니다", 2, "I-5 주어와 동사로"),
     (r"능력", 2, "I-6"),
+    # 2026-11-29 추가 (style.md "AI 슬롭"). 횟수만 알리고 종료 코드는 바꾸지 않는다
+    (r"→", 0, "문장 안의 화살표 K-6"),
+    # 명사 끝의 "고"(창고, 광고, 보고)를 피하려고 자주 쓰는 어간 뒤의 -고와 -며만 본다
+    (r"(?:지만|면서|[하되이으]며|[하되이있없않]고),\s", 0, "연결어미 뒤 쉼표 C-11"),
+    (r"살펴보겠습니다|알아보겠습니다|알아보도록 하겠습니다|도움이 되셨길 바랍니다|도움이 되(?:셨기|었기|기)를 바랍니다|궁금한 점은 말씀해 주세요|궁금한 점이 있으시면", 0, "상투적 도입과 맺음 K-1"),
 ]
 
 
@@ -123,6 +137,13 @@ def main(path):
             for m in ms:
                 ctx = body_no_title[max(0, m.start()-30): m.end()+30].replace("\n", " ")
                 print(f"         …{ctx}…")
+    ems = list(EMOJI_RE.finditer(body))
+    if ems:
+        bad += 1
+        print(f"  [HARD] 이모지 ×{len(ems)} → 삭제 (style.md AI 슬롭. 표와 코드 블록은 검사하지 않음)")
+        for m in ems:
+            ctx = body[max(0, m.start()-30): m.end()+30].replace("\n", " ")
+            print(f"         …{ctx}…")
     for pat, th, note in COUNT:
         n = len(re.findall(pat, body, flags=re.M))
         flag = "!" if n > th else " "

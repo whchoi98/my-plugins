@@ -68,11 +68,33 @@ cp "${CLAUDE_SKILL_DIR}/assets/template.html" report/<slug>.html
 - 공유 범위는 `p.share` 한 줄로 쓴다.
 - 템플릿의 자리 표시 문장은 모두 바꾸거나 지운다. 검사기는 템플릿에서 예시 문장(제목, 요약 문단, 챕터 문단, 강조 문단, 캡션, 표 칸, 스니펫, 조사 방법)을 읽어, 보고서에 남아 있으면 ERROR로 알린다. 태그, 검색한 곳, 출처 구성 목록, 공유 범위 줄은 같은 글이 맞을 수도 있어 검사하지 않으므로 직접 바꾼다.
 
-## 5. 문장
+## 5. 문장 규칙과 AI 슬롭 제거
 
-- 한국어는 AWS Korea Tech Blog 합쇼체로 쓴다. 같은 플러그인의 `${CLAUDE_SKILL_DIR}/../aws-blog-skills/references/style.md` 금지어를 따른다.
+페이지를 채운 뒤 묶기 전에 보고서의 글에서 AI 슬롭을 뺀다. 내용은 그대로 두고 문체만 고친다.
+
+- 한국어는 AWS Korea Tech Blog 합쇼체로 쓴다. 같은 플러그인의 `${CLAUDE_SKILL_DIR}/../aws-blog-skills/references/style.md` 금지어와 "AI 슬롭" 규칙을 따른다.
 - 가운뎃점(·), 대시(—, –), 화살표(→)를 두 언어 모두 쓰지 않는다. 나열은 쉼표나 "와", "과", "및"으로, 흐름은 문장으로 쓴다.
 - 권고는 "~하는 것을 권고합니다"로 쓴다. "~하세요", "권장합니다"는 쓰지 않는다. 영어는 "We recommend …"로 쓴다.
+- 요약 문단과 챕터의 첫 문장은 결론으로 시작한다. "살펴보겠습니다", "알아보겠습니다" 같은 도입과 "도움이 되셨길 바랍니다" 같은 맺음말을 쓰지 않는다.
+- 근거 없는 과장("강력한", "완벽한", "매우 중요한", "획기적")은 수치나 사실로 바꾸고 근거가 없으면 뺀다. 확인한 사실에는 "~할 수 있습니다"를 붙이지 않는다.
+- 연결어미(-고, -며, -지만, -면서) 바로 뒤에 쉼표를 찍지 않는다.
+- 이모지로 꾸미지 않는다. 상태는 알약(`pill`)으로 표시한다. 항목 수를 실제와 다르게 셋으로 맞추지 않고 "A가 아니라 B" 같은 대구를 반복하지 않는다.
+
+점검 순서는 다음과 같다.
+
+1. 페이지에서 한국어 글을 뽑아 `lint_prose.py`를 실행한다. `hard_findings=0`이어야 한다. `[!]`가 붙은 줄은 하나씩 읽고 고친다.
+2. Skill 도구로 `my-plugins:kor-deslop`을 "점검만" 모드로 불러 패턴 ID별 지적을 받고 고친다.
+3. 영어 문장은 `my-plugins:eng-deslop`으로 점검한다.
+4. 고친 뒤 1을 다시 실행한다.
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/check_html.py" report/<slug>.html --dump-ko report/out/<slug>.ko.md
+python3 "${CLAUDE_SKILL_DIR}/../aws-blog-skills/scripts/lint_prose.py" report/out/<slug>.ko.md
+```
+
+그림을 묶기 전이면 `check_html.py`가 상대 경로 그림을 `ERROR`로 알리고 종료 코드 1을 낸다. 이 단계에서는 한국어 글을 뽑는 데만 쓰고 규격은 6단계에서 본다.
+
+바꾸지 않는 것은 숫자, 단위, 날짜, 인용 번호, 출처의 원래 제목과 게시한 곳(`translate="no"`), 코드와 명령이다. 한국어 문장을 고치면 짝인 영어 문장도 같은 뜻으로 고친다. 검사기가 잡은 낱말이라도 바꾸면 뜻이 달라지는 곳(제품과 옵션의 이름, 인용한 원문)은 남기고 마지막 응답에 적는다. 화면의 디자인은 템플릿으로 정해져 있으므로 `my-plugins:ui-deslop`은 쓰지 않는다.
 
 ## 6. 단일 파일로 묶고 검사
 
@@ -84,7 +106,7 @@ python3 "${CLAUDE_SKILL_DIR}/../aws-blog-skills/scripts/lint_prose.py" report/ou
 
 - `embed_images.py`는 페이지 폴더 안의 그림 파일만 넣고, 폴더 밖을 가리키는 경로는 거부한다.
 - `check_html.py`의 `ERROR`는 규격 위반이다(템플릿과 다른 `<style>`과 `<script>`, 인라인 `style`, 토큰, 페이지 순서, 두 언어 짝, 짝 밖의 한국어, 본문과 속성 글(탭 제목, `alt`, `aria-label`)의 금지 기호, 캡션 번호, 인용과 출처 번호, 출처 구성 건수, 상대 경로 그림, 템플릿 예시 문장). `report/<slug>.html`을 고친 뒤 이 단계를 다시 한다. `WARN`(한다체나 해요체 문장, "~하세요", 인용하지 않은 출처, 태그 없음)은 하나씩 보고 고치거나, 의도한 것이면 그대로 둔다.
-- `lint_prose.py`는 HARD 0이어야 한다. 한국어 글의 AI 티를 더 보려면 `my-plugins:kor-deslop`을 "점검만" 모드로 부른다.
+- `lint_prose.py`는 HARD 0이어야 한다. 이 단계에서 페이지의 문장을 고쳤으면 5단계의 점검 순서를 다시 따른다.
 
 ## 7. 눈으로 확인
 
@@ -100,6 +122,7 @@ uv run --no-project --with playwright python "${CLAUDE_SKILL_DIR}/scripts/previe
 
 - 그림이 들어 있는 단일 파일이라 그대로 메일로 보내거나 열 수 있다. 글꼴은 넣지 않았으므로 받는 사람에게 나눔스퀘어가 없으면 Apple SD Gothic Neo나 맑은 고딕으로 보인다.
 - 정한 공유 범위, 그리고 열지 못한 출처나 확인하지 못한 것이 있으면 그대로 말한다.
+- AI 슬롭 점검 결과: `lint_prose.py`의 `hard_findings`, `kor-deslop`과 `eng-deslop`이 지적한 것과 반영 여부, 남긴 낱말
 
 사용자가 링크로 공유하길 원하면 Artifact 도구 규칙을 따라 게시한다. 페이지는 이미 다크 테마 토큰, `data-theme` 전환, 휴대폰 폭 대응을 갖추고 있다.
 

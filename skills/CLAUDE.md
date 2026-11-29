@@ -12,8 +12,8 @@ Shipped skills. Each directory is one skill, invoked as `/my-plugins:<name>`. Th
 | `aws-ppt-skills/` | aws-deck 1.0.0 | SKILL.md (output format asked first: PPT, HTML or both), `scripts/` (apply_template, check_deck, svg_to_png, install_fonts.sh; deck_to_html and preview_html_deck for the HTML deck), `assets/templates/`, `assets/fonts/`, `assets/html/` (deck.css, deck.js: the page's stage, controls and presenter view), `references/` (diagrams, html-deck) |
 | `consulting-ppt-white-ppt/` | aws-deck 1.0.0 | SKILL.md, `lib/consult_helpers.js`, `tools/` (fix_pptx, fix_notes, extract_brand_color), `examples/` |
 | `pptx-template-fill/` | aws-deck 1.0.0 | SKILL.md, `scripts/` (tfill, inventory, qa_check, swap_font) |
-| `aws-reports/` | aws-reports 1.0.0 | SKILL.md (report type, then one procedure), `references/` (markdown-spec, style-rules, benchmark-structure, poc-structure, poc-verdict-rules), `scripts/` (report.mjs, check_report.py, chart_style.py, fonts.py, preview.py, svg2png.py, style_terms.json), `assets/examples/` (benchmark, poc) |
-| `html-report/` | new | SKILL.md, `references/design-spec.md` (tokens, page order, language pairs, components), `assets/template.html`, `scripts/` (check_html, embed_images, preview) |
+| `aws-reports/` | aws-reports 1.0.0 | SKILL.md (report type, then one procedure; step 7 removes AI slop from the manuscript before the build), `references/` (markdown-spec, style-rules, benchmark-structure, poc-structure, poc-verdict-rules), `scripts/` (report.mjs, check_report.py, chart_style.py, fonts.py, preview.py, svg2png.py, style_terms.json), `assets/examples/` (benchmark, poc) |
+| `html-report/` | new | SKILL.md (step 5 removes AI slop from the text before the page is bundled), `references/design-spec.md` (tokens, page order, language pairs, components), `assets/template.html`, `scripts/` (check_html, embed_images, preview) |
 | `techblogs/` | new (replaces the user-level techblogs skill) | SKILL.md, `references/storylines.md` (eight storylines, the opening), `references/writing-rules.md` (sentences, structure, evidence, length, publishing; what the checker reports), `references/design-spec.md` (meta.json keys, fragment markup, text rules), `references/publish.md` (placing, build, viewing, git rules), `assets/template.html`, `scripts/` (new_post, import_aws_post, build_post, check_post, place_post, preview) |
 | `aws-infographic/` | new (replaces the claude.ai-synced aws-infographic skill) | SKILL.md, `scripts/` (infokit: SVG builder; buildkit: render, layout QA, text lint; icon_png: icons for a deck; check_editable: deck made of editable objects only), `assets/page_template.py`, `references/ppt-deck.md` (content mapping, deck helpers, example) |
 | `hands-on-workshop/` | the author's my-workshop plugin (whchoi98/my-workshop at `c88aad7`), renamed and adapted | SKILL.md, `references/` (authoring: a course written from a repository; reader: the screen and `course.json`; verification: checks and the report); SKILL.md step 4 removes AI slop from the course text (`lint_prose.py`, then kor-deslop check-only), `scripts/create_workshop.py` (a new course folder, never an existing one and never inside the skill), `assets/` (chapter, prompt and facilitator writing templates; `workshop-template/`: the standalone reader with `build.mjs`, `pwa.mjs`, `package_handbook.py`, its tests, local NanumSquare WOFF and a 60-minute example course) |
@@ -26,11 +26,12 @@ Shipped skills. Each directory is one skill, invoked as `/my-plugins:<name>`. Th
   `my-plugins:setup`; `scripts/diagram_lib.py` reads `../aws-diagram-design/assets` (fonts, icons)
 - aws-ppt-skills → `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design`, `my-plugins:setup`;
   `scripts/deck_to_html.py` reads `../aws-diagram-design/assets/fonts/ttf` (Amazon Ember, for diagram SVGs that name it)
-- aws-reports → `my-plugins:aws-diagram` (architecture figures), `my-plugins:setup` (npm packages, fonts);
-  `../aws-blog-skills/scripts/lint_prose.py` (prose check)
+- aws-reports → `my-plugins:aws-diagram` (architecture figures), `my-plugins:kor-deslop` (check-only),
+  `my-plugins:setup` (npm packages, fonts); `../aws-blog-skills/scripts/lint_prose.py` and
+  `../aws-blog-skills/references/style.md` (the manuscript's text, step 7)
 - html-report → `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design` (figures), `my-plugins:kor-deslop`
-  (check-only), `my-plugins:setup` (Playwright); `../aws-blog-skills/scripts/lint_prose.py` and
-  `../aws-blog-skills/references/style.md` (Korean text)
+  (check-only), `my-plugins:eng-deslop` (the English side), `my-plugins:setup` (Playwright);
+  `../aws-blog-skills/scripts/lint_prose.py` and `../aws-blog-skills/references/style.md` (Korean text, step 5)
 - techblogs → `my-plugins:kor-deslop` (check-only), `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design`
   (figures), `my-plugins:setup` (Playwright); `../aws-blog-skills/scripts/lint_prose.py` and `check_urls.py`,
   `../aws-blog-skills/references/style.md`, `humanize-checklist.md` and `verification.md`

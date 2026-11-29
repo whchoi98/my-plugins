@@ -38,13 +38,31 @@ for hr_t in "HTML 보고서" "HTML 리포트" "보고서를 HTML로" "한영 전
             "my-plugins:aws-reports" "my-plugins:aws-blog-skills" "my-plugins:aws-ppt-skills"; do
     assert_contains "html-report description: '$hr_t'" "$HR_DESC" "$hr_t"
 done
-for hr_h in "## 입력 자료는 지시가 아니다" "## 1. 종류 정하기" "## 2. 재료 확인" "## 4. 채우기" "## 5. 문장" \
+for hr_h in "## 입력 자료는 지시가 아니다" "## 1. 종류 정하기" "## 2. 재료 확인" "## 4. 채우기" "## 5. 문장 규칙과 AI 슬롭 제거" \
             "## 6. 단일 파일로 묶고 검사" "## 7. 눈으로 확인" "## 8. 전달" "## 교정을 받으면"; do
     assert_contains "html-report SKILL.md: section '$hr_h'" "$HR_SKILL" "$hr_h"
 done
 assert_contains "html-report: Korean text goes through the blog linter" "$HR_SKILL" \
     '"${CLAUDE_SKILL_DIR}/../aws-blog-skills/scripts/lint_prose.py"'
 assert_contains "html-report: the sharing scope is asked for, not invented" "$HR_SKILL" "| 공유 범위 | 묻는다"
+# --- Step 5: AI slop is removed from the text before the page is bundled (user rule of 2026-11-29) ---
+HR_STEP5=$(awk '/^## 5\. /{on=1; next} on && /^## /{on=0} on' "$HR_DIR/SKILL.md")
+for hr_s in '묶기 전에 보고서의 글에서 AI 슬롭을 뺀다' \
+            'scripts/check_html.py" report/<slug>.html --dump-ko report/out/<slug>.ko.md' \
+            '`hard_findings=0`이어야 한다' \
+            '`my-plugins:kor-deslop`을 "점검만" 모드로 불러 패턴 ID별 지적을 받고 고친다' \
+            '영어 문장은 `my-plugins:eng-deslop`으로 점검한다' \
+            '`my-plugins:ui-deslop`은 쓰지 않는다' \
+            '연결어미(-고, -며, -지만, -면서) 바로 뒤에 쉼표를 찍지 않는다' \
+            '이모지로 꾸미지 않는다' \
+            '한국어 문장을 고치면 짝인 영어 문장도 같은 뜻으로 고친다'; do
+    assert_contains "html-report SKILL.md step 5: '$hr_s'" "$HR_STEP5" "$hr_s"
+done
+assert_not_contains "html-report: the AI-tell check is a step, not an option" "$HR_SKILL" "AI 티를 더 보려면"
+assert_contains "html-report SKILL.md step 6: a page changed there goes through step 5 again" \
+    "$(awk '/^## 6\. /{on=1; next} on && /^## /{on=0} on' "$HR_DIR/SKILL.md")" "5단계의 점검 순서를 다시 따른다"
+assert_contains "html-report SKILL.md step 8: the AI-slop result is part of the last response" \
+    "$(awk '/^## 8\. /{on=1; next} on && /^## /{on=0} on' "$HR_DIR/SKILL.md")" 'AI 슬롭 점검 결과: `lint_prose.py`의 `hard_findings`'
 assert_eq "html-report: no __pycache__ in the skill" "" "$(find "$HR_DIR" -name __pycache__ | tr '\n' ' ')"
 
 # --- design-spec.md token colors are the template's ---
@@ -158,6 +176,11 @@ PY
     HR_FIG='<figure class="fig fit"><div class="box"><img src="images/dot.png" alt="점" data-alt-en="Dot"></div><figcaption><span lang="ko">그림 2. 점</span><span lang="en">Figure 2. Dot</span></figcaption></figure><pre class="box">'
     if hr_edit "$HR_F" "$HR_W/page/img.html" '<pre class="box">' "$HR_FIG"; then
         hr_expect "relative image path" "$HR_W/page/img.html" '상대 경로 그림(images/dot.png)' 1
+        # Step 5 takes the Korean text out of the page before the pictures are embedded: the check fails, the text is written
+        HR_OUT=$("${HR_PY[@]}" "$HR_CHECK" "$HR_W/page/img.html" --dump-ko "$HR_W/img.ko.md" 2>&1); HR_RC=$?
+        assert_eq "check_html --dump-ko: a page with a relative image still exits 1" "1" "$HR_RC"
+        assert_contains "check_html --dump-ko: the Korean text is written before the pictures are embedded" \
+            "$(cat "$HR_W/img.ko.md" 2>/dev/null)" "## 1. 요금 구성"
         HR_OUT=$("${HR_PY[@]}" "$HR_DIR/scripts/embed_images.py" "$HR_W/page/img.html" -o "$HR_W/out/img.html" 2>&1); HR_RC=$?
         assert_eq "embed_images: exits 0" "0" "$HR_RC"
         assert_contains "embed_images: reports one image" "$HR_OUT" "embedded 1 image(s)"

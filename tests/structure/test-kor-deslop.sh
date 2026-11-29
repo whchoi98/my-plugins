@@ -73,11 +73,34 @@ assert_contains "kor-deslop: says not to translate Changelog to 변경 기록" "
 # Added 2026-11-22: 트레이드 오프가 있다, not 대가가 있다
 KD_D9=$(grep -m1 -E '^\| D-9 \| S1 \|' "$KD_PATTERNS" || true)
 [ -n "$KD_D9" ] && pass "patterns.md: D-9 is an S1 row" || fail "patterns.md: D-9 is an S1 row" "no '| D-9 | S1 |' row"
-for kd_w in '"절"' '"챕터"' '"장"' '"견주다"' '"비교하다"' 'WHERE 절' '관형절' '"대가가 있다"' '"트레이드 오프가 있다"'; do
+for kd_w in '"절"' '"챕터"' '"장"' '"견주다"' '"비교하다"' 'WHERE 절' '관형절' '"대가가 있다"' '"트레이드 오프가 있다"' \
+            '"제어 평면"' '"컨트롤 플레인"'; do
     assert_contains "patterns.md D-9 names $kd_w" "$KD_D9" "$kd_w"
 done
 KD_ANCHOR=$(grep -m1 -F -- '- **내용 앵커**' "$KD_SKILL" || true)
-assert_contains "kor-deslop: the D-9 words are not content anchors" "$KD_ANCHOR" 'D-9 낱말("절", "견주다", "대가가 있다")'
+assert_contains "kor-deslop: the D-9 words are not content anchors" "$KD_ANCHOR" 'D-9 낱말("절", "견주다", "대가가 있다", "제어 평면")'
+# AI-slop words of the author's writing rules (2026-11-29): D-4 names 강력한 and 완벽한, K-1 the stock openings and closings
+KD_D4=$(grep -m1 -E '^\| D-4 \|' "$KD_PATTERNS" || true)
+for kd_w in 강력한 완벽한; do assert_contains "patterns.md D-4 names $kd_w" "$KD_D4" "$kd_w"; done
+KD_K1=$(grep -m1 -E '^\| K-1 \|' "$KD_PATTERNS" || true)
+for kd_w in '"살펴보겠습니다"' '"알아보겠습니다"' '"도움이 되셨길 바랍니다"' '"궁금한 점은 말씀해 주세요"'; do
+    assert_contains "patterns.md K-1 names $kd_w" "$KD_K1" "$kd_w"
+done
+# Prescriptions corrected after humanize-korean v2.4.8 (2026-11-23): a fix must not make the text harder to read
+KD_E5=$(grep -m1 -E '^\| E-5 \|' "$KD_PATTERNS" || true)
+assert_contains "patterns.md E-5: a long clause is split at a period" "$KD_E5" "마침표로 나눈다"
+assert_contains "patterns.md E-5: it is not packed into a modifier clause (that would make A-18)" "$KD_E5" "관형절로 압축하지 않는다"
+KD_F5=$(grep -m1 -E '^\| F-5 \|' "$KD_PATTERNS" || true)
+assert_contains "patterns.md F-5: the default is to spell the phrase out" "$KD_F5" '"실천적 기반" 대신 "실천의 기반"'
+assert_contains "patterns.md F-5: dropping only -적 needs a fixed two-word compound" "$KD_F5" '"학술적 연구" 대신 "학술 연구"'
+assert_not_contains "patterns.md F-5: no longer offers 전략 함의" "$KD_F5" '"전략 함의"'
+KD_C8=$(grep -m1 -E '^\| C-8 \|' "$KD_PATTERNS" || true)
+assert_contains "patterns.md C-8: one contrast or cause marker stays when the sentence is split" "$KD_C8" '"그런데", "그래서"'
+# humanize-checklist.md of aws-blog-skills quotes the same rows
+KD_HC=skills/aws-blog-skills/references/humanize-checklist.md
+assert_contains "humanize-checklist.md E-5 says not to pack a clause into a modifier clause" "$(grep -m1 -E '^\| E-5 \|' "$KD_HC" || true)" "관형절로 압축하지 않는다"
+assert_not_contains "humanize-checklist.md F-5 no longer offers 전략 함의" "$(grep -m1 -E '^\| F-5 \|' "$KD_HC" || true)" '"전략 함의"'
+assert_contains "kor-deslop: the source note names the corrections of v2.4.8" "$(sed -n '/^## 출처/,$p' "$KD_SKILL")" "v2.4.8"
 assert_contains "kor-deslop: points to references/patterns.md" "$KD_BODY" "references/patterns.md"
 assert_contains "kor-deslop: points to its notice under third_party/" "$KD_BODY" "$KD_NOTICE"
 
@@ -100,6 +123,7 @@ fi
 # --- License notice for the derived pattern set ---
 KD_NOTICE_TEXT=$(cat "$KD_NOTICE" 2>/dev/null)
 assert_contains "notice: names humanize-korean" "$KD_NOTICE_TEXT" "humanize-korean v"
+assert_contains "notice: names the corrections taken from v2.4.8" "$KD_NOTICE_TEXT" "v2.4.8"
 assert_contains "notice: keeps upstream copyright" "$KD_NOTICE_TEXT" "Copyright (c) 2026 epoko77-ai"
 assert_contains "notice: keeps MIT text" "$KD_NOTICE_TEXT" "Permission is hereby granted"
 assert_contains "NOTICE.md links the kor-deslop notice" "$(cat NOTICE.md 2>/dev/null)" "($KD_NOTICE)"

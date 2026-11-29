@@ -43,6 +43,9 @@ no model calls. Network: only a local HTTP server on 127.0.0.1 for the URL check
   `check_gate.py`, the example report of `precheck.md` run through `check_gate.py` (exit 3), the styles of
   `references/publishing.md` against `md_to_wordpress.py`, `slug:` in both draft skeletons, and the credit to
   comeddy/blog-precheck-plugin (`third_party/LICENSE-blog-precheck`, `NOTICE.md`, the five files that follow it).
+  `style.md` and `lint_prose.py` hold the same rules: the `제어 평면` row with `컨트롤 플레인`, and each rule of the
+  `AI 슬롭` section of `style.md` (emoji, arrows, connective commas, hype words, stock openings and closings) with
+  the note the checker prints; SKILL.md step 3 points at that section.
 - `structure/test-aws-blog-skills-scripts.sh` — runs the aws-blog-skills scripts on fixture drafts in
   `$TEST_TMP`: `lint_prose.py` and `check_structure.py` exit codes, the `실측` and `축` rules (the axis
   metaphor flagged, chart axes and compounds such as `x축`, `압축` not), the `변경 기록` rule (both spellings
@@ -69,13 +72,21 @@ no model calls. Network: only a local HTTP server on 127.0.0.1 for the URL check
   compared posts, tampered metrics and `--draft` in the checker; a path in the slug, `jpg` images and a stale
   report in the packaging), `check_urls.py` OK/FAIL/REDIRECT against a local server, `render_diagrams.py`
   argument guard, and the diagram generator set up by running SKILL.md step 4's copy lines with an empty
-  `HOME`.
+  `HOME`. Also the word rule of 2026-11-21 (`제어 평면` in both spellings flagged, `컨트롤 플레인` not) and the
+  AI-slop rules of 2026-11-29: an emoji in a sentence or a heading is a HARD finding (one per emoji with a
+  variation selector or a keycap; none in a table or a code block; a prompt mark, a circled digit, © and ™ are
+  not emoji), while arrows in a sentence, commas right after a connective ending (also before a line break; not after a noun that ends in
+  고), hype words, stock openings and closings and `~라고 할 수 있다` are counted without a HARD finding, and the
+  clean draft has no count over its threshold.
 - `structure/test-kor-deslop.sh` — kor-deslop: pattern table integrity (A-J severities, K without,
   unique IDs, A-17 reserved, category placement, cited IDs exist), one pattern count (A-J + K rows of
   `patterns.md`) in README (both languages), `skills/CLAUDE.md`, CLAUDE.md, SKILL.md and the
   aws-blog-skills `humanize-checklist.md`, description triggers, sections, `Changelog` among the English terms
   the polish leaves untouched, the D-9 word row (S1, its words and exclusions, not content anchors), the change-rate
-  snippet, and the humanize-korean notice.
+  snippet, the humanize-korean notice, and the rows changed on 2026-11-29: D-9 names `제어 평면`, D-4 names
+  강력한 and 완벽한, K-1 the stock openings and closings, and the E-5, F-5 and C-8 prescriptions follow
+  humanize-korean v2.4.8 (`humanize-checklist.md` quotes the same E-5 and F-5; SKILL.md and the notice name the
+  version).
 - `structure/test-aws-reports.sh` — aws-reports: description triggers for both report types, the source-material
   guard, `style_terms.json` (valid patterns, `실측`, `축` and `레버` flagged but chart axes and
   compounds not, known profiles, no stale `고객 권고` outside the rule rows), no
@@ -83,7 +94,10 @@ no model calls. Network: only a local HTTP server on 127.0.0.1 for the URL check
   `node` and the npm packages are reachable (local, `NODE_PATH` or `npm root -g`), both examples built into
   `$TEST_TMP` and checked clean with their profile, the table-header and caption-note layout rules on a fixture,
   negative checks (uncentered two-line header, flipped note alignment, PoC wording and structure), and the
-  `npm root -g` lookup through a scratch npm prefix. Skipped parts say why.
+  `npm root -g` lookup through a scratch npm prefix. Skipped parts say why. SKILL.md step 7 (AI slop removed
+  from the manuscript before the build: the rules, the `lint_prose.py` command given once, kor-deslop check-only,
+  what stays unchanged), the pointers back to it in steps 9 and 11, and both example manuscripts passing
+  `lint_prose.py`.
 - `structure/test-html-report.sh` — html-report: description triggers, sections, the sharing scope asked for,
   design-spec.md token colors present in the template, the raw template failing only on its placeholders, a
   filled copy passing `check_html.py` and its `--dump-ko` text passing `lint_prose.py`, one mutation per rule
@@ -92,6 +106,9 @@ no model calls. Network: only a local HTTP server on 127.0.0.1 for the URL check
   citation, source-mix count, Korean outside a pair, page order, 한다체, 해요체 and a 한다체 list item, general
   mode), and `embed_images.py` embedding an image and refusing a path outside the page folder. The filled copy
   breaks every remaining sample sentence through `check_html.template_samples()` (bytecode to `$TEST_TMP`).
+  SKILL.md step 5 (AI slop removed before the page is bundled: the rules, `check_html.py --dump-ko` on the page,
+  kor-deslop check-only as a step and not an option, eng-deslop for the English side, no ui-deslop), the pointers
+  in steps 6 and 8, and `--dump-ko` writing the Korean text of a page whose pictures are not embedded yet (exit 1).
 - `structure/test-techblogs.sh` — techblogs: skill files, description routing, sections and the commit and push rule,
   every path, script and skill named in SKILL.md and references, the template names the blog layout and `preview.py`
   depend on, the title fit (`fitTitle`, `h1.one`) named in both the template and design-spec.md, the `Changelog`

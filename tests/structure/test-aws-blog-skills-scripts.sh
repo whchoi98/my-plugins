@@ -24,7 +24,7 @@ status: draft
 
 by WOO HYUNG CHOI on 1 1월 2026 in [Best Practices](https://aws.amazon.com/ko/blogs/tech/category/post-types/best-practices/), [Intermediate (200)](https://aws.amazon.com/ko/blogs/tech/category/learning-levels/intermediate-200/)
 
-이 원고는 하네스 테스트용 샘플입니다. 이 글은 VPC를 운영하는 엔지니어를 대상으로 하며, 서브넷의 기본 개념을 알고 있다면 무리 없이 읽을 수 있습니다.
+이 원고는 하네스 테스트용 샘플입니다. 이 글은 VPC를 운영하는 엔지니어를 대상으로 하며 서브넷의 기본 개념을 알고 있다면 무리 없이 읽을 수 있습니다.
 
 ## 1. 구성 개요
 
@@ -149,6 +149,45 @@ assert_eq "lint_prose: a numbered 챕터 reference exits 1" "1" "$SCR_RC"
 assert_contains "lint_prose: a numbered 챕터 is a section-number reference (two forms)" "$SCR_OUT" "×2 → 섹션 번호 참조 금지"
 scr_lint_line '글을 챕터 3개로 나눴습니다.'
 assert_contains "lint_prose: a count of 챕터 is not a reference" "$SCR_OUT" "hard_findings=0"
+# Word rule of 2026-11-21. "control plane" is written 컨트롤 플레인, not 제어 평면
+scr_lint_line '제어 평면이 설정을 계산합니다. 제어평면의 장애는 따로 봅니다.'
+assert_eq "lint_prose: 제어 평면 exits 1" "1" "$SCR_RC"
+assert_contains "lint_prose: flags 제어 평면 and names 컨트롤 플레인" "$SCR_OUT" "[HARD] '제어 평면' ×1 → 컨트롤 플레인 (2026-11-21 확정)"
+assert_contains "lint_prose: flags 제어평면 written without the space" "$SCR_OUT" "[HARD] '제어평면' ×1 → 컨트롤 플레인 (2026-11-21 확정)"
+scr_lint_line '컨트롤 플레인이 설정을 계산합니다. 접근 제어 평가는 따로 봅니다.'
+assert_contains "lint_prose: 컨트롤 플레인 and 접근 제어 평가 are not flagged" "$SCR_OUT" "hard_findings=0"
+# AI-slop rules of 2026-11-29 (style.md "AI 슬롭"). An emoji is a HARD finding in a sentence and in a heading;
+# tables and code blocks are not read, so a status mark in a table stays
+scr_lint_line '🚀 배포가 끝났습니다. 결과는 정상입니다 ✅'
+assert_eq "lint_prose: an emoji in a sentence exits 1" "1" "$SCR_RC"
+assert_contains "lint_prose: counts every emoji in the text" "$SCR_OUT" "[HARD] 이모지 ×2 → 삭제"
+scr_lint_line '본문입니다.\n\n### 🚀 다음 단계\n\n이어지는 문장입니다.'
+assert_eq "lint_prose: an emoji in a heading exits 1" "1" "$SCR_RC"
+assert_contains "lint_prose: reports the emoji of a heading" "$SCR_OUT" "[HARD] 이모지 ×1 → 삭제"
+scr_lint_line '경고 표시 ⚠️ 하나와 숫자 표시 1️⃣ 하나입니다.'
+assert_contains "lint_prose: an emoji with a variation selector or a keycap counts once" "$SCR_OUT" "[HARD] 이모지 ×2 → 삭제"
+scr_lint_line '상태는 표로 봅니다.\n\n| 상태 | 값 |\n|---|---|\n| ✅ | 1 |\n\n```\necho ✅\n```'
+assert_contains "lint_prose: an emoji in a table or a code block is not flagged" "$SCR_OUT" "hard_findings=0"
+scr_lint_line '프롬프트 기호 ❯ 뒤에 입력하고 ❶ 표시를 따라갑니다. 저작권 표시 ©와 상표 ™는 그대로입니다.'
+assert_contains "lint_prose: a prompt mark, a circled digit, © and ™ are not emoji" "$SCR_OUT" "hard_findings=0"
+# The other AI-slop rules are counted and never fail the run: the writer reads each one
+scr_lint_line '요청은 CloudFront → ALB → Pod 순서로 지나갑니다.'
+assert_contains "lint_prose: an arrow in a sentence is counted (K-6)" "$SCR_OUT" "[!] → ×2 (임계 0) 문장 안의 화살표 K-6"
+assert_contains "lint_prose: an arrow is a warning, not a HARD finding" "$SCR_OUT" "hard_findings=0"
+scr_lint_line '설정을 저장하고, 서비스를 다시 시작하며, 로그를 확인하지만, 오류는 없으면서, 느립니다.'
+assert_contains "lint_prose: a comma right after a connective ending is counted (C-11)" "$SCR_OUT" "×4 (임계 0) 연결어미 뒤 쉼표 C-11"
+scr_lint_line '설정을 저장하고,\n서비스를 시작합니다.'
+assert_contains "lint_prose: the comma counts when the line breaks right after it" "$SCR_OUT" "×1 (임계 0) 연결어미 뒤 쉼표 C-11"
+scr_lint_line '창고, 광고, 최고 사양을 보고, 재고와 참고 문서를 정리합니다.'
+assert_not_contains "lint_prose: a noun that ends in 고 before a comma is not a connective ending" "$SCR_OUT" "연결어미 뒤 쉼표"
+scr_lint_line '강력한 기능과 완벽한 격리를 제공합니다.'
+assert_contains "lint_prose: 강력한 and 완벽한 count as hype words (D-4)" "$SCR_OUT" "×2 (임계 1) hype D-4"
+scr_lint_line '이 글에서는 설정을 살펴보겠습니다. 도움이 되셨길 바랍니다.'
+assert_contains "lint_prose: a stock opening and a stock closing are counted (K-1)" "$SCR_OUT" "×2 (임계 0) 상투적 도입과 맺음 K-1"
+scr_lint_line '이 구성은 안전하다고 할 수 있습니다. 대안이라고 할 수 있습니다.'
+assert_contains "lint_prose: ~라고 할 수 있다 counts with the summing-up words (D-1)" "$SCR_OUT" "×2 (임계 3) 결산 lexicon D-1"
+SCR_OUT=$(python3 -I "$SCR/lint_prose.py" "$SCR_MD" 2>&1)
+assert_not_contains "lint_prose: the clean draft has no AI-slop count over its threshold" "$SCR_OUT" "[!]"
 SCR_LONG=$(printf '가%.0s' $(seq 1 150))
 sed "s/샘플 구성은 서브넷 두 개로 시작합니다./${SCR_LONG}입니다./" "$SCR_MD" > "$TEST_TMP/lint-long.md"
 SCR_OUT=$(python3 -I "$SCR/lint_prose.py" "$TEST_TMP/lint-long.md" 2>&1); SCR_RC=$?

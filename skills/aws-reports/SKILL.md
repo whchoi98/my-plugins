@@ -87,7 +87,34 @@ criteria("charts/chart-criteria.png", [("C1 요약 품질", 1.075, "충족"), ("
 
 문장은 `style-rules.md`를 따른다. 사용자가 교정한 표현(쌍 → 페어, 잠금 → 락(lock), 박스 제목은 함축형, "고객 권고" → "권고", 보고서 밖 화면·링크 언급 금지)은 처음부터 쓰지 않는다. 고객이 읽는 문서이므로 고객사를 3인칭으로 낮추거나 평가하는 말을 쓰지 않는다.
 
-## 7. 빌드
+## 7. 문장 규칙과 AI 슬롭 제거
+
+원고를 쓴 뒤 빌드하기 전에 보고서의 글에서 AI 슬롭을 뺀다. 내용은 그대로 두고 문체만 고친다.
+
+대상은 원고 `<name>.md`의 본문 문장, 박스의 제목과 본문, 캡션이다. `style-rules.md`와 같은 플러그인의 `../aws-blog-skills/references/style.md` 금지어와 "AI 슬롭" 규칙을 적용하고 다음을 지킨다.
+
+- 리드와 섹션의 첫 문장은 결과나 판정으로 시작한다. "살펴보겠습니다", "알아보겠습니다" 같은 도입과 "도움이 되셨길 바랍니다" 같은 맺음말을 쓰지 않는다.
+- 근거 없는 과장("강력한", "완벽한", "매우 중요한", "획기적")은 측정값이나 조건으로 바꾸고 근거가 없으면 뺀다.
+- "~에 대해", "~를 통해", "~할 수 있습니다"의 남발, 이중 피동, 문두 접속사 반복을 고친다. 측정한 결과에는 "~할 수 있습니다"를 붙이지 않는다.
+- 가운뎃점, 엠 대시, 엔 대시를 쓰지 않는다. 문장 안의 화살표와 빗금은 말로 푼다.
+- 연결어미(-고, -며, -지만, -면서) 바로 뒤에 쉼표를 찍지 않는다.
+- 이모지로 꾸미지 않는다. 항목 수를 실제와 다르게 셋으로 맞추지 않고 "A가 아니라 B" 같은 대구를 반복하지 않는다.
+
+점검 순서는 다음과 같다.
+
+1. 원고에 `lint_prose.py`를 실행한다. `hard_findings=0`이어야 한다. `[!]`가 붙은 줄은 하나씩 읽고 고친다.
+2. Skill 도구로 `my-plugins:kor-deslop`을 "점검만" 모드로 불러 패턴 ID별 지적을 받고 고친다.
+3. 고친 뒤 1을 다시 실행한다.
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/../aws-blog-skills/scripts/lint_prose.py" report/<name>.md
+```
+
+`lint_prose.py`는 표와 코드 블록을 검사하지 않는다. 표 안의 문장과 차트 라벨은 같은 규칙으로 직접 읽어 고친다. 검사기가 알려 주는 대체 표현은 블로그 원고 기준이므로 보고서에서는 `style-rules.md`의 표현을 먼저 따른다.
+
+바꾸지 않는 것은 측정값, 단위, 날짜, 측정 조건, 성공 기준의 목표값, 판정 단어(충족, 부분 충족, 미충족, 측정하지 않음, 진행, 조건부 진행, 보류), 코드와 명령, 고객이 준 이름이다. "측정하지 않았습니다"나 "추정치"처럼 근거의 정도를 밝힌 말은 단정으로 바꾸지 않는다. 검사기가 잡은 낱말이라도 바꾸면 뜻이 달라지는 곳(제품과 옵션의 이름, 인용한 출력)은 남기고 마지막 응답에 적는다.
+
+## 8. 빌드
 
 ```bash
 node "${CLAUDE_SKILL_DIR}/scripts/report.mjs" report/<name>.md --out-dir report/out
@@ -98,7 +125,7 @@ node "${CLAUDE_SKILL_DIR}/scripts/report.mjs" report/<name>.md --out-dir report/
 - Word: A4, 여백 2 cm, 본문 나눔스퀘어OTF 10pt, 한글 단어 단위 줄바꿈, 머리글(제목), 바닥글(쪽 / 전체 쪽), D2Coding 영문 부분집합 포함
 - HTML: 단일 파일(글꼴은 쓰인 글자만 잘라 woff2로, 그림은 data URI로 포함), 모바일 폭 대응, 다크 모드, 인쇄 시 A4와 쪽 번호
 
-## 8. 검사
+## 9. 검사
 
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/scripts/check_report.py" report/out/<name>.docx report/out/<name>.html --profile benchmark   # PoC는 --profile poc
@@ -107,13 +134,9 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/check_report.py" report/out/<name>.docx rep
 - `ERROR`: 스타일 계약 위반(A4·여백, 글꼴, 캡션 위치와 번호, 강조 막대, 두 줄 머리글 정렬, 캡션 주석 정렬, 두 파일의 그림·표 수 불일치). 고친 뒤 다시 빌드한다.
 - `WARN`: 교정했던 표현, 문장형 박스 제목, 섹션 순서, PoC의 판정 열 단어와 결론 문단의 전체 판정. 하나씩 보고 고치거나, 의도한 것이면 그대로 둔다.
 
-문장은 같은 플러그인의 aws-blog-skills 검사기로 HARD 0을 확인한다.
+검사에서 원고의 문장을 고쳤으면 7단계의 점검 순서를 다시 따른다.
 
-```bash
-python3 "${CLAUDE_SKILL_DIR}/../aws-blog-skills/scripts/lint_prose.py" report/<name>.md
-```
-
-## 9. 눈으로 확인
+## 10. 눈으로 확인
 
 ```bash
 uv run --no-project --with playwright python "${CLAUDE_SKILL_DIR}/scripts/preview.py" report/out/<name>.docx report/out/<name>.html --out-dir report/out/preview
@@ -121,10 +144,11 @@ uv run --no-project --with playwright python "${CLAUDE_SKILL_DIR}/scripts/previe
 
 출력된 PNG를 Read로 열어 본다. 자동 검사가 통과해도 보지 않은 결과물은 전달하지 않는다. PoC는 첫 쪽에 전체 판정과 표 1이 함께 보이는지, 판정 단어가 표마다 같은지 확인한다. docx 미리보기(docx-preview)는 스타일, 표, 박스, 그림은 Word처럼 그리지만 내용 높이에 따른 쪽 나눔, 쪽 번호 필드, 한글 단어 단위 줄바꿈은 재현하지 않는다. LibreOffice(`soffice`)가 있으면 PDF로 바꿔 실제 쪽 나눔도 확인한다.
 
-## 10. 전달
+## 11. 전달
 
 마지막 응답에 두 파일의 절대 경로를 적는다. PoC는 전체 판정 한 줄과 사용자에게 확인받아야 할 것(가정한 필수/선택 구분, 묻지 못한 값)도 적는다. 그리고 다음을 한두 줄로 알린다.
 
+- AI 슬롭 점검 결과: `lint_prose.py`의 `hard_findings`, `kor-deslop`이 지적한 패턴과 반영 여부, 남긴 낱말
 - Word 본문 글꼴 나눔스퀘어OTF는 CFF 형식이라 문서에 포함할 수 없다. 받는 사람 PC에 없으면 다른 글꼴로 보인다. D2Coding(코드)은 문서에 포함돼 있다.
 - HTML은 글꼴과 그림을 포함한 단일 파일이라 그대로 메일로 보내거나 열 수 있다.
 - 확인하지 못한 것(예: Word에서 직접 연 화면)이 있으면 그대로 말한다.

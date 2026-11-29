@@ -101,7 +101,7 @@ assert_eq "structure.md skeleton has no banned middle dot" "" "$(printf '%s\n' "
 
 # --- lint_prose.py mirrors style.md ---
 AB_STYLE=$(cat "$SKILL_DIR/references/style.md")
-for ab_term in '레버' '실측' '낭비 절감' '암시적 캐싱' '미국 본토' '다음과 같습니다' '변경 기록' '변경기록'; do
+for ab_term in '레버' '실측' '낭비 절감' '암시적 캐싱' '미국 본토' '다음과 같습니다' '변경 기록' '변경기록' '제어 평면' '제어평면'; do
     assert_contains "style.md bans '$ab_term'" "$AB_STYLE" "$ab_term"
     grep -qF -- "(\"$ab_term\"" "$SKILL_DIR/scripts/lint_prose.py" && pass "lint_prose.py HARD has '$ab_term'" \
         || fail "lint_prose.py HARD has '$ab_term'" "style.md bans it but lint_prose.py does not"
@@ -121,6 +121,31 @@ for ab_hint in '"챕터, 장 (2026-11-18 확정)"' '"비교하다 (2026-11-18 �
     grep -qF -- "$ab_hint" "$SKILL_DIR/scripts/lint_prose.py" && pass "lint_prose.py HARD_RE has the hint $ab_hint" \
         || fail "lint_prose.py HARD_RE has the hint $ab_hint" "style.md has the row but lint_prose.py does not"
 done
+# Word rule of 2026-11-21: "control plane" is written 컨트롤 플레인
+assert_eq "style.md: the 제어 평면 row says to write 컨트롤 플레인" "1" \
+    "$(printf '%s\n' "$AB_STYLE" | grep -cE '^\| 제어 평면, 제어평면 [^|]*\| 컨트롤 플레인 \|' || true)"
+# AI-slop rules of 2026-11-29: style.md states each rule and lint_prose.py reports it
+AB_SLOP=$(awk '/^## AI 슬롭/{on=1; next} on && /^## /{on=0} on' "$SKILL_DIR/references/style.md")
+[ -n "$AB_SLOP" ] && pass "style.md: section 'AI 슬롭' present" || fail "style.md: section 'AI 슬롭' present" "no '## AI 슬롭' heading"
+AB_LINT=$(cat "$SKILL_DIR/scripts/lint_prose.py")
+while IFS='|' read -r ab_rule ab_note; do
+    assert_contains "style.md AI 슬롭: states '$ab_rule'" "$AB_SLOP" "$ab_rule"
+    assert_contains "lint_prose.py reports it as '$ab_note'" "$AB_LINT" "$ab_note"
+done <<'EOF'
+이모지를 쓰지 않는다|이모지 ×
+문장 안의 화살표(→)는 말로 푼다|문장 안의 화살표 K-6
+연결어미(-고, -며, -지만, -면서) 바로 뒤에 쉼표를 찍지 않는다|연결어미 뒤 쉼표 C-11
+"살펴보겠습니다", "알아보겠습니다"|상투적 도입과 맺음 K-1
+"도움이 되셨길 바랍니다"|도움이 되
+"~라고 할 수 있다"|고 할 수 있
+EOF
+for ab_term in 강력한 완벽한 막강한 대대적; do
+    assert_contains "style.md AI 슬롭: names the hype word $ab_term" "$AB_SLOP" "$ab_term"
+    grep -qE "혁신적\|.*\|$ab_term.*hype D-4" "$SKILL_DIR/scripts/lint_prose.py" && pass "lint_prose.py counts $ab_term with the hype words (D-4)" \
+        || fail "lint_prose.py counts $ab_term with the hype words (D-4)" "style.md names it but the D-4 pattern does not"
+done
+assert_contains "SKILL.md step 3: the AI-slop rules of style.md are applied while writing" \
+    "$(awk '/^## 3\. /{on=1; next} on && /^## /{on=0} on' "$AB_SKILL")" 'style.md의 "AI 슬롭"'
 
 # --- Pre-check: the gate in SKILL.md, precheck.md and check_gate.py is one rule ---
 AB_STEP6=$(awk '/^## 6\. /{on=1; next} on && /^## /{on=0} on' "$AB_SKILL")

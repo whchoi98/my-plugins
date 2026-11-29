@@ -23,8 +23,8 @@ one fires, and reference files only when a step asks for them. Skills chain thro
 | aws-ppt-skills | `skills/aws-ppt-skills/SKILL.md` | Confirm the output format (PPT, HTML or both), theme, audience, presenter and content; paste the pptxgenjs helpers; build, apply template, lint, render, inspect; for an HTML deck convert the checked `.pptx` and check the page in a browser | `references/diagrams.md`, `references/html-deck.md` |
 | consulting-ppt-white-ppt | `skills/consulting-ppt-white-ppt/SKILL.md` | Confirm client, logo and chapters; derive the accent; compose with `consult_helpers.js`; fix and render | `examples/build_sample.js` |
 | pptx-template-fill | `skills/pptx-template-fill/SKILL.md` | Inventory shapes, write a mapping table, fill runs, cells and chart caches in place, unify fonts, QA | `references/recipes.md` |
-| aws-reports | `skills/aws-reports/SKILL.md` | Pick the report type (benchmark or PoC), gather data and the PoC success criteria, compute numbers and verdicts in Python, write one Markdown draft, build Word + HTML with `report.mjs`, run `check_report.py --profile`, look at the previews | `references/` per type: `benchmark-structure.md`, or `poc-structure.md` + `poc-verdict-rules.md`; always `markdown-spec.md`, `style-rules.md`; `assets/examples/<type>/` |
-| html-report | `skills/html-report/SKILL.md` | Pick research or general, gather content, sources and the sharing scope, copy the template, fill Korean and English pairs, embed images, run `check_html.py` and `lint_prose.py` on the Korean text, look at the four previews | `references/design-spec.md` (read once), `assets/template.html` |
+| aws-reports | `skills/aws-reports/SKILL.md` | Pick the report type (benchmark or PoC), gather data and the PoC success criteria, compute numbers and verdicts in Python, write one Markdown draft, remove AI slop from it (step 7: `lint_prose.py` with `hard_findings=0`, then kor-deslop check-only), build Word + HTML with `report.mjs`, run `check_report.py --profile`, look at the previews | `references/` per type: `benchmark-structure.md`, or `poc-structure.md` + `poc-verdict-rules.md`; always `markdown-spec.md`, `style-rules.md`; `assets/examples/<type>/` |
+| html-report | `skills/html-report/SKILL.md` | Pick research or general, gather content, sources and the sharing scope, copy the template, fill Korean and English pairs, remove AI slop from the text (step 5: `lint_prose.py` on the Korean text, kor-deslop check-only, eng-deslop for the English side), embed images, run `check_html.py`, look at the four previews | `references/design-spec.md` (read once), `assets/template.html` |
 | techblogs | `skills/techblogs/SKILL.md` | Fix the material and scope (a new post, or a published AWS blog post brought in with `import_aws_post.py`), verify facts and links, write the Korean fragment, remove AI tells, write the English fragment, build with `build_post.py`, run `check_post.py`, `lint_prose.py` and `check_urls.py`, place into the blog repository with `place_post.py --build`, look at the previews | `references/writing-rules.md` (when fixing the scope), `references/design-spec.md` (before writing), `references/publish.md` (when placing); aws-blog-skills `references/style.md`, `humanize-checklist.md`, `verification.md` |
 | aws-infographic | `skills/aws-infographic/SKILL.md` | Fix the scope in one round of questions (sizes, sources, AWS mapping, deck theme and audience), verify every number against primary sources, design sections around one visual each, write the page modules, build with `buildkit.py` until the QA report is empty, then rebuild the content as an editable deck through aws-ppt-skills and run `check_editable.py` | `references/ppt-deck.md` (before the deck) |
 | hands-on-workshop | `skills/hands-on-workshop/SKILL.md` | Read the repository and fix the scope (participants, result, time; 120 minutes when none is given), create the course folder with `create_workshop.py`, write the chapters, prompt cards and facilitator notes from the writing templates, edit `course.json`, remove AI slop from the text (`lint_prose.py` with `hard_findings=0`, then kor-deslop check-only), then run `npm ci`, `npm run check` and `npm run package` in that folder and report the paths, the checks that ran and what was not verified | `references/authoring.md`, `references/reader.md`, `references/verification.md`, `assets/chapter.md`, `assets/prompt.md`, `assets/facilitator.md` |
@@ -42,7 +42,8 @@ one fires, and reference files only when a step asks for them. Skills chain thro
 | aws-blog-skills | `my-plugins:kor-deslop` (check-only) | Self-check for remaining AI tells after the draft and before packaging (step 3, `references/humanize-checklist.md`) |
 | aws-ppt-skills | `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design` | Architecture and structure diagrams; graphs stay native pptxgenjs charts |
 | aws-reports | `my-plugins:aws-diagram` | Architecture figure in the method section, converted with `svg2png.py` |
-| html-report | `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design`, `my-plugins:kor-deslop` (check-only) | Figures; an optional AI-tell check on the Korean text |
+| aws-reports | `my-plugins:kor-deslop` (check-only) | AI slop in the manuscript after the draft and before the build (step 7) |
+| html-report | `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design`, `my-plugins:kor-deslop` (check-only), `my-plugins:eng-deslop` | Figures; AI slop in the Korean and the English text before the page is bundled (step 5) |
 | techblogs | `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design`, `my-plugins:kor-deslop` (check-only) | Figures (step 4); the AI-tell check after the Korean draft (step 3) |
 | aws-infographic | `my-plugins:aws-ppt-skills` | The editable deck once the infographic passes QA (step 9) |
 | hands-on-workshop | `my-plugins:kor-deslop` (check-only), `my-plugins:eng-deslop`, `my-plugins:ui-deslop`, `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design` | AI slop in the course text after the draft (step 4): Korean, English, and the screen when it was changed; the overview figure of the course (an SVG) |
@@ -55,15 +56,15 @@ which reads icons and fonts from `../aws-diagram-design/assets` (see [architectu
 
 | Component | Always-on | On invoke |
 |---|---|---|
-| aws-blog-skills | ~640 | ~6.5k |
+| aws-blog-skills | ~640 | ~6.8k |
 | aws-diagram | ~690 | ~3.6k |
 | aws-diagram-design | ~800 | ~19.3k |
-| kor-deslop | ~220 | ~1.4k |
+| kor-deslop | ~220 | ~1.5k |
 | aws-ppt-skills | ~440 | ~34.3k |
 | consulting-ppt-white-ppt | ~590 | ~7.4k |
 | pptx-template-fill | ~580 | ~3.7k |
-| aws-reports | ~550 | ~3.9k |
-| html-report | ~370 | ~2.8k |
+| aws-reports | ~550 | ~4.6k |
+| html-report | ~370 | ~3.5k |
 | techblogs | ~490 | ~8.6k |
 | aws-infographic | ~400 | ~5k |
 | hands-on-workshop | ~450 | ~3.5k |
@@ -177,8 +178,8 @@ a structure diagram loads aws-blog-skills, aws-diagram-design and kor-deslop bod
 | aws-ppt-skills | `skills/aws-ppt-skills/SKILL.md` | 출력 형식(PPT, HTML, 둘 다), 테마, 청중, 발표자, 내용을 확인하고 pptxgenjs 헬퍼를 붙여 빌드, 템플릿 적용, lint, 렌더, 눈으로 확인. HTML 덱은 확인을 마친 `.pptx`를 변환한 뒤 브라우저에서 확인 | `references/diagrams.md`, `references/html-deck.md` |
 | consulting-ppt-white-ppt | `skills/consulting-ppt-white-ppt/SKILL.md` | 고객 이름, 로고, 챕터를 확인하고 강조색을 뽑은 뒤 `consult_helpers.js`로 짜고, 고치고 렌더 | `examples/build_sample.js` |
 | pptx-template-fill | `skills/pptx-template-fill/SKILL.md` | 도형 인벤토리, 매핑 표 작성, run, 표 셀, 차트 캐시를 제자리에서 채우고 폰트 통일, QA | `references/recipes.md` |
-| aws-reports | `skills/aws-reports/SKILL.md` | 보고서 유형(벤치마크, PoC)을 고르고 데이터와 PoC 성공 기준을 모아 숫자와 판정을 Python으로 계산한 뒤, Markdown 원고 하나를 써서 `report.mjs`로 Word + HTML을 빌드하고 `check_report.py --profile`로 검사하고 미리보기를 확인 | 유형별 `references/`: `benchmark-structure.md` 또는 `poc-structure.md` + `poc-verdict-rules.md`, 항상 `markdown-spec.md`, `style-rules.md`, `assets/examples/<유형>/` |
-| html-report | `skills/html-report/SKILL.md` | 조사 보고서인지 일반 보고서인지 정하고, 내용과 출처와 공유 범위를 모은 뒤, 템플릿을 복사해 한국어와 영어 짝을 채우고, 그림을 넣고, `check_html.py`와 한국어 글의 `lint_prose.py`를 실행하고, 미리보기 네 가지 화면을 확인 | `references/design-spec.md`(한 번), `assets/template.html` |
+| aws-reports | `skills/aws-reports/SKILL.md` | 보고서 유형(벤치마크, PoC)을 고르고 데이터와 PoC 성공 기준을 모아 숫자와 판정을 Python으로 계산한 뒤, Markdown 원고 하나를 쓰고 원고의 AI 슬롭을 뺀 뒤(7단계: `lint_prose.py`의 `hard_findings=0`, 이어서 kor-deslop 점검만) `report.mjs`로 Word + HTML을 빌드하고 `check_report.py --profile`로 검사하고 미리보기를 확인 | 유형별 `references/`: `benchmark-structure.md` 또는 `poc-structure.md` + `poc-verdict-rules.md`, 항상 `markdown-spec.md`, `style-rules.md`, `assets/examples/<유형>/` |
+| html-report | `skills/html-report/SKILL.md` | 조사 보고서인지 일반 보고서인지 정하고, 내용과 출처와 공유 범위를 모은 뒤, 템플릿을 복사해 한국어와 영어 짝을 채우고, 글의 AI 슬롭을 빼고(5단계: 한국어 글의 `lint_prose.py`, kor-deslop 점검만, 영어는 eng-deslop), 그림을 넣고, `check_html.py`를 실행하고, 미리보기 네 가지 화면을 확인 | `references/design-spec.md`(한 번), `assets/template.html` |
 | techblogs | `skills/techblogs/SKILL.md` | 소재와 범위를 정하고(새 글, 또는 `import_aws_post.py`로 가져온 게시된 AWS 블로그 글) 사실과 링크를 검증한 뒤 한국어 조각을 쓰고 AI 티를 없앤 다음 영어 조각을 쓰고 `build_post.py`로 빌드해 `check_post.py`, `lint_prose.py`, `check_urls.py`를 실행하고 `place_post.py --build`로 블로그 저장소에 배치한 뒤 미리보기 화면을 확인 | `references/writing-rules.md`(범위를 정할 때), `references/design-spec.md`(본문을 쓰기 전), `references/publish.md`(배치할 때), aws-blog-skills의 `references/style.md`, `humanize-checklist.md`, `verification.md` |
 | aws-infographic | `skills/aws-infographic/SKILL.md` | 범위를 한 번에 확인하고(크기, 원본, AWS 연계, 덱 테마와 청중 규모) 모든 수치를 1차 출처로 검증한 뒤 섹션마다 시각 표현 하나를 정해 장 모듈을 쓰고 `buildkit.py`로 QA 이슈가 0건이 될 때까지 빌드. 이어서 같은 내용을 aws-ppt-skills로 편집 가능한 덱으로 다시 만들고 `check_editable.py` 실행 | `references/ppt-deck.md`(덱을 만들기 전) |
 | hands-on-workshop | `skills/hands-on-workshop/SKILL.md` | 저장소를 읽고 범위를 정한 뒤(참가자, 결과, 시간. 시간을 주지 않으면 120분) `create_workshop.py`로 교재 폴더를 만들고, 작성 템플릿으로 장과 프롬프트 카드, 진행자 안내를 쓰고 `course.json`을 편집한 뒤 문장의 AI 슬롭을 빼고(`lint_prose.py`의 `hard_findings=0`, 이어서 kor-deslop 점검만) 그 폴더에서 `npm ci`, `npm run check`, `npm run package`를 실행하고 경로, 실행한 검사, 검증하지 못한 범위를 보고 | `references/authoring.md`, `references/reader.md`, `references/verification.md`, `assets/chapter.md`, `assets/prompt.md`, `assets/facilitator.md` |
@@ -196,7 +197,8 @@ a structure diagram loads aws-blog-skills, aws-diagram-design and kor-deslop bod
 | aws-blog-skills | `my-plugins:kor-deslop`(점검만) | 초안 완성 직후와 패키징 직전의 자가 점검에서 남은 AI 티 확인(3단계, `references/humanize-checklist.md`) |
 | aws-ppt-skills | `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design` | 아키텍처와 구조 다이어그램. 그래프는 pptxgenjs 기본 차트로 유지 |
 | aws-reports | `my-plugins:aws-diagram` | 측정 환경 섹션의 구성도. `svg2png.py`로 PNG 변환 |
-| html-report | `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design`, `my-plugins:kor-deslop`(점검만) | 그림, 한국어 글의 AI 티 점검(선택) |
+| aws-reports | `my-plugins:kor-deslop`(점검만) | 원고를 쓴 뒤 빌드하기 전의 AI 슬롭 점검(7단계) |
+| html-report | `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design`, `my-plugins:kor-deslop`(점검만), `my-plugins:eng-deslop` | 그림, 묶기 전 한국어와 영어 글의 AI 슬롭 점검(5단계) |
 | techblogs | `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design`, `my-plugins:kor-deslop`(점검만) | 그림(4단계), 한국어 초안을 쓴 뒤의 AI 티 점검(3단계) |
 | aws-infographic | `my-plugins:aws-ppt-skills` | 인포그래픽 QA가 끝난 뒤의 편집 가능한 덱(9단계) |
 | hands-on-workshop | `my-plugins:kor-deslop`(점검만), `my-plugins:eng-deslop`, `my-plugins:ui-deslop`, `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design` | 초안을 쓴 뒤 교재 문장의 AI 슬롭 점검(4단계): 한국어, 영어, 화면을 바꿨을 때의 화면. 과정의 개요 그림(SVG) |
@@ -208,15 +210,15 @@ a structure diagram loads aws-blog-skills, aws-diagram-design and kor-deslop bod
 
 | 구성 요소 | 항상 로드 | 호출할 때 |
 |---|---|---|
-| aws-blog-skills | ~640 | ~6.5k |
+| aws-blog-skills | ~640 | ~6.8k |
 | aws-diagram | ~690 | ~3.6k |
 | aws-diagram-design | ~800 | ~19.3k |
-| kor-deslop | ~220 | ~1.4k |
+| kor-deslop | ~220 | ~1.5k |
 | aws-ppt-skills | ~440 | ~34.3k |
 | consulting-ppt-white-ppt | ~590 | ~7.4k |
 | pptx-template-fill | ~580 | ~3.7k |
-| aws-reports | ~550 | ~3.9k |
-| html-report | ~370 | ~2.8k |
+| aws-reports | ~550 | ~4.6k |
+| html-report | ~370 | ~3.5k |
 | techblogs | ~490 | ~8.6k |
 | aws-infographic | ~400 | ~5k |
 | hands-on-workshop | ~450 | ~3.5k |

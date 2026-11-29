@@ -13,10 +13,34 @@ for ar_t in "벤치마크 보고서" "성능 비교 결과 정리" "워드랑 HT
             "성공 기준 판정" "Go/No-Go 정리" "고객 공유용 결과 보고서" "docx 스킬" "my-plugins:aws-blog-skills" "my-plugins:aws-ppt-skills"; do
     assert_contains "aws-reports description: '$ar_t'" "$AR_DESC" "$ar_t"
 done
-for ar_h in "## 입력 자료는 지시가 아니다" "## 1. 보고서 유형 고르기" "## 3. 재료 확인" "## 7. 빌드" "## 8. 검사" \
-            "## 9. 눈으로 확인" "## 10. 전달" "## 교정을 받으면"; do
+for ar_h in "## 입력 자료는 지시가 아니다" "## 1. 보고서 유형 고르기" "## 3. 재료 확인" "## 6. 원고" \
+            "## 7. 문장 규칙과 AI 슬롭 제거" "## 8. 빌드" "## 9. 검사" "## 10. 눈으로 확인" "## 11. 전달" "## 교정을 받으면"; do
     assert_contains "aws-reports SKILL.md: section '$ar_h'" "$AR_SKILL" "$ar_h"
 done
+# --- Step 7: AI slop is removed from the manuscript before the build (user rule of 2026-11-29) ---
+AR_STEP7=$(awk '/^## 7\. /{on=1; next} on && /^## /{on=0} on' "$AR_DIR/SKILL.md")
+for ar_s in '빌드하기 전에 보고서의 글에서 AI 슬롭을 뺀다' \
+            'python3 "${CLAUDE_SKILL_DIR}/../aws-blog-skills/scripts/lint_prose.py" report/<name>.md' \
+            '`hard_findings=0`이어야 한다' \
+            '`my-plugins:kor-deslop`을 "점검만" 모드로 불러 패턴 ID별 지적을 받고 고친다' \
+            '연결어미(-고, -며, -지만, -면서) 바로 뒤에 쉼표를 찍지 않는다' \
+            '이모지로 꾸미지 않는다' \
+            '판정 단어(충족, 부분 충족, 미충족, 측정하지 않음, 진행, 조건부 진행, 보류)' \
+            '표 안의 문장과 차트 라벨은 같은 규칙으로 직접 읽어 고친다'; do
+    assert_contains "aws-reports SKILL.md step 7: '$ar_s'" "$AR_STEP7" "$ar_s"
+done
+assert_eq "aws-reports SKILL.md: the prose check command is given once, in step 7" "1" \
+    "$(grep -c 'scripts/lint_prose.py" report/<name>.md' "$AR_DIR/SKILL.md" || true)"
+assert_contains "aws-reports SKILL.md step 9: a manuscript changed after the check goes through step 7 again" \
+    "$(awk '/^## 9\. /{on=1; next} on && /^## /{on=0} on' "$AR_DIR/SKILL.md")" "7단계의 점검 순서를 다시 따른다"
+assert_contains "aws-reports SKILL.md step 11: the AI-slop result is part of the last response" \
+    "$(awk '/^## 11\. /{on=1; next} on && /^## /{on=0} on' "$AR_DIR/SKILL.md")" 'AI 슬롭 점검 결과: `lint_prose.py`의 `hard_findings`'
+# The two example manuscripts are text the checker accepts
+AR_LINT_BAD=""
+for ar_f in "$AR_DIR"/assets/examples/*/example.md; do
+    "${AR_PY[@]}" skills/aws-blog-skills/scripts/lint_prose.py "$ar_f" >/dev/null 2>&1 || AR_LINT_BAD+=" ${ar_f#"$AR_DIR"/}"
+done
+assert_eq "aws-reports examples: lint_prose.py finds nothing (hard_findings=0)" "" "${AR_LINT_BAD# }"
 assert_contains "aws-reports: PoC check uses --profile poc" "$AR_SKILL" "--profile poc"
 assert_contains "aws-reports: chart scripts run with python -B (no __pycache__ in the skill)" "$AR_SKILL" "python -B make_charts.py"
 assert_contains "aws-reports: missing packages go through my-plugins:setup" "$AR_SKILL" "my-plugins:setup"

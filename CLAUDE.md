@@ -81,7 +81,11 @@ a plugin component there. Everything under `.claude/` is only active when this r
   without `--sudo`, and then only `sudo -n`.
 - **Per-skill rules carried over from the source repos**:
   - aws-blog-skills: confirmed rules are appended to references with `(YYYY-MM-DD 확정)`; a term added to
-    `style.md` or `humanize-checklist.md` is mirrored in `scripts/lint_prose.py`; the author bio is verbatim in
+    `style.md` or `humanize-checklist.md` is mirrored in `scripts/lint_prose.py`; the AI-slop rules of the
+    author's writing rules live in the `AI 슬롭` section of `style.md` and in `lint_prose.py` together (2026-11-29:
+    an emoji is a HARD finding outside tables and code blocks; an arrow in a sentence, a comma right after a
+    connective ending, hype words and stock openings and closings are counts that never change the exit code);
+    the author bio is verbatim in
     `references/structure.md` and `assets/templates/blog-template.md`; keep the description trigger phrases.
     The pre-check (step 6) is one rule in three places: the criteria and minimums of `references/precheck.md` equal
     `CRITERIA` and `PASS_TOTAL` in `scripts/check_gate.py`, and the example report in `precheck.md` is one the checker
@@ -91,7 +95,10 @@ a plugin component there. Everything under `.claude/` is only active when this r
     uploads nothing and escapes raw HTML. The criteria, the report layout and the measures follow
     comeddy/blog-precheck-plugin (MIT, `third_party/LICENSE-blog-precheck`), so keep the report's names and verdict words.
   - kor-deslop: the pattern count (81) comes from `references/patterns.md` and is the same in `skills/CLAUDE.md`, this file
-    and the README in both languages.
+    and the README in both languages. A word rule of the author goes into row D-9 and into `style.md` of
+    aws-blog-skills together. The patterns are a hand-made digest of humanize-korean v2.3.2 that no sync checks; the
+    C-8, E-5 and F-5 prescriptions follow v2.4.8 (SKILL.md and `third_party/NOTICE-kor-deslop.md` say so, and
+    `humanize-checklist.md` quotes the same rows), and the word list v2.4.0 added upstream is not carried over.
   - aws-ppt-skills: slides keep the template's background, logo, footer and page numbers; no `·` or `—`. The HTML
     deck is only ever converted from the finished `.pptx` (`scripts/deck_to_html.py`); a key or a control of the page
     goes into `assets/html/deck.js`, the key table of `references/html-deck.md` and `scripts/preview_html_deck.py`
@@ -99,10 +106,17 @@ a plugin component there. Everything under `.claude/` is only active when this r
   - aws-reports: a wording correction goes into `references/style-rules.md` and `scripts/style_terms.json`
     together (`"profiles": ["poc"]` for PoC-only terms); a layout rule goes into `report.mjs` `tableLayout()`
     and `check_report.py` together; example numbers come from each example's `make_charts.py`. `report.mjs`
-    is ESM, so it finds the global npm packages itself (`NODE_PATH`, then `npm root -g`).
+    is ESM, so it finds the global npm packages itself (`NODE_PATH`, then `npm root -g`). AI slop is removed from
+    the manuscript in SKILL.md step 7, before the build (user rule of 2026-11-29): the rules for a report,
+    `../aws-blog-skills/scripts/lint_prose.py` with `hard_findings=0`, then `my-plugins:kor-deslop` check-only;
+    measured values, success-criteria targets and verdict words stay as they are, and both example manuscripts are
+    text the checker accepts.
   - html-report: a design rule goes into `references/design-spec.md`, `assets/template.html` and
     `scripts/check_html.py` together; a report keeps the template's `<style>` and `<script>`; Korean and English
-    are element pairs (`lang="ko"`, then the same tag with `lang="en"`).
+    are element pairs (`lang="ko"`, then the same tag with `lang="en"`). AI slop is removed from the text in
+    SKILL.md step 5, before the page is bundled (user rule of 2026-11-29): `check_html.py --dump-ko` on the page,
+    `lint_prose.py` with `hard_findings=0`, `my-plugins:kor-deslop` check-only and `my-plugins:eng-deslop` for the
+    English side; `my-plugins:ui-deslop` is not used, because the template fixes the screen.
   - techblogs: a design rule goes into `references/design-spec.md`, `assets/template.html` and
     `scripts/check_post.py` together; a report keeps the template's `<style>` and `<script>`; the page body is
     built from the fragment files in the work folder (`meta.json`, `ko.body.html`, `en.body.html`). A new post
