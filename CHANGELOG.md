@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- `techblogs`: a chapter title (`h2`) and a small title (`h3`) are a noun phrase and no longer a sentence (user rule of 2026-12-03, for every post of the blog). A title that ends in a predicate ("~합니다", "~한다", "~는가") or in a question mark or a period is shortened into a phrase that ends in a noun and still says what the chapter holds: "비용은 모든 규모에서 절반 아래였습니다" becomes "모든 규모에서 절반을 밑돈 비용". `references/writing-rules.md` has the rule, the order of shortening and six pairs; `references/storylines.md`, SKILL.md (steps 2, 3 and 5) and `references/design-spec.md` say the same, and the example titles of `storylines.md` are condensed. A reader's question is no longer allowed as the chapter title of a `qa` post: it is written as "~하는 이유". English titles are noun phrases too. The rule is the one writing rule that also holds for a republished post: a sentence title of the original keeps its content and is shortened in form, and a sentence title left in a published post is shortened when that post is rebuilt
+- `techblogs`: `check_post.py` warns about a Korean chapter title or small title that reads as a sentence, in new and in republished posts (`HEAD_SENTENCE`: "~다", "~어요", "~세요", "~까", "~는가", or a closing `?`, `.` or `!`; a closing parenthesis is left out). Nouns that end in "다" (`HEAD_NOUN`: 람다 and the like), "개요", "단가", "인가" and titles that end in "~기" are not reported. The English side is not checked. `new_post.py` prints the rule when it makes a work folder
+- Tests: `test-techblogs.sh` reads the rule in the four documents, holds the six pairs of `writing-rules.md` and the example titles of `storylines.md` against the checker, tries each ending and nouns that only look like a predicate, and runs `check_post.py` on a sentence as a chapter title, a question, a small title, a closing parenthesis, look-alike nouns, an English sentence (not checked) and a republished post (checked)
+
 ## [1.14.0] - 2026-11-29
 
 ### Changed
@@ -272,6 +277,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+### Changed
+- `techblogs`: 챕터 제목(`h2`)과 작은 제목(`h3`)을 문장형이 아닌 함축형으로 쓰도록 변경(2026-12-03 사용자 규칙, 블로그의 모든 글에 적용). 서술어("~합니다", "~한다", "~는가")나 물음표, 마침표로 끝나는 제목을 명사로 끝나는 구로 줄이고 그 챕터의 내용은 제목에 남김. "비용은 모든 규모에서 절반 아래였습니다"는 "모든 규모에서 절반을 밑돈 비용"으로 씀. 규칙, 줄이는 순서, 전후 예시 여섯 쌍은 `references/writing-rules.md`에 있고 `references/storylines.md`, SKILL.md(2, 3, 5단계), `references/design-spec.md`가 같은 규칙을 적음. `storylines.md`의 예시 제목도 함축형으로 바꿈. `qa` 글에서 독자의 질문을 챕터 제목으로 쓰던 예외를 없애고 "~하는 이유"로 옮김. 영어 제목도 명사구로 씀. 글쓰기 규칙 가운데 이 규칙만 옮겨 싣는 글에도 적용: 원문의 문장형 제목은 내용을 그대로 두고 형식만 줄이고, 이미 올린 글에 남은 문장형 제목은 그 글을 다시 빌드할 때 줄임
+- `techblogs`: `check_post.py`가 새 글과 옮겨 싣는 글에서 문장형인 한국어 챕터 제목과 작은 제목에 WARN(`HEAD_SENTENCE`: "~다", "~어요", "~세요", "~까", "~는가"로 끝나거나 `?`, `.`, `!`로 끝나는 제목. 끝의 괄호는 빼고 봄). "다"로 끝나는 명사(`HEAD_NOUN`: 람다 등), "개요", "단가", "인가"와 "~기"로 끝나는 제목은 세지 않음. 영어 쪽은 검사하지 않음. `new_post.py`가 작업 폴더를 만들 때 이 규칙을 출력
+- 테스트: `test-techblogs.sh`가 네 문서의 규칙을 읽고, `writing-rules.md`의 여섯 쌍과 `storylines.md`의 예시 제목을 검사기와 대조하고, 어미별 사례와 서술어처럼 보이는 명사를 확인하고, 문장형 챕터 제목, 물음, 작은 제목, 끝의 괄호, 서술어처럼 보이는 명사, 영어 문장(검사하지 않음), 옮겨 싣는 글(검사함)에 `check_post.py`를 실행
 
 ## [1.14.0] - 2026-11-29
 

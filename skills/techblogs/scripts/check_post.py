@@ -44,6 +44,14 @@ SAME_HEAD = 10  # 도입 문장이 같다고 보는 길이: 공백을 뺀 앞이
 COUNTED = re.compile(r"(?<![\w.])(?:(?:\d+|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s?(?:가지|단계|번째)"
                      r"|\d+\s?(?:개|종|편|곳)(?=[의를을가이는은로에와과만도]?(?![가-힣])))")
 EMPHASIS = ("핵심", "근본적으로", "한눈에")  # 수치와 조건으로 바꿔 쓸 강조어 ("문장")
+# 챕터 제목(h2)과 작은 제목(h3)은 문장이 아니라 명사로 끝나는 구로 쓴다 ("챕터 제목과 작은 제목", 2026-12-03 확정).
+# 새 글과 옮겨 싣는 글 모두에 적용한다.
+# 문장형: 서술어("~합니다", "~한다", "~어요", "~세요", "~까", "~는가")나 문장 부호(? . !)로 끝나는 제목.
+# "~기"("만들기")로 끝나는 제목은 명사형이므로 여기에 걸리지 않는다. "개요", "필요", "단가", "전문가", "인가(認可)"는
+# 명사이므로 "~요"와 "~가"는 어미로 쓰이는 꼴만 적는다.
+HEAD_SENTENCE = re.compile(r"(?:[가-힣]다|[가-힣](?:세요|나요|까요|네요|어요|아요|에요|예요|해요|지요|군요"
+                           r"|는가|은가|인가|던가|른가|린가|한가|운가)|큰가|죠|까)$")
+HEAD_NOUN = ("람다", "바다", "판다", "캐나다", "아젠다", "어젠다", "소다")  # "다"로 끝나는 명사는 문장으로 보지 않는다
 BASIS_KO = ("직접 테스트", "문서 정리")  # 머리의 유형 줄이 시작하는 말 (build_post.py의 BASIS와 같은 값)
 RUNS = re.compile(r"\d+\s?(?:회|번|차례)")  # 유형 줄의 반복 횟수
 # 낱말 규칙: (정규식, 메시지에 보일 낱말, 대신 쓸 말). 낱말이 None이면 찾은 글자를 그대로 보인다.
@@ -155,6 +163,14 @@ def title_numbers(node):
     """Numbers used as a device in a title: measured values and counting expressions ("54회", "42%", "7가지")."""
     text = squash(" ".join(strings(node)))
     return measures(text) + [squash(m.group(0)) for m in COUNTED.finditer(text)]
+
+
+def sentence_heading(text):
+    """True when a Korean heading reads as a sentence: it ends in a predicate or a sentence mark, not in a noun."""
+    t = re.sub(r"\s*\([^()]*\)$", "", squash(text)).rstrip("\"'”’ ")  # a closing parenthesis is not the end of the title
+    if not HANGUL.search(t):
+        return False
+    return t[-1] in "?.!" or (bool(HEAD_SENTENCE.search(t)) and not t.endswith(HEAD_NOUN))
 
 
 def first_sentence(text):
@@ -406,6 +422,12 @@ def main():
     if not republished and read_minutes(cols["ko"]) > MAX_MINUTES:
         W("읽는 시간이 %d분입니다. 새 글은 %d분을 넘기지 않습니다. 겹치는 내용을 줄이거나 연재(1부, 2부)로 나눕니다. "
           "이전에 올린 글은 사용자가 요청할 때 고칩니다." % (read_minutes(cols["ko"]), MAX_MINUTES))
+    # 제목의 형식: 한국어 챕터 제목(h2)과 작은 제목(h3)은 문장이 아니라 명사로 끝나는 구로 쓴다(함축형). 블로그의 모든 글에
+    # 적용하는 규칙이므로 옮겨 싣는 글도 본다.
+    spoken = [squash(h.text())[:30] for s in ko_sections(root) for h in s.find("h2")[:1] + s.find("h3") if sentence_heading(h.text())]
+    if spoken:
+        W("문장형 제목이 %d개 있습니다(%s%s). 챕터 제목과 작은 제목은 서술어나 물음으로 끝내지 않고 명사로 끝나는 구로 줄여 "
+          "씁니다(함축형). 옮겨 싣는 글에도 적용합니다." % (len(spoken), " / ".join(spoken[:3]), " 등" if len(spoken) > 3 else ""))
     # 글쓰기 규칙(references/writing-rules.md): 스크립트가 볼 수 있는 것만 알린다. 문장이 어느 글에나 들어갈 말인지,
     # 비유와 그림이 필요한지, 근거를 구분했는지는 쓰는 사람이 본다. 옮겨 싣는 글은 보지 않는다.
     infos = []

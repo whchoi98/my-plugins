@@ -796,6 +796,81 @@ PY
 )
 assert_eq "writing rules: the limits in writing-rules.md are the checker's, and a title number is a measured value or a count" "2 3 10 " "$TB_RULEVALS"
 
+# --- Chapter titles and small titles are condensed, not sentences (2026-12-03): the rule in the four documents ---
+for tb_t in '### 챕터 제목과 작은 제목' \
+            '챕터 제목(`h2`)과 작은 제목(`h3`)은 문장형으로 쓰지 않고 함축형으로 쓴다(2026-12-03 확정).' \
+            '함축형은 같은 내용을 명사로 끝나는 구로 줄인 제목이다.' \
+            '함축형으로 줄여도 그 챕터가 말하는 내용은 제목에 남긴다. "결과", "측정 방법" 같은 단계 이름으로 되돌리지 않는다.' \
+            '"~기"로 끝나는 절차 제목은 명사형이므로 그대로 쓴다.' \
+            '글의 제목(`title`)은 SKILL.md 0단계의 기준을 따른다.' \
+            '영어 조각의 같은 자리에도 문장을 쓰지 않고 명사구로 쓴다.' \
+            '`qa` 글의 챕터 제목도 물음으로 쓰지 않고 "허용해 둔 명령을 다시 묻는 이유"처럼 명사로 끝나는 구로 옮긴다' \
+            '챕터 제목이나 작은 제목이 문장형이다(서술어 "~다", "~어요", "~세요", "~까", "~는가"나 물음표, 마침표, 느낌표로 끝난다.' \
+            '제목의 형식은 옮겨 싣는 글에서도 보고 한국어 쪽만 본다.' \
+            '챕터 제목과 작은 제목의 형식만은 블로그의 모든 글에 적용한다(아래 "챕터 제목과 작은 제목").' \
+            '이 규칙은 블로그의 모든 글에 적용한다. 옮겨 싣는 글도 원문의 제목이 문장형이면 내용은 그대로 두고 형식만 함축형으로 줄인다.' \
+            '이미 올린 글을 다시 빌드할 때 문장형 제목이 남아 있으면 함께 줄이고 바꾼 제목을 사용자에게 알린다.' \
+            '"사용률이 비용을 결정"처럼 명사로 끝나는 짧은 제목은 문장형으로 보지 않는다.' \
+            '"How ~", "What ~"로 시작하는 제목과 "~ing"로 시작하는 제목은 그대로 쓴다.'; do
+    assert_contains "writing-rules.md title form: '${tb_t:0:40}'" "$TB_RULES" "$tb_t"
+done
+assert_not_contains "writing-rules.md: a question is no longer allowed as a chapter title" "$TB_RULES" "물음으로 써도 된다"
+for tb_t in '- 챕터 제목(`h2`)과 작은 제목(`h3`)은 문장형으로 쓰지 않고 함축형으로 쓴다.' \
+            '단계 이름("결과", "측정 방법")으로 되돌리지 않고 내용이 남게 줄이며 영어 조각의 제목도 명사구로 쓴다. 옮겨 싣는 글에도 적용한다(' \
+            '긴 문장을 나누거나 나열을 목록으로 바꾸는 정도만 한다. 챕터 제목과 작은 제목이 문장형이면 내용은 그대로 두고 형식만 함축형으로 줄인다.' \
+            '함축형으로 지은 챕터 제목과 작은 제목을 문장으로 되돌리지 않는다.' \
+            '글쓰기 규칙의 `WARN`(유형 줄, 숫자를 넣은 제목, 문장형 제목, 요약의 중복,' \
+            '챕터 제목과 작은 제목의 형식(함축형) |' \
+            '**문장형 제목이 남은 글**: 제목의 형식은 블로그의 모든 글에 적용한다. 이미 올린 글이나 옮겨 싣는 글을 다시 빌드할 때 `check_post.py`가 문장형 제목에 `WARN`을 내면 그 제목을 함축형으로 줄이고 바꾼 제목을 마지막 응답에 적는다.'; do
+    assert_contains "techblogs SKILL.md title form: '${tb_t:0:44}'" "$TB_SKILL" "$tb_t"
+done
+for tb_t in '- 챕터 제목과 작은 제목은 문장형으로 쓰지 않고 함축형으로 쓴다.' \
+            '줄여도 내용은 제목에 남기며 줄이는 순서와 예는 writing-rules.md의 "챕터 제목과 작은 제목"에 있다.' \
+            '의미나 독자의 상황으로 짓는다("다른 서버로 가면 프롬프트를 다시 계산하는 세션")' \
+            '- 첫 챕터의 제목은 의미나 독자의 상황으로 짓고 측정값을 넣지 않는다. 문장으로 쓰지 않고 명사로 끝나는 구로 줄인다(함축형).' \
+            '독자의 질문을 챕터 제목으로 쓸 때는 "허용해 둔 명령을 다시 묻는 이유"처럼 명사로 끝나는 구로 옮긴다.'; do
+    assert_contains "techblogs storylines.md title form: '${tb_t:0:40}'" "$TB_STORYDOC" "$tb_t"
+done
+assert_not_contains "storylines.md: a question is no longer allowed as a chapter title" "$TB_STORYDOC" "질문을 챕터 제목으로 써도 된다"
+assert_not_contains "storylines.md: the example of a first chapter title is no longer a sentence" "$TB_STORYDOC" "다른 서버로 간 세션은 프롬프트를 다시 계산합니다"
+for tb_t in '- 챕터 제목(`h2`)과 작은 제목(`h3`)은 문장이 아니라 명사로 끝나는 구로 쓴다(함축형).' \
+            '영어 조각의 제목도 명사구로 쓴다(writing-rules.md의 "챕터 제목과 작은 제목"). 블로그의 모든 글에 적용하므로 옮겨 싣는 글의 제목도 내용은 그대로 두고 형식만 함축형으로 줄인다.' \
+            '- 한국어 챕터 제목(`h2`)이나 작은 제목(`h3`)이 문장형이면 WARN이다.' \
+            '끝의 괄호는 빼고 보며 "람다"처럼 "다"로 끝나는 명사와 "~기"로 끝나는 제목은 세지 않는다. 한국어 쪽만 본다. 블로그의 모든 글에 적용하는 규칙이므로 옮겨 싣는 글도 본다.'; do
+    assert_contains "techblogs design-spec.md title form: '${tb_t:0:40}'" "$(cat "$TB_SPEC")" "$tb_t"
+done
+# The examples of the documents are what the checker says they are: every title in the left column of the table in
+# writing-rules.md reads as a sentence, every title in the right column does not, and the titles storylines.md gives as
+# examples are condensed. Then the endings one by one, and nouns that only look like a predicate.
+TB_HEADVALS=$("${TB_PY[@]}" - "$TB_CHECK" "$TB_DIR/references/writing-rules.md" "$TB_DIR/references/storylines.md" 2>&1 <<'PY' || true
+import importlib.util, pathlib, re, sys
+spec = importlib.util.spec_from_file_location("check_post", sys.argv[1])
+c = importlib.util.module_from_spec(spec); spec.loader.exec_module(c)
+rules = pathlib.Path(sys.argv[2]).read_text(encoding="utf-8")
+story = pathlib.Path(sys.argv[3]).read_text(encoding="utf-8")
+part = rules.split("### 챕터 제목과 작은 제목", 1)[-1].split("\n## ", 1)[0]
+pairs = [m.groups() for m in re.finditer(r"^\| ([^|\n]+?) \| ([^|\n]+?) \|$", part, re.M) if not m.group(1).startswith("문장형")]
+bad = ["table: sentence not seen: " + a for a, b in pairs if not c.sentence_heading(a)]
+bad += ["table: condensed title reported: " + b for a, b in pairs if c.sentence_heading(b)]
+line = next((l for l in story.splitlines() if l.startswith('- 첫 챕터와 끝 챕터의 제목을 "들어가며", "마치며"로 고정하지 않는다.')), "")
+shown = re.findall(r'"([^"]+)"', line)
+bad += ["storylines: example reported: " + t for t in shown if c.sentence_heading(t)]
+sentences = ["읽기 단계를 나눕니다", "읽기 단계를 나눴습니다", "읽기 단계를 나눈다", "캐시는 비용이다", "설정을 확인하세요", "이렇게 줄였어요",
+             "생각보다 빠르죠", "읽기는 왜 느릴까", "읽기는 왜 느릴까요?", "어디에서 사용되는가", "이것은 무엇인가", "무엇이 다른가",
+             "캐시가 필요한가", "어디가 느린가", "왜 어려운가", "차이가 큰가", "결과.", "정말 빨라졌다!", "읽기 단계를 나눕니다 (예시)",
+             '"읽기 단계를 나눕니다"', "바뀐 이유: 도구 187개의 정의가 74.3k 토큰이었습니다"]
+nouns = ["읽기 단계 나누기", "문제와 측정", "단계별 시간", "읽기 단계와 람다", "서비스 개요", "변경의 필요", "인증과 인가", "토큰 단가",
+         "요청당 원가", "보안 전문가", "비용 증가", "지표 추가", "Amazon S3 Files", "Node.js 22", "확인하지 못한 것", "측정 결과 (서울 리전)",
+         "지연 시작(Lazy Startup): stdio 서버가 시작되는 조건", "내 Claude Code에서 Tool Search 설정 확인하기",
+         "GPU 사용률 지표는 처리 여력을 나타내지 않음", "The read stage was split in four."]
+bad += ["sentence not seen: " + t for t in sentences if not c.sentence_heading(t)]
+bad += ["noun reported: " + t for t in nouns if c.sentence_heading(t)]
+print(len(pairs), len(shown), " | ".join(bad))
+PY
+)
+assert_eq "title form: the six pairs of writing-rules.md and the seven example titles of storylines.md are what the checker says, and the endings and look-alike nouns are told apart" \
+    "6 7 " "$TB_HEADVALS"
+
 if [ -f "$TB_OUT/$TB_SLUG-report.html" ]; then
     # The line at the top: type, environment, runs
     TB_BASIS='<span class="wide basis"><span class="l-ko">직접 테스트: 지어낸 배치 작업, 조건마다 3회 실행</span><span class="l-en">Tested first-hand: a made-up batch job, 3 runs per condition</span></span>'
@@ -841,6 +916,20 @@ if [ -f "$TB_OUT/$TB_SLUG-report.html" ]; then
         && tb_check "a quoted question is not reported" '결과: ERROR 0 / WARN 0' 0
     tb_case strong && tb_edit "$TB_R" '동시에 실행하면 20분이' '한눈에 보이도록 동시에 실행하면 20분이' '설정은 <a' '핵심 설정은 <a' \
         && tb_check "emphasis words warn with their counts" '강조어가 있습니다(핵심 1, 한눈에 1). 강조어 대신 수치와 조건을 씁니다:' 0
+
+    # Chapter titles and small titles (2026-12-03): a noun phrase, not a sentence. The Korean side only.
+    tb_case headsent && tb_edit "$TB_R" '<h2>읽기 단계 나누기</h2>' '<h2>읽기 단계를 나누면 시간이 줄어듭니다</h2>' \
+        && tb_check "a chapter title that is a sentence warns and is listed" \
+            '문장형 제목이 1개 있습니다(읽기 단계를 나누면 시간이 줄어듭니다). 챕터 제목과 작은 제목은 서술어나 물음으로 끝내지 않고 명사로 끝나는 구로 줄여 씁니다(함축형). 옮겨 싣는 글에도 적용합니다.' 0
+    tb_case headsmall && tb_edit "$TB_R" '<h2>문제와 측정</h2>' '<h2>읽기는 왜 느린가</h2>' '<h3>단계별 시간</h3>' '<h3>읽기가 가장 깁니다</h3>' \
+        && tb_check "a question as a chapter title and a small title count too, in page order" \
+            '문장형 제목이 2개 있습니다(읽기는 왜 느린가 / 읽기가 가장 깁니다).' 0
+    tb_case headplain && tb_edit "$TB_R" '<h2>읽기 단계 나누기</h2>' '<h2>읽기 단계를 나눈다 (예시)</h2>' \
+        && tb_check "a plain-form sentence before a closing parenthesis warns" '문장형 제목이 1개 있습니다(읽기 단계를 나눈다 (예시)).' 0
+    tb_case headnoun && tb_edit "$TB_R" '<h2>읽기 단계 나누기</h2>' '<h2>읽기 단계와 람다</h2>' '<h3>단계별 시간</h3>' '<h3>토큰 단가와 서비스 개요</h3>' \
+        && tb_check "nouns that end like a predicate (람다, 개요) are not reported" '결과: ERROR 0 / WARN 0' 0
+    tb_case headen && tb_edit "$TB_R" '<h2>Splitting the read stage</h2>' '<h2>The read stage was split in four.</h2>' \
+        && tb_check "the form of a title is checked on the Korean side only" '결과: ERROR 0 / WARN 0' 0
 
     # Next to the three most recent posts of the blog: --blog
     tb_blog recent
@@ -936,6 +1025,12 @@ tb_edit "$TB_WK/out/$TB_SLUG-report.html" '나누면 전체 시간이 40분에�
 TB_MSG=$("${TB_PY[@]}" "$TB_CHECK" "$TB_WK/out/$TB_SLUG-report.html" 2>&1); TB_RC=$?
 assert_not_contains "check_post: a republished post is not checked for measured values in the opening" "$TB_MSG" "측정값"
 assert_contains "check_post: a republished post with numbers in its opening has no ERROR and no WARN" "$TB_MSG" "결과: ERROR 0 / WARN 0"
+# The form of titles is the one rule that also holds for a republished post (every post of the blog)
+tb_edit "$TB_WK/out/$TB_SLUG-report.html" '<h2>읽기 단계 나누기</h2>' '<h2>읽기 단계를 나누면 시간이 줄어듭니다</h2>'
+TB_MSG=$("${TB_PY[@]}" "$TB_CHECK" "$TB_WK/out/$TB_SLUG-report.html" 2>&1); TB_RC=$?
+assert_contains "check_post: a republished post with a sentence as a chapter title warns" "$TB_MSG" \
+    '문장형 제목이 1개 있습니다(읽기 단계를 나누면 시간이 줄어듭니다). 챕터 제목과 작은 제목은 서술어나 물음으로 끝내지 않고 명사로 끝나는 구로 줄여 씁니다(함축형). 옮겨 싣는 글에도 적용합니다.'
+assert_contains "check_post: the title form is the only warning of that republished post" "$TB_MSG" "결과: ERROR 0 / WARN 1"
 
 # --- Reading time: a new post stays within 15 minutes; build_post.py and check_post.py count the same characters ---
 # tb_fill_ko TOTAL [pre]: add filler to ko.body.html of TB_WK. Without "pre" the Korean body ends up with TOTAL
@@ -1187,6 +1282,8 @@ for tb_k in qa troubleshoot measure compare build anatomy change retro; do
         "$(jq -c .basis "$TB_W/np-$tb_k/meta.json" 2>/dev/null)"
     assert_contains "new_post $tb_k: the output names the basis line and the writing rules" "$TB_NP" \
         "meta.json의 basis에 글의 유형(type: test는 직접 테스트, docs는 문서 정리)과 환경, 반복 횟수를 한 줄로 씁니다. 문장, 구조, 근거, 분량, 발행 규칙은 references/writing-rules.md에 있습니다."
+    assert_contains "new_post $tb_k: the output states the form of chapter titles and small titles" "$TB_NP" \
+        '챕터 제목(h2)과 작은 제목(h3)은 문장이 아니라 명사로 끝나는 구로 씁니다(함축형). "~합니다", "~는가"로 끝내지 않고 내용이 남게 줄입니다.'
 done
 assert_eq "new_post: the troubleshoot template has the six steps of storylines.md" "6" \
     "$(grep -c 'id="ko-s' "$TB_W/np-troubleshoot/ko.body.html" 2>/dev/null)"

@@ -148,6 +148,13 @@ a plugin component there. Everything under `.claude/` is only active when this r
     that applies it, `references/storylines.md`, `references/design-spec.md` and the WARN of `check_post.py` together
     (`TITLE_NUM_MAX`, `RECENT`, `EMPHASIS`, and `BASIS_KO` equal to `BASIS` of `build_post.py`). No rule puts the same
     step or element into every post: that is what the rules of 2026-11-29 took out.
+    A chapter title (`h2`) and a small title (`h3`) are a noun phrase, not a sentence (user rule of 2026-12-03 for
+    every post of the blog, so it is the one writing rule that also holds for a republished post): no title that
+    ends in a predicate or in a question, and the content of the chapter stays in the title. The rule lives in `references/writing-rules.md` ("챕터 제목과 작은 제목": the order of shortening and the
+    pairs), `references/storylines.md` (the common rules, the first chapter, the `qa` opening), SKILL.md steps 2, 3
+    and 5, `references/design-spec.md`, the WARN of `scripts/check_post.py` (`HEAD_SENTENCE`, `HEAD_NOUN`, Korean
+    side only) and the line `scripts/new_post.py` prints together; every example title in those documents is what
+    the checker says it is.
   - aws-infographic: the code lives in `scripts/` and is copied into the work folder, never pasted into SKILL.md;
     the icon bundle lookup in `infokit.py` and the `.aws-icon-bundle` step in SKILL.md change together; the deck
     of an infographic holds text boxes, shapes, tables, charts and `icon:` PNG pictures only, so a rule about it

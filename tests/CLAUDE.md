@@ -147,6 +147,12 @@ no model calls. Network: only a local HTTP server on 127.0.0.1 for the URL check
   registration), the analogy as a condition and no fixed lead-in sentence, the same rules in `storylines.md` (no analogy
   in a `measure` post), `design-spec.md` and `publish.md`, and the limits of the documents equal to the checker's
   (`TITLE_NUM_MAX`, `RECENT`, `EMPHASIS`, `BASIS_KO` and `BASIS`, twelve titles that do or do not hold a number).
+  The title form of 2026-12-03 (a chapter title and a small title are a noun phrase, not a sentence): the rule in
+  `writing-rules.md`, SKILL.md, `storylines.md` and `design-spec.md`, no question as a chapter title any more, the six
+  pairs of `writing-rules.md` and the seven example titles of `storylines.md` held against `sentence_heading()`,
+  twenty-one sentences by ending and twenty nouns and noun phrases that only look like one; `check_post.py` on a
+  sentence as a chapter title, a question with a small title, a closing parenthesis, look-alike nouns, an English
+  sentence (not checked) and a republished post (checked: the rule holds for every post); the line `new_post.py` prints.
   `check_post.py` on copies of the fixture page: no basis line, a basis line without a type (ERROR), without the number
   of runs, a post written from documents; three and two titles with a number; key points with and without a summary
   section; a three-digit value in two sections and a two-digit one; a paragraph that opens or closes on a question, one
