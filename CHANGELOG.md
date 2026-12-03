@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-12-03
+
 ### Changed
 - `techblogs`: a chapter title (`h2`) and a small title (`h3`) are a noun phrase and no longer a sentence (user rule of 2026-12-03, for every post of the blog). A title that ends in a predicate ("~합니다", "~한다", "~는가") or in a question mark or a period is shortened into a phrase that ends in a noun and still says what the chapter holds: "비용은 모든 규모에서 절반 아래였습니다" becomes "모든 규모에서 절반을 밑돈 비용". `references/writing-rules.md` has the rule, the order of shortening and six pairs; `references/storylines.md`, SKILL.md (steps 2, 3 and 5) and `references/design-spec.md` say the same, and the example titles of `storylines.md` are condensed. A reader's question is no longer allowed as the chapter title of a `qa` post: it is written as "~하는 이유". English titles are noun phrases too. The rule is the one writing rule that also holds for a republished post: a sentence title of the original keeps its content and is shortened in form, and a sentence title left in a published post is shortened when that post is rebuilt
 - `techblogs`: `check_post.py` warns about a Korean chapter title or small title that reads as a sentence, in new and in republished posts (`HEAD_SENTENCE`: "~다", "~어요", "~세요", "~까", "~는가", or a closing `?`, `.` or `!`; a closing parenthesis is left out). Nouns that end in "다" (`HEAD_NOUN`: 람다 and the like), "개요", "단가", "인가" and titles that end in "~기" are not reported. The English side is not checked. `new_post.py` prints the rule when it makes a work folder
@@ -243,7 +245,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The aws-diagram-design references named the export and import commands `/aws-diagram-design:...`, which never existed; they are now `/my-plugins:...`
 - aws-ppt-skills called `/aws-diagram` and `/aws-diagram-design` without a plugin namespace
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.14.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.15.0...HEAD
+[1.15.0]: https://github.com/whchoi98/my-plugins/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/whchoi98/my-plugins/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/whchoi98/my-plugins/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/whchoi98/my-plugins/compare/v1.11.0...v1.12.0
@@ -277,6 +280,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+## [1.15.0] - 2026-12-03
 
 ### Changed
 - `techblogs`: 챕터 제목(`h2`)과 작은 제목(`h3`)을 문장형이 아닌 함축형으로 쓰도록 변경(2026-12-03 사용자 규칙, 블로그의 모든 글에 적용). 서술어("~합니다", "~한다", "~는가")나 물음표, 마침표로 끝나는 제목을 명사로 끝나는 구로 줄이고 그 챕터의 내용은 제목에 남김. "비용은 모든 규모에서 절반 아래였습니다"는 "모든 규모에서 절반을 밑돈 비용"으로 씀. 규칙, 줄이는 순서, 전후 예시 여섯 쌍은 `references/writing-rules.md`에 있고 `references/storylines.md`, SKILL.md(2, 3, 5단계), `references/design-spec.md`가 같은 규칙을 적음. `storylines.md`의 예시 제목도 함축형으로 바꿈. `qa` 글에서 독자의 질문을 챕터 제목으로 쓰던 예외를 없애고 "~하는 이유"로 옮김. 영어 제목도 명사구로 씀. 글쓰기 규칙 가운데 이 규칙만 옮겨 싣는 글에도 적용: 원문의 문장형 제목은 내용을 그대로 두고 형식만 줄이고, 이미 올린 글에 남은 문장형 제목은 그 글을 다시 빌드할 때 줄임
@@ -506,7 +511,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - aws-diagram-design references가 내보내기와 가져오기 command를 존재한 적 없는 `/aws-diagram-design:...`으로 적던 것을 `/my-plugins:...`로 수정
 - aws-ppt-skills가 `/aws-diagram`, `/aws-diagram-design`을 플러그인 이름 공간 없이 부르던 것을 수정
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.14.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.15.0...HEAD
+[1.15.0]: https://github.com/whchoi98/my-plugins/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/whchoi98/my-plugins/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/whchoi98/my-plugins/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/whchoi98/my-plugins/compare/v1.11.0...v1.12.0
