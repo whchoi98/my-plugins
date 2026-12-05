@@ -6,7 +6,7 @@ aws-blog-skills (AWS Korea Tech Blog drafts), aws-diagrams (AWS architecture and
 kor-writing (Korean AI-tell removal), aws-deck (AWS PowerPoint decks) and aws-reports (benchmark and PoC
 reports as MS Word + HTML), plus the new html-report skill (common-design bilingual HTML reports), the new
 techblogs skill (posts for the author's personal tech blog) and the new aws-infographic skill (fact-checked
-infographics and an editable deck of the same content), and two skills vendored from other authors' repositories:
+infographics, a PowerPoint of the same layout and an editable deck of the same content), and two skills vendored from other authors' repositories:
 ui-deslop (heydamir/unslop, AI slop in UI) and eng-deslop (blader/humanizer, AI slop in English text). aws-diagram-design
 is the AWS edition of cathrynlavery/diagram-design, rebuilt from that repository by a recipe. hands-on-workshop
 (workshop handbooks written from a real repository and built into an offline reader) is the author's my-workshop
@@ -22,7 +22,7 @@ Public repo `github.com/whchoi98/my-plugins`, MIT (bundled third-party files kee
 - **Content** — Markdown skills (`skills/<name>/SKILL.md`) with on-demand references, templates and assets
 - **Shipped scripts** — Python 3 (blog lint, structure, URL, diagram generation, pre-check metrics and report check, WordPress HTML conversion; icon lookup and embedding;
   diagram self-checks; python-pptx template tools and the deck-to-HTML converter; HTML report checks and image embedding; personal blog post import,
-  build, check, review screen and placement; infographic SVG builder, render QA and the editable-deck check), Playwright for Python (`uv run --no-project --with playwright`),
+  build, check, review screen and placement; infographic SVG builder, render QA, the same-layout PowerPoint writer and the editable-deck check), Playwright for Python (`uv run --no-project --with playwright`),
   Node.js + pptxgenjs v4 (deck builds), Node.js + docx 9 + marked 18 (report builds, `report.mjs`),
   Bash (`package_blog.sh`, `install_fonts.sh`, `setup.sh`), the ES modules of ui-deslop (Node Playwright and ffmpeg,
   both optional and left to the user); the course generator, the reader build (Node.js 24 with unified, remark and
@@ -187,7 +187,12 @@ a plugin component there. Everything under `.claude/` is only active when this r
     the icon bundle lookup in `infokit.py` and the `.aws-icon-bundle` step in SKILL.md change together; the deck
     of an infographic holds text boxes, shapes, tables, charts and `icon:` PNG pictures only, so a rule about it
     goes into `references/ppt-deck.md`, `scripts/check_editable.py` and the aws-ppt-skills `addIcon()` and
-    `check_deck.py` together (one `ICON_MAX_IN`).
+    `check_deck.py` together (one `ICON_MAX_IN`). The PowerPoint of the same layout (SKILL.md step 8, user request of
+    2026-12-05, [ADR-013](docs/decisions/ADR-013-infographic-same-layout-powerpoint.md)) is written by `scripts/pptkit.py`,
+    which runs the page modules with a `Doc` that records the drawing calls: a drawing method added to `infokit.Doc`
+    gets its recording method in `RecDoc` and its object in `render()` together, the file holds shapes, lines, text
+    boxes and `icon:` PNG pictures only and passes `check_editable.py`, an element with no object is listed and
+    never dropped silently (exit 3), and the `cp` line of SKILL.md step 7 carries `pptkit.py` into the work folder.
   - hands-on-workshop: the author's my-workshop plugin (whchoi98/my-workshop at `c88aad7`) under a new name, moved in
     and edited here, not vendored ([ADR-011](docs/decisions/ADR-011-hands-on-workshop-moved-in-from-my-workshop.md)). The reader's identifiers keep the earlier
     name (`my-workshop/v1` in `build.mjs` and `package_handbook.py`, the storage namespace in `theme.js`, the cache

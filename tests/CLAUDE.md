@@ -218,7 +218,19 @@ techblogs. Optional tools
   python-pptx and lxml: the example deck assembled from the aws-ppt-skills helper block and the two blocks of
   `ppt-deck.md`, built, templated, passed through `check_deck.py` (0 errors, 0 warnings) and `check_editable.py`; the
   same deck with a timeline (`addLanes()`) and a table without a header row (`addGrid(s, null, rows)`); and the same
-  deck with one pasted picture refused. Skipped parts say why. `buildkit.py build` (Playwright) is not run.
+  deck with one pasted picture refused. `pptkit.py` (the PowerPoint of the same layout): the statements of SKILL.md
+  step 8 and of steps 1, 9 and 10, every drawing method of `infokit.Doc` recorded by `RecDoc`, no module-level
+  Playwright, python-pptx, lxml or Pillow import; with the standard library `parse_path()` (closed and open contours,
+  relative and implicit commands, curves, both arc directions, the center of a quarter and of a large arc, unreadable
+  data, the output of `poly_d()`) and exit 2 without python-pptx; with Pillow the recording (the SVG is unchanged,
+  one record per drawn element of the page template, arrow heads, dashes, opacities, rich text, the gap of `runs()`,
+  a module loaded before the recorder, SVG added with `Doc.add()`); with python-pptx and lxml the files built from
+  `fixtures/aws-infographic/` in `$TEST_TMP`: counts, `check_editable.py`, slide size and background, picture names,
+  no theme style, dashes, arrow heads, alpha, freeforms, connectors, line ends, corner radii, text boxes without
+  wrapping, typefaces, the bold code face, raised and lowered runs, character spacing, colors, document
+  properties, 4:5, `--themes`, the default file name, exit 3 with the list of what was left out, an unknown size, a
+  page on another canvas, and an SVG icon without Playwright. ADR-013 exists. Skipped parts say why. `buildkit.py build` and the
+  drawing of an SVG icon (both Playwright) are not run.
 - `structure/test-hands-on-workshop.sh` — hands-on-workshop: skill files, description routing, the SKILL.md statements
   (skill folder as the plugin cache, the generator call, existing handbooks, the source-material guard, build commands,
   the Node range, the calls to other skills), and what must not ship (an `agents/` folder or Codex manifest, generated
@@ -329,6 +341,10 @@ techblogs. Optional tools
   among them a diagram drawn from shapes; the test puts the SKILL.md helper block and the diagram helpers of
   `references/diagrams.md` in front of it) and `arch.svg` (a three-box diagram for the one picture named `svg:`, the
   way a deck built before the drawing rule carries a diagram). Invented text only.
+- `fixtures/aws-infographic/` — `pptkit_page.py` (a page that makes every drawing call of `infokit.Doc` once, with a
+  PNG icon of the bundle so that no browser is needed), `pptkit_raw.py` (the same page with SVG added through
+  `Doc.add()` and path data that cannot be read) and `pptkit_probe.py` (prints facts about `parse_path()`, the
+  recording `Doc` and a written `.pptx`, one per line, for the test to compare). Invented text only.
 - `fixtures/techblogs/` — `work/` (a made-up two-section post with a one-line finding in its second section: `meta.json`, `ko.body.html`, `en.body.html`, one 8x8 PNG)
   and `aws-post.html` (a made-up saved AWS blog page without images). Invented text only: no real customer, account
   or internal data.

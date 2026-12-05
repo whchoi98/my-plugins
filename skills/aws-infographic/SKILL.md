@@ -1,18 +1,24 @@
 ---
 name: "aws-infographic"
-description: "기술 개념(LLM 추론, GPU, API, 서빙, 아키텍처 원리)을 사실 검증한 뒤 AWS 팔레트의 인포그래픽으로 만든다. 장마다 16:9 다크와 라이트 SVG, PNG를 만들고(요청하면 4:5 세로 추가), 같은 내용을 my-plugins:aws-ppt-skills로 편집 가능한 PowerPoint 덱으로도 만든다. 덱에는 인포그래픽 그림을 붙이지 않고 텍스트 상자, 도형, 표, 차트, 아이콘으로 다시 만든다. \"인포그래픽 만들어줘\", \"인포그래픽으로 정리\", \"한 장으로 설명하는 그림\", \"개념을 그림으로 설명\", \"손그림을 인포그래픽으로\", \"기존 인포그래픽 재구성\", \"인포그래픽 시리즈\", \"인포그래픽을 PPT로\", \"infographic\" 요청에 사용한다. 이미 만든 인포그래픽의 문구 교정, 섹션 추가, 테마 추가, 덱 다시 만들기 같은 후속 요청도 이 스킬이 담당한다. 순수 AWS 구성도는 my-plugins:aws-diagram, 흐름도와 시퀀스 같은 구조 다이어그램은 my-plugins:aws-diagram-design, 인포그래픽 없이 발표 덱만 필요하면 my-plugins:aws-ppt-skills를 쓴다."
+description: "기술 개념(LLM 추론, GPU, API, 서빙, 아키텍처 원리)을 사실 검증한 뒤 AWS 팔레트의 인포그래픽으로 만든다. 장마다 16:9 다크와 라이트 SVG, PNG와 그 그림과 같은 배치의 편집 가능한 PowerPoint를 만들고(요청하면 4:5 세로 추가), 같은 내용을 my-plugins:aws-ppt-skills로 편집 가능한 PowerPoint 덱으로도 만든다. 두 PowerPoint 모두 인포그래픽 그림을 붙이지 않고 텍스트 상자, 도형, 선, 표, 차트, 아이콘으로 다시 만든다. \"인포그래픽 만들어줘\", \"인포그래픽으로 정리\", \"한 장으로 설명하는 그림\", \"개념을 그림으로 설명\", \"손그림을 인포그래픽으로\", \"기존 인포그래픽 재구성\", \"인포그래픽 시리즈\", \"인포그래픽을 PPT로\", \"인포그래픽과 같은 PPT\", \"SVG, PNG와 동일하게 PPT\", \"infographic\" 요청에 사용한다. 이미 만든 인포그래픽의 문구 교정, 섹션 추가, 테마 추가, 같은 배치의 PowerPoint나 덱 다시 만들기 같은 후속 요청도 이 스킬이 담당한다. 순수 AWS 구성도는 my-plugins:aws-diagram, 흐름도와 시퀀스 같은 구조 다이어그램은 my-plugins:aws-diagram-design, 인포그래픽 없이 발표 덱만 필요하면 my-plugins:aws-ppt-skills를 쓴다."
 ---
 
 # AWS Infographic: 검증형 기술 인포그래픽 제작
 
 기술 개념(LLM 추론, GPU, API, 서빙, 아키텍처 원리 등)을 한 장 또는 여러 장의 인포그래픽으로 만든다.
-기본 결과물은 두 가지다. 하나는 장마다 16:9 가로(1920×1080) × 다크(블랙), 라이트(화이트) 2종의 SVG(아이콘 내장)와 2x PNG이고, 다른 하나는 같은 내용을 옮긴 편집 가능한 PowerPoint 덱이다.
+기본 결과물은 세 가지다.
+
+- 그림: 장마다 16:9 가로(1920×1080) × 다크(블랙), 라이트(화이트) 2종의 SVG(아이콘 내장)와 2x PNG
+- 같은 배치의 PowerPoint: 그림과 배치가 같고 상자, 선, 글, 아이콘을 하나씩 고칠 수 있는 `.pptx`. 테마마다 한 파일이고 장 하나가 슬라이드 한 장이다
+- PPT 덱: 같은 내용을 발표 순서에 맞춰 섹션마다 슬라이드 한 장으로 다시 짠 편집 가능한 PowerPoint 덱
+
 4:5 세로(1536×1920)는 사용자가 요청할 때만 추가한다.
 
 | 파일 | 쓰임 |
 |---|---|
 | `scripts/infokit.py` | SVG 빌더. 팔레트, 글자 폭 측정, 컴포넌트, AWS 아이콘 내장 |
 | `scripts/buildkit.py` | 렌더(SVG, PNG), 레이아웃 QA, 문구 lint, contact sheet |
+| `scripts/pptkit.py` | 장 모듈의 그리기 호출을 기록해서 같은 배치의 PowerPoint로 옮긴다 (도형, 선, 텍스트 상자, 아이콘) |
 | `assets/page_template.py` | 장 모듈 템플릿. 복사해서 `T`와 섹션 본문을 바꾼다 |
 | `scripts/icon_png.py` | 덱에 넣을 AWS 아이콘을 PNG로 내보낸다 |
 | `scripts/check_editable.py` | 덱이 편집 가능한 개체로만 되어 있는지 검사한다 |
@@ -32,6 +38,7 @@ description: "기술 개념(LLM 추론, GPU, API, 서빙, 아키텍처 원리)�
 - 최신화: 최신 자료 조사 후 반영 여부
 - AWS 연계: 없음 / 통합 개요 장에만 / 장마다
 - 주제가 여러 개로 연관되면: 이를 묶는 통합 개요 장(0부) 추가 여부와 구조(예: 서비스, 모델, 하드웨어 3계층 줌인)
+- 같은 배치의 PowerPoint: 묻지 않고 그림과 함께 만든다. 필요 없다고 하면 8단계의 `pptkit.py`를 건너뛴다
 - PPT 덱: 기본으로 함께 만든다. 템플릿 테마(블랙 / 화이트), 청중 규모(50명 미만 기술 세미나 / 100명 이상 세미나), 발표자 정보를 같이 묻는다. 답이 없으면 블랙 테마, 50명 미만, 기본 발표자로 진행하고, 덱이 필요 없다고 하면 9단계를 건너뛴다
 
 ## 2. 조사와 사실 검증 (그리기 전에 끝낸다)
@@ -86,13 +93,13 @@ description: "기술 개념(LLM 추론, GPU, API, 서빙, 아키텍처 원리)�
 
 ## 7. 환경 준비
 
-1. 필요한 것은 Python의 Pillow, Playwright Chromium, 나눔스퀘어OTF(L, R, B, EB), D2Coding이다. PPT 덱에는 pptxgenjs, python-pptx, LibreOffice가 더 필요하다. 없는 것은 `my-plugins:setup` skill로 점검하고 설치한다.
+1. 필요한 것은 Python의 Pillow, Playwright Chromium, 나눔스퀘어OTF(L, R, B, EB), D2Coding이다. 같은 배치의 PowerPoint에는 python-pptx가, PPT 덱에는 pptxgenjs, python-pptx, LibreOffice가 더 필요하다. 없는 것은 `my-plugins:setup` skill로 점검하고 설치한다.
 2. 작업 폴더 `W`를 정한다. 사용자가 정한 곳이 없으면 현재 폴더 아래 `infographic/<시리즈명>`이다. skill 폴더에는 아무것도 쓰지 않는다.
 3. 스크립트를 작업 폴더로 복사하고 아이콘 번들 경로를 기록한다.
 
 ```bash
 mkdir -p "$W"
-cp "${CLAUDE_SKILL_DIR}/scripts/infokit.py" "${CLAUDE_SKILL_DIR}/scripts/buildkit.py" "$W/"
+cp "${CLAUDE_SKILL_DIR}/scripts/infokit.py" "${CLAUDE_SKILL_DIR}/scripts/buildkit.py" "${CLAUDE_SKILL_DIR}/scripts/pptkit.py" "$W/"
 python3 "${CLAUDE_SKILL_DIR}/scripts/infokit.py" --icons > "$W/.aws-icon-bundle"   # 사본이 아이콘 번들을 찾도록 경로 기록
 cp "${CLAUDE_SKILL_DIR}/assets/page_template.py" "$W/part1.py"                     # 장마다 하나
 python3 "$W/infokit.py" --fonts                                                    # 폭 측정에 쓰는 폰트 파일
@@ -105,7 +112,7 @@ python3 "$W/infokit.py" --fonts                                                 
 
 - 장마다 모듈 하나: `T` dict + 섹션 함수 `s1(d, x, y, w, h, k=1.0)` … + `landscape(theme)`. `assets/page_template.py`를 복사해서 `T`와 섹션 본문만 바꾼다. 4:5를 요청받은 경우에만 `portrait(theme)`을 남긴다.
 - 모든 텍스트에 `box=(x, y, w, h)`(감싸는 카드)를 넘긴다. QA가 넘침을 잡는 근거다.
-- 빌드는 작업 폴더에서 한다.
+- 빌드는 작업 폴더에서 한다. 장 목록의 항목은 `모듈:파일 이름`이다 (`part1:01-api-call`은 `part1.py`의 장을 `01-api-call_16x9_dark.svg` 같은 이름으로 낸다).
 
 ```bash
 cd "$W"
@@ -117,9 +124,34 @@ uv run --no-project --with playwright==1.64.1 --with pillow python buildkit.py b
 - QA가 못 잡는 것은 눈으로 본다: 선, 가이드, 화살표가 글자를 관통하는지, 차트 점이 라벨을 덮는지, 2줄 셀의 세로 정렬, 카드 속 큰 빈 공간, 라이트 테마 대비.
   `contact_sheet("build", "*_16x9_*@1x.png", "sheet.png")`로 전체를 한 번에 보고, 의심 구간은 2x PNG를 잘라 확대해서 본다.
 
+### 같은 배치의 PowerPoint
+
+이슈가 0건이 되면 `buildkit.py`에 준 장 목록 그대로 `pptkit.py`를 실행한다. 그림과 배치가 같고 요소를 하나씩 고칠 수 있는 `.pptx`가 테마마다 한 파일씩 `build/`에 생긴다.
+
+```bash
+uv run --no-project --with playwright==1.64.1 --with pillow --with python-pptx python pptkit.py build --name <시리즈명> part0:00-overview part1:01-api-call
+for t in dark light; do python3 "${CLAUDE_SKILL_DIR}/scripts/check_editable.py" "build/<시리즈명>_16x9_$t.pptx"; done   # 한 번에 한 파일
+```
+
+- 인포그래픽 SVG, PNG를 슬라이드에 붙이지 않는다. `pptkit.py`가 장 모듈을 한 번 더 실행하면서 `Doc`의 그리기 호출을 기록하고, 호출 하나를 같은 좌표의 PowerPoint 개체 하나로 만든다. 상자와 원은 도형, 선과 화살표는 선이나 자유형 도형, 글은 줄마다 텍스트 상자, 아이콘은 `icon:` 이름을 붙인 PNG 그림이다.
+- 파일은 `build/<이름>_16x9_{dark,light}.pptx`이고 장 하나가 슬라이드 한 장이다. `--name`을 빼면 장이 하나일 때는 그 slug, 여러 장이면 작업 폴더 이름을 쓴다. 4:5를 만들었으면 `--sizes 16x9,4x5`를 붙인다.
+- 출력의 "옮기지 못한 요소"가 0이고 `check_editable.py`가 ERROR 0이어야 한다. `pptkit.py`의 종료 코드 3은 옮기지 못한 요소가 있다는 뜻이다. 장 모듈이 `d.add()`로 직접 넣은 SVG는 옮기지 못하므로 `rect`, `circle`, `line`, `path`, `arrow`, `text`, `runs`, `icon`으로 다시 그린다.
+- LibreOffice로 렌더해서 같은 크기의 `@1x` PNG와 나란히 놓고 상자와 선의 위치, 화살표 방향, 옅은 채움, 글자 위치를 본다. LibreOffice 렌더는 한글과 영문 사이가 조금 벌어지고, 점선이 짧고 각지며, 화살촉이 조금 크고, 가는 테두리의 일부가 굵게 보인다. 파일에 든 값은 그림과 같으므로 이 네 가지로는 장 모듈이나 `.pptx`를 고치지 않는다.
+
+```bash
+for t in dark light; do
+  soffice --headless --convert-to pdf --outdir build/qa "build/<시리즈명>_16x9_$t.pptx"
+  pdftoppm -r 144 -png "build/qa/<시리즈명>_16x9_$t.pdf" "build/qa/ppt-$t"   # 144dpi는 @1x와 같은 1920 x 1080
+done
+```
+
+- 장 모듈을 고치면 `buildkit.py`와 `pptkit.py`를 같이 다시 실행한다. `.pptx`만 손으로 고쳐서 그림과 달라지게 두지 않는다.
+- 1920px 배치를 13.333인치 슬라이드에 그대로 옮기므로 15px 글자는 7.5pt다. 발표 화면용이 아니라 그림을 고쳐 쓰는 용도이고, 발표에는 9단계의 덱을 쓴다.
+- 글은 줄마다 텍스트 상자 하나이고 자동 줄바꿈이 꺼져 있다. 꺾인 화살표는 연결선이 아닌 자유형 도형이라 상자를 옮겨도 따라가지 않는다. 이 두 가지와, 여는 PC에 나눔스퀘어OTF(Bold, ExtraBold)와 D2Coding이 있어야 배치가 유지된다는 점을 전달할 때 알린다.
+
 ## 9. PPT 덱 (편집 가능)
 
-인포그래픽 QA가 끝나면 같은 내용을 PowerPoint 덱으로 만든다. Skill 도구로 `my-plugins:aws-ppt-skills`를 부르고 [references/ppt-deck.md](references/ppt-deck.md)를 읽은 뒤 진행한다. 덱의 템플릿, 색, 글자 크기, 발표자 노트는 aws-ppt-skills의 규칙을 따른다.
+8단계의 PowerPoint는 그림과 같은 배치이고, 이 덱은 발표 순서에 맞춰 다시 짠 것이다. 인포그래픽 QA가 끝나면 같은 내용을 PowerPoint 덱으로 만든다. Skill 도구로 `my-plugins:aws-ppt-skills`를 부르고 [references/ppt-deck.md](references/ppt-deck.md)를 읽은 뒤 진행한다. 덱의 템플릿, 색, 글자 크기, 발표자 노트는 aws-ppt-skills의 규칙을 따른다.
 
 - 인포그래픽 SVG, PNG를 슬라이드에 넣지 않는다. 텍스트 상자, 도형, 표, 차트로 다시 만들어 PowerPoint에서 요소를 하나씩 고칠 수 있게 한다.
 - 그림은 AWS 아이콘만 쓴다. `icon_png.py`로 PNG를 만들어 `addIcon()`으로 하나씩 놓고, 아이콘도 SVG로는 넣지 않는다.
@@ -135,9 +167,9 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/check_editable.py" "$W/deck/<DeckName>.pptx
 
 ## 10. 전달
 
-- 인포그래픽은 `$W/build/NN-slug_16x9_{dark,light}.{svg,png}`다 (4:5 요청 시 `_4x5_` 추가, PNG는 2x. `@1x`는 검수용이라 전달하지 않음). 덱은 `$W/deck/<DeckName>.pptx`다. 사용자가 경로를 정했으면 그곳에 둔다. 이전 버전과 섞이지 않게 시리즈마다 폴더를 나눈다.
+- 인포그래픽은 `$W/build/NN-slug_16x9_{dark,light}.{svg,png}`다 (4:5 요청 시 `_4x5_` 추가, PNG는 2x. `@1x`는 검수용이라 전달하지 않음). 같은 배치의 PowerPoint는 `$W/build/<이름>_16x9_{dark,light}.pptx`다. 덱은 `$W/deck/<DeckName>.pptx`다. 사용자가 경로를 정했으면 그곳에 둔다. 이전 버전과 섞이지 않게 시리즈마다 폴더를 나눈다.
 - claude.ai에서만: `/mnt/user-data/outputs/<시리즈명>/`으로 복사하고 `present_files`(Cowork는 `SendUserFile`) 한 번으로 전달한다.
-- 최종 답변: 합니다체, 서두 없이. 구성 한 줄씩, 검증 방식, 출처가 엇갈리거나 비공개라 처리한 항목, 근사와 가정 표기 위치, 덱의 슬라이드 수와 `check_editable.py` 결과를 짧게 쓰고, 끝에 Sources(마크다운 링크).
+- 최종 답변: 합니다체, 서두 없이. 구성 한 줄씩, 검증 방식, 출처가 엇갈리거나 비공개라 처리한 항목, 근사와 가정 표기 위치, 같은 배치 PowerPoint의 슬라이드 수와 옮기지 못한 요소 수, 덱의 슬라이드 수, 두 파일의 `check_editable.py` 결과를 짧게 쓰고, 끝에 Sources(마크다운 링크).
 
 ## 시각 패턴 레시피
 
@@ -157,5 +189,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/check_editable.py" "$W/deck/<DeckName>.pptx
 - 4:5 세로형에서 큰 빈 공간 → 섹션 높이 재배분, 정보와 설명을 한 줄에 나란히, `k` 확대.
 - 한 행에 칩, 태그가 많으면 폭 합계를 `rw()`로 계산해 넘치기 전에 줄이거나 다음 줄로.
 - 작업 폴더의 `infokit.py`가 아이콘을 못 찾음 → `.aws-icon-bundle`을 다시 기록하거나 `AWS_ICON_BUNDLE` 지정 (7단계).
+- 같은 배치의 PowerPoint에 "옮기지 못한 요소"가 나옴 → 장 모듈이 `d.add()`로 SVG를 직접 넣었다. `Doc`의 그리기 메서드로 바꾼다 (8단계).
+- 같은 배치의 PowerPoint에서 글자가 상자를 넘거나 줄이 어긋남 → 여는 PC에 나눔스퀘어OTF나 D2Coding이 없다. 폰트를 설치한다.
 - 덱에 인포그래픽 PNG를 그대로 붙임 → `check_editable.py`가 ERROR로 알린다. 대응표대로 도형, 표, 차트로 다시 만든다.
 - 덱에서 글머리 기호와 체크 표시가 보이지 않음 → 덱 본문 폰트에 "•", "✓", "✗" 글리프가 없다. `addSteps()`의 번호 배지와 "있음", "없음" 같은 글자로 바꾼다.

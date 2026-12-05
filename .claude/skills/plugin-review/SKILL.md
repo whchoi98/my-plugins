@@ -79,6 +79,10 @@ Everything in the repo root ships to users (`marketplace.json` has `"source": ".
 - The deck of an infographic holds text boxes, shapes, native tables, native charts and `icon:` PNG pictures only:
   no SVG, no `photo:` picture, no picture of the infographic. `references/ppt-deck.md`, `scripts/check_editable.py`
   and the aws-ppt-skills `addIcon()` and `check_deck.py` change together and share `ICON_MAX_IN`
+- The PowerPoint of the same layout (ADR-013) is written by `scripts/pptkit.py` from the recorded drawing calls of
+  the page modules: every drawing method of `infokit.Doc` has its method in `RecDoc` and its object in `render()`,
+  the file holds shapes, lines, text boxes and `icon:` PNG pictures only, nothing is dropped without being listed
+  (exit 3), and SKILL.md step 7 copies `pptkit.py` into the work folder
 - Every aws-ppt-skills deck draws its diagrams from shapes, lines and `icon:` PNG pictures (ADR-012): the rule in
   SKILL.md, the helper block and group table of `references/diagrams.md` and the picture rules of `check_deck.py`
   agree; no helper places a diagram as a picture, and `addPhoto()` is only for a picture the user supplied

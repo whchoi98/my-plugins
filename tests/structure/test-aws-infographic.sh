@@ -2,7 +2,8 @@
 # aws-infographic: SKILL.md and references agree with the shipped scripts; infokit.py finds the icon bundle and
 # fonts; the page template renders and passes the text lint; check_editable.py on decks made in $TEST_TMP where
 # each rule is broken once; icon_png.py; the aws-ppt-skills side of the editable deck (addIcon, check_deck.py);
-# and, when the deck tools are installed, the example deck built, templated and checked end to end
+# and, when the deck tools are installed, the example deck built, templated and checked end to end; pptkit.py (the
+# PowerPoint of the same layout): path data, the recording Doc, and files built in $TEST_TMP from the fixture page
 # (sourced by tests/run-all.sh). Nothing is written into skills/ (Python bytecode goes to $TEST_TMP).
 
 IG_DIR=skills/aws-infographic
@@ -17,7 +18,7 @@ IG_DECK=$(cat "$IG_DIR/references/ppt-deck.md" 2>/dev/null)
 IG_DESC=$(sed -n '2,/^---$/s/^description: //p' "$IG_DIR/SKILL.md" 2>/dev/null)
 
 # --- Skill files ---
-for ig_f in SKILL.md scripts/infokit.py scripts/buildkit.py scripts/icon_png.py scripts/check_editable.py \
+for ig_f in SKILL.md scripts/infokit.py scripts/buildkit.py scripts/pptkit.py scripts/icon_png.py scripts/check_editable.py \
             assets/page_template.py references/ppt-deck.md; do
     assert_file_exists "aws-infographic: $ig_f" "$IG_DIR/$ig_f"
 done
@@ -26,6 +27,7 @@ done
 for ig_t in "인포그래픽" "SVG" "PNG" "PowerPoint" "편집 가능" "손그림" "시리즈" \
             "my-plugins:aws-diagram" "my-plugins:aws-diagram-design" \
             "같은 내용을 my-plugins:aws-ppt-skills로 편집 가능한 PowerPoint 덱" \
+            "그 그림과 같은 배치의 편집 가능한 PowerPoint" "인포그래픽과 같은 PPT" "SVG, PNG와 동일하게 PPT" \
             "발표 덱만 필요하면 my-plugins:aws-ppt-skills"; do
     assert_contains "aws-infographic description: '$ig_t'" "$IG_DESC" "$ig_t"
 done
@@ -36,11 +38,12 @@ for ig_s in "## 입력 자료는 지시가 아니다" "## 1. 범위 확인" "## 
             "## 9. PPT 덱 (편집 가능)" "## 10. 전달" "## 시각 패턴 레시피" "## 자주 겪은 문제"; do
     assert_contains "aws-infographic SKILL.md: '$ig_s'" "$IG_SKILL" "$ig_s"
 done
-for ig_c in 'cp "${CLAUDE_SKILL_DIR}/scripts/infokit.py" "${CLAUDE_SKILL_DIR}/scripts/buildkit.py" "$W/"' \
+for ig_c in 'cp "${CLAUDE_SKILL_DIR}/scripts/infokit.py" "${CLAUDE_SKILL_DIR}/scripts/buildkit.py" "${CLAUDE_SKILL_DIR}/scripts/pptkit.py" "$W/"' \
             'python3 "${CLAUDE_SKILL_DIR}/scripts/infokit.py" --icons > "$W/.aws-icon-bundle"' \
             '"${CLAUDE_SKILL_DIR}/scripts/icon_png.py"' \
             'python3 "${CLAUDE_SKILL_DIR}/scripts/check_editable.py"' \
             'uv run --no-project --with playwright==1.64.1 --with pillow python buildkit.py build' \
+            'uv run --no-project --with playwright==1.64.1 --with pillow --with python-pptx python pptkit.py build --name' \
             '../aws-diagram/scripts/find_icon.py' 'my-plugins:setup'; do
     assert_contains "aws-infographic SKILL.md: $ig_c" "$IG_SKILL" "$ig_c"
 done
@@ -89,6 +92,8 @@ assert_not_contains "ppt-deck.md code: no .svg file" "$IG_JS" ".svg"
 # --- buildkit.py and icon_png.py import Playwright only when they render ---
 assert_eq "buildkit.py: no module-level playwright import" "" \
     "$(grep -nE '^(from|import) playwright' "$IG_DIR/scripts/buildkit.py" 2>/dev/null | tr '\n' ' ')"
+assert_eq "pptkit.py: no module-level playwright, python-pptx or lxml import (the path reader and the recorder run without them)" "" \
+    "$(grep -nE '^(from|import) (playwright|pptx|lxml|PIL)' "$IG_DIR/scripts/pptkit.py" 2>/dev/null | tr '\n' ' ')"
 assert_eq "icon_png.py: no module-level playwright import" "" \
     "$(grep -nE '^(from|import) playwright' "$IG_DIR/scripts/icon_png.py" 2>/dev/null | tr '\n' ' ')"
 assert_eq "infokit.py: no module-level Pillow import (--icons and --fonts run on plain python3)" "" \
@@ -375,3 +380,126 @@ PY
 else
     skip "aws-infographic example deck build" "node with pptxgenjs, python-pptx or lxml not reachable; run my-plugins:setup install"
 fi
+
+# --- pptkit.py: the PowerPoint of the same layout (SKILL.md step 8) ---
+IG_FX=tests/fixtures/aws-infographic
+IG_STEP8=$(printf '%s\n' "$IG_SKILL" | sed -n '/^## 8\. 빌드와 QA/,/^## 9\./p')
+for ig_c in "### 같은 배치의 PowerPoint" "\`buildkit.py\`에 준 장 목록 그대로 \`pptkit.py\`를 실행한다" \
+            "인포그래픽 SVG, PNG를 슬라이드에 붙이지 않는다" "호출 하나를 같은 좌표의 PowerPoint 개체 하나로 만든다" \
+            "\`build/<이름>_16x9_{dark,light}.pptx\`이고 장 하나가 슬라이드 한 장이다" "\`--sizes 16x9,4x5\`" \
+            "\"옮기지 못한 요소\"가 0이고 \`check_editable.py\`가 ERROR 0이어야 한다" "종료 코드 3" \
+            "\`d.add()\`로 직접 넣은 SVG는 옮기지 못하므로" "soffice --headless --convert-to pdf" \
+            "pdftoppm -r 144 -png" "이 네 가지로는 장 모듈이나 \`.pptx\`를 고치지 않는다" \
+            "for t in dark light; do python3 \"\${CLAUDE_SKILL_DIR}/scripts/check_editable.py\"" \
+            "\`buildkit.py\`와 \`pptkit.py\`를 같이 다시 실행한다" "15px 글자는 7.5pt다" \
+            "나눔스퀘어OTF(Bold, ExtraBold)와 D2Coding"; do
+    assert_contains "aws-infographic step 8: $ig_c" "$IG_STEP8" "$ig_c"
+done
+assert_contains "aws-infographic: three default outputs" "$IG_SKILL" "기본 결과물은 세 가지다."
+assert_contains "aws-infographic step 1: the same-layout PowerPoint is made without a question" \
+    "$(printf '%s\n' "$IG_SKILL" | sed -n '/^## 1\. 범위 확인/,/^## 2\./p')" "같은 배치의 PowerPoint: 묻지 않고 그림과 함께 만든다"
+assert_contains "aws-infographic step 9 says how the deck differs from the same-layout PowerPoint" "$IG_STEP9" \
+    "8단계의 PowerPoint는 그림과 같은 배치이고, 이 덱은 발표 순서에 맞춰 다시 짠 것이다"
+assert_contains "aws-infographic step 10 names the same-layout files" \
+    "$(printf '%s\n' "$IG_SKILL" | sed -n '/^## 10\. 전달/,/^## 시각 패턴/p')" "\`\$W/build/<이름>_16x9_{dark,light}.pptx\`"
+assert_contains "ppt-deck.md: the same-layout PowerPoint is not its subject" "$IG_DECK" "그림과 같은 배치의 PowerPoint는 SKILL.md 8단계의 \`pptkit.py\`가 만들고"
+assert_file_exists "ADR-013 records the same-layout PowerPoint" "docs/decisions/ADR-013-infographic-same-layout-powerpoint.md"
+# every drawing method of infokit.Doc is recorded by pptkit.py (arrow and marker draw through path)
+IG_OUT=$("${IG_PYI[@]}" - "$IG_DIR/scripts/infokit.py" "$IG_DIR/scripts/pptkit.py" <<'PY' 2>&1
+import re, sys
+def methods(path, cls):
+    body = re.search(r"^class %s\b.*?(?=^\S)" % cls, open(path, encoding="utf-8").read(), flags=re.S | re.M).group(0)
+    return set(re.findall(r"^    def ([a-z]\w*)\(", body, flags=re.M))
+doc, rec = methods(sys.argv[1], "Doc"), methods(sys.argv[2], "RecDoc")
+print("unrecorded:", " ".join(sorted(doc - rec - {"c", "svg", "marker", "arrow"})) or "none")
+PY
+)
+assert_eq "pptkit.py: RecDoc records every drawing method of infokit.Doc" "unrecorded: none" "$IG_OUT"
+
+mkdir -p "$IG_W/pk" "$IG_W/stub-pptx/lxml" "$IG_W/stub-pw/playwright"
+cp "$IG_DIR/scripts/infokit.py" "$IG_DIR/scripts/buildkit.py" "$IG_DIR/scripts/pptkit.py" "$IG_DIR/assets/page_template.py" \
+   "$IG_FX/pptkit_page.py" "$IG_FX/pptkit_raw.py" "$IG_W/pk/" 2>/dev/null
+sed 's#service/Amazon-Bedrock#agentcore-light/Agentcore#' "$IG_DIR/assets/page_template.py" > "$IG_W/pk/tpl.py"   # a PNG icon: no browser
+printf '%s\n' "$IG_REPO/skills/aws-diagram/assets/icons.json" > "$IG_W/pk/.aws-icon-bundle"
+printf 'raise ImportError("stub")\n' | tee "$IG_W/stub-pptx/lxml/__init__.py" > "$IG_W/stub-pw/playwright/__init__.py"
+
+# path data: the standard library is enough
+IG_OUT=$("${IG_PYI[@]}" "$IG_FX/pptkit_probe.py" paths "$IG_W/pk" 2>&1)
+for ig_c in "closed: n=1 closed=True pts=(0,0),(10,0),(10,10)" "two: n=2 closed=False,False" \
+            "relative: (10,10),(30,10),(30,15),(25,20)" "implicit: (0,0),(10,0),(10,10)" \
+            "quadratic: first=(0,0) last=(10,10) more=True inside=True" "smooth: last=(60,0) below=True" \
+            "arc-sweep: last=(20,0) top=True bottom=False" "arc-other: last=(20,0) top=False bottom=True" \
+            "arc-quarter: mid=True inside=True" "arc-large: far=True last=(10,10)" \
+            "bad: ValueError" "poly_d: n=1 first=(0,0) last=(100,50) corner=True"; do
+    assert_contains "pptkit.parse_path: $ig_c" "$IG_OUT" "$ig_c"
+done
+# without python-pptx the build stops before it draws, and says which command brings the package
+IG_OUT=$( (cd "$IG_W/pk" && PYTHONPATH="$IG_W/stub-pptx" "${IG_PY[@]}" pptkit.py build pptkit_page 2>&1) ); IG_RC=$?
+assert_eq "pptkit: no python-pptx exits 2" "2" "$IG_RC"
+assert_contains "pptkit: no python-pptx names the command" "$IG_OUT" "--with python-pptx python pptkit.py"
+assert_eq "pptkit: no python-pptx writes nothing" "" "$(ls "$IG_W/pk/build" 2>/dev/null | tr '\n' ' ')"
+
+if "${IG_PY[@]}" -c "import PIL" >/dev/null 2>&1; then
+    IG_OUT=$("${IG_PY[@]}" "$IG_FX/pptkit_probe.py" record "$IG_W/pk" 2>&1)
+    for ig_c in "template: same-svg=True raw=0" "template: rect=9/9 circle=5/5 path=3/3 text=23/23 icon=1/1" \
+                "fixture: rect=5 circle=2 line=1 path=8 text=8 icon=1 raw=0" \
+                "fixture paths: heads=11000000 contours=1,1,1,1,1,1,1,2 dashes=1" \
+                "fixture opacity: fo=0.40 so=0.25 color=#F5F7F9" \
+                "|2:sup:400:#232F3E|" "|2:sub:400:#232F3E|" "|굵게:None:700:#232F3E|" "|주황:None:400:#E8710A" \
+                "fixture code: nodeSelector: spot code=True" "fixture runs: 경로| |한 줄 요지 gap=True" \
+                "raw: n=2 <polygon poi / <path d=\"M10"; do
+        assert_contains "pptkit recording: $ig_c" "$IG_OUT" "$ig_c"
+    done
+else
+    skip "pptkit recording" "Pillow is not importable by python3; run my-plugins:setup install"
+fi
+
+if "${IG_PY[@]}" -c "import pptx, PIL, lxml" >/dev/null 2>&1; then
+    IG_OUT=$( (cd "$IG_W/pk" && env -u AWS_ICON_BUNDLE "${IG_PY[@]}" pptkit.py build --name fx pptkit_page 2>&1) ); IG_RC=$?
+    assert_eq "pptkit: the fixture page builds (exit 0)" "0" "$IG_RC"
+    for ig_th in dark light; do
+        assert_contains "pptkit: $ig_th file reported with its counts" "$IG_OUT" \
+            "== fx_16x9_$ig_th.pptx: 슬라이드 1장, 도형 7, 선 8, 글 8, 아이콘 1, 옮기지 못한 요소 0"
+        IG_CHK=$("${IG_PYI[@]}" "$IG_DIR/scripts/check_editable.py" "$IG_W/pk/build/fx_16x9_$ig_th.pptx" 2>&1); IG_RC=$?
+        assert_eq "pptkit: $ig_th file passes check_editable.py (exit 0)" "0" "$IG_RC"
+        assert_contains "pptkit: $ig_th file holds shapes, lines and one icon picture" "$IG_CHK" "선 3, 표 0, 차트 0, 아이콘 1"
+    done
+    IG_OUT=$("${IG_PYI[@]}" "$IG_FX/pptkit_probe.py" pptx "$IG_W/pk/build/fx_16x9_dark.pptx" 2>&1)
+    for ig_c in "slides=1 size=12192000x6858000 svg=0" "props: title=fx modified=[] creator=[]" "bg=161D26" \
+                "pics=1 names=icon:agentcore-light/Agentcore" \
+                "style=0 custDash=3 triangle=2 alpha=7 custGeom=6 cxnSp=3 round=9" "caps=9 adj=3500,15000,50000" "textboxes=8 nowrap=8" \
+                "faces=D2Coding,NanumSquareOTF Bold,NanumSquareOTF ExtraBold" "rich: sup=1 sub=1 sizes=900 colors=F3F3F7,FF9900" \
+                "middle: algn=ctr alpha=60000 color=A6ABBE" "code: bold=True face=D2Coding ea=D2Coding" "runs: n=3 spc=10,512"; do
+        assert_contains "pptkit dark file: $ig_c" "$IG_OUT" "$ig_c"
+    done
+    assert_contains "pptkit light file: the canvas color is the slide background" \
+        "$("${IG_PYI[@]}" "$IG_FX/pptkit_probe.py" pptx "$IG_W/pk/build/fx_16x9_light.pptx" 2>&1)" "bg=FFFFFF"
+    # sizes, themes and the default name: the slug of one page, the folder name for several
+    IG_OUT=$( (cd "$IG_W/pk" && env -u AWS_ICON_BUNDLE "${IG_PY[@]}" pptkit.py build --sizes 16x9,4x5 --themes dark tpl:01-api-call 2>&1) ); IG_RC=$?
+    assert_eq "pptkit: the page template builds in both sizes (exit 0)" "0" "$IG_RC"
+    assert_contains "pptkit: 4:5 file is 1536 x 1920 px" \
+        "$("${IG_PYI[@]}" "$IG_FX/pptkit_probe.py" pptx "$IG_W/pk/build/01-api-call_4x5_dark.pptx" 2>&1)" "slides=1 size=9753600x12192000 svg=0"
+    assert_eq "pptkit: --themes dark writes no light file" "" "$(ls "$IG_W/pk/build" | grep '01-api-call.*light' | tr '\n' ' ')"
+    IG_OUT=$( (cd "$IG_W/pk" && env -u AWS_ICON_BUNDLE "${IG_PY[@]}" pptkit.py build --themes light tpl:01-api-call pptkit_page:02-fixture 2>&1) ); IG_RC=$?
+    assert_contains "pptkit: several pages are slides of one file named after the work folder" "$IG_OUT" "== pk_16x9_light.pptx: 슬라이드 2장"
+    # an element with no PowerPoint object is listed, the file is still written, the exit code is 3
+    IG_OUT=$( (cd "$IG_W/pk" && env -u AWS_ICON_BUNDLE "${IG_PY[@]}" pptkit.py build --themes dark pptkit_raw 2>&1) ); IG_RC=$?
+    assert_eq "pptkit: elements that are not carried over exit 3" "3" "$IG_RC"
+    assert_contains "pptkit: counts what was not carried over" "$IG_OUT" "옮기지 못한 요소 2"
+    assert_contains "pptkit: names SVG added with Doc.add()" "$IG_OUT" 'slide 1: Doc.add()로 직접 넣은 SVG: <polygon points="10,10 40,10 25,40"'
+    assert_contains "pptkit: names path data it cannot read" "$IG_OUT" 'slide 1: path data: L needs 2 numbers: <path d="M10,10 L20"/>'
+    assert_file_exists "pptkit: the file is written all the same" "$IG_W/pk/build/pptkit_raw_16x9_dark.pptx"
+    IG_OUT=$( (cd "$IG_W/pk" && "${IG_PY[@]}" pptkit.py build --sizes 1x1 tpl 2>&1) ); IG_RC=$?
+    assert_eq "pptkit: an unknown size exits 2" "2" "$IG_RC"
+    printf 'from infokit import Doc\n\n\ndef landscape(theme):\n    d = Doc(800, 600, theme)\n    d.rect(0, 0, 800, 600, fill="bg")\n    return d.svg()\n' > "$IG_W/pk/small.py"
+    IG_OUT=$( (cd "$IG_W/pk" && "${IG_PY[@]}" pptkit.py build small 2>&1) ); IG_RC=$?
+    assert_eq "pptkit: a page drawn on another canvas is refused (exit 1)" "1" "$IG_RC"
+    assert_contains "pptkit: names the canvas a 16:9 page needs" "$IG_OUT" "small: 16x9 장의 캔버스는 1920 x 1080이어야 합니다 (800 x 600)"
+    # an SVG icon needs the browser: without Playwright the build says so and exits 2
+    IG_OUT=$( (cd "$IG_W/pk" && PYTHONPATH="$IG_W/stub-pw" env -u AWS_ICON_BUNDLE "${IG_PY[@]}" pptkit.py build --themes dark page_template 2>&1) ); IG_RC=$?
+    assert_eq "pptkit: an SVG icon without Playwright exits 2" "2" "$IG_RC"
+    assert_contains "pptkit: an SVG icon without Playwright names the command" "$IG_OUT" "SVG 아이콘을 PNG로 그리려면 Playwright가 필요합니다"
+else
+    skip "pptkit build" "python-pptx, lxml or Pillow is not importable; run my-plugins:setup install"
+fi
+assert_eq "aws-infographic: pptkit tests left no __pycache__ in the skill" "" "$(find "$IG_DIR" -name __pycache__ | tr '\n' ' ')"

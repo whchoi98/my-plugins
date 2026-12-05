@@ -39,7 +39,7 @@ Output goes to the user's current directory, never into the plugin cache.
 | `aws-reports` | aws-reports 1.0.0 | Benchmark and PoC result reports as MS Word + standalone HTML from one Markdown draft |
 | `html-report` | new | One shareable HTML page in the common report design (bilingual, light and dark), filled from a fixed template and checked |
 | `techblogs` | new | Posts for the author's personal tech blog: a bilingual report page and a front matter file built from work-folder fragments and a fixed template (findings in the main text, detail in folding boxes), checked, shown on a review screen, then placed into the blog repository |
-| `aws-infographic` | new | Fact-checked technical infographics (16:9 dark and light SVG and PNG, 4:5 on request) and the same content as an editable PowerPoint deck built through aws-ppt-skills |
+| `aws-infographic` | new | Fact-checked technical infographics (16:9 dark and light SVG and PNG, 4:5 on request), a PowerPoint of the same layout drawn from editable objects, and the same content as an editable PowerPoint deck built through aws-ppt-skills |
 | `hands-on-workshop` | the author's my-workshop plugin, renamed | Hands-on workshop handbooks written from a real repository: Markdown chapters, prompt cards and facilitator notes in a new folder of that project, built there into a static reader and a reading ZIP |
 | `ui-deslop` | heydamir/unslop (CC BY 4.0), vendored | AI-slop removal for UI: audit, a direction taken from the product, ordered passes on an existing screen |
 | `eng-deslop` | blader/humanizer (MIT), vendored | AI-slop removal for English text by the source's numbered patterns, content unchanged |
@@ -65,7 +65,9 @@ Output goes to the user's current directory, never into the plugin cache.
   template), `check_post.py` (design contract, the writing rules a script can see, `--dump-ko`, `--urls`, with `--blog` the new post next to the three most recent posts, and `--recent` to print those three before a storyline is chosen), `review_post.py` (the review screen in the work folder: the built page alone, or a revision next to the version shown before or to the published post; `--serve` on `127.0.0.1`), `place_post.py` (copy into the blog repository,
   `--build` for Jekyll, no git), `preview.py` (Playwright, the report page and the post page that embeds it)
 - aws-infographic — `infokit.py` (SVG builder: palette, text metrics, components, icons), `buildkit.py` (render with
-  Playwright, layout QA, text lint), `icon_png.py` (bundle icons as PNG for a deck), `check_editable.py` (a deck holds
+  Playwright, layout QA, text lint), `pptkit.py` (the pages as PowerPoint slides of the same layout: it records the
+  drawing calls of the page modules and writes one shape, line, text box or icon picture per call; python-pptx),
+  `icon_png.py` (bundle icons as PNG for a deck), `check_editable.py` (a deck holds
   only text boxes, shapes, tables, charts and icon pictures; standard library)
 - hands-on-workshop — `create_workshop.py` (copies the reader template into a new folder; refuses an existing folder,
   a symlinked parent and any path inside the skill folder); in the copied template `scripts/build.mjs` (Markdown to the
@@ -225,6 +227,10 @@ aws-diagram-design and aws-diagram icons and fonts (about 9 MB).
   rebuilds each section from text boxes, shapes, native tables, native charts and icon PNGs. The picture of the
   infographic never goes on a slide, and `check_editable.py` refuses a deck that has one
   ([ADR-006](decisions/ADR-006-infographic-editable-deck.md)).
+- **The infographic itself as a PowerPoint of the same layout** — `pptkit.py` runs the page modules a second time
+  with a `Doc` that records every drawing call and writes one PowerPoint object per call at the same place, one
+  slide per page. No SVG is converted and no picture is pasted; SVG that a page adds outside the drawing methods is
+  listed and the exit code is 3 ([ADR-013](decisions/ADR-013-infographic-same-layout-powerpoint.md)).
 - **Deck diagrams drawn from shapes** — a diagram in an aws-ppt-skills deck is group rectangles, one shape per node
   with its text inside, one line per arrow segment and one PNG per AWS icon, built with the helpers of
   `references/diagrams.md`. No diagram is placed as a PNG or SVG picture, the diagram skills give icon names and the
@@ -293,7 +299,7 @@ aws-diagram-design and aws-diagram icons and fonts (about 9 MB).
 | `aws-reports` | aws-reports 1.0.0 | Markdown 원고 하나로 만드는 벤치마크·PoC 결과 보고서(MS Word + 단일 HTML) |
 | `html-report` | 신규 | 고정 템플릿을 채우고 검사하는 공통 디자인의 공유용 단일 HTML 보고서(한영 전환, 라이트와 다크) |
 | `techblogs` | 신규 | 글쓴이 개인 기술 블로그에 올릴 글. 작업 폴더의 조각 파일과 고정 템플릿으로 한영 리포트 페이지(본문에는 발견과 판단, 세부는 접는 상자)와 front matter 파일을 빌드하고 검사한 뒤 리뷰 화면으로 보여 주고 블로그 저장소에 배치 |
-| `aws-infographic` | 신규 | 사실 검증한 기술 인포그래픽(16:9 다크와 라이트 SVG, PNG, 요청하면 4:5)과 같은 내용을 aws-ppt-skills로 만든 편집 가능한 PowerPoint 덱 |
+| `aws-infographic` | 신규 | 사실 검증한 기술 인포그래픽(16:9 다크와 라이트 SVG, PNG, 요청하면 4:5), 편집 가능한 개체로 그린 같은 배치의 PowerPoint, 같은 내용을 aws-ppt-skills로 만든 편집 가능한 PowerPoint 덱 |
 | `hands-on-workshop` | 글쓴이의 my-workshop 플러그인(이름 변경) | 실제 저장소를 읽고 만드는 핸즈온 워크숍 교재. 그 프로젝트의 새 폴더에 Markdown 장, 프롬프트 카드, 진행자 안내를 쓰고 그 폴더에서 정적 리더와 읽기용 ZIP으로 빌드 |
 | `ui-deslop` | heydamir/unslop(CC BY 4.0)에서 가져옴 | 화면의 AI 슬롭 제거: 점검, 제품에서 정한 방향, 기존 화면에 정해진 순서로 수정 |
 | `eng-deslop` | blader/humanizer(MIT)에서 가져옴 | 원본의 패턴 목록으로 영어 글의 AI 슬롭 제거. 내용은 그대로 |
@@ -310,7 +316,7 @@ aws-diagram-design and aws-diagram icons and fonts (about 9 MB).
 - aws-reports — `report.mjs`(Markdown을 docx + HTML로, Node.js), `check_report.py`(스타일 계약, `--profile benchmark|poc`), `chart_style.py`, `fonts.py`(글꼴 부분집합), `preview.py`(Playwright), `svg2png.py`
 - html-report — `check_html.py`(디자인 계약, `--dump-ko`), `embed_images.py`(그림을 data URI로, 페이지 폴더 안만), `preview.py`(Playwright, 화면 네 가지)
 - techblogs — `new_post.py`(주제에 맞게 고른 스토리라인의 작업 폴더, 기능 테스트 글이면 `--feature`), `import_aws_post.py`(게시된 AWS 블로그 글을 작업 폴더로), `build_post.py`(조각 파일을 템플릿에 채움), `check_post.py`(디자인 계약, 스크립트가 볼 수 있는 글쓰기 규칙, `--dump-ko`, `--urls`, `--blog`를 주면 새 글을 최근 글 세 편과 나란히 놓음, `--recent`는 스토리라인을 고르기 전에 그 세 편을 출력), `review_post.py`(작업 폴더의 리뷰 화면. 빌드한 페이지 하나, 또는 고친 판을 이전에 보여 준 판이나 게시본과 나란히 놓음. `--serve`는 `127.0.0.1`에서 실행), `place_post.py`(블로그 저장소에 복사, `--build`로 Jekyll 빌드, git 실행 없음), `preview.py`(Playwright, 리포트 페이지와 그 페이지를 넣은 글 페이지)
-- aws-infographic — `infokit.py`(SVG 빌더: 팔레트, 글자 폭 측정, 컴포넌트, 아이콘), `buildkit.py`(Playwright 렌더, 레이아웃 QA, 문구 lint), `icon_png.py`(번들 아이콘을 덱용 PNG로), `check_editable.py`(덱이 텍스트 상자, 도형, 표, 차트, 아이콘 그림으로만 되어 있는지 검사, 표준 라이브러리)
+- aws-infographic — `infokit.py`(SVG 빌더: 팔레트, 글자 폭 측정, 컴포넌트, 아이콘), `buildkit.py`(Playwright 렌더, 레이아웃 QA, 문구 lint), `pptkit.py`(장을 같은 배치의 PowerPoint 슬라이드로: 장 모듈의 그리기 호출을 기록해서 호출마다 도형, 선, 텍스트 상자, 아이콘 그림 하나를 씀, python-pptx), `icon_png.py`(번들 아이콘을 덱용 PNG로), `check_editable.py`(덱이 텍스트 상자, 도형, 표, 차트, 아이콘 그림으로만 되어 있는지 검사, 표준 라이브러리)
 - hands-on-workshop — `create_workshop.py`(리더 템플릿을 새 폴더에 복사. 이미 있는 폴더, 심볼릭 링크가 낀 경로, skill 폴더 안의 경로는 거부). 복사된 템플릿의 `scripts/build.mjs`(unified, remark, rehype로 Markdown을 정적 리더로 빌드. 링크, 시간 예산, 출력 폴더 소유 검사), `pwa.mjs`(교재 범위의 서비스 워커), `package_handbook.py`(읽기용 ZIP과 SHA-256, 표준 라이브러리)
 - setup — `scripts/setup.sh`(점검, `install`, `install --sudo`)
 
@@ -440,6 +446,7 @@ flowchart LR
 - **고정 템플릿으로 만드는 HTML 보고서** — html-report는 `assets/template.html`을 복사해 내용만 채웁니다. 디자인 규격, 템플릿, 검사기가 같은 값을 갖고, 한국어와 영어는 한 파일 안의 요소 짝입니다([ADR-004](decisions/ADR-004-html-report-template-fill.md)).
 - **조각 파일로 빌드하는 블로그 글** — techblogs는 `meta.json`과 언어별 본문 조각을 쓰고 `build_post.py`가 skill의 템플릿에 채웁니다. 이 템플릿은 블로그의 report 레이아웃이 의존하는 이름을 유지해야 하므로 html-report와 공유하지 않습니다([ADR-005](decisions/ADR-005-techblogs-personal-blog-workflow.md)).
 - **인포그래픽 내용을 편집 가능한 덱으로 다시 만들기** — aws-infographic은 내용을 aws-ppt-skills에 넘겨 섹션마다 텍스트 상자, 도형, 표, 차트, 아이콘 PNG로 다시 만듭니다. 인포그래픽 그림은 슬라이드에 넣지 않고, 그림이 들어간 덱은 `check_editable.py`가 거부합니다([ADR-006](decisions/ADR-006-infographic-editable-deck.md)).
+- **인포그래픽을 같은 배치의 PowerPoint로** — `pptkit.py`는 그리기 호출을 기록하는 `Doc`으로 장 모듈을 한 번 더 실행하고, 호출 하나를 같은 자리의 PowerPoint 개체 하나로 씁니다. 장 하나가 슬라이드 한 장입니다. SVG를 변환하거나 그림을 붙이지 않으며, 장이 그리기 메서드 밖에서 넣은 SVG는 목록으로 알리고 종료 코드 3을 냅니다([ADR-013](decisions/ADR-013-infographic-same-layout-powerpoint.md)).
 - **덱의 다이어그램은 도형으로 그리기** — aws-ppt-skills 덱의 다이어그램은 그룹 사각형, 글자를 품은 노드 도형, 화살표 구간마다 선 하나, AWS 아이콘마다 PNG 한 개로 만듭니다. `references/diagrams.md`의 helper를 씁니다. 다이어그램을 PNG나 SVG 그림으로 넣지 않고, 다이어그램 skill에서는 아이콘 이름과 형태 선택만 가져옵니다. 아이콘도 사용자가 준 사진도 아닌 그림은 `check_deck.py`가 ERROR로 알립니다([ADR-012](decisions/ADR-012-deck-diagrams-drawn-from-shapes.md)).
 - **완성한 덱을 변환해 만드는 HTML 덱** — aws-ppt-skills는 출력 형식(PPT, HTML, 둘 다)을 먼저 묻습니다. HTML 덱은 따로 작성하지 않습니다. `deck_to_html.py`가 최종 `.pptx`를 읽어 한 파일짜리 페이지를 만듭니다. 슬라이드 내용은 HTML과 SVG로, 템플릿의 배경과 로고는 LibreOffice가 그린 그림으로 들어가고, 글꼴은 쓰인 글자만 포함하며, 노트는 발표자 보기에 나옵니다([ADR-007](decisions/ADR-007-html-deck-converted-from-pptx.md)).
 - **가져온 skill은 pull request로 동기화** — `ui-deslop`과 `eng-deslop`은 heydamir/unslop과 blader/humanizer를 고정한 커밋에서 복사한 것입니다. `scripts/upstream-skills.json`이 원본, 커밋, 파일별 해시를 기록하고, `sync_upstream_skills.py`가 폴더를 쓰면서 `name`과 `description`만 바꿉니다. 주간 워크플로는 원본이 바뀌면 pull request를 열 뿐 병합하거나 릴리스하지 않습니다([ADR-008](decisions/ADR-008-vendored-skills-synced-by-pull-request.md)).

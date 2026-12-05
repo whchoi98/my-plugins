@@ -1,6 +1,6 @@
 # 인포그래픽 내용을 편집 가능한 PowerPoint 덱으로
 
-인포그래픽 QA가 끝난 뒤 읽는다. 덱은 `my-plugins:aws-ppt-skills`의 규칙과 helper로 만든다. 이 문서는 그 위에 더하는 것만 정한다: 편집 가능 규칙, 인포그래픽 내용을 슬라이드로 옮기는 대응, 추가 helper, 검사.
+인포그래픽 QA가 끝난 뒤 읽는다. 그림과 같은 배치의 PowerPoint는 SKILL.md 8단계의 `pptkit.py`가 만들고, 이 문서는 발표용 덱만 다룬다. 덱은 `my-plugins:aws-ppt-skills`의 규칙과 helper로 만든다. 이 문서는 그 위에 더하는 것만 정한다: 편집 가능 규칙, 인포그래픽 내용을 슬라이드로 옮기는 대응, 추가 helper, 검사.
 
 ## 1. 준비
 
