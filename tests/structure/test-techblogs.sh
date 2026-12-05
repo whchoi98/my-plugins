@@ -1,8 +1,9 @@
 #!/bin/bash
 # techblogs: SKILL.md, design-spec.md, the template and the scripts agree; build_post.py, check_post.py,
-# import_aws_post.py and place_post.py on the fixture in tests/fixtures/techblogs/, on copies in $TEST_TMP where
-# each rule is broken once, and on a fake blog repository (sourced by tests/run-all.sh). No network and no
-# Playwright: preview.py and place_post.py --build are not run. Nothing is written into skills/ (Python
+# import_aws_post.py, review_post.py and place_post.py on the fixture in tests/fixtures/techblogs/, on copies in
+# $TEST_TMP where each rule is broken once, and on a fake blog repository (sourced by tests/run-all.sh). No network
+# beyond 127.0.0.1 (review_post.py --serve on a free port, stopped by PID) and no Playwright: preview.py and
+# place_post.py --build are not run. Nothing is written into skills/ (Python
 # bytecode goes to $TEST_TMP, and the --out guard is tried on a copy of the skill).
 
 TB_DIR=skills/techblogs
@@ -104,7 +105,7 @@ tb_place() {
 # --- skill files and SKILL.md ---
 for tb_f in SKILL.md references/design-spec.md references/publish.md references/storylines.md references/writing-rules.md assets/template.html \
             scripts/build_post.py scripts/check_post.py scripts/import_aws_post.py scripts/new_post.py scripts/place_post.py \
-            scripts/preview.py; do
+            scripts/preview.py scripts/review_post.py; do
     assert_file_exists "techblogs: $tb_f" "$TB_DIR/$tb_f"
 done
 assert_eq "techblogs: files sit only in SKILL.md, references/, assets/ and scripts/" "" \
@@ -172,22 +173,24 @@ assert_contains "techblogs SKILL.md: polishing keeps the background paragraph" "
     "배경 문단도 도입부 상투구로 보고 지우지 않는다"
 assert_contains "techblogs SKILL.md: a post from before the rule gets no background paragraph unless asked" "$TB_SKILL" \
     "사용자가 요청하지 않았으면 배경 문단을 넣지 않고 마지막 응답에 알린다"
-# Reading time (2026-11-22): a new post stays within 15 minutes, a longer one is cut or split into a series
-assert_contains "techblogs SKILL.md: writing within 15 minutes has its own part of step 2" "$TB_SKILL" '### 읽는 시간 15분 이하로 쓰기'
+# Reading time (2026-11-22; the main layer and 10 minutes since 2026-12-05): detail goes into folding boxes first, then
+# a longer post is cut or split into a series
+assert_contains "techblogs SKILL.md: writing the main layer within 10 minutes has its own part of step 2" "$TB_SKILL" '### 본문 층의 읽는 시간 10분 이하로 쓰기'
 assert_contains "techblogs SKILL.md: a post is easy to understand and to read" "$TB_SKILL" \
-    '글은 주제를 처음 보는 독자가 이해하기 쉽고 읽기 편해야 한다. 새로 쓰는 글 하나의 읽는 시간은 15분을 넘기지 않는다.'
+    '글은 주제를 처음 보는 독자가 이해하기 쉽고 읽기 편해야 한다. 새로 쓰는 글 하나의 본문 층은 읽는 시간 10분을 넘기지 않는다.'
 assert_contains "techblogs SKILL.md: the length is settled with the scope" "$TB_SKILL" \
-    '| 분량 | 새 글은 읽는 시간 15분 이하. 소재가 그보다 많으면 이 단계에서 연재(시리즈)로 나누고'
+    '| 분량 | 새 글은 본문 층의 읽는 시간 10분 이하. 본문 층은 접는 상자를 펼치지 않고 읽는 부분이다. 세부를 접는 상자에 두어도 소재가 그보다 많으면 이 단계에서 연재(시리즈)로 나누고'
 assert_contains "techblogs SKILL.md: how the reading time is counted" "$TB_SKILL" \
-    '한국어 본문의 글자 수(공백과 코드 상자 제외)를 700으로 나눈 값이다. 15분은 약 10,500자다.'
+    '한국어 본문 층의 글자 수(공백, 코드 상자, 접는 상자 제외)를 700으로 나눈 값이다. 10분은 약 7,000자다.'
 assert_contains "techblogs SKILL.md: the minutes are not set by hand" "$TB_SKILL" '`meta.json`의 `minutes`에 값을 직접 적어 맞추지 않는다.'
-assert_contains "techblogs SKILL.md: overlap is cut first" "$TB_SKILL" '넘으면 먼저 겹치는 내용을 줄인다.'
-assert_contains "techblogs SKILL.md: a post that is still too long becomes a series, each part within 15 minutes" "$TB_SKILL" \
-    '줄여도 넘으면 연재로 나눈다. 편마다 15분 이하로 쓰고, 한 편만 읽어도 이해되도록 편마다 요약 문단과 배경 문단을 둔다.'
+assert_contains "techblogs SKILL.md: detail goes into folding boxes first, then overlap is cut" "$TB_SKILL" \
+    $'- 넘으면 먼저 세부를 접는 상자로 옮긴다. 명령과 출력, 전체 결과 표, 측정 방법, 운영 세부가 본문에 남아 있는지 본다.\n- 그 다음에 겹치는 내용을 줄인다.'
+assert_contains "techblogs SKILL.md: a post that is still too long becomes a series, the main layer of each part within 10 minutes" "$TB_SKILL" \
+    '줄여도 넘으면 연재로 나눈다. 편마다 본문 층을 10분 이하로 쓰고, 한 편만 읽어도 이해되도록 편마다 요약 문단과 배경 문단을 둔다.'
 assert_contains "techblogs SKILL.md: a new post does not keep the reading-time warning" "$TB_SKILL" \
-    '읽는 시간이 15분을 넘는다는 `WARN`은 새 글에서 남기지 않는다.'
-assert_contains "techblogs SKILL.md: a post from before the rule is not cut or split unless asked" "$TB_SKILL" \
-    '**읽는 시간 규칙 전에 올린 글**: 다시 빌드하면 `check_post.py`가 15분을 넘는다는 `WARN`을 낼 수 있다. 사용자가 요청하지 않았으면 줄이거나 나누지 않고'
+    '본문 층의 읽는 시간이 10분을 넘는다는 `WARN`은 새 글에서 남기지 않는다. 세부를 접는 상자로 옮기고 그래도 넘으면 줄이거나 연재로 나눈 뒤 다시 빌드한다'
+assert_contains "techblogs SKILL.md: a post from before the two layers gets findings and folding boxes, and is cut or split only on request" "$TB_SKILL" \
+    '**2층 구조 전에 올린 글**: 다시 빌드하면 `check_post.py`가 요지가 없는 챕터와 본문 층이 10분을 넘는다는 `WARN`을 낼 수 있다. 내용은 지우지 않고 챕터마다 요지를 더하고 세부를 접는 상자로 옮긴 뒤 바꾼 것을 마지막 응답에 적는다. 내용을 줄이거나 연재로 나누는 일은 사용자가 요청할 때 한다.'
 assert_contains "techblogs SKILL.md: the section order follows the chosen storyline" "$TB_SKILL" \
     "챕터의 순서는 0단계에서 고른 스토리라인에서 출발해 이 글의 내용에 맞춘다"
 assert_contains "techblogs SKILL.md: the first section does not repeat the conclusion list" "$TB_SKILL" \
@@ -198,7 +201,7 @@ assert_contains "techblogs SKILL.md: the user is told which storyline was chosen
     "고른 스토리라인과 이유를 사용자에게 한 줄로 알린다"
 assert_contains "techblogs SKILL.md: the template is chosen from the topic and the material" "$TB_SKILL" \
     "글의 주제와 소재의 내용을 읽고 그에 맞는 스토리라인 템플릿을 고른다"
-for tb_s in build_post check_post import_aws_post new_post place_post preview; do
+for tb_s in build_post check_post import_aws_post new_post place_post preview review_post; do
     assert_contains "techblogs SKILL.md: calls scripts/$tb_s.py through the skill dir" "$TB_SKILL" \
         "\"\${CLAUDE_SKILL_DIR}/scripts/$tb_s.py\""
 done
@@ -432,12 +435,12 @@ assert_contains "techblogs design-spec.md: the first section of a new post opens
     "$(cat "$TB_SPEC" 2>/dev/null)" '새 글의 첫 챕터는 `div.prose`의 첫 요소가 배경 문단이다'
 assert_contains "techblogs design-spec.md: the checker warns about the background paragraph" "$(cat "$TB_SPEC" 2>/dev/null)" \
     '새 글의 첫 챕터가 문단(`<p>`)으로 시작하지 않거나 한국어 첫 문단이 세 문장 이상이면 WARN이다(배경 문단)'
-assert_contains "techblogs storylines.md: one post stays within 15 minutes, more material becomes a series" "$TB_STORYDOC" \
-    '- 글 하나의 읽는 시간은 15분을 넘기지 않는다. 소재가 그보다 많으면 연재로 나누고 편마다 스토리라인을 따로 고른다'
-assert_contains "techblogs design-spec.md: the checker warns about a reading time over 15 minutes" "$(cat "$TB_SPEC" 2>/dev/null)" \
-    '- 새 글의 읽는 시간이 15분을 넘으면 WARN이다. 한국어 본문의 글자 수(공백과 코드 상자 제외)를 700으로 나눈 값으로'
+assert_contains "techblogs storylines.md: the main layer of one post stays within 10 minutes, more material becomes a series" "$TB_STORYDOC" \
+    '- 글 하나의 본문 층은 읽는 시간 10분을 넘기지 않는다. 세부를 접는 상자에 두어도 소재가 그보다 많으면 연재로 나누고 편마다 스토리라인을 따로 고른다'
+assert_contains "techblogs design-spec.md: the checker warns about a main layer over 10 minutes" "$(cat "$TB_SPEC" 2>/dev/null)" \
+    '- 새 글의 본문 층 읽는 시간이 10분을 넘으면 WARN이다. 한국어 본문 층의 글자 수(공백, 코드 상자, 접는 상자 제외)를 700으로 나눈 값으로'
 assert_contains "techblogs design-spec.md: minutes in meta.json is not used to fit the limit" "$(cat "$TB_SPEC" 2>/dev/null)" \
-    '새 글은 15분 이하여야 하며 값을 직접 적어 맞추지 않는다'
+    '새 글은 10분 이하여야 하며 값을 직접 적어 맞추지 않는다'
 
 # --- build_post.py: the fixture builds; the result passes check_post.py and lint_prose.py ---
 tb_work work
@@ -677,7 +680,7 @@ fi
 # --- Writing rules (2026-11-29): references/writing-rules.md, where the skill applies them, what check_post.py sees ---
 TB_RULES=$(cat "$TB_DIR/references/writing-rules.md" 2>/dev/null)
 assert_file_exists "techblogs: references/writing-rules.md" "$TB_DIR/references/writing-rules.md"
-assert_eq "writing-rules.md: the five groups in order" "문장|구조|근거|분량|발행과 운영|검사기가 알려 주는 것|" \
+assert_eq "writing-rules.md: the five groups of 2026-11-29 with the two layers of 2026-12-05 between them, in order" "문장|구조|2층 구조|근거|분량|발행과 운영|검사기가 알려 주는 것|" \
     "$(grep '^## ' "$TB_DIR/references/writing-rules.md" | sed 's/^## //' | tr '\n' '|')"
 # The twenty rules, in the words of the skill (챕터 for 절, 직접 측정한 for 실측)
 while IFS= read -r tb_t; do
@@ -705,7 +708,7 @@ done <<'RULES'
 게시 전에 최근 글 세 편과 나란히 놓고 본다. 도입 문장, 챕터 순서, 그림 구성이 같으면 다시 쓴다.
 RULES
 assert_eq "writing-rules.md: twenty rules in the five groups" "20" \
-    "$(sed -n '/^## 문장/,/^## 검사기가 알려 주는 것/p' "$TB_DIR/references/writing-rules.md" | grep -c '^- ')"
+    "$(sed -n '/^## 문장/,/^## 검사기가 알려 주는 것/p' "$TB_DIR/references/writing-rules.md" | sed '/^## 2층 구조/,/^## 근거/d' | grep -c '^- ')"
 assert_contains "writing-rules.md: not for republished posts, and published posts change only on request" "$TB_RULES" \
     '옮겨 싣는 글(`origin`이 있는 글)에는 적용하지 않는다. 이미 올린 글은 사용자가 요청할 때 고친다.'
 # Where SKILL.md applies them
@@ -731,7 +734,7 @@ for tb_t in '[references/writing-rules.md](references/writing-rules.md) | 새 �
             "문서와 실제가 달랐던 지점, 실패한 시도, 확인하지 못한 항목을 적은 문장도 군더더기로 보고 지우지 않는다." \
             "그림은 표나 목록에 없는 정보(구조, 경로, 분포)를 줄 때만 넣는다. 표마다 그림을 붙이지 않고 표와 같은 수치를 다시 보여 주는 차트는 만들지 않는다." \
             '스토리라인의 "그림" 줄은 후보이고 그 가운데 이 글에 필요한 것만 그린다.' \
-            '게시 전에 최근 글 세 편과 나란히 놓고 본다. `--blog`를 주면 `check_post.py`가 이 글과 최근 글 세 편의 도입 문장, 챕터 제목, 챕터별 그림 수를 `INFO` 줄로 출력한다.' \
+            '게시 전에 최근 글 세 편과 나란히 놓고 본다. `--blog`를 주면 `check_post.py`가 이 글과 최근 글 세 편의 도입 문장, 챕터 제목, 챕터별 그림 수, 스토리라인을 `INFO` 줄로 출력한다.' \
             "도입 문장, 챕터 순서, 그림 구성이 같으면 다시 쓴다." \
             "틀은 글이 아니라 글을 만드는 워크플로우에서 고친다." \
             "모든 글에 같은 단계나 같은 요소를 넣게 하는 규칙은 등록하지 않는다." \
@@ -871,9 +874,136 @@ PY
 assert_eq "title form: the six pairs of writing-rules.md and the seven example titles of storylines.md are what the checker says, and the endings and look-alike nouns are told apart" \
     "6 7 " "$TB_HEADVALS"
 
+# --- Feature-test posts and the storyline chosen by the topic (2026-12-04): the rule in the four documents ---
+printf '%s\n' "$TB_STORYDOC" | grep -qxF '## 기능 테스트 글' && pass "techblogs storylines.md: the feature-test post has its own section" \
+    || fail "techblogs storylines.md: the feature-test post has its own section" "no '## 기능 테스트 글' heading"
+TB_FEATDOC=$(sed -n '/^## 기능 테스트 글$/,/^## qa: /p' "$TB_DIR/references/storylines.md")
+for tb_t in '새로 나온 기능이나 서비스의 기능 하나를 직접 켜서 동작, 성능, 비용을 확인한 글이다(2026-12-04 확정).' \
+            '아래 두 가지는 어느 스토리라인을 고르든 기본으로 넣는다. 사용자가 빼라고 한 글에서만 뺀다.' \
+            '1. **시작**: 기능을 짧게 소개하고 그 의미를 한 문장으로 쓴다.' \
+            '2. **끝**: 마지막 챕터에 이 기능을 사용하기 좋은 사례를 표로 정리한다.' \
+            '기능 테스트 글이면 `new_post.py`에 `--feature`를 붙인다. `meta.json`에 `"kind": "feature"`가 들어가고' \
+            '- **요약 문단(`thesis`)**: 첫 문장에 기능을 한 문장으로 정의한다. 둘째 문장에 의미를 쓰고' \
+            '- **첫 챕터**: 배경 문단 다음에 기능 소개 문단을 둔다. 기능이 무엇이고 어떻게 동작하는지를 두세 문장으로 쓰고 이 기능의 의미를 한 문장으로 맺는다.' \
+            '- **근거**: 기능 소개는 사실 검증을 거친 문서의 내용으로 쓰고 측정값을 넣지 않는다.' \
+            '문장의 끝말을 글마다 같게 맞추지 않는다.' \
+            '- **열**: 사례, 그 사례에서 이 기능으로 하는 일, 조건이다. 첫 칸의 머리글에 "사례"를 넣는다(영어 조각은 "Use case").' \
+            '- **행**: 이번 테스트에서 확인한 것에서만 뽑는다. 문서에만 있고 확인하지 않은 사례는 넣지 않는다.' \
+            '- **맞지 않는 용도**: 표 다음에 쓴다.' \
+            '- **수치**: 표에 결과 수치를 다시 싣지 않는다.' \
+            '스토리라인은 기능이 다루는 주제에 따라 고른다. 직접 테스트한 글이라는 이유로 `measure`를 고르지 않는다.' \
+            '`check_post.py`는 기능 테스트 글(`kind`가 `feature`)의 한국어 마지막 챕터에 머리글에 "사례"가 든 표가 없으면 WARN을 낸다.' \
+            '`--blog`를 주면 최근 글 세 편이 모두 이 글과 같은 스토리라인일 때 WARN을 낸다.' \
+            '옮겨 싣는 글에는 적용하지 않는다. 이 규칙이 생기기 전에 올린 글은 사용자가 요청할 때 고친다.'; do
+    assert_contains "techblogs storylines.md feature test: '${tb_t:0:40}'" "$TB_FEATDOC" "$tb_t"
+done
+for tb_t in '기능 하나를 직접 테스트한 글은 어느 스토리라인에서든 기능 소개로 시작하고 사용 사례 표로 맺는다(아래 "기능 테스트 글").' \
+            '고르는 기준은 독자가 이 주제에서 알고 싶은 것이다.' \
+            '1. 소재를 끝까지 읽고 독자가 이 주제에서 알고 싶은 것(주제의 질문)을 한 문장으로 쓴다.' \
+            '그것만으로 `measure`를 고르지 않는다. `measure`는 수치 자체가 독자의 답일 때 고른다.' \
+            '`scripts/check_post.py --recent <블로그 저장소>`가 게시일, 스토리라인, 챕터 제목을 출력한다. 세 편이 모두 같은 스토리라인이고 이 글의 질문에 맞는 스토리라인이 둘이면 다른 쪽을 고른다.' \
+            '- 본문 챕터는 주제에서 나온 기준으로 나눈다. 규모의 단계, 상황, 경로의 구간, 작업의 종류처럼 이 주제에서 독자가 구분해 읽는 것이 기준이다.' \
+            '- 기능 하나를 직접 테스트한 글은 기능 소개로 시작하고 사용 사례 표로 맺는다. 이 두 가지는 어느 스토리라인에서도 같고 그 사이의 챕터는 주제에 따라 달라진다' \
+            '기능 테스트 글은 기능을 한 문장으로 정의한 뒤 둘째 문장에 의미를 쓴다(아래 "기능 테스트 글").' \
+            '- 기능 테스트 글은 배경 문단 다음에 기능 소개 문단을 두고 그 뒤에 의미, 상황, 남는 질문을 쓴다(아래 "기능 테스트 글").'; do
+    assert_contains "techblogs storylines.md storyline by topic: '${tb_t:0:40}'" "$TB_STORYDOC" "$tb_t"
+done
+for tb_t in '| 최근 글 세 편 보기 | `python3 "${CLAUDE_SKILL_DIR}/scripts/check_post.py" --recent <블로그 저장소>`' \
+            '기능 테스트 글이면 `--feature`를 붙인다' \
+            '기능 하나를 직접 테스트한 글이면 기능 테스트 글로 정하고 그 기능을 한 문장으로 정의해 둔다' \
+            '| 글의 종류 | 새로 나온 기능이나 서비스의 기능 하나를 직접 켜서 확인한 새 글은 기능 테스트 글이다. `meta.json`의 `kind`에 `feature`를 적는다(`new_post.py --feature`).' \
+            '`scenario`(상황별 확인) 아홉 가지다.' \
+            '- 고르는 기준은 독자가 이 주제에서 알고 싶은 것(주제의 질문)이다.' \
+            '직접 테스트한 소재에는 수치 표와 실행 횟수가 늘 있으므로 그것만으로 `measure`를 고르지 않는다.' \
+            '- 기능 테스트 글은 기능이 다루는 주제(성능, 비용, 가용성과 복구, 보안과 권한, 네트워크 경로, 운영 작업, 개발 워크플로우, 기존 방식의 대체)에 따라 고른다.' \
+            '세 편이 모두 같은 스토리라인이고 이 글의 질문에 맞는 스토리라인이 둘이면 다른 쪽을 고른다.' \
+            '본문 챕터는 주제에서 나온 기준(규모의 단계, 상황, 경로의 구간, 작업의 종류)으로 나누고' \
+            '### 기능 테스트 글의 시작과 끝' \
+            '기능 소개와 의미 문장으로 시작하고 마지막 챕터의 사용 사례 표로 맺는다(2026-12-04 확정). 어느 스토리라인을 고르든 기본으로 넣고 사용자가 빼라고 한 글에서만 뺀다.' \
+            '- 요약 문단(`thesis`)은 첫 문장에 기능을 한 문장으로 정의하고 둘째 문장에 의미를 쓴다.' \
+            '- 첫 챕터는 배경 문단 다음에 기능 소개 문단을 둔다.' \
+            '첫 칸의 머리글에 "사례"를 넣는다(영어 조각은 "Use case"). 행은 이번 테스트에서 확인한 것에서만 뽑고 표 다음에 맞지 않는 용도를 쓴다.' \
+            '기능 테스트 글의 기능 소개 문단과 사용 사례 표도 군더더기로 보고 지우지 않는다.' \
+            '- 기능 테스트 글의 마지막 챕터에 사용 사례 표가 없다는 `WARN`은 새 글에서 남기지 않는다.' \
+            '최근 글 세 편이 모두 이 글과 같은 스토리라인이라는 `WARN`이 나오면 주제의 질문에 맞는 다른 스토리라인이 있는지 다시 보고' \
+            '- 기능 테스트 글이면 기능을 정의한 한 문장과 사용 사례 표에 넣은 사례, 확인하지 못해 표에서 뺀 사례' \
+            '글의 종류 하나에 넣는 요소는 사용자가 정한 것만 두고 그 사이의 챕터는 주제에 따라 달라지게 한다.' \
+            '- **기능 테스트 규칙 전에 올린 글**: `meta.json`에 `kind`가 없으므로 다시 빌드해도 사용 사례 표의 `WARN`이 나오지 않는다.'; do
+    assert_contains "techblogs SKILL.md feature test: '${tb_t:0:40}'" "$TB_SKILL" "$tb_t"
+done
+for tb_t in '기능 테스트 글의 시작과 끝은 2026-12-04 확정' \
+            '| 스토리라인 | 독자가 이 주제에서 알고 싶은 것으로 고른다. 직접 테스트한 글이라는 이유만으로 `measure`를 고르지 않는다.' \
+            '| 기능 테스트 글 | 기능 하나를 직접 테스트한 글은 기능 소개와 의미 문장으로 시작하고 마지막 챕터에 사용 사례 표를 둔다(2026-12-04 확정). 이 종류의 글에만 넣는 요소이고' \
+            '기능 테스트 글(`kind`가 `feature`)의 마지막 챕터에 머리글에 "사례"가 든 표가 없다' \
+            '최근 글 세 편이 모두 이 글과 같은 스토리라인이다'; do
+    assert_contains "techblogs writing-rules.md feature test: '${tb_t:0:40}'" "$TB_RULES" "$tb_t"
+done
+for tb_t in '| `kind` | 선택. 기능 테스트 글(새로 나온 기능이나 서비스의 기능 하나를 직접 켜서 확인한 글)이면 `"feature"`를 쓴다. 다른 값이면 빌드가 멈춘다. `basis`의 `type`이 `test`여야 하고 머리의 유형 줄에 `data-kind` 속성으로 들어간다.' \
+            '머리의 유형 줄(`span.basis`)에 `data-storyline` 속성으로도 들어가고 검사기가 최근 글과 비교할 때 읽는다' \
+            '기능 테스트 글은 기능의 정의 한 문장을 먼저 쓰고 둘째 문장에 의미를 쓴다' \
+            '- 기능 테스트 글(`kind`가 `feature`)의 첫 챕터는 배경 문단 다음에 기능 소개 문단을 둔다.' \
+            '마지막 챕터에는 사용 사례 표를 두고 첫 칸의 머리글에 "사례"(영어 조각은 "Use case")를 넣는다' \
+            '- 기능 테스트 글(`kind`가 `feature`)의 한국어 마지막 챕터에 머리글에 "사례"가 든 표가 없으면 WARN이다(사용 사례 표).' \
+            '- `--blog`를 주고 최근 글 세 편이 모두 이 글과 같은 스토리라인이면 WARN이다.' \
+            '- `check_post.py --recent <블로그 저장소>`는 검사 없이 최근 글 세 편의 게시일, 스토리라인, 챕터 제목을 출력한다.' \
+            '- 기능 테스트 글의 기능 소개(요약 문단의 첫 문장이 기능을 정의하는가'; do
+    assert_contains "techblogs design-spec.md feature test: '${tb_t:0:40}'" "$(cat "$TB_SPEC")" "$tb_t"
+done
+# The documents against the scripts: the question table has one row per storyline; the topic table of the feature-test
+# section names known storylines only, spreads over several of them and names measure in a minority of its rows; the
+# example table of use cases has the header word the checker looks for; the example of the summary holds two measured
+# values at most and the example of the feature introduction none; the kind is one word in the three scripts.
+TB_FEATVALS=$("${TB_PY[@]}" - "$TB_CHECK" "$TB_BUILD" "$TB_DIR/scripts/new_post.py" "$TB_DIR/references/storylines.md" 2>&1 <<'PY' || true
+import importlib.util, pathlib, re, sys
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    return m
+c, b, n = load("check_post", sys.argv[1]), load("build_post", sys.argv[2]), load("new_post", sys.argv[3])
+story = pathlib.Path(sys.argv[4]).read_text(encoding="utf-8")
+keys, bad = list(b.STORYLINES), []
+def part(text, head, level):
+    return text.split("\n%s %s\n" % (level, head), 1)[-1].split("\n%s " % level, 1)[0] if "\n%s %s\n" % (level, head) in text else ""
+asked = re.findall(r"^\| [^|\n]+ \| `([a-z]+)` \|$", part(story, "주제의 질문", "###"), re.M)
+if sorted(asked) != sorted(keys):
+    bad.append("the question table %s is not one row per storyline %s" % (asked, keys))
+feat = part(story, "기능 테스트 글", "##")
+rows = [m.groups() for m in re.finditer(r"^\| ([^|\n]+) \| ([^|\n]+) \| ([^|\n]+) \| ([^|\n]+) \|$",
+                                       part(feat, "주제에 따라 고르는 스토리라인", "###"), re.M)
+        if not m.group(1).startswith(("기능이 다루는 것", "---"))]
+named = [re.findall(r"`([a-z]+)`", r[2]) for r in rows]
+bad += ["the topic table names an unknown storyline: " + k for ks in named for k in ks if k not in keys]
+bad += ["a topic row names no storyline: " + r[0] for r, ks in zip(rows, named) if not ks]
+used = sorted({k for ks in named for k in ks})
+with_measure = sum(1 for ks in named if "measure" in ks)
+if with_measure * 2 >= len(rows):
+    bad.append("measure is named in %d of %d topic rows" % (with_measure, len(rows)))
+cases = part(feat, "끝: 사용 사례 표", "###")
+head = re.search(r"^\| ([^|\n]+) \|[^\n]*\|\n\|[-| ]+\|$", cases, re.M)
+if not head or c.USE_CASE not in head.group(1):
+    bad.append("the example table of use cases has no '%s' in its first header cell" % c.USE_CASE)
+if '"%s"' % c.USE_CASE not in cases or '"%s"' % c.USE_CASE not in n.FEATURE_CASES:
+    bad.append("the header word is not named in the rule or in the guide of new_post.py")
+quotes = re.findall(r"^> (.+)$", part(feat, "시작: 기능 소개와 의미", "###"), re.M)
+if len(quotes) == 2:
+    if len(c.measures(quotes[0])) > c.OPEN_MAX:
+        bad.append("the summary example holds %d measured values" % len(c.measures(quotes[0])))
+    if c.measures(quotes[1]):
+        bad.append("the feature introduction example holds a measured value: %s" % c.measures(quotes[1]))
+    if not 3 <= c.sentences(quotes[1]) <= 4:
+        bad.append("the feature introduction example is %d sentences (two or three, then the meaning)" % c.sentences(quotes[1]))
+if b.KINDS != (c.FEATURE,) or c.FEATURE != "feature":
+    bad.append("the kind differs: build_post %s, check_post %s" % (b.KINDS, c.FEATURE))
+print(len(asked), len(rows), len(used), with_measure, len(quotes), " | ".join(bad))
+PY
+)
+assert_eq "feature test: the question table (nine rows), the topic table (eight rows over seven storylines, measure in two) and the two examples agree with the scripts" \
+    "9 8 7 2 2 " "$TB_FEATVALS"
+
 if [ -f "$TB_OUT/$TB_SLUG-report.html" ]; then
     # The line at the top: type, environment, runs
-    TB_BASIS='<span class="wide basis"><span class="l-ko">직접 테스트: 지어낸 배치 작업, 조건마다 3회 실행</span><span class="l-en">Tested first-hand: a made-up batch job, 3 runs per condition</span></span>'
+    # build_post.py writes the storyline (and the kind of a feature-test post) on the line: check_post.py reads them there
+    TB_BASIS='<span class="wide basis" data-storyline="measure"><span class="l-ko">직접 테스트: 지어낸 배치 작업, 조건마다 3회 실행</span><span class="l-en">Tested first-hand: a made-up batch job, 3 runs per condition</span></span>'
     assert_contains "build_post: the basis line sits in the date row of the head" "$(cat "$TB_OUT/$TB_SLUG-report.html")" "$TB_BASIS"
     tb_case nobasis && tb_edit "$TB_R" "$TB_BASIS" '' \
         && tb_check "a new post without the basis line warns" \
@@ -931,6 +1061,42 @@ if [ -f "$TB_OUT/$TB_SLUG-report.html" ]; then
     tb_case headen && tb_edit "$TB_R" '<h2>Splitting the read stage</h2>' '<h2>The read stage was split in four.</h2>' \
         && tb_check "the form of a title is checked on the Korean side only" '결과: ERROR 0 / WARN 0' 0
 
+    # A feature-test post (2026-12-04): the last chapter holds the table of use cases. The Korean side only.
+    tb_work feature && tb_meta '.kind = "feature"' \
+        && tb_edit "$TB_WK/ko.body.html" '<blockquote><p>전체 실행 시간은 40분에서 26분으로 줄어듭니다.</p></blockquote>' \
+            $'<blockquote><p>전체 실행 시간은 40분에서 26분으로 줄어듭니다.</p></blockquote>\n<div class="scroll"><table>\n<thead>\n<tr><th>사례</th><th>이 설정으로 하는 일</th><th>조건</th></tr>\n</thead>\n<tbody>\n<tr><td>밤에 도는 집계 배치</td><td>읽기 단계를 나누어 실행 시간을 줄임</td><td>읽기 대상이 서로 겹치지 않을 때</td></tr>\n</tbody>\n</table></div>\n<p class="cap"><b>표 2.</b> 사용하기 좋은 사례. 지어낸 예시</p>' \
+        && tb_edit "$TB_WK/en.body.html" '<blockquote><p>The total run time drops from 40 minutes to 26.</p></blockquote>' \
+            $'<blockquote><p>The total run time drops from 40 minutes to 26.</p></blockquote>\n<div class="scroll"><table>\n<thead>\n<tr><th>Use case</th><th>What the setting does</th><th>Condition</th></tr>\n</thead>\n<tbody>\n<tr><td>A nightly aggregation batch</td><td>Splits the read stage to shorten the run</td><td>When the read targets do not overlap</td></tr>\n</tbody>\n</table></div>\n<p class="cap"><b>Table 2.</b> Good use cases. A made-up example</p>'
+    TB_MSG=$("${TB_PY[@]}" "$TB_BUILD" "$TB_WK" 2>&1); TB_RC=$?
+    TB_FOUT="$TB_WK/out"
+    assert_eq "build_post: a feature-test post builds (exit 0)" "0" "$TB_RC"
+    assert_contains "build_post: names the kind of a feature-test post" "$TB_MSG" "kind: feature (기능 테스트 글: 기능 소개로 시작하고 마지막 챕터에 사용 사례 표를 둡니다)"
+    assert_not_contains "build_post: a post without a kind names none" "$("${TB_PY[@]}" "$TB_BUILD" "$TB_W/w-work" 2>&1)" "kind:"
+    assert_contains "build_post: the basis line carries the storyline and the kind" "$(cat "$TB_FOUT/$TB_SLUG-report.html" 2>/dev/null)" \
+        '<span class="wide basis" data-storyline="measure" data-kind="feature"><span class="l-ko">직접 테스트: 지어낸 배치 작업, 조건마다 3회 실행</span>'
+    TB_FEATWARN="기능 테스트 글의 마지막 챕터에 사용 사례 표가 없습니다. 이 기능을 사용하기 좋은 사례를 표로 정리하고 첫 칸의 머리글에 '사례'를 넣습니다(사례, 그 사례에서 이 기능으로 하는 일, 조건). 행은 이번 테스트에서 확인한 것에서만 뽑습니다."
+    if [ -f "$TB_FOUT/$TB_SLUG-report.html" ]; then
+        TB_OUT="$TB_FOUT" tb_case featok \
+            && tb_check "a feature-test post with the table of use cases in its last chapter passes" '결과: ERROR 0 / WARN 0' 0
+        TB_OUT="$TB_FOUT" tb_case feathead && tb_edit "$TB_R" '<th>사례</th>' '<th>용도</th>' \
+            && tb_check "a feature-test post whose last chapter has no table of use cases warns" "$TB_FEATWARN" 0
+        TB_OUT="$TB_FOUT" tb_case featfirst && tb_edit "$TB_R" '<th>사례</th>' '<th>용도</th>' '<th>단계</th>' '<th>사례</th>' \
+            && tb_check "a table of use cases in another chapter is not the one of the last chapter" "$TB_FEATWARN" 0
+        TB_OUT="$TB_FOUT" tb_case featen && tb_edit "$TB_R" '<th>Use case</th>' '<th>Purpose</th>' \
+            && tb_check "the header of the table of use cases is read on the Korean side only" '결과: ERROR 0 / WARN 0' 0
+        TB_OUT="$TB_FOUT" tb_case featplain && tb_edit "$TB_R" '<th>사례</th>' '<th>용도</th>' ' data-kind="feature"' '' \
+            && tb_check "a post that is not a feature test needs no table of use cases" '결과: ERROR 0 / WARN 0' 0
+        TB_OUT="$TB_FOUT" tb_case featrepub && tb_edit "$TB_R" '<th>사례</th>' '<th>용도</th>' '<footer class="foot">' '<footer class="foot"><p><b>원문</b> 다른 곳</p>' \
+            && assert_not_contains "check_post: a republished post is not asked for a table of use cases" \
+                "$("${TB_PY[@]}" "$TB_CHECK" "$TB_R" 2>&1)" "사용 사례 표"
+    else
+        fail "check_post: feature-test cases" "the feature-test page was not built"
+    fi
+    tb_case plainfirst && tb_edit "$TB_R" '<th>단계</th>' '<th>사례</th>' \
+        && tb_check "a table with the header word in a post that is not a feature test changes nothing" '결과: ERROR 0 / WARN 0' 0
+
+    # Next to the three most recent posts of the blog: --blog
+    tb_blog recent
     # Next to the three most recent posts of the blog: --blog
     tb_blog recent
     # tb_other SLUG DATE [OLD NEW ...]: another post of the blog, made from the fixture page
@@ -940,22 +1106,23 @@ if [ -f "$TB_OUT/$TB_SLUG-report.html" ]; then
         tb_edit "$TB_BLOG/docs/techblog/sample/$slug-report.html" '게시 2026-01-15' "게시 $date" 'Published 2026-01-15' "Published $date" "$@"
     }
     tb_case blognone && tb_check "a blog without other posts prints no comparison" '결과: ERROR 0 / WARN 0' 0 --blog "$TB_BLOG" \
-        && assert_not_contains "check_post: no INFO line without other posts" "$("${TB_PY[@]}" "$TB_CHECK" "$TB_R" --blog "$TB_BLOG" 2>&1)" "INFO"
+        && assert_not_contains "check_post: no comparison row without other posts" "$("${TB_PY[@]}" "$TB_CHECK" "$TB_R" --blog "$TB_BLOG" 2>&1)" "INFO  최근 글"
     # the same page under another name and date: same opening, same sections, same figures
     tb_other twin 2026-01-10
     tb_case blogtwin
     TB_MSG=$("${TB_PY[@]}" "$TB_CHECK" "$TB_R" --blog "$TB_BLOG" 2>&1); TB_RC=$?
     assert_eq "check_post --blog: a post like a recent one has warnings, no error (exit 0)" "0" "$TB_RC"
     assert_contains "check_post --blog: the comparison is printed as INFO lines" "$TB_MSG" \
-        'INFO  최근 글 1편과 나란히 놓은 것(도입 문장, 챕터 제목, 챕터별 그림 수). 같으면 다시 씁니다.'
+        'INFO  최근 글 1편과 나란히 놓은 것(도입 문장, 챕터 제목, 챕터별 그림 수, 스토리라인). 같으면 다시 씁니다.'
     assert_contains "check_post --blog: the row of this post" "$TB_MSG" \
-        'INFO    이 글 | 가상의 집계 배치는 읽기 단계가 전체 시간의 절반을 차지합니다. | 챕터 2: 문제와 측정 / 읽기 단계 나누기 | 그림 1,0'
+        'INFO    이 글 | 가상의 집계 배치는 읽기 단계가 전체 시간의 절반을 차지합니다. | 챕터 2: 문제와 측정 / 읽기 단계 나누기 | 그림 1,0 | 스토리라인 measure'
     assert_contains "check_post --blog: the row of the other post, with its date" "$TB_MSG" 'INFO    twin (2026-01-10) | 가상의 집계 배치는'
     assert_contains "check_post --blog: the same opening sentence warns" "$TB_MSG" \
         "요약 문단의 첫 문장이 최근 글 twin와 같은 말로 시작합니다('가상의 집계 배치는 읽기'). 도입 문장이 같으면 다시 씁니다."
     assert_contains "check_post --blog: the same make-up of the sections warns" "$TB_MSG" \
         '챕터 구성이 최근 글 twin와 같습니다(챕터 2개, 그림과 표와 코드 상자가 있는 자리가 같음).'
     assert_not_contains "check_post --blog: another day is not reported" "$TB_MSG" "같은 날"
+    assert_not_contains "check_post --blog: one recent post with the same storyline is not a run of three" "$TB_MSG" "같은 스토리라인"
     # the same start of the opening sentence, another ending
     tb_other starting 2026-01-03 '가상의 집계 배치는 읽기 단계가 전체 시간의 절반을 차지합니다.' '가상의 집계 배치는 읽기 작업부터 줄여야 합니다.'
     assert_contains "check_post --blog: the same start of the opening sentence warns" "$("${TB_PY[@]}" "$TB_CHECK" "$TB_R" --blog "$TB_BLOG" 2>&1)" \
@@ -983,10 +1150,55 @@ if [ -f "$TB_OUT/$TB_SLUG-report.html" ]; then
         "$(printf '%s\n' "$TB_MSG" | sed -n 's/^INFO    \([a-z]*\) (20.*/\1/p' | tr '\n' ' ')"
     assert_not_contains "check_post --blog: a republished post is not compared" "$TB_MSG" "reposted"
     assert_not_contains "check_post --blog: the post itself is not compared" "$TB_MSG" "$TB_SLUG ("
+    # The storyline (2026-12-04): the three newest posts are copies of the fixture page, so all of them are measure posts
+    assert_contains "check_post --blog: three recent posts with the storyline of this post warn" "$TB_MSG" \
+        '최근 글 3편이 모두 이 글과 같은 스토리라인(measure)입니다. 주제의 질문에 맞는 다른 스토리라인이 있는지 다시 봅니다. 이 스토리라인만 맞으면 본문 챕터를 나누는 기준을 최근 글과 다르게 잡습니다.'
+    assert_contains "check_post --blog: the row of a recent post names its storyline" "$TB_MSG" '| 그림 1,0 | 스토리라인 measure'
+    tb_case blognomark && tb_edit "$TB_R" ' data-storyline="measure"' '' \
+        && assert_not_contains "check_post --blog: a post without a storyline is not compared by storyline" \
+            "$("${TB_PY[@]}" "$TB_CHECK" "$TB_R" --blog "$TB_BLOG" 2>&1)" "같은 스토리라인"
+    tb_case blogstory
+    tb_edit "$TB_BLOG/docs/techblog/sample/ending-report.html" 'data-storyline="measure"' 'data-storyline="scenario" data-kind="feature"'
+    TB_MSG=$("${TB_PY[@]}" "$TB_CHECK" "$TB_R" --blog "$TB_BLOG" 2>&1)
+    assert_not_contains "check_post --blog: one recent post with another storyline ends the run of three" "$TB_MSG" "같은 스토리라인"
+    assert_contains "check_post --blog: the row of a feature-test post says so" "$TB_MSG" 'INFO    ending (2026-01-12) | 밤마다 도는 정산 작업도 읽기 단계가 전체 시간의 절반을 차지합니다. | 챕터 2: 문제와 측정 / 읽기 단계 나누기 | 그림 1,0 | 스토리라인 scenario(기능 테스트)'
+    tb_edit "$TB_BLOG/docs/techblog/sample/ending-report.html" ' data-storyline="scenario" data-kind="feature"' ''
+    TB_MSG=$("${TB_PY[@]}" "$TB_CHECK" "$TB_R" --blog "$TB_BLOG" 2>&1)
+    assert_not_contains "check_post --blog: a recent post built before the storyline was written is not counted" "$TB_MSG" "같은 스토리라인"
+    assert_contains "check_post --blog: a post without the mark shows a dash" "$TB_MSG" '| 그림 1,0 | 스토리라인 -'
+    # check_post.py --recent: the three newest posts written for the blog, before a storyline is chosen (no check)
+    tb_blog list
+    tb_other alpha 2026-01-10
+    tb_other bravo 2026-01-12 'data-storyline="measure"' 'data-storyline="scenario" data-kind="feature"'
+    tb_other charlie 2026-01-14 ' data-storyline="measure"' ''
+    tb_other delta 2026-01-02
+    tb_other echo 2026-01-13 '<footer class="foot">' '<footer class="foot"><p><b>원문</b> 다른 곳</p>'
+    TB_MSG=$("${TB_PY[@]}" "$TB_CHECK" --recent "$TB_BLOG" 2>&1); TB_RC=$?
+    assert_eq "check_post --recent: exit 0" "0" "$TB_RC"
+    assert_eq "check_post --recent: the three newest posts written for the blog, newest first, each with its storyline and chapter titles" \
+        "최근 글 3편(게시일, 스토리라인, 챕터 제목). 새 글의 스토리라인과 본문 챕터를 나누는 기준을 고르기 전에 봅니다.|  2026-01-14 charlie | 스토리라인 - | 챕터 2: 문제와 측정 / 읽기 단계 나누기|  2026-01-12 bravo | 스토리라인 scenario(기능 테스트) | 챕터 2: 문제와 측정 / 읽기 단계 나누기|  2026-01-10 alpha | 스토리라인 measure | 챕터 2: 문제와 측정 / 읽기 단계 나누기|" \
+        "$(printf '%s\n' "$TB_MSG" | tr '\n' '|')"
+    tb_blog none
+    assert_eq "check_post --recent: a blog without posts" "최근 글 0편(게시일, 스토리라인, 챕터 제목). 새 글의 스토리라인과 본문 챕터를 나누는 기준을 고르기 전에 봅니다." \
+        "$("${TB_PY[@]}" "$TB_CHECK" --recent "$TB_BLOG" 2>&1)"
+    TB_MSG=$("${TB_PY[@]}" "$TB_CHECK" --recent "$TB_W/no-such-blog" 2>&1); TB_RC=$?
+    assert_contains "check_post --recent: a folder that is not a blog repository is refused" "$TB_MSG" "ERROR 블로그 저장소의 docs/techblog 폴더가 없습니다: $TB_W/no-such-blog"
+    assert_eq "check_post --recent: a folder that is not a blog repository exits 1" "1" "$TB_RC"
+    # No post of the blog carries the mark (every post placed before 2026-12-04), and neither does this one: no storyline
+    # is not a storyline that four posts share
+    tb_blog unmarked
+    tb_other uone 2026-01-03 ' data-storyline="measure"' ''
+    tb_other utwo 2026-01-04 ' data-storyline="measure"' ''
+    tb_other uthree 2026-01-05 ' data-storyline="measure"' ''
+    tb_case blogunmarked && tb_edit "$TB_R" ' data-storyline="measure"' '' \
+        && assert_not_contains "check_post --blog: posts without the mark on both sides are not a run of one storyline" \
+            "$("${TB_PY[@]}" "$TB_CHECK" "$TB_R" --blog "$TB_BLOG" 2>&1)" "같은 스토리라인"
+    TB_BLOG="$TB_W/blog-recent"  # back to the repository of the cases above, with its posts
     # a republished post is not compared with anything
+    tb_case blogrepub &&    # a republished post is not compared with anything
     tb_case blogrepub && tb_edit "$TB_R" '<footer class="foot">' '<footer class="foot"><p><b>원문</b> 다른 곳</p>' \
         && assert_not_contains "check_post --blog: a republished post gets no comparison and no writing-rule warning" \
-            "$("${TB_PY[@]}" "$TB_CHECK" "$TB_R" --blog "$TB_BLOG" 2>&1)" "INFO"
+            "$("${TB_PY[@]}" "$TB_CHECK" "$TB_R" --blog "$TB_BLOG" 2>&1)" "INFO  최근 글"
 else
     fail "check_post: writing-rule cases" "the fixture page was not built"
 fi
@@ -1003,6 +1215,19 @@ tb_work basis-docs && tb_meta '.basis = {"type": "docs", "ko": "예시 안내서
 TB_MSG=$("${TB_PY[@]}" "$TB_BUILD" "$TB_WK" 2>&1)
 assert_contains "build_post: a post written from documents says so in both languages" "$(cat "$TB_WK/out/$TB_SLUG-report.html" 2>/dev/null)" \
     '<span class="l-ko">문서 정리: 예시 안내서, 2026-01-15 확인</span><span class="l-en">From the documentation: the example guide, read on 2026-01-15</span>'
+# build_post.py: the kind key (2026-12-04)
+tb_work kind-bad && tb_meta '.kind = "essay"' \
+    && tb_build_fails "an unknown kind stops the build" 'meta.json: kind는 "feature"(기능 테스트 글)만 쓰거나 비워 둡니다: essay'
+tb_work kind-docs && tb_meta '.kind = "feature" | .basis = {"type": "docs", "ko": "예시 안내서, 2026-01-15 확인", "en": "the example guide, read on 2026-01-15"}' \
+    && tb_build_fails "a feature-test post written from documents stops the build" \
+        'meta.json: 기능 테스트 글(kind가 "feature")은 직접 테스트한 글입니다. basis.type이 "test"여야 합니다.'
+tb_work kind-nobasis && tb_meta '.kind = "feature" | del(.basis)' \
+    && tb_build_fails "a feature-test post without the basis line stops the build" \
+        'meta.json: 기능 테스트 글(kind가 "feature")은 직접 테스트한 글입니다. basis.type이 "test"여야 합니다.'
+tb_work kind-nostory && tb_meta 'del(.storyline)'
+"${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1
+assert_contains "build_post: a post without a storyline has a basis line without the mark" "$(cat "$TB_WK/out/$TB_SLUG-report.html" 2>/dev/null)" \
+    '<span class="wide basis"><span class="l-ko">직접 테스트: 지어낸 배치 작업, 조건마다 3회 실행</span>'
 
 # --- build_post.py: an origin moves the canonical link; missing or unfinished input stops the build ---
 tb_work origin
@@ -1032,7 +1257,7 @@ assert_contains "check_post: a republished post with a sentence as a chapter tit
     '문장형 제목이 1개 있습니다(읽기 단계를 나누면 시간이 줄어듭니다). 챕터 제목과 작은 제목은 서술어나 물음으로 끝내지 않고 명사로 끝나는 구로 줄여 씁니다(함축형). 옮겨 싣는 글에도 적용합니다.'
 assert_contains "check_post: the title form is the only warning of that republished post" "$TB_MSG" "결과: ERROR 0 / WARN 1"
 
-# --- Reading time: a new post stays within 15 minutes; build_post.py and check_post.py count the same characters ---
+# --- Reading time: the main layer of a new post stays within 10 minutes; build_post.py and check_post.py count the same characters ---
 # tb_fill_ko TOTAL [pre]: add filler to ko.body.html of TB_WK. Without "pre" the Korean body ends up with TOTAL
 # characters outside code boxes (no whitespace, no tags); with "pre" TOTAL characters go into its code box
 tb_fill_ko() {
@@ -1060,34 +1285,34 @@ PY
     fail "techblogs reading-time fixture" "$msg"
     return 1
 }
-# 15.4 minutes rounds to 15 and passes; 15.6 minutes rounds to 16 and warns
-tb_work min15
-if tb_fill_ko 10780 && "${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1; then
-    assert_contains "build_post: 10,780 characters of Korean body read in 15 minutes" "$(cat "$TB_WK/out/$TB_SLUG.md" 2>/dev/null)" "minutes: 15"
+# 10.4 minutes rounds to 10 and passes; 10.6 minutes rounds to 11 and warns
+tb_work min10
+if tb_fill_ko 7280 && "${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1; then
+    assert_contains "build_post: 7,280 characters of Korean body read in 10 minutes" "$(cat "$TB_WK/out/$TB_SLUG.md" 2>/dev/null)" "minutes: 10"
     TB_MSG=$("${TB_PY[@]}" "$TB_CHECK" "$TB_WK/out/$TB_SLUG-report.html" 2>&1)
-    assert_not_contains "check_post: a 15-minute post has no reading-time warning" "$TB_MSG" "읽는 시간이"
-    assert_contains "check_post: a 15-minute post has no ERROR and no WARN" "$TB_MSG" "결과: ERROR 0 / WARN 0"
+    assert_not_contains "check_post: a 10-minute post has no reading-time warning" "$TB_MSG" "읽는 시간이"
+    assert_contains "check_post: a 10-minute post has no ERROR and no WARN" "$TB_MSG" "결과: ERROR 0 / WARN 0"
 else
-    fail "build_post: a 15-minute post builds" "tb_fill_ko or build_post.py failed"
+    fail "build_post: a 10-minute post builds" "tb_fill_ko or build_post.py failed"
 fi
-tb_work min16
-if tb_fill_ko 10920 && "${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1; then
-    assert_contains "build_post: 10,920 characters of Korean body read in 16 minutes" "$(cat "$TB_WK/out/$TB_SLUG.md" 2>/dev/null)" "minutes: 16"
+tb_work min11
+if tb_fill_ko 7420 && "${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1; then
+    assert_contains "build_post: 7,420 characters of Korean body read in 11 minutes" "$(cat "$TB_WK/out/$TB_SLUG.md" 2>/dev/null)" "minutes: 11"
     TB_MSG=$("${TB_PY[@]}" "$TB_CHECK" "$TB_WK/out/$TB_SLUG-report.html" 2>&1); TB_RC=$?
-    assert_contains "check_post: a 16-minute post warns with the minutes build_post.py shows and says to cut or split" "$TB_MSG" \
-        "읽는 시간이 16분입니다. 새 글은 15분을 넘기지 않습니다. 겹치는 내용을 줄이거나 연재(1부, 2부)로 나눕니다. 이전에 올린 글은 사용자가 요청할 때 고칩니다."
+    assert_contains "check_post: an 11-minute post warns with the minutes build_post.py shows and says to fold the detail first, then to cut or split" "$TB_MSG" \
+        "본문 층의 읽는 시간이 11분입니다. 새 글은 10분을 넘기지 않습니다. 명령과 출력, 전체 결과, 측정 방법 같은 세부를 접는 상자로 옮기고 그래도 넘으면 겹치는 내용을 줄이거나 연재(1부, 2부)로 나눕니다."
     assert_contains "check_post: the reading-time finding is a WARN, not an ERROR" "$TB_MSG" "결과: ERROR 0 / WARN 1"
     assert_eq "check_post: the reading-time warning leaves the exit code 0" "0" "$TB_RC"
 else
-    fail "build_post: a 16-minute post builds" "tb_fill_ko or build_post.py failed"
+    fail "build_post: an 11-minute post builds" "tb_fill_ko or build_post.py failed"
 fi
 # minutes written by hand in meta.json changes what the page shows, not what the checker counts
 tb_work minhand
 tb_meta '.minutes = 9'
-if tb_fill_ko 10920 && "${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1; then
+if tb_fill_ko 7420 && "${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1; then
     assert_contains "build_post: minutes in meta.json is shown as written" "$(cat "$TB_WK/out/$TB_SLUG.md" 2>/dev/null)" "minutes: 9"
     assert_contains "check_post: minutes written by hand does not hide a long post" \
-        "$("${TB_PY[@]}" "$TB_CHECK" "$TB_WK/out/$TB_SLUG-report.html" 2>&1)" "읽는 시간이 16분입니다."
+        "$("${TB_PY[@]}" "$TB_CHECK" "$TB_WK/out/$TB_SLUG-report.html" 2>&1)" "본문 층의 읽는 시간이 11분입니다."
 else
     fail "build_post: a post with minutes in meta.json builds" "tb_fill_ko or build_post.py failed"
 fi
@@ -1132,7 +1357,7 @@ tb_work seccount && tb_resub "$TB_WK/en.body.html" '<section class="sec" id="en-
 tb_build_fails "English fragment with fewer sections" '챕터 수가 다릅니다: ko 2, en 1'
 tb_work storyline-unknown; tb_meta '.storyline = "essay"'
 tb_build_fails "a storyline that is not in the list" \
-    'meta.json: storyline은 qa, troubleshoot, measure, compare, build, anatomy, change, retro 가운데 하나입니다: essay'
+    'meta.json: storyline은 qa, troubleshoot, measure, compare, build, anatomy, change, retro, scenario 가운데 하나입니다: essay'
 tb_work storyline-missing; tb_meta 'del(.storyline)'
 TB_SL=$("${TB_PY[@]}" "$TB_BUILD" "$TB_WK" 2>&1); TB_SL_RC=$?
 assert_eq "build_post: a new post without a storyline still builds (exit 0)" "0" "$TB_SL_RC"
@@ -1240,9 +1465,9 @@ assert_eq "import_aws_post: a page without the article body exits 1" "1" "$TB_RC
 TB_NEW="$TB_DIR/scripts/new_post.py"
 TB_NL=$("${TB_PY[@]}" "$TB_NEW" --list 2>&1); TB_NL_RC=$?
 assert_eq "new_post --list: exit 0" "0" "$TB_NL_RC"
-assert_eq "new_post --list: every storyline with the material it fits, its signals and its section flow" "8 8 8 8" \
+assert_eq "new_post --list: every storyline with the material it fits, its signals and its section flow" "9 9 9 9" \
     "$(printf '%s\n' "$TB_NL" | LC_ALL=C awk '/^[a-z]+ \(/{k++} /^  맞는 소재: ./{f++} /^  보이는 신호: ./{g++} /^  챕터 흐름: ./{w++} END{print k, f, g, w}')"
-for tb_k in qa troubleshoot measure compare build anatomy change retro; do
+for tb_k in qa troubleshoot measure compare build anatomy change retro scenario; do
     assert_contains "new_post --list: names $tb_k" "$TB_NL" "$tb_k ("
     TB_NP=$("${TB_PY[@]}" "$TB_NEW" "$TB_W/np-$tb_k" --storyline "$tb_k" --slug "np-$tb_k" --date 2026-01-15 2>&1); TB_NP_RC=$?
     assert_eq "new_post $tb_k: writes the work folder (exit 0)" "0" "$TB_NP_RC"
@@ -1276,7 +1501,7 @@ for tb_k in qa troubleshoot measure compare build anatomy change retro; do
     assert_contains "new_post $tb_k: the output says the opening starts with the meaning, with two measured values at most in each place" "$TB_NP" \
         "서두(요약 문단, 요점, 첫 챕터)는 테스트 결과가 아니라 의미로 엽니다. 측정값은 한 곳에 둘까지 쓰고 나머지는 결과를 다루는 챕터에 둡니다: $tb_mean"
     assert_contains "new_post $tb_k: the output states the reading-time limit" "$TB_NP" \
-        "읽는 시간은 15분 이하로 씁니다(한국어 본문 약 10,500자, 코드 상자 제외). 넘으면 줄이거나 연재로 나눕니다."
+        "본문 층의 읽는 시간은 10분 이하로 씁니다(한국어 본문 약 7,000자, 코드 상자와 접는 상자 제외). 넘으면 세부를 접는 상자로 옮기고 그래도 넘으면 줄이거나 연재로 나눕니다."
     # Writing rules (2026-11-29): the basis line is a TODO of every new work folder, and the output names the rule file
     assert_eq "new_post $tb_k: meta.json asks for the basis line" '{"type":"TODO","ko":"TODO","en":"TODO"}' \
         "$(jq -c .basis "$TB_W/np-$tb_k/meta.json" 2>/dev/null)"
@@ -1284,7 +1509,18 @@ for tb_k in qa troubleshoot measure compare build anatomy change retro; do
         "meta.json의 basis에 글의 유형(type: test는 직접 테스트, docs는 문서 정리)과 환경, 반복 횟수를 한 줄로 씁니다. 문장, 구조, 근거, 분량, 발행 규칙은 references/writing-rules.md에 있습니다."
     assert_contains "new_post $tb_k: the output states the form of chapter titles and small titles" "$TB_NP" \
         '챕터 제목(h2)과 작은 제목(h3)은 문장이 아니라 명사로 끝나는 구로 씁니다(함축형). "~합니다", "~는가"로 끝내지 않고 내용이 남게 줄입니다.'
+    # Storyline by topic (2026-12-04): the chapters are divided by a criterion of the topic; no kind without --feature
+    assert_contains "new_post $tb_k: the output says what divides the chapters of the body" "$TB_NP" \
+        "본문 챕터는 주제에서 나온 기준(규모의 단계, 상황, 경로의 구간, 작업의 종류)으로 나눕니다. 같은 스토리라인을 쓴 최근 글과 기준이 같으면 다른 기준을 찾습니다."
+    assert_eq "new_post $tb_k: no kind, no feature introduction and no table of use cases without --feature" "false 0 0" \
+        "$(jq -r 'has("kind")' "$TB_W/np-$tb_k/meta.json" 2>/dev/null) $(grep -cF '기능 소개 문단' "$TB_W/np-$tb_k/ko.body.html" 2>/dev/null) $(grep -cF '사용 사례 표' "$TB_W/np-$tb_k/ko.body.html" 2>/dev/null)"
+    assert_not_contains "new_post $tb_k: the output does not call it a feature-test post" "$TB_NP" "기능 테스트 글입니다"
 done
+assert_contains "new_post --list: says what a storyline is chosen by" "$TB_NL" \
+    "스토리라인은 독자가 이 주제에서 알고 싶은 것으로 고릅니다. 직접 테스트한 글이라는 이유만으로 measure를 고르지 않습니다."
+assert_contains "new_post --list: names --feature" "$TB_NL" "기능 하나를 직접 테스트한 글은 --feature를 붙여 만듭니다. 기능 소개로 시작하고 사용 사례 표로 맺습니다."
+assert_eq "new_post: the scenario template has the six steps of storylines.md" "6" \
+    "$(grep -c 'id="ko-s' "$TB_W/np-scenario/ko.body.html" 2>/dev/null)"
 assert_eq "new_post: the troubleshoot template has the six steps of storylines.md" "6" \
     "$(grep -c 'id="ko-s' "$TB_W/np-troubleshoot/ko.body.html" 2>/dev/null)"
 TB_BODY=$(cat "$TB_W/np-troubleshoot/ko.body.html" 2>/dev/null)
@@ -1295,8 +1531,8 @@ assert_contains "new_post: the background paragraph comes first in the first sec
 assert_eq "new_post: only the first section has the place of the background paragraph" "1" \
     "$(sed -n '/id="ko-s1"/,/<\/section>/p' "$TB_W/np-troubleshoot/ko.body.html" 2>/dev/null | grep -cF '<!-- 안내: 배경 문단.')"
 assert_contains "new_post: the last section carries how the storyline closes" "$TB_BODY" '<!-- 안내: 6번째 챕터. 재발을 막는 장치 닫는 방식: '
-assert_contains "new_post: the first section has no number, the second is 01" "$TB_BODY" \
-    '<section class="sec" id="ko-s2"><header class="sec-head"><p class="eyebrow">01</p><h2>TODO</h2></header>'
+assert_contains "new_post: the first section has no number, the second is 01 and has the place of the one-line finding" "$TB_BODY" \
+    '<section class="sec" id="ko-s2"><header class="sec-head"><p class="eyebrow">01</p><h2>TODO</h2><p class="lede">TODO</p></header>'
 # The template does not build as it is: meta.json first, then the bodies
 TB_WK="$TB_W/np-troubleshoot" tb_build_fails "a new work folder does not build while meta.json is TODO" 'meta.json: category 가 TODO로 남아 있습니다'
 jq --slurpfile f "$TB_FIX/work/meta.json" '$f[0] + {slug: .slug, storyline: .storyline}' "$TB_W/np-troubleshoot/meta.json" \
@@ -1312,7 +1548,7 @@ s = p.read_text(encoding="utf-8")
 if sys.argv[2] == "guide":
     s = re.sub(r"<!-- 안내: [^\n]*-->\n", "", s)
 else:
-    s = s.replace("<h2>TODO</h2>", "<h2>Sample</h2>").replace("<p>TODO</p>", "<p>Sample.</p>")
+    s = s.replace("<h2>TODO</h2>", "<h2>Sample</h2>").replace("<p>TODO</p>", "<p>Sample.</p>").replace('<p class="lede">TODO</p>', '<p class="lede">Sample.</p>')
 p.write_text(s, encoding="utf-8")
 PY
 }
@@ -1327,6 +1563,43 @@ tb_fill "$TB_W/np-troubleshoot/en.body.html" todo
 TB_NP=$("${TB_PY[@]}" "$TB_BUILD" "$TB_W/np-troubleshoot" 2>&1); TB_NP_RC=$?
 assert_eq "new_post: the folder builds once the template is filled in (exit 0)" "0" "$TB_NP_RC"
 assert_contains "new_post: the built post names its storyline" "$TB_NP" "storyline: troubleshoot"
+# A feature-test post (2026-12-04): --feature marks the post and puts the place of the feature introduction into the
+# first section and the place of the table of use cases into the last one
+TB_NP=$("${TB_PY[@]}" "$TB_NEW" "$TB_W/np-feature" --feature --storyline scenario --slug np-feature --date 2026-01-15 2>&1); TB_NP_RC=$?
+assert_eq "new_post --feature: writes the work folder (exit 0)" "0" "$TB_NP_RC"
+assert_eq "new_post --feature: meta.json has the kind and a tested basis, the rest of the basis is TODO" "scenario|feature|test|TODO|TODO" \
+    "$(jq -r '[.storyline, .kind, .basis.type, .basis.ko, .basis.en] | join("|")' "$TB_W/np-feature/meta.json" 2>/dev/null)"
+assert_contains "new_post --feature: the kind sits between the storyline and the basis" \
+    "$(jq -r 'keys_unsorted | join(" ")' "$TB_W/np-feature/meta.json" 2>/dev/null)" "storyline kind basis"
+assert_eq "new_post --feature: six sections; a guide per section, the background paragraph, the feature introduction and the table of use cases, in both bodies" "6 9 9" \
+    "$(grep -c 'id="ko-s' "$TB_W/np-feature/ko.body.html" 2>/dev/null) $(grep -c '<!-- 안내: ' "$TB_W/np-feature/ko.body.html" 2>/dev/null) $(grep -c '<!-- 안내: ' "$TB_W/np-feature/en.body.html" 2>/dev/null)"
+TB_BODY=$(cat "$TB_W/np-feature/ko.body.html" 2>/dev/null)
+assert_contains "new_post --feature: the feature introduction follows the background paragraph, then the step of the first section" "$TB_BODY" \
+    $'<p>TODO</p>\n<!-- 안내: 기능 소개 문단. 기능이 무엇이고 어떻게 동작하는지를 두세 문장으로 쓰고 이 기능의 의미를 한 문장으로 맺는다. 확인한 문서의 내용으로 쓰고 측정값은 넣지 않는다. -->\n<p>TODO</p>\n<!-- 안내: 1번째 챕터. '
+assert_eq "new_post --feature: the feature introduction is asked for once, in the first section" "1 1" \
+    "$(grep -cF '<!-- 안내: 기능 소개 문단.' "$TB_W/np-feature/ko.body.html" 2>/dev/null) $(sed -n '/id="ko-s1"/,/<\/section>/p' "$TB_W/np-feature/ko.body.html" 2>/dev/null | grep -cF '<!-- 안내: 기능 소개 문단.')"
+assert_contains "new_post --feature: the table of use cases comes after the step of the last section" "$TB_BODY" \
+    $'<!-- 안내: 6번째 챕터. 상황별 판단 기준 닫는 방식: 상황별 판단 기준. 상황마다 맡길 것과 직접 대비할 것을 적고 확인하지 못한 상황을 밝힌다. 제목 아래의 한 줄 요지(p.lede)에는 이 챕터의 발견이나 판단을 한 문장으로 쓴다. -->\n<p>TODO</p>\n<!-- 안내: 사용 사례 표. 이 기능을 사용하기 좋은 사례를 표로 정리한다(사례, 그 사례에서 이 기능으로 하는 일, 조건). 첫 칸의 머리글에 "사례"(영어 조각은 "Use case")를 넣고 행은 이번 테스트에서 확인한 것에서만 뽑는다. 표 다음에 맞지 않는 용도를 쓴다. -->\n<p>TODO</p>\n</div></section>'
+assert_eq "new_post --feature: the table of use cases is asked for once, in the last section" "1 1" \
+    "$(grep -cF '<!-- 안내: 사용 사례 표.' "$TB_W/np-feature/ko.body.html" 2>/dev/null) $(sed -n '/id="ko-s6"/,/<\/section>/p' "$TB_W/np-feature/ko.body.html" 2>/dev/null | grep -cF '<!-- 안내: 사용 사례 표.')"
+assert_contains "new_post --feature: the output says what the post opens and closes with" "$TB_NP" \
+    "기능 테스트 글입니다(meta.json의 kind: feature). 요약 문단은 기능을 한 문장으로 정의한 뒤 의미를 쓰고 첫 챕터는 배경 문단 다음에 기능 소개 문단을 둡니다. 마지막 챕터에는 사용 사례 표(사례, 그 사례에서 이 기능으로 하는 일, 조건)를 둡니다."
+# The filled template builds as a feature-test post, and the checker asks for the table the template only names
+jq --slurpfile f "$TB_FIX/work/meta.json" '$f[0] + {slug: .slug, storyline: .storyline, kind: .kind}' "$TB_W/np-feature/meta.json" \
+    > "$TB_W/np-feature/meta.tmp" && mv "$TB_W/np-feature/meta.tmp" "$TB_W/np-feature/meta.json"
+for tb_l in ko en; do tb_fill "$TB_W/np-feature/$tb_l.body.html" todo; done
+TB_WK="$TB_W/np-feature" tb_build_fails "a feature-test folder does not build while the guides of the two places remain" \
+    'ko.body.html: 템플릿의 TODO나 안내 주석이 남아 있습니다'
+for tb_l in ko en; do tb_fill "$TB_W/np-feature/$tb_l.body.html" guide; done
+TB_NP=$("${TB_PY[@]}" "$TB_BUILD" "$TB_W/np-feature" 2>&1); TB_NP_RC=$?
+assert_eq "new_post --feature: the folder builds once the template is filled in (exit 0)" "0" "$TB_NP_RC"
+assert_contains "new_post --feature: the built post names its storyline" "$TB_NP" "storyline: scenario"
+assert_contains "new_post --feature: the built post names its kind" "$TB_NP" "kind: feature"
+assert_contains "new_post --feature: the built page carries both on the basis line" "$(cat "$TB_W/np-feature/out/np-feature-report.html" 2>/dev/null)" \
+    '<span class="wide basis" data-storyline="scenario" data-kind="feature">'
+assert_contains "new_post --feature: a filled template without the table of use cases is told so by the checker" \
+    "$("${TB_PY[@]}" "$TB_CHECK" "$TB_W/np-feature/out/np-feature-report.html" 2>&1)" "기능 테스트 글의 마지막 챕터에 사용 사례 표가 없습니다."
+# Refusals: nothing is overwritten, unknown values stop, the skill folder is not a work folder
 # Refusals: nothing is overwritten, unknown values stop, the skill folder is not a work folder
 TB_NP=$("${TB_PY[@]}" "$TB_NEW" "$TB_W/np-qa" --storyline measure --slug again 2>&1); TB_NP_RC=$?
 assert_contains "new_post: an existing work folder is not overwritten" "$TB_NP" "이미 있는 파일은 덮어쓰지 않습니다"
@@ -1334,7 +1607,7 @@ assert_eq "new_post: an existing work folder exits 1" "1" "$TB_NP_RC"
 assert_eq "new_post: the existing meta.json is left as it was" "qa" "$(jq -r '.storyline' "$TB_W/np-qa/meta.json" 2>/dev/null)"
 TB_NP=$("${TB_PY[@]}" "$TB_NEW" "$TB_W/np-bad" --storyline essay --slug bad 2>&1); TB_NP_RC=$?
 assert_contains "new_post: a storyline that is not in the list is refused" "$TB_NP" \
-    "storyline은 qa, troubleshoot, measure, compare, build, anatomy, change, retro 가운데 하나입니다: essay"
+    "storyline은 qa, troubleshoot, measure, compare, build, anatomy, change, retro, scenario 가운데 하나입니다: essay"
 assert_eq "new_post: an unknown storyline exits 1" "1" "$TB_NP_RC"
 [ ! -e "$TB_W/np-bad" ] && pass "new_post: a refused run leaves no folder" || fail "new_post: a refused run leaves no folder" "$TB_W/np-bad exists"
 TB_NP=$("${TB_PY[@]}" "$TB_NEW" "$TB_W/np-slug" --storyline qa --slug Bad_Slug 2>&1); TB_NP_RC=$?
@@ -1345,6 +1618,468 @@ assert_contains "new_post: the skill folder is not a work folder" "$TB_NP" "skil
 assert_eq "new_post: a work folder inside the skill exits 1" "1" "$TB_NP_RC"
 [ ! -e "$TB_W/skillcopy/techblogs/newpost" ] && pass "new_post: nothing is written inside the skill" \
     || fail "new_post: nothing is written inside the skill" "newpost exists in the skill copy"
+
+# --- Two layers (2026-12-05): the one-line finding under a chapter title, the folding box, the main layer ---
+# A reader gets the findings and the verdict from the main layer, which is what is read without opening a folding
+# box (details.more). Commands, logs, full results and method go into the boxes; nothing is deleted.
+TB_DESIGN=$(cat "$TB_SPEC" 2>/dev/null)
+TB_PUBLISH=$(cat "$TB_DIR/references/publish.md" 2>/dev/null)
+for tb_t in '### 본문 층과 접는 상자' \
+            '새로 쓰는 글은 두 층으로 쓴다(2026-12-05 확정). 본문 층은 독자가 아무것도 펼치지 않고 읽는 부분이고 여기서 글의 발견과 판단을 얻게 한다.' \
+            '내용은 지우지 않고 놓는 자리만 정한다.' \
+            '첫 챕터가 아닌 챕터는 제목 아래에 한 줄 요지(`p.lede`)를 둔다. 그 챕터의 발견이나 판단 한 문장이고 주제 소개나 글의 순서 안내는 쓰지 않는다. 측정값은 둘까지 쓴다. 첫 챕터는 배경 문단으로 시작하므로 요지를 두지 않는다.' \
+            '그림은 모두 본문 층에 둔다.' \
+            '접는 상자(`details.more`)에는 명령과 출력, 로그, 설정 파일 전문, 전체 결과 표와 회차별 값, 측정 방법과 환경의 세부, 운영 세부, 실패한 시도의 경과, 테스트하지 못한 항목의 목록을 둔다.' \
+            '상자 제목은 안에 든 것을 이름 붙인 명사구로 쓴다' \
+            '챕터 안의 순서는 요지, 표나 그림, 해석, 상자다. 방법을 결과보다 앞에 길게 두지 않는다. 챕터는 일곱 개 이하를 목표로 하고' \
+            '새로 쓰는 문장에는 수를 둘까지만 넣고 범위와 회차별 값은 표에 둔다.' \
+            '두 층은 놓는 자리의 원칙이다. 챕터의 수와 순서는 스토리라인과 내용을 따르고 짧은 글은 요지와 상자만 적용한다.' \
+            '| 이어지는 테스트 | 이미 올린 글에 이어지는 테스트는 그 글의 챕터로 덧붙이지 않고 새 글로 쓴다. 두 글이 서로 링크한다. 덧붙이려면 사용자에게 먼저 묻는다 |' \
+            '**이미 올린 글에 테스트 추가**: 나중에 한 테스트는 그 글의 챕터로 덧붙이지 않고 새 글로 쓰고 두 글이 서로 링크한다.' \
+            '한 줄 요지를 지우거나 주제 소개로 되돌리지 않고 접는 상자에 둔 내용도 지우지 않는다.' \
+            '접는 상자의 형식(상자 안의 그림, 번호를 붙인 표 캡션, 제목이 없는 상자)' \
+            '한 줄 요지가 없는 챕터, 두 문장 이상이거나 측정값이 셋 이상이거나 110자를 넘는 요지, 문장형인 상자 제목의 `WARN`은 새 글에서 남기지 않는다.'; do
+    assert_contains "techblogs SKILL.md two layers: '${tb_t:0:44}'" "$TB_SKILL" "$tb_t"
+done
+for tb_t in '2층 구조는 2026-12-05 확정' '## 2층 구조' '### 본문 층에 두는 것' '### 접는 상자에 두는 것' '### 챕터와 순서' \
+            '- **한 줄 요지**: 챕터 제목 아래의 한 문장(`p.lede`). 그 챕터의 발견이나 판단을 쓴다.' \
+            '- **그림**: 모두 본문 층에 둔다. 접는 상자에 넣지 않는다.' \
+            '- 상자 안의 표는 캡션에 번호를 붙이지 않는다.' \
+            '- 이미 올린 글에 나중에 한 테스트는 그 글의 챕터로 덧붙이지 않는다. 새 글로 쓰고 두 글이 서로 링크한다.' \
+            '- 틀이 같아지지 않게 하는 규칙은 그대로다. 두 층은 놓는 자리의 원칙이고 챕터의 수와 순서는 그 글의 스토리라인과 내용을 따른다.' \
+            '내용을 줄이는 규칙은 읽는 시간 한도 하나뿐이었다.' \
+            '본문 층의 읽는 시간은 10분 이하다(SKILL.md의 "본문 층의 읽는 시간 10분 이하로 쓰기"). 접는 상자 안의 글은 읽는 시간에 넣지 않는다.' \
+            '| 2층 구조 | 첫 챕터가 아닌 챕터에 한 줄 요지(`p.lede`)가 없다. 요지가 두 문장 이상이거나 측정값이 셋 이상이거나 110자를 넘는다. 본문 층의 읽는 시간이 10분을 넘는다.'; do
+    assert_contains "writing-rules.md two layers: '${tb_t:0:40}'" "$TB_RULES" "$tb_t"
+done
+for tb_t in '### 접는 상자' \
+            '<details class="more"><summary><span>명령과 출력: 클러스터 목록 확인</span></summary><div class="more-body prose">' \
+            '<h2>챕터 제목</h2><p class="lede">이 챕터의 발견이나 판단 한 문장.</p></header>' \
+            '- 한 줄 요지(`p.lede`)는 `header.sec-head` 안에서 `h2` 다음에 둔다.' \
+            '- 제목은 `summary` 안의 `span` 하나에 쓴다.' \
+            '- 그림은 상자 안에 넣지 않는다. 그림은 모두 본문 층에 둔다.' \
+            '번호는 본문 층의 표에만 붙이고 글 전체에서 이어진다. 접는 상자 안의 표는 번호 없이 캡션만 쓴다.' \
+            '- 새 글에서 첫 챕터가 아닌 챕터에 한 줄 요지(`p.lede`)가 없으면 WARN이다. 요지가 두 문장 이상이거나 측정값이 셋 이상이거나 110자를 넘어도 WARN이다.' \
+            '- 접는 상자 안에 그림이 있거나, 상자 안의 표 캡션에 번호(`표 N.`)가 있거나, 상자에 제목(`summary`)이 없거나, 제목이 `summary` 안의 `span` 하나가 아니거나' \
+            '- 검사 결과의 끝에 본문 층의 읽는 시간과 표, 코드 상자, 접는 상자의 수를 `INFO` 줄로 출력한다(한국어 쪽).' \
+            '`note` 안의 빈 줄은 문단 구분이고 문단마다 `<p>` 하나가 된다.' \
+            '접는 상자를 펼치거나 접으면 높이가 따라 바뀐다'; do
+    assert_contains "techblogs design-spec.md two layers: '${tb_t:0:40}'" "$TB_DESIGN" "$tb_t"
+done
+assert_not_contains "techblogs design-spec.md: the one-line finding is no longer listed as an optional element" \
+    "$(sed -n '/^## 템플릿에 있지만/,$p' "$TB_SPEC" 2>/dev/null)" 'class="lede"'
+assert_contains "techblogs storylines.md: the chapter flow is the flow of the main layer" "$TB_STORYDOC" \
+    '- 챕터 흐름은 본문 층의 흐름이다. 첫 챕터가 아닌 챕터는 제목 아래의 한 줄 요지로 그 챕터의 발견이나 판단을 먼저 말하고 명령과 출력, 전체 결과, 측정 방법은 접는 상자에 둔다.'
+# The numbers of the rule are one value in the scripts and in the documents
+TB_LAYERVALS=$("${TB_PY[@]}" - "$TB_CHECK" "$TB_BUILD" "$TB_DIR/scripts/new_post.py" "$TB_DIR" 2>&1 <<'PY' || true
+import importlib.util, os, sys
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+c, b, n = load("check_post", sys.argv[1]), load("build_post", sys.argv[2]), load("new_post", sys.argv[3])
+read = lambda *p: open(os.path.join(sys.argv[4], *p), encoding="utf-8").read()
+skill, rules, spec = read("SKILL.md"), read("references", "writing-rules.md"), read("references", "design-spec.md")
+bad = []
+if (c.MAX_MINUTES, c.LEDE_SENTENCES, c.LEDE_MEASURES, c.LEDE_CHARS) != (10, 1, 2, 110):
+    bad.append("the limits of check_post.py are not 10 minutes, 1 sentence, 2 measured values, 110 characters")
+if c.READ_CHARS_PER_MIN != b.READ_CHARS_PER_MIN:
+    bad.append("READ_CHARS_PER_MIN differs between the two scripts")
+if "%d분은 약 %s자다" % (c.MAX_MINUTES, format(c.MAX_MINUTES * c.READ_CHARS_PER_MIN, ",")) not in skill:
+    bad.append("SKILL.md does not give the characters of the limit")
+if "약 %s자" % format(c.MAX_MINUTES * c.READ_CHARS_PER_MIN, ",") not in n.__dict__.get("__doc__", "") + open(sys.argv[3], encoding="utf-8").read():
+    bad.append("new_post.py does not print the characters of the limit")
+for doc, name in ((skill, "SKILL.md"), (rules, "writing-rules.md"), (spec, "design-spec.md")):
+    if "%d자" % c.LEDE_CHARS not in doc:
+        bad.append(name + " does not name the length of a one-line finding")
+if c.FOLD != ("details", "more") or '<details class="more">' not in b.FOLD.pattern:
+    bad.append("the two scripts do not leave the same folding box out of the reading time")
+box = '<details class="more"><summary><span>'
+if box not in n.FOLD_GUIDE or box not in spec or 'class="more-body prose"' not in n.FOLD_GUIDE or 'class="more-body prose"' not in spec:
+    bad.append("the markup of the folding box differs between new_post.py and design-spec.md")
+if "p.lede" not in n.LEDE_GUIDE:
+    bad.append("the guide of new_post.py does not name p.lede")
+print("; ".join(bad) or "ok")
+PY
+)
+assert_eq "two layers: the limits, the characters of 10 minutes and the markup of the box are one value in the scripts and the documents" "ok" "$TB_LAYERVALS"
+# The template styles the two elements; a printed page opens every box
+for tb_t in '.lede{margin:4px 0 0;font-size:17px;line-height:1.6;color:var(--ink)}' \
+            'details.more{border:1px solid var(--line);border-radius:10px;background:var(--surface);min-width:0}' \
+            'details.more>summary::after{content:"펼치기"' 'details.more[open]>summary::after{content:"접기"}' \
+            'html[data-lang="en"] details.more>summary::after{content:"Show"}' 'html[data-lang="en"] details.more[open]>summary::after{content:"Hide"}' \
+            '.more-body>:first-child{margin-top:0}' 'details.more{break-inside:auto}' \
+            "window.addEventListener('beforeprint',function(){var ds=document.querySelectorAll('details.more')"; do
+    assert_contains "techblogs template two layers: ${tb_t:0:50}" "$TB_TPL_TEXT" "$tb_t"
+done
+
+# check_post.py on the built fixture: the one-line finding
+TB_KLEDE='<p class="lede">읽기 단계를 나누면 전체 실행 시간이 짧아집니다.</p>'
+TB_ELEDE='<p class="lede">Splitting the read stage shortens the whole run.</p>'
+TB_KQ='<blockquote><p>전체 실행 시간은 40분에서 26분으로 줄어듭니다.</p></blockquote>'
+TB_EQ='<blockquote><p>The total run time drops from 40 minutes to 26.</p></blockquote>'
+TB_EBOX=$'<details class="more"><summary><span>Commands and output: running the read stage</span></summary><div class="more-body prose">\n<p>The command that runs the read stage.</p>\n</div></details>'
+# tb_fold KO-BOX [EN-BOX]: put a box before the quote of the second chapter of TB_R, in Korean and in English
+tb_fold() {
+    tb_edit "$TB_R" "$TB_KQ" "$1"$'\n'"$TB_KQ" "$TB_EQ" "${2:-$TB_EBOX}"$'\n'"$TB_EQ"
+}
+tb_kbox() { # tb_kbox INNER [TITLE]: a Korean folding box in the right form
+    printf '<details class="more"><summary><span>%s</span></summary><div class="more-body prose">\n%s\n</div></details>' \
+        "${2:-명령과 출력: 읽기 단계 실행}" "$1"
+}
+if [ -f "$TB_OUT/$TB_SLUG-report.html" ]; then
+    tb_case ledenone && tb_edit "$TB_R" "$TB_KLEDE" '' "$TB_ELEDE" '' \
+        && tb_check "a chapter after the first without a one-line finding warns" \
+            '챕터 2에 한 줄 요지가 없습니다. 첫 챕터가 아닌 챕터는 제목 아래에 그 챕터의 발견이나 판단을 한 문장으로 씁니다(header.sec-head 안의 p.lede).' 0 \
+        && tb_check "the missing finding is the only warning" '결과: ERROR 0 / WARN 1' 0
+    tb_case ledeen && tb_edit "$TB_R" "$TB_ELEDE" '' \
+        && tb_check "a finding on the Korean side only is an error" '챕터 2의 한 줄 요지 수가 다릅니다: ko 1, en 0' 1
+    tb_case ledetwo && tb_edit "$TB_R" "$TB_KLEDE" '<p class="lede">읽기 단계를 나누면 전체 실행 시간이 짧아집니다. 쓰기 단계는 그대로입니다.</p>' \
+        && tb_check "a finding of two sentences warns" '챕터 2의 한 줄 요지가 2문장입니다. 요지는 한 문장으로 쓰고 측정값은 2개까지, 길이는 110자까지 씁니다.' 0
+    tb_case ledenum && tb_edit "$TB_R" "$TB_KLEDE" '<p class="lede">읽기 단계는 20분에서 6분으로, 전체는 26분으로 줄어듭니다.</p>' \
+        && tb_check "a finding with three measured values warns and lists them" '챕터 2의 한 줄 요지가 측정값 3개(20분, 6분, 26분)입니다.' 0
+    tb_case ledetwonum && tb_edit "$TB_R" "$TB_KLEDE" '<p class="lede">읽기 단계는 20분에서 6분으로 줄어듭니다.</p>' \
+        && tb_check "a finding with two measured values passes" '결과: ERROR 0 / WARN 0' 0
+    tb_case ledelong && tb_edit "$TB_R" "$TB_KLEDE" \
+            '<p class="lede">읽기 단계를 여러 작업으로 나누어 동시에 실행하면 집계 단계와 쓰기 단계를 바꾸지 않아도 밤마다 실행하는 배치 전체의 실행 시간이 짧아지고 다음 날 아침의 보고서가 늦지 않게 준비되며 운영자가 새벽에 확인할 일도 줄어듭니다.</p>' \
+        && tb_check "a finding over 110 characters warns with its length" '챕터 2의 한 줄 요지가 125자입니다.' 0
+    # check_post.py on the built fixture: the folding box
+    tb_case foldok && tb_fold "$(tb_kbox '<p>읽기 단계를 실행한 명령입니다.</p>')" \
+        && tb_check "a folding box in the right form passes" '결과: ERROR 0 / WARN 0' 0 \
+        && tb_check "the last INFO line names what the main layer holds" \
+            'INFO  본문 층(ko): 읽는 시간 3분, 표 1개, 코드 상자 1개, 접는 상자 1개(안에 표 0개, 코드 상자 0개)' 0
+    tb_case foldnone && tb_check "a page without a folding box says so on the last INFO line" \
+        'INFO  본문 층(ko): 읽는 시간 3분, 표 1개, 코드 상자 1개, 접는 상자 0개(안에 표 0개, 코드 상자 0개)' 0
+    TB_KTAB=$'<div class="scroll"><table>\n<thead>\n<tr><th>단계</th><th>나눈 뒤</th></tr>\n</thead>\n<tbody>\n<tr><td>읽기</td><td class="num">6</td></tr>\n</tbody>\n</table></div>\n<p class="cap">%s나눈 뒤의 읽기 단계. 지어낸 예시 값</p>'
+    TB_ETAB=$'<div class="scroll"><table>\n<thead>\n<tr><th>Stage</th><th>After the split</th></tr>\n</thead>\n<tbody>\n<tr><td>Read</td><td class="num">6</td></tr>\n</tbody>\n</table></div>\n<p class="cap">%sThe read stage after the split. Made-up example values</p>'
+    # shellcheck disable=SC2059
+    tb_etab() { printf '<details class="more"><summary><span>Full result</span></summary><div class="more-body prose">\n'"$TB_ETAB"'\n</div></details>' "$1"; }
+    # shellcheck disable=SC2059
+    tb_case foldtable && tb_fold "$(tb_kbox "$(printf "$TB_KTAB" '')" '전체 결과')" "$(tb_etab '')" \
+        && tb_check "a table inside a box carries a caption without a number, and the tables of the main layer still count from 1" \
+            '결과: ERROR 0 / WARN 0' 0 \
+        && tb_check "the table inside the box is counted apart from the main layer" '표 1개, 코드 상자 1개, 접는 상자 1개(안에 표 1개, 코드 상자 0개)' 0
+    # shellcheck disable=SC2059
+    tb_case foldcap && tb_fold "$(tb_kbox "$(printf "$TB_KTAB" '<b>표 2.</b> ')" '전체 결과')" "$(tb_etab '<b>Table 2.</b> ')" \
+        && tb_check "a numbered caption inside a box is an error" 'ko 접는 상자 안의 표 캡션에는 번호를 붙이지 않습니다: 표 2. 나눈 뒤의 읽기 단계.' 1 \
+        && tb_check "the English side is told too" 'en 접는 상자 안의 표 캡션에는 번호를 붙이지 않습니다: Table 2.' 1
+    tb_case foldfig \
+        && tb_fold "$(tb_kbox "<figure class=\"fig\"><div class=\"canvas\"><img src=\"$TB_SLUG-assets/fig01-flow.png\" alt=\"세 단계\" width=\"8\" height=\"8\" loading=\"lazy\"></div><figcaption><b>그림 2.</b> 다시 본 세 단계</figcaption></figure>")" \
+            "<details class=\"more\"><summary><span>The stages again</span></summary><div class=\"more-body prose\">"$'\n'"<figure class=\"fig\"><div class=\"canvas\"><img src=\"$TB_SLUG-assets/fig01-flow.png\" alt=\"Three stages\" width=\"8\" height=\"8\" loading=\"lazy\"></div><figcaption><b>Figure 2.</b> The three stages again</figcaption></figure>"$'\n'"</div></details>" \
+        && tb_check "a figure inside a box is an error and names the box" 'ko 그림은 접는 상자 안에 두지 않습니다: 명령과 출력: 읽기 단계 실행' 1
+    tb_case foldnotitle && tb_fold $'<details class="more"><div class="more-body prose">\n<p>읽기 단계를 실행한 명령입니다.</p>\n</div></details>' \
+        && tb_check "a box without a title is an error" 'ko 접는 상자에 제목(summary)이 없습니다.' 1
+    tb_case foldnospan && tb_fold $'<details class="more"><summary>명령과 출력: 읽기 단계 실행</summary><div class="more-body prose">\n<p>읽기 단계를 실행한 명령입니다.</p>\n</div></details>' \
+        && tb_check "a title that is not one span inside summary is an error" \
+            'ko 접는 상자의 제목은 <summary><span>제목</span></summary>으로 씁니다: 명령과 출력: 읽기 단계 실행' 1
+    tb_case foldcode && tb_fold $'<details class="more"><summary><span>명령과 출력:</span> <code>run-batch</code></summary><div class="more-body prose">\n<p>읽기 단계를 실행한 명령입니다.</p>\n</div></details>' \
+        && tb_check "a title with markup next to the span is an error" 'ko 접는 상자의 제목은 <summary><span>제목</span></summary>으로 씁니다' 1
+    tb_case foldclass && tb_fold $'<details><summary><span>명령과 출력: 읽기 단계 실행</span></summary><div class="more-body prose">\n<p>읽기 단계를 실행한 명령입니다.</p>\n</div></details>' \
+        && tb_check "details without the class is an error" 'ko 접는 상자는 <details class="more">로 씁니다.' 1
+    tb_case foldnest && tb_fold "$(tb_kbox "$(tb_kbox '<p>읽기 단계를 실행한 명령입니다.</p>' '안쪽 상자')")" \
+        && tb_check "a box inside a box is an error" 'ko 접는 상자 안에 접는 상자를 넣지 않습니다.' 1
+    tb_case foldbody && tb_fold '<details class="more"><summary><span>명령과 출력: 읽기 단계 실행</span></summary><p>읽기 단계를 실행한 명령입니다.</p></details>' \
+        && tb_check "content outside div.more-body is an error" 'ko 접는 상자의 내용은 summary 다음의 div.more-body.prose 안에 둡니다.' 1
+    tb_case foldko && tb_edit "$TB_R" "$TB_KQ" "$(tb_kbox '<p>읽기 단계를 실행한 명령입니다.</p>')"$'\n'"$TB_KQ" \
+        && tb_check "a box on the Korean side only is an error" '챕터 2의 접는 상자 수가 다릅니다: ko 1, en 0' 1
+    tb_case foldsaid && tb_fold "$(tb_kbox '<p>읽기 단계를 실행한 명령입니다.</p>' '읽기 단계를 실행했습니다')" \
+        && tb_check "a box title that reads as a sentence warns" \
+            '접는 상자의 제목이 문장형입니다(읽기 단계를 실행했습니다). 안에 든 것을 이름 붙인 명사구로 씁니다("명령과 출력: 볼륨 생성, 상태 확인").' 0
+    tb_case folddot && tb_fold "$(tb_kbox '<p>읽기 단계를 실행한 명령입니다.</p>' '명령·출력')" \
+        && tb_check "a middle dot in a box title is an error" '가운뎃점(·)은 쓰지 않습니다: 명령·출력' 1
+    # a code box that moves into a box leaves the main layer
+    TB_KSNIP='<div class="snippet"><div class="snippet-bar"><span class="lang">bash</span><button type="button" class="copy"><span class="i">복사</span><span class="ok">복사됨</span></button></div><pre><code>run-batch --stage read</code></pre></div>'
+    TB_ESNIP='<div class="snippet"><div class="snippet-bar"><span class="lang">bash</span><button type="button" class="copy"><span class="i">Copy</span><span class="ok">Copied</span></button></div><pre><code>run-batch --stage read</code></pre></div>'
+    tb_case foldsnip && tb_fold "$(tb_kbox "<p>읽기 단계를 실행한 명령입니다.</p>"$'\n'"$TB_KSNIP")" \
+            "<details class=\"more\"><summary><span>Commands and output: running the read stage</span></summary><div class=\"more-body prose\">"$'\n'"<p>The command that runs the read stage.</p>"$'\n'"$TB_ESNIP"$'\n'"</div></details>" \
+        && tb_check "a code box inside a box is counted apart from the main layer" '표 1개, 코드 상자 1개, 접는 상자 1개(안에 표 0개, 코드 상자 1개)' 0
+    # measured values inside a box of the first chapter are not values of the opening
+    tb_case foldopen \
+        && tb_edit "$TB_R" '<h3>단계별 시간</h3>' "$(tb_kbox '<p>단계별 시간은 20분, 12분, 8분이고 합계는 40분입니다.</p>' '단계별 시간의 합계')"$'\n''<h3>단계별 시간</h3>' \
+            '<h3>Time per stage</h3>' $'<details class="more"><summary><span>The sum of the stages</span></summary><div class="more-body prose">\n<p>The stages take 20, 12 and 8 minutes, 40 minutes in all.</p>\n</div></details>\n<h3>Time per stage</h3>' \
+        && tb_check "measured values inside a box of the first chapter do not count for the opening" '결과: ERROR 0 / WARN 0' 0
+    tb_case foldopenmain \
+        && tb_edit "$TB_R" '<h3>단계별 시간</h3>' $'<p>단계별 시간은 20분, 12분, 8분이고 합계는 40분입니다.</p>\n<h3>단계별 시간</h3>' \
+        && tb_check "the same values in the main layer of the first chapter do" 'ko 첫 챕터에 측정값이 5개 있습니다' 0
+    # the Korean text for lint_prose.py: the finding is a paragraph, the box title a fourth-level heading, the box text is in
+    tb_case folddump && tb_fold "$(tb_kbox '<p>읽기 단계를 실행한 명령입니다.</p>')" \
+        && "${TB_PY[@]}" "$TB_CHECK" "$TB_R" --dump-ko "$TB_C/ko.md" >/dev/null 2>&1
+    TB_KO=$(cat "$TB_W/c-folddump/ko.md" 2>/dev/null)
+    assert_contains "check_post --dump-ko: the one-line finding is a paragraph after its chapter title" "$TB_KO" \
+        $'## 읽기 단계 나누기\n\n읽기 단계를 나누면 전체 실행 시간이 짧아집니다.'
+    assert_contains "check_post --dump-ko: the title of a folding box is a fourth-level heading and its text follows" "$TB_KO" \
+        $'#### 명령과 출력: 읽기 단계 실행\n\n읽기 단계를 실행한 명령입니다.'
+else
+    fail "check_post: two-layer checks" "the fixture did not build"
+fi
+# a republished post keeps the structure of the original: no finding is asked for
+tb_work ledeorigin
+tb_meta '.origin = {name: {ko: "예시 블로그", en: "Example blog"}, url: "https://example.com/blog/original-post/", date: "2026-01-10"}'
+if tb_edit "$TB_WK/ko.body.html" "$TB_KLEDE" '' && tb_edit "$TB_WK/en.body.html" "$TB_ELEDE" '' \
+        && "${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1; then
+    assert_not_contains "check_post: a republished post is not asked for one-line findings" \
+        "$("${TB_PY[@]}" "$TB_CHECK" "$TB_WK/out/$TB_SLUG-report.html" 2>&1)" "한 줄 요지"
+else
+    fail "build_post: a republished post without findings builds" "tb_edit or build_post.py failed"
+fi
+# text inside a folding box is not reading time: build_post.py and check_post.py leave the same thing out
+tb_work minfold
+TB_FILL=$(printf '가%.0s' $(seq 1 12000))
+if tb_edit "$TB_WK/ko.body.html" "$TB_KQ" "$(tb_kbox "<p>$TB_FILL</p>" '전체 로그')"$'\n'"$TB_KQ" \
+        && tb_edit "$TB_WK/en.body.html" "$TB_EQ" "$TB_EBOX"$'\n'"$TB_EQ" \
+        && "${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1; then
+    assert_contains "build_post: characters inside a folding box do not add reading time" "$(cat "$TB_WK/out/$TB_SLUG.md" 2>/dev/null)" "minutes: 3"
+    TB_MSG=$("${TB_PY[@]}" "$TB_CHECK" "$TB_WK/out/$TB_SLUG-report.html" 2>&1)
+    assert_not_contains "check_post: characters inside a folding box do not add reading time" "$TB_MSG" "읽는 시간이"
+    assert_contains "check_post: the folded text is not in the minutes of the last INFO line" "$TB_MSG" '본문 층(ko): 읽는 시간 3분, 표 1개, 코드 상자 1개, 접는 상자 1개'
+    assert_contains "check_post: a post with a long folding box has no ERROR and no WARN" "$TB_MSG" "결과: ERROR 0 / WARN 0"
+else
+    fail "build_post: a post with a long folding box builds" "tb_edit or build_post.py failed"
+fi
+# the same text in the main layer is over the limit
+tb_work minmain
+if tb_edit "$TB_WK/ko.body.html" "$TB_KQ" "<p>$TB_FILL</p>"$'\n'"$TB_KQ" && "${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1; then
+    assert_contains "check_post: the same text in the main layer is over the limit" \
+        "$("${TB_PY[@]}" "$TB_CHECK" "$TB_WK/out/$TB_SLUG-report.html" 2>&1)" "본문 층의 읽는 시간이 17분입니다."
+else
+    fail "build_post: a post with a long main layer builds" "tb_edit or build_post.py failed"
+fi
+# a finding left as TODO stops the build, like a title or a paragraph
+tb_work ledetodo
+tb_edit "$TB_WK/ko.body.html" "$TB_KLEDE" '<p class="lede">TODO</p>' \
+    && tb_build_fails "a one-line finding left as TODO does not build" 'ko.body.html: 템플릿의 TODO나 안내 주석이 남아 있습니다'
+# the note: a blank line is a paragraph break, the two languages in step
+tb_work notesplit
+tb_meta '.note = {ko: "수치는 지어낸 값입니다.\n\n환경은 가상의 것입니다.", en: "The numbers are made up.\n\nThe environment is imaginary."}'
+if "${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1; then
+    assert_contains "build_post: a blank line in the note makes one paragraph per piece, each with both languages" \
+        "$(cat "$TB_WK/out/$TB_SLUG-report.html" 2>/dev/null)" \
+        $'<p><span class="l-ko">수치는 지어낸 값입니다.</span><span class="l-en">The numbers are made up.</span></p>\n<p><span class="l-ko">환경은 가상의 것입니다.</span><span class="l-en">The environment is imaginary.</span></p>'
+    assert_contains "check_post: a page with a note of two paragraphs has no ERROR and no WARN" \
+        "$("${TB_PY[@]}" "$TB_CHECK" "$TB_WK/out/$TB_SLUG-report.html" 2>&1)" "결과: ERROR 0 / WARN 0"
+else
+    fail "build_post: a note of two paragraphs builds" "build_post.py failed"
+fi
+tb_work notediff
+tb_meta '.note = {ko: "수치는 지어낸 값입니다.\n\n환경은 가상의 것입니다.", en: "The numbers are made up."}'
+tb_build_fails "a note split in one language only does not build" 'meta.json: note의 문단 수가 다릅니다(ko 2, en 1). 두 언어를 같은 자리에서 빈 줄로 나눕니다.'
+tb_work noteone
+"${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1
+assert_contains "build_post: a note without a blank line stays one paragraph" "$(cat "$TB_WK/out/$TB_SLUG-report.html" 2>/dev/null)" \
+    '<p><span class="l-ko">이 글의 수치는 검사용으로 지어낸 값입니다.</span><span class="l-en">Every number in this post is made up for testing.</span></p>'
+
+# new_post.py: every section after the first has the place of the finding; the second one shows the markup of a box
+TB_BODY=$(cat "$TB_W/np-qa/ko.body.html" 2>/dev/null)
+tb_n=$(printf '%s\n' "$TB_BODY" | grep -c '<section class="sec"')
+assert_eq "new_post: one place for the finding in every section after the first, in both bodies" "$((tb_n - 1)) $((tb_n - 1))" \
+    "$(grep -c '<h2>TODO</h2><p class="lede">TODO</p></header>' "$TB_W/np-qa/ko.body.html" 2>/dev/null) $(grep -c '<h2>TODO</h2><p class="lede">TODO</p></header>' "$TB_W/np-qa/en.body.html" 2>/dev/null)"
+assert_contains "new_post: the first section has no place for a finding" "$TB_BODY" \
+    '<section class="sec" id="ko-s1"><header class="sec-head"><h2>TODO</h2></header>'
+assert_eq "new_post: the guide of every section after the first asks for the finding" "$((tb_n - 1))" \
+    "$(printf '%s\n' "$TB_BODY" | grep -c '번째 챕터\. .* 제목 아래의 한 줄 요지(p.lede)에는 이 챕터의 발견이나 판단을 한 문장으로 쓴다\.')"
+assert_eq "new_post: the markup of the folding box is shown once, in the guide of the second section" "1 1" \
+    "$(printf '%s\n' "$TB_BODY" | grep -c '<details class="more"><summary><span>') $(printf '%s\n' "$TB_BODY" | grep -c '안내: 2번째 챕터\. .*<details class="more"><summary><span>안에 든 것을 이름 붙인 명사구</span></summary><div class="more-body prose"> \.\.\. </div></details> -->')"
+assert_contains "new_post: the output says where the finding and the detail go" \
+    "$("${TB_PY[@]}" "$TB_NEW" "$TB_W/np-layers" --storyline qa --slug np-layers --date 2026-01-15 2>&1)" \
+    "첫 챕터가 아닌 챕터는 제목 아래에 한 줄 요지(p.lede)를 둡니다. 본문 층에는 요지, 핵심 표나 그림, 판단을 두고 명령과 출력, 전체 결과, 측정 방법은 접는 상자(details.more)에 둡니다."
+
+# --- review_post.py (2026-12-05): the review screen, served on this machine; a revision next to the version before it ---
+TB_REVIEW="$TB_DIR/scripts/review_post.py"
+for tb_t in '사용자에게 리뷰를 요청하기 전에 리뷰 화면을 띄운다(2026-12-05 확정). 파일 경로나 캡처만 알려 주지 않는다.' \
+            '`review_post.py "$W" --blog <블로그 저장소> --serve`를 백그라운드로 실행한다.' \
+            '출력된 로컬 주소와 proxy 경로(`<code-server 주소>/proxy/<포트>/index.html`)를 사용자에게 준다.' \
+            '이전에 보여 준 판이 왼쪽, 고친 판이 오른쪽에 나란히 나오고 양쪽 머리에 읽는 시간, 챕터, 본문 층의 표와 코드 상자, 접는 상자의 수가 적힌다.' \
+            '이미 올린 글을 고칠 때는 처음 실행한 화면에서 블로그 저장소의 게시본이 왼쪽에 놓인다.' \
+            '`preview.py`의 캡처는 Claude가 화면을 직접 확인하는 용도다. 사용자의 리뷰는 리뷰 화면으로 받는다.' \
+            '리뷰가 끝나면 출력된 PID로 서버를 내린다. `pkill -f`로 내리지 않고 code-server를 다시 시작하지 않는다.' \
+            '- 리뷰 화면의 주소(로컬 주소와 proxy 경로).' \
+            '**고친 뒤의 리뷰**: 어떤 후속 요청이든 글을 고쳤으면 다시 빌드한 뒤 `review_post.py`를 다시 실행해 이전 판과 고친 판을 나란히 보여 준다(6단계).' \
+            '| 리뷰 화면 만들고 띄우기 | `python3 "${CLAUDE_SKILL_DIR}/scripts/review_post.py" "$W" --blog <블로그 저장소> --serve`'; do
+    assert_contains "techblogs SKILL.md review: '${tb_t:0:44}'" "$TB_SKILL" "$tb_t"
+done
+for tb_t in '## 리뷰 화면' \
+            '초안을 빌드하고 검사한 뒤 사용자에게 리뷰를 요청하기 전에 리뷰 화면을 띄우고 주소를 준다(2026-12-05 확정).' \
+            'python3 "${CLAUDE_SKILL_DIR}/scripts/review_post.py" "$W" --blog <블로그 저장소> --serve' \
+            '마지막으로 보존한 판이 왼쪽, 고친 판이 오른쪽에 나란히 놓이고 고친 판이 다음 번호로 보존된다. 페이지가 같으면 화면만 다시 만든다.' \
+            '보존한 판이 없고 `--blog`의 저장소에 같은 slug의 글이 있으면 게시본이 왼쪽에 놓인다.' \
+            '기본 포트는 4191이고 사용 중이면 다음 빈 포트를 골라 알려 준다.' \
+            '`pkill -f`로 이름을 찾아 내리지 않고 code-server를 다시 시작하지 않는다.' \
+            '화면의 링크는 모두 상대 경로이고 복사한 페이지의 글꼴 주소도 상대 경로로 바뀌므로 proxy 경로 뒤에서도 열린다.' \
+            '이 캡처는 Claude가 화면을 직접 확인하는 용도이고 사용자의 리뷰는 위의 리뷰 화면으로 받는다.'; do
+    assert_contains "techblogs publish.md review: '${tb_t:0:44}'" "$TB_PUBLISH" "$tb_t"
+done
+assert_contains "review_post: the default port is the one the documents name" "$(cat "$TB_REVIEW" 2>/dev/null)" "PORT = 4191"
+# tb_review DESC NEEDLE RC [args ...]: run review_post.py on TB_WK; sets TB_MSG
+tb_review() {
+    local desc="$1" needle="$2" want="$3" rc; shift 3
+    TB_MSG=$("${TB_PY[@]}" "$TB_REVIEW" "$TB_WK" "$@" 2>&1); rc=$?
+    assert_contains "review_post: $desc" "$TB_MSG" "$needle"
+    assert_eq "review_post: $desc (exit $want)" "$want" "$rc"
+}
+tb_frames() { grep -o '<iframe src="[^"]*"' "$TB_WK/review/index.html" 2>/dev/null | sed 's/<iframe src=//' | tr -d '"' | tr '\n' ' '; }
+tb_work review
+tb_review "a work folder that was not built is refused" '빌드한 페이지가 없습니다. build_post.py를 먼저 실행합니다' 1
+[ ! -e "$TB_WK/review" ] && pass "review_post: a refused run leaves no review folder" || fail "review_post: a refused run leaves no review folder" "review exists"
+"${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1
+tb_review "the first run keeps the built page as version 01" '판 01: 지금 빌드한 페이지를 보존했습니다.' 0
+assert_contains "review_post: the first screen shows that one page and says what a later run does" "$TB_MSG" "리뷰 화면: $TB_WK/review/index.html (한 판)"
+assert_contains "review_post: the counts of the page are printed" "$TB_MSG" '새 판: 읽는 시간 3분, 챕터 2개, 표 1개, 코드 상자 1개, 접는 상자 0개'
+assert_contains "review_post: without --serve the output says how to show the screen" "$TB_MSG" '화면을 띄우려면 --serve를 붙여 백그라운드로 실행합니다.'
+assert_contains "review_post: without --blog the output says that the fonts may fall back" "$TB_MSG" '글꼴: --blog가 없어 블로그의 글꼴 파일을 불러오지 못합니다.'
+assert_eq "review_post: the first screen has one frame, version 01" "versions/01/$TB_SLUG-report.html " "$(tb_frames)"
+assert_contains "review_post: the first screen is one column" "$(cat "$TB_WK/review/index.html" 2>/dev/null)" '<div class="cols one">'
+assert_contains "review_post: the head of the column carries the counts" "$(cat "$TB_WK/review/index.html" 2>/dev/null)" \
+    '<h2>초안(01) <span>읽는 시간 3분, 챕터 2개, 표 1개, 코드 상자 1개, 접는 상자 0개</span>'
+for tb_f in "versions/01/$TB_SLUG-report.html" "versions/01/$TB_SLUG-assets/fig01-flow.png" versions/01/digest index.html; do
+    assert_file_exists "review_post: writes review/$tb_f" "$TB_WK/review/$tb_f"
+done
+assert_eq "review_post: the kept page asks for the fonts by a relative address and for nothing by an absolute one" "3 0" \
+    "$(grep -c 'url("../../assets/fonts/' "$TB_WK/review/versions/01/$TB_SLUG-report.html" 2>/dev/null) $(grep -c 'url("/' "$TB_WK/review/versions/01/$TB_SLUG-report.html" 2>/dev/null)"
+assert_eq "review_post: every address of the screen is relative" "" \
+    "$(grep -o '\(href\|src\)="[^"]*"' "$TB_WK/review/index.html" 2>/dev/null | grep -v '="versions/' | tr '\n' ' ')"
+tb_review "a second run with the same page keeps no new version" '판 01: 마지막으로 보존한 판과 같습니다. 화면만 다시 만듭니다.' 0
+assert_eq "review_post: still one version and one frame" "01 | versions/01/$TB_SLUG-report.html " "$(ls "$TB_WK/review/versions" 2>/dev/null | tr '\n' ' ')| $(tb_frames)"
+# a revision: the version shown before on the left, the new one on the right
+tb_edit "$TB_WK/ko.body.html" "$TB_KQ" "$(tb_kbox "<p>읽기 단계를 실행한 명령입니다.</p>"$'\n'"$TB_KSNIP")"$'\n'"$TB_KQ" \
+    && tb_edit "$TB_WK/en.body.html" "$TB_EQ" "<details class=\"more\"><summary><span>Commands and output: running the read stage</span></summary><div class=\"more-body prose\">"$'\n'"<p>The command that runs the read stage.</p>"$'\n'"$TB_ESNIP"$'\n'"</div></details>"$'\n'"$TB_EQ" \
+    && "${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1
+tb_review "a changed page is kept under the next number" '판 02: 지금 빌드한 페이지를 보존했습니다.' 0
+assert_contains "review_post: the screen sets the earlier version next to the new one" "$TB_MSG" "(나란히 보기: 왼쪽 이전 판(01), 오른쪽 새 판)"
+assert_eq "review_post: the earlier version is the left frame, the new one the right frame" \
+    "versions/01/$TB_SLUG-report.html versions/02/$TB_SLUG-report.html " "$(tb_frames)"
+TB_PAGE=$(cat "$TB_WK/review/index.html" 2>/dev/null)
+assert_contains "review_post: the left head names the earlier version and its counts" "$TB_PAGE" \
+    '<h2>이전 판(01) <span>읽는 시간 3분, 챕터 2개, 표 1개, 코드 상자 1개, 접는 상자 0개</span>'
+assert_contains "review_post: the right head names the new version and its counts" "$TB_PAGE" \
+    '<h2>고친 판(02) <span>읽는 시간 3분, 챕터 2개, 표 1개, 코드 상자 1개, 접는 상자 1개</span>'
+assert_not_contains "review_post: a screen with two versions is two columns" "$TB_PAGE" '<div class="cols one">'
+assert_contains "review_post: the screen says which side is which" "$TB_PAGE" '왼쪽은 이전에 보여 드린 판, 오른쪽은 고친 판입니다.'
+# a second revision: the second version moves to the left, the first is still reachable
+tb_edit "$TB_WK/ko.body.html" '읽기 단계를 실행한 명령입니다.' '읽기 단계만 실행한 명령입니다.' && "${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1
+tb_review "a third version is kept" '판 03: 지금 빌드한 페이지를 보존했습니다.' 0
+assert_eq "review_post: the screen compares the last two versions" "versions/02/$TB_SLUG-report.html versions/03/$TB_SLUG-report.html " "$(tb_frames)"
+assert_contains "review_post: the versions before those are linked" "$(cat "$TB_WK/review/index.html" 2>/dev/null)" \
+    "그 앞의 판: <a href=\"versions/01/$TB_SLUG-report.html\" target=\"_blank\" rel=\"noopener\">01</a>."
+# a figure that changes under the same name is a new version too
+printf 'x' >> "$TB_WK/out/$TB_SLUG-assets/fig01-flow.png"
+tb_review "a changed figure under the same name is a new version" '판 04: 지금 빌드한 페이지를 보존했습니다.' 0
+# a post that is already in the blog repository: the published post on the left of the first screen
+tb_blog review
+mkdir -p "$TB_BLOG/assets/fonts" && printf 'font\n' > "$TB_BLOG/assets/fonts/NanumSquare_acR.woff2"
+tb_work reviewpub
+"${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1
+cp -a "$TB_WK/out/$TB_SLUG-report.html" "$TB_WK/out/$TB_SLUG.md" "$TB_WK/out/$TB_SLUG-assets" "$TB_BLOG/docs/techblog/sample/" 2>/dev/null
+TB_BLOG_BEFORE=$(find "$TB_BLOG" | sort; cat "$TB_BLOG/docs/techblog/sample/$TB_SLUG-report.html" 2>/dev/null | cksum)
+tb_review "a page that equals the published post is shown alone" '판 01: 지금 빌드한 페이지를 보존했습니다.' 0 --blog "$TB_BLOG"
+assert_contains "review_post: the screen says that the page equals the published post" "$(cat "$TB_WK/review/index.html" 2>/dev/null)" \
+    '지금 빌드한 페이지입니다. 블로그 저장소의 게시본과 같습니다.'
+assert_eq "review_post: --blog links the assets of the blog repository for the fonts" "$TB_BLOG/assets" "$(readlink "$TB_WK/review/assets" 2>/dev/null)"
+assert_not_contains "review_post: with --blog nothing is said about fallback fonts" "$TB_MSG" '글꼴:'
+tb_work reviewrev
+tb_edit "$TB_WK/ko.body.html" '설정은 <a href' '바꾼 설정은 <a href' && "${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1
+tb_review "a revised post that is in the blog repository is set next to the published post" "(나란히 보기: 왼쪽 게시본, 오른쪽 새 판)" 0 --blog "$TB_BLOG"
+assert_eq "review_post: the published post is the left frame, version 01 the right frame" \
+    "published/$TB_SLUG-report.html versions/01/$TB_SLUG-report.html " "$(tb_frames)"
+assert_contains "review_post: the left head says published" "$(cat "$TB_WK/review/index.html" 2>/dev/null)" '<h2>게시본 <span>읽는 시간 3분, 챕터 2개, 표 1개, 코드 상자 1개, 접는 상자 0개</span>'
+assert_eq "review_post: the copy of the published post asks for the fonts one folder up, and its figure is copied" "3 yes" \
+    "$(grep -c 'url("../assets/fonts/' "$TB_WK/review/published/$TB_SLUG-report.html" 2>/dev/null) $([ -f "$TB_WK/review/published/$TB_SLUG-assets/fig01-flow.png" ] && echo yes)"
+# once a version is kept, the next screen compares with it, not with the published post
+tb_edit "$TB_WK/ko.body.html" '바꾼 설정은 <a href' '다시 바꾼 설정은 <a href' && "${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1
+tb_review "after a kept version the comparison is with that version" "(나란히 보기: 왼쪽 이전 판(01), 오른쪽 새 판)" 0 --blog "$TB_BLOG"
+assert_eq "review_post: nothing is written into the blog repository" "$TB_BLOG_BEFORE" \
+    "$(find "$TB_BLOG" | sort; cat "$TB_BLOG/docs/techblog/sample/$TB_SLUG-report.html" 2>/dev/null | cksum)"
+# refusals
+tb_review "a blog repository without docs/techblog is refused" '블로그 저장소의 docs/techblog 폴더가 없습니다' 1 --blog "$TB_W"
+tb_review "a port that is not a number is refused" '--port는 숫자입니다: http' 1 --port http
+tb_review "a port below 1024 is refused" '--port는 1024에서 65000 사이입니다: 80' 1 --port 80
+TB_MSG=$("${TB_PY[@]}" "$TB_W/skillcopy/techblogs/scripts/review_post.py" "$TB_W/skillcopy/techblogs/assets" 2>&1); TB_RC=$?
+assert_contains "review_post: the skill folder is not a work folder" "$TB_MSG" "skill 폴더 안에는 쓰지 않습니다"
+assert_eq "review_post: a work folder inside the skill exits 1" "1" "$TB_RC"
+# --serve: bound to 127.0.0.1, the addresses printed, no second server for the same folder, the next free port when
+# the first is taken. The driver starts the servers, reads the screen over HTTP and stops them by PID.
+tb_work reviewserve
+"${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1
+tb_work reviewother
+"${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1
+TB_SERVE=$("${TB_PY[@]}" - "$TB_REVIEW" "$TB_W/w-reviewserve" "$TB_W/w-reviewother" "$TEST_TMP/tb-pycache" 2>&1 <<'PY' || true
+import json, os, re, socket, subprocess, sys, time, urllib.request
+script, work, other, cache = sys.argv[1:5]
+run = [sys.executable, "-I", "-X", "pycache_prefix=" + cache, script]
+s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
+started = []
+def start(folder, p):
+    proc = subprocess.Popen(run + [folder, "--serve", "--port", str(p)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    started.append(proc)
+    lines = []
+    end = time.time() + 15
+    while time.time() < end:
+        line = proc.stdout.readline()
+        if not line:
+            break
+        lines.append(line.rstrip("\n"))
+        if line.startswith("서버 PID:"):
+            break
+    return proc, lines
+def stop():
+    for proc in started:
+        if proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+out = []
+import atexit
+atexit.register(stop)  # a step that raises must not leave a server behind
+a, la = start(work, port)
+text = "\n".join(la)
+out.append("local=%s" % ("로컬 주소: http://127.0.0.1:%d/index.html" % port in text))
+out.append("proxy=%s" % ("proxy 경로: <code-server 주소>/proxy/%d/index.html" % port in text))
+out.append("pid=%s" % ("서버 PID: %d (127.0.0.1에만 열려 있습니다. 리뷰가 끝나면 kill %d 로 내립니다)" % (a.pid, a.pid) in text))
+try:
+    page = urllib.request.urlopen("http://127.0.0.1:%d/index.html" % port, timeout=5).read().decode("utf-8")
+    kept = urllib.request.urlopen("http://127.0.0.1:%d/versions/01/sample-batch-window-report.html" % port, timeout=5).status
+    out.append("served=%s" % ("<iframe src=\"versions/01/sample-batch-window-report.html\"" in page and kept == 200))
+except Exception as e:
+    out.append("served=%r" % e)
+state = json.load(open(os.path.join(work, "review", "server.json"), encoding="utf-8"))
+out.append("state=%s" % (state == {"pid": a.pid, "port": port}))
+# the address the server listens on: the loopback only. Linux lists the listening sockets; on any system a
+# connection to another address of this machine has to be refused.
+only = True
+if os.path.exists("/proc/net/tcp"):
+    listen = [l for l in open("/proc/net/tcp").read().splitlines()[1:] if l.split()[1].endswith(":%04X" % port) and l.split()[3] == "0A"]
+    only = [l.split()[1].split(":")[0] for l in listen] == ["0100007F"]
+try:
+    u = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); u.connect(("10.255.255.255", 1)); mine = u.getsockname()[0]; u.close()
+except OSError:
+    mine = ""
+if mine and not mine.startswith("127."):
+    s = socket.socket(); s.settimeout(1); only = only and s.connect_ex((mine, port)) != 0; s.close()
+out.append("loopback=%s" % only)
+# a second run for the same folder starts no second server
+try:
+    again = subprocess.run(run + [work, "--serve", "--port", str(port)], capture_output=True, text=True, timeout=20)
+    out.append("again=%s" % ("서버가 이미 떠 있습니다. 같은 주소에서 새 화면이 열립니다." in again.stdout
+                            and "로컬 주소: http://127.0.0.1:%d/index.html" % port in again.stdout and again.returncode == 0))
+except subprocess.TimeoutExpired:
+    out.append("again=a second server was started")
+# another folder that asks for the same port gets the next free one
+b, lb = start(other, port)
+m = re.search(r"%d번 포트가 사용 중이어서 (\d+)번을 씁니다\." % port, "\n".join(lb))
+out.append("next=%s" % (bool(m) and int(m.group(1)) > port and "로컬 주소: http://127.0.0.1:%s/index.html" % m.group(1) in "\n".join(lb)))
+stop()
+time.sleep(0.2)
+s = socket.socket(); s.settimeout(0.5); gone = s.connect_ex(("127.0.0.1", port)) != 0; s.close()
+out.append("stopped=%s" % gone)
+print(" ".join(out))
+PY
+)
+assert_eq "review_post --serve: addresses printed, the screen served, bound to the loopback, one server per folder, the next free port, stopped by PID" \
+    "local=True proxy=True pid=True served=True state=True loopback=True again=True next=True stopped=True" "$TB_SERVE"
+# importing check_post.py leaves no bytecode in the skill folder, also without the cache option of this test file
+python3 -I "$TB_REVIEW" "$TB_W/w-reviewserve" >/dev/null 2>&1
 
 # --- nothing was written into the skill folder ---
 assert_eq "techblogs: the skill folder is unchanged by the scripts" "$TB_FILES_BEFORE" "$(find "$TB_DIR" | sort)"

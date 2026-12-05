@@ -15,7 +15,7 @@
 <p class="cap"><b>Table 1.</b> Run time per stage. Made-up example values</p>
 <figure class="fig"><div class="canvas"><img src="images/fig01-flow.png" alt="Three stages in a row: read, aggregate, write" width="8" height="8" loading="lazy"></div><figcaption><b>Figure 1.</b> The three stages of the batch</figcaption></figure>
 </div></section>
-<section class="sec" id="en-s2"><header class="sec-head"><p class="eyebrow">02</p><h2>Splitting the read stage</h2></header><div class="prose">
+<section class="sec" id="en-s2"><header class="sec-head"><p class="eyebrow">02</p><h2>Splitting the read stage</h2><p class="lede">Splitting the read stage shortens the whole run.</p></header><div class="prose">
 <p>Running the read stage as four workers at once cuts 20 minutes to 6. The settings follow the <a href="https://example.com/guide" target="_blank" rel="noopener">example guide</a>.</p>
 <div class="snippet"><div class="snippet-bar"><span class="lang">bash</span><button type="button" class="copy"><span class="i">Copy</span><span class="ok">Copied</span></button></div><pre><code># split the read job into four
 run-batch --stage read --workers 4</code></pre></div>

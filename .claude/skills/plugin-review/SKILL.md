@@ -67,7 +67,11 @@ Everything in the repo root ships to users (`marketplace.json` has `"source": ".
   the template keeps the names the blog's report layout depends on (`div.wrap.page`, `nav.top.theme-bar`, the
   `techblogs-lang` and `techblogs-theme` storage keys) and its `[[tokens]]` are the keys `build_post.py` fills
 - `build_post.py` writes nothing into the skill folder; `import_aws_post.py` fetches only from the AWS blog hosts;
-  `place_post.py` never runs git
+  `place_post.py` never runs git; `review_post.py` writes only `review/` in the work folder, and its `--serve` binds
+  `127.0.0.1` only
+- The two layers: a one-line finding (`p.lede`) and a folding box (`details.more`, the title in `summary > span`) change
+  in `references/writing-rules.md`, `references/design-spec.md`, `assets/template.html`, `scripts/new_post.py` and
+  `scripts/check_post.py` together; `build_post.py` and `check_post.py` leave the same box out of the reading time
 
 **aws-infographic**
 - The code is in `scripts/` (copied into the work folder), never pasted into SKILL.md; the icon bundle lookup in

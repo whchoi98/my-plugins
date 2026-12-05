@@ -39,7 +39,7 @@ step with their repositories: `ui-deslop` (heydamir/unslop) removes AI slop from
 | `/my-plugins:pptx-template-fill` | aws-deck 1.0.0 | Fills an existing .pptx template in place, keeping its layout |
 | `/my-plugins:aws-reports` | aws-reports 1.0.0 | Customer reports as MS Word + standalone HTML from one Markdown draft: benchmarks, and PoC results with success criteria, verdicts and next steps |
 | `/my-plugins:html-report` | new | One shareable HTML page in a common report design: Korean and English in one file, light and dark, a 1440px column, and a source table and method for research reports |
-| `/my-plugins:techblogs` | new | Posts for the author's personal tech blog (whchoi98.github.io, Jekyll): fact check, Korean and English text, a bilingual report page built from a fixed template, checks, placing into the blog repository and the Jekyll build |
+| `/my-plugins:techblogs` | new | Posts for the author's personal tech blog (whchoi98.github.io, Jekyll): fact check, Korean and English text, a bilingual report page built from a fixed template in two layers (findings in the main text, detail in folding boxes), checks, a review screen served on the local machine, placing into the blog repository and the Jekyll build |
 | `/my-plugins:aws-infographic` | new (replaces the claude.ai-synced aws-infographic skill) | Fact-checked technical infographics in the AWS palette: 16:9 dark and light SVG and PNG (4:5 on request), and the same content as an editable PowerPoint deck made of text boxes, shapes, tables, charts and icon pictures |
 | `/my-plugins:hands-on-workshop` | the author's my-workshop plugin ([whchoi98/my-workshop](https://github.com/whchoi98/my-workshop)), renamed | Hands-on workshop handbooks written from a real repository: Korean Markdown chapters, prompt cards and facilitator notes with AI slop removed from the text, built into a static reader (side contents, terminal and AI prompt cards, dark mode, reading record, offline PWA) and a reading ZIP |
 | `/my-plugins:ui-deslop` | [heydamir/unslop](https://github.com/heydamir/unslop) (CC BY 4.0), vendored | Removes AI slop from UI: lists the tells of an AI-made screen (purple gradients, glows, emoji labels, uneven spacing), sets a direction from the product and fixes spacing, color, icons, copy, type, layout, details, visuals and motion |
@@ -198,7 +198,7 @@ skills/
 ├── pptx-template-fill/  # fill an existing template
 ├── aws-reports/         # benchmark and PoC reports: Word + HTML engine, references, examples
 ├── html-report/         # common-design HTML reports: template, design spec, checker
-├── techblogs/           # personal tech blog posts: storylines, writing rules, template, design spec, new post, import, build, check, place
+├── techblogs/           # personal tech blog posts: storylines, writing rules, template, design spec, new post, import, build, check, review screen, place
 ├── aws-infographic/     # fact-checked infographics: SVG builder, build and QA, page template, editable deck rules and checks
 ├── hands-on-workshop/   # workshop handbooks: authoring guide, reader format, checks, generator, standalone reader template
 ├── ui-deslop/           # AI-slop removal for UI, vendored from heydamir/unslop (CC BY 4.0)
@@ -266,7 +266,7 @@ HTML)를 한 번에 설치하고, 공통 디자인의 한영 단일 HTML 보고�
 | `/my-plugins:pptx-template-fill` | aws-deck 1.0.0 | 기존 .pptx 템플릿의 레이아웃을 유지하며 내용 채우기 |
 | `/my-plugins:aws-reports` | aws-reports 1.0.0 | Markdown 원고 하나로 만드는 고객 공유용 Word + 단일 HTML 보고서: 벤치마크, 성공 기준별 판정과 다음 단계를 담은 PoC 결과 |
 | `/my-plugins:html-report` | 신규 | 공통 디자인의 공유용 단일 HTML 보고서: 한국어와 영어를 한 파일에, 라이트와 다크, 1440px 한 컬럼, 조사 보고서의 출처 표와 조사 방법 |
-| `/my-plugins:techblogs` | 신규 | 글쓴이 개인 기술 블로그(whchoi98.github.io, Jekyll)에 올릴 글: 사실 검증, 한국어와 영어 본문, 고정 템플릿으로 빌드하는 한영 리포트 페이지, 규격 검사, 블로그 저장소 배치와 Jekyll 빌드 |
+| `/my-plugins:techblogs` | 신규 | 글쓴이 개인 기술 블로그(whchoi98.github.io, Jekyll)에 올릴 글: 사실 검증, 한국어와 영어 본문, 고정 템플릿으로 빌드하는 2층 구조의 한영 리포트 페이지(본문에는 발견과 판단, 세부는 접는 상자), 규격 검사, 로컬 서버로 띄우는 리뷰 화면, 블로그 저장소 배치와 Jekyll 빌드 |
 | `/my-plugins:aws-infographic` | 신규 (claude.ai 동기화 skill aws-infographic을 대체) | 사실 검증한 AWS 팔레트 기술 인포그래픽: 16:9 다크와 라이트 SVG, PNG(요청하면 4:5 세로), 같은 내용을 텍스트 상자, 도형, 표, 차트, 아이콘 그림으로 만든 편집 가능한 PowerPoint 덱 |
 | `/my-plugins:hands-on-workshop` | 글쓴이의 my-workshop 플러그인([whchoi98/my-workshop](https://github.com/whchoi98/my-workshop))에서 이름을 바꿔 가져옴 | 실제 저장소를 읽고 만드는 핸즈온 워크숍 교재: 한국어 Markdown 장, 프롬프트 카드, 진행자 안내를 쓰고 문장의 AI 슬롭을 뺀 뒤 정적 리더(왼쪽 목차, 터미널과 AI 프롬프트 카드, 다크 모드, 읽기 기록, 오프라인 PWA)와 읽기용 ZIP으로 빌드 |
 | `/my-plugins:ui-deslop` | [heydamir/unslop](https://github.com/heydamir/unslop)(CC BY 4.0)에서 가져옴 | UI의 AI 슬롭 제거: AI가 만든 화면의 흔적(보라색 그라데이션, 글로우, 이모지 레이블, 고르지 않은 간격)을 찾아 보여 주고, 제품에서 방향을 정한 뒤 간격, 색, 아이콘, 문구, 글꼴, 레이아웃, 세부, 그림, 모션을 수정합니다 |
@@ -422,7 +422,7 @@ skills/
 ├── pptx-template-fill/  # 기존 템플릿 채우기
 ├── aws-reports/         # 벤치마크·PoC 보고서: Word + HTML 변환기, references, 예제
 ├── html-report/         # 공통 디자인 HTML 보고서: 템플릿, 디자인 규격, 검사기
-├── techblogs/           # 개인 기술 블로그 글: 스토리라인, 글쓰기 규칙, 템플릿, 디자인 규격, 새 글 시작, 가져오기, 빌드, 검사, 배치
+├── techblogs/           # 개인 기술 블로그 글: 스토리라인, 글쓰기 규칙, 템플릿, 디자인 규격, 새 글 시작, 가져오기, 빌드, 검사, 리뷰 화면, 배치
 ├── aws-infographic/     # 사실 검증 인포그래픽: SVG 빌더, 빌드와 QA, 장 템플릿, 편집 가능한 덱 규칙과 검사
 ├── hands-on-workshop/   # 워크숍 교재: 집필 가이드, 리더 형식, 검증 안내, 생성기, 독립 실행 리더 템플릿
 ├── ui-deslop/           # UI의 AI 슬롭 제거, heydamir/unslop(CC BY 4.0)에서 가져옴

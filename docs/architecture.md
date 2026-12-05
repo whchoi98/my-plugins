@@ -38,7 +38,7 @@ Output goes to the user's current directory, never into the plugin cache.
 | `pptx-template-fill` | aws-deck 1.0.0 | Fills a user-supplied .pptx in place with python-pptx |
 | `aws-reports` | aws-reports 1.0.0 | Benchmark and PoC result reports as MS Word + standalone HTML from one Markdown draft |
 | `html-report` | new | One shareable HTML page in the common report design (bilingual, light and dark), filled from a fixed template and checked |
-| `techblogs` | new | Posts for the author's personal tech blog: a bilingual report page and a front matter file built from work-folder fragments and a fixed template, checked, then placed into the blog repository |
+| `techblogs` | new | Posts for the author's personal tech blog: a bilingual report page and a front matter file built from work-folder fragments and a fixed template (findings in the main text, detail in folding boxes), checked, shown on a review screen, then placed into the blog repository |
 | `aws-infographic` | new | Fact-checked technical infographics (16:9 dark and light SVG and PNG, 4:5 on request) and the same content as an editable PowerPoint deck built through aws-ppt-skills |
 | `hands-on-workshop` | the author's my-workshop plugin, renamed | Hands-on workshop handbooks written from a real repository: Markdown chapters, prompt cards and facilitator notes in a new folder of that project, built there into a static reader and a reading ZIP |
 | `ui-deslop` | heydamir/unslop (CC BY 4.0), vendored | AI-slop removal for UI: audit, a direction taken from the product, ordered passes on an existing screen |
@@ -60,8 +60,9 @@ Output goes to the user's current directory, never into the plugin cache.
   `chart_style.py`, `fonts.py` (font subsets), `preview.py` (Playwright), `svg2png.py`
 - html-report — `check_html.py` (design contract, `--dump-ko`), `embed_images.py` (images as data URIs, page folder
   only), `preview.py` (Playwright, four views)
-- techblogs — `import_aws_post.py` (a published AWS blog post into a work folder), `build_post.py` (fragments into the
-  template), `check_post.py` (design contract, the writing rules a script can see, `--dump-ko`, `--urls`, and with `--blog` the new post next to the three most recent posts), `place_post.py` (copy into the blog repository,
+- techblogs — `new_post.py` (a work folder from the storyline chosen for the topic; `--feature` for a feature-test post),
+  `import_aws_post.py` (a published AWS blog post into a work folder), `build_post.py` (fragments into the
+  template), `check_post.py` (design contract, the writing rules a script can see, `--dump-ko`, `--urls`, with `--blog` the new post next to the three most recent posts, and `--recent` to print those three before a storyline is chosen), `review_post.py` (the review screen in the work folder: the built page alone, or a revision next to the version shown before or to the published post; `--serve` on `127.0.0.1`), `place_post.py` (copy into the blog repository,
   `--build` for Jekyll, no git), `preview.py` (Playwright, the report page and the post page that embeds it)
 - aws-infographic — `infokit.py` (SVG builder: palette, text metrics, components, icons), `buildkit.py` (render with
   Playwright, layout QA, text lint), `icon_png.py` (bundle icons as PNG for a deck), `check_editable.py` (a deck holds
@@ -291,7 +292,7 @@ aws-diagram-design and aws-diagram icons and fonts (about 9 MB).
 | `pptx-template-fill` | aws-deck 1.0.0 | 사용자가 준 .pptx를 python-pptx로 제자리에서 채우기 |
 | `aws-reports` | aws-reports 1.0.0 | Markdown 원고 하나로 만드는 벤치마크·PoC 결과 보고서(MS Word + 단일 HTML) |
 | `html-report` | 신규 | 고정 템플릿을 채우고 검사하는 공통 디자인의 공유용 단일 HTML 보고서(한영 전환, 라이트와 다크) |
-| `techblogs` | 신규 | 글쓴이 개인 기술 블로그에 올릴 글. 작업 폴더의 조각 파일과 고정 템플릿으로 한영 리포트 페이지와 front matter 파일을 빌드하고 검사한 뒤 블로그 저장소에 배치 |
+| `techblogs` | 신규 | 글쓴이 개인 기술 블로그에 올릴 글. 작업 폴더의 조각 파일과 고정 템플릿으로 한영 리포트 페이지(본문에는 발견과 판단, 세부는 접는 상자)와 front matter 파일을 빌드하고 검사한 뒤 리뷰 화면으로 보여 주고 블로그 저장소에 배치 |
 | `aws-infographic` | 신규 | 사실 검증한 기술 인포그래픽(16:9 다크와 라이트 SVG, PNG, 요청하면 4:5)과 같은 내용을 aws-ppt-skills로 만든 편집 가능한 PowerPoint 덱 |
 | `hands-on-workshop` | 글쓴이의 my-workshop 플러그인(이름 변경) | 실제 저장소를 읽고 만드는 핸즈온 워크숍 교재. 그 프로젝트의 새 폴더에 Markdown 장, 프롬프트 카드, 진행자 안내를 쓰고 그 폴더에서 정적 리더와 읽기용 ZIP으로 빌드 |
 | `ui-deslop` | heydamir/unslop(CC BY 4.0)에서 가져옴 | 화면의 AI 슬롭 제거: 점검, 제품에서 정한 방향, 기존 화면에 정해진 순서로 수정 |
@@ -308,7 +309,7 @@ aws-diagram-design and aws-diagram icons and fonts (about 9 MB).
 - pptx-template-fill — `tfill.py`, `inventory.py`, `swap_font.py`, `qa_check.py`, `example_fill.py`
 - aws-reports — `report.mjs`(Markdown을 docx + HTML로, Node.js), `check_report.py`(스타일 계약, `--profile benchmark|poc`), `chart_style.py`, `fonts.py`(글꼴 부분집합), `preview.py`(Playwright), `svg2png.py`
 - html-report — `check_html.py`(디자인 계약, `--dump-ko`), `embed_images.py`(그림을 data URI로, 페이지 폴더 안만), `preview.py`(Playwright, 화면 네 가지)
-- techblogs — `import_aws_post.py`(게시된 AWS 블로그 글을 작업 폴더로), `build_post.py`(조각 파일을 템플릿에 채움), `check_post.py`(디자인 계약, 스크립트가 볼 수 있는 글쓰기 규칙, `--dump-ko`, `--urls`, `--blog`를 주면 새 글을 최근 글 세 편과 나란히 놓음), `place_post.py`(블로그 저장소에 복사, `--build`로 Jekyll 빌드, git 실행 없음), `preview.py`(Playwright, 리포트 페이지와 그 페이지를 넣은 글 페이지)
+- techblogs — `new_post.py`(주제에 맞게 고른 스토리라인의 작업 폴더, 기능 테스트 글이면 `--feature`), `import_aws_post.py`(게시된 AWS 블로그 글을 작업 폴더로), `build_post.py`(조각 파일을 템플릿에 채움), `check_post.py`(디자인 계약, 스크립트가 볼 수 있는 글쓰기 규칙, `--dump-ko`, `--urls`, `--blog`를 주면 새 글을 최근 글 세 편과 나란히 놓음, `--recent`는 스토리라인을 고르기 전에 그 세 편을 출력), `review_post.py`(작업 폴더의 리뷰 화면. 빌드한 페이지 하나, 또는 고친 판을 이전에 보여 준 판이나 게시본과 나란히 놓음. `--serve`는 `127.0.0.1`에서 실행), `place_post.py`(블로그 저장소에 복사, `--build`로 Jekyll 빌드, git 실행 없음), `preview.py`(Playwright, 리포트 페이지와 그 페이지를 넣은 글 페이지)
 - aws-infographic — `infokit.py`(SVG 빌더: 팔레트, 글자 폭 측정, 컴포넌트, 아이콘), `buildkit.py`(Playwright 렌더, 레이아웃 QA, 문구 lint), `icon_png.py`(번들 아이콘을 덱용 PNG로), `check_editable.py`(덱이 텍스트 상자, 도형, 표, 차트, 아이콘 그림으로만 되어 있는지 검사, 표준 라이브러리)
 - hands-on-workshop — `create_workshop.py`(리더 템플릿을 새 폴더에 복사. 이미 있는 폴더, 심볼릭 링크가 낀 경로, skill 폴더 안의 경로는 거부). 복사된 템플릿의 `scripts/build.mjs`(unified, remark, rehype로 Markdown을 정적 리더로 빌드. 링크, 시간 예산, 출력 폴더 소유 검사), `pwa.mjs`(교재 범위의 서비스 워커), `package_handbook.py`(읽기용 ZIP과 SHA-256, 표준 라이브러리)
 - setup — `scripts/setup.sh`(점검, `install`, `install --sudo`)

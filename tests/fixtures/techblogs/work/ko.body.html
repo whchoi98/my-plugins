@@ -15,7 +15,7 @@
 <p class="cap"><b>표 1.</b> 단계별 실행 시간. 지어낸 예시 값</p>
 <figure class="fig"><div class="canvas"><img src="images/fig01-flow.png" alt="읽기, 집계, 쓰기 세 단계가 차례로 이어지는 흐름" width="8" height="8" loading="lazy"></div><figcaption><b>그림 1.</b> 배치의 세 단계</figcaption></figure>
 </div></section>
-<section class="sec" id="ko-s2"><header class="sec-head"><p class="eyebrow">02</p><h2>읽기 단계 나누기</h2></header><div class="prose">
+<section class="sec" id="ko-s2"><header class="sec-head"><p class="eyebrow">02</p><h2>읽기 단계 나누기</h2><p class="lede">읽기 단계를 나누면 전체 실행 시간이 짧아집니다.</p></header><div class="prose">
 <p>읽기 단계를 네 개로 나누어 동시에 실행하면 20분이 6분으로 줄어듭니다. 설정은 <a href="https://example.com/guide" target="_blank" rel="noopener">예시 안내서</a>를 따릅니다.</p>
 <div class="snippet"><div class="snippet-bar"><span class="lang">bash</span><button type="button" class="copy"><span class="i">복사</span><span class="ok">복사됨</span></button></div><pre><code># 읽기 작업을 네 개로 나눈다
 run-batch --stage read --workers 4</code></pre></div>

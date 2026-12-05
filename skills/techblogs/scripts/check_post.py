@@ -4,6 +4,7 @@
 
 Usage: python3 check_post.py <slug>-report.html [--front <slug>.md] [--blog <blog-repo>] [--dump-ko FILE] [--urls FILE]
        python3 check_post.py ko.body.html --dump-ko FILE        (fragment: text dump only)
+       python3 check_post.py --recent <blog-repo>                (the three most recent posts, before a storyline is chosen)
 
 ERROR lines are rule violations and make the exit code 1. WARN lines need a human decision.
 --front   front matter file to check (default: <slug>.md next to the report, when it exists)
@@ -11,6 +12,7 @@ ERROR lines are rule violations and make the exit code 1. WARN lines need a huma
           post is set next to the three most recent posts there (opening sentence, chapters, figures, date)
 --dump-ko write the Korean text as Markdown for lint_prose.py (tables and code are left out)
 --urls    write every outside link of the page (not the canonical link), one per line, for check_urls.py
+--recent  no check: print the date, the storyline and the chapter titles of the three most recent posts of the blog
 """
 import os
 import re
@@ -24,7 +26,13 @@ HANGUL = re.compile(r"[가-힣]")
 BANNED = {"·": "가운뎃점", "—": "엠 대시", "–": "엔 대시"}
 LEAD_MAX = 2  # 배경 문단의 문장 수 (references/storylines.md의 "배경 문단")
 READ_CHARS_PER_MIN = 700  # 읽는 시간: 한국어 본문의 글자 수를 이 값으로 나눈다 (build_post.py와 같은 값)
-MAX_MINUTES = 15  # 새 글 하나의 읽는 시간 한도 (SKILL.md의 "읽는 시간 15분 이하로 쓰기")
+MAX_MINUTES = 10  # 새 글 하나의 본문 층 읽는 시간 한도 (SKILL.md의 "본문 층의 읽는 시간 10분 이하로 쓰기")
+# 2층 구조(references/writing-rules.md의 "2층 구조", 2026-12-05 확정): 본문 층은 접는 상자(details.more)를 펼치지 않고 읽는
+# 부분이다. 읽는 시간과 표 캡션 번호는 본문 층만 세고, 첫 챕터가 아닌 챕터는 제목 아래에 한 줄 요지(p.lede)를 둔다.
+FOLD = ("details", "more")
+LEDE_SENTENCES = 1  # 한 줄 요지의 문장 수
+LEDE_MEASURES = 2  # 한 줄 요지에 쓰는 측정값의 수
+LEDE_CHARS = 110  # 한 줄 요지의 길이(공백 포함 글자 수)
 OPEN_MAX = 2  # 서두의 한 곳(요약 문단, 요점 하나, 목록 카드의 요약, 첫 챕터)에 쓰는 측정값의 수 (references/storylines.md의 "서두")
 # 측정값: 시간, 비율, 토큰 수, 요청 수, 금액, 용량의 단위가 붙은 숫자. "5분 28초"처럼 이어진 것은 하나로 센다.
 # 날짜(년, 월, 일), 버전(2.1.7), 물건의 개수(개, 대, 가지)는 단위 목록에 없어서 세지 않는다.
@@ -53,6 +61,10 @@ HEAD_SENTENCE = re.compile(r"(?:[가-힣]다|[가-힣](?:세요|나요|까요|�
                            r"|는가|은가|인가|던가|른가|린가|한가|운가)|큰가|죠|까)$")
 HEAD_NOUN = ("람다", "바다", "판다", "캐나다", "아젠다", "어젠다", "소다")  # "다"로 끝나는 명사는 문장으로 보지 않는다
 BASIS_KO = ("직접 테스트", "문서 정리")  # 머리의 유형 줄이 시작하는 말 (build_post.py의 BASIS와 같은 값)
+# 기능 테스트 글(references/storylines.md의 "기능 테스트 글", 2026-12-04 확정): build_post.py가 유형 줄에 적은 data-kind가
+# "feature"인 글. 마지막 챕터에 사용 사례 표를 두고 그 표의 머리글에 이 말을 넣는다.
+FEATURE = "feature"
+USE_CASE = "사례"
 RUNS = re.compile(r"\d+\s?(?:회|번|차례)")  # 유형 줄의 반복 횟수
 # 낱말 규칙: (정규식, 메시지에 보일 낱말, 대신 쓸 말). 낱말이 None이면 찾은 글자를 그대로 보인다.
 # ../aws-blog-skills/references/style.md의 금지어 표와 같고, 정규식은 lint_prose.py의 HARD_RE와 같다.
@@ -178,6 +190,14 @@ def first_sentence(text):
     return parts[0] if parts else ""
 
 
+def marks(root):
+    """The storyline and the kind of a post: what build_post.py wrote on the basis line of the head ("" when absent)."""
+    for d in root.find("div", "meta-top"):
+        for b in d.find("span", "basis"):
+            return b.attrs.get("data-storyline", ""), b.attrs.get("data-kind", "")
+    return "", ""
+
+
 def ko_sections(root):
     cols = [n for n in root.find("div", "col") if "l-ko" in n.cls()]
     return [n for n in (cols[0].kids if cols else []) if isinstance(n, Node) and n.tag == "section"]
@@ -196,7 +216,14 @@ def outline(root):
         "titles": [squash(h.text()) for s in secs for h in s.find("h2")[:1]],
         "figures": [len(s.find("figure", "fig")) for s in secs],
         "kinds": [(bool(s.find("figure", "fig")), bool(s.find("table")), bool(s.find("div", "snippet"))) for s in secs],
+        "storyline": marks(root)[0],
+        "kind": marks(root)[1],
     }
+
+
+def told(o):
+    """The storyline of a post the way an INFO row shows it: "-" for a post built before the storyline was written."""
+    return (o["storyline"] or "-") + ("(기능 테스트)" if o["kind"] == FEATURE else "")
 
 
 def recent_posts(blog, path):
@@ -218,8 +245,15 @@ def recent_posts(blog, path):
 
 
 def read_minutes(col):
-    """Reading time of a body column the way build_post.py computes it: characters outside code boxes, no whitespace."""
-    return max(3, round(len(re.sub(r"\s+", "", col.text(skip=("pre",)))) / READ_CHARS_PER_MIN))
+    """Reading time of a body column the way build_post.py computes it: characters of the main layer (no folding box),
+    outside code boxes, no whitespace."""
+    return max(3, round(len(re.sub(r"\s+", "", col.text(skip=("pre", FOLD[0])))) / READ_CHARS_PER_MIN))
+
+
+def main_layer(node):
+    """Tables, code boxes and folding boxes of a body column: (tables outside a folding box, code boxes outside, boxes)."""
+    out = lambda found: len([n for n in found if not n.inside(*FOLD)])
+    return out(node.find("table")), out(node.find("div", "snippet")), len(node.find(*FOLD))
 
 
 def dump_ko(root, path):
@@ -252,6 +286,8 @@ def dump_ko(root, path):
             lines.append("## " + t)
         elif n.tag == "h3":
             lines.append("### " + t)
+        elif n.tag == "summary":
+            lines.append("#### " + t)  # the title of a folding box
         elif n.tag == "p" and not n.inside("li"):
             lines.append(t)
         elif n.tag == "li":
@@ -271,6 +307,17 @@ def dump_ko(root, path):
 
 def main():
     argv = sys.argv[1:]
+    if argv[:1] == ["--recent"] and len(argv) == 2:
+        # 새 글의 스토리라인과 본문을 나누는 기준을 고르기 전에 보는 것 (references/storylines.md의 "주제와 내용을 보고 고르기")
+        if not os.path.isdir(os.path.join(argv[1], "docs", "techblog")):
+            print("ERROR 블로그 저장소의 docs/techblog 폴더가 없습니다: %s" % argv[1])
+            return 1
+        posts = recent_posts(argv[1], "")[:RECENT]
+        print("최근 글 %d편(게시일, 스토리라인, 챕터 제목). 새 글의 스토리라인과 본문 챕터를 나누는 기준을 고르기 전에 봅니다." % len(posts))
+        for o in posts:
+            print("  %s %s | 스토리라인 %s | 챕터 %d: %s" % (o["date"], o["slug"], told(o), len(o["titles"]),
+                                                     " / ".join(t[:24] for t in o["titles"])))
+        return 0
     opts = {}
     for k in ("--front", "--blog", "--dump-ko", "--urls"):
         if k in argv:
@@ -353,7 +400,8 @@ def main():
             if len(s.find("h2")) != 1 or not s.find("header", "sec-head") or not s.find("div", "prose"):
                 E("%s 절 %s: header.sec-head 안의 h2 하나와 div.prose가 필요합니다." % (lang, s.attrs.get("id")))
         shape[lang] = [(len(s.find("h3")), len(s.find("figure", "fig")), len(s.find("table")), len(s.find("div", "snippet")),
-                        len(s.find("blockquote"))) for s in secs]
+                        len(s.find("blockquote")), len([p for h in s.find("header", "sec-head") for p in h.find("p", "lede")]),
+                        len(s.find(*FOLD))) for s in secs]
         nav = [n for n in root.find("nav", "toc") if "l-" + lang in n.cls()]
         need("nav.toc.l-%s" % lang, nav, 1)
         hrefs = [a.attrs.get("href", "") for a in (nav[0].find("a") if nav else [])]
@@ -366,7 +414,7 @@ def main():
     if len(shape["ko"]) != len(shape["en"]):
         E("챕터 수가 다릅니다: ko %d, en %d" % (len(shape["ko"]), len(shape["en"])))
     else:
-        names = ("h3", "그림", "표", "코드 상자", "인용 상자")
+        names = ("h3", "그림", "표", "코드 상자", "인용 상자", "한 줄 요지", "접는 상자")
         for n, (a, b) in enumerate(zip(shape["ko"], shape["en"]), 1):
             for name, x, y in zip(names, a, b):
                 if x != y:
@@ -407,7 +455,8 @@ def main():
                 spots.append(("목록 카드의 요약(excerpt)", m.attrs.get("content", "")))
         first = [n for n in cols["ko"].kids if isinstance(n, Node) and n.tag == "section"][:1]
         for s in first:
-            spots.append(("ko 첫 챕터", s))
+            # 접는 상자 안의 값은 독자가 펼쳐야 보는 것이므로 서두의 측정값으로 세지 않는다
+            spots.append(("ko 첫 챕터", " ".join(strings(s, ("pre", "code", FOLD[0])))))
         for name, where in spots:
             found = measures(where)
             if len(found) > OPEN_MAX:
@@ -418,16 +467,42 @@ def main():
                 if measures(h):
                     W("ko 첫 챕터의 제목에 측정값이 있습니다(%s). 첫 챕터의 제목은 의미나 독자의 상황으로 짓습니다. 이전에 올린 글은 "
                       "사용자가 요청할 때 고칩니다." % ", ".join(measures(h)))
-    # 읽는 시간: 새 글은 15분을 넘기지 않는다. 넘으면 줄이거나 연재로 나눈다. 옮겨 싣는 글은 원문의 분량을 유지한다.
+    # 읽는 시간: 새 글의 본문 층(접는 상자를 펼치지 않고 읽는 부분)은 10분을 넘기지 않는다. 넘으면 세부를 접는 상자로 옮기고
+    # 그래도 넘으면 줄이거나 연재로 나눈다. 옮겨 싣는 글은 원문의 분량을 유지한다.
     if not republished and read_minutes(cols["ko"]) > MAX_MINUTES:
-        W("읽는 시간이 %d분입니다. 새 글은 %d분을 넘기지 않습니다. 겹치는 내용을 줄이거나 연재(1부, 2부)로 나눕니다. "
-          "이전에 올린 글은 사용자가 요청할 때 고칩니다." % (read_minutes(cols["ko"]), MAX_MINUTES))
+        W("본문 층의 읽는 시간이 %d분입니다. 새 글은 %d분을 넘기지 않습니다. 명령과 출력, 전체 결과, 측정 방법 같은 세부를 접는 "
+          "상자로 옮기고 그래도 넘으면 겹치는 내용을 줄이거나 연재(1부, 2부)로 나눕니다." % (read_minutes(cols["ko"]), MAX_MINUTES))
+    # 한 줄 요지: 새 글에서 첫 챕터가 아닌 챕터는 제목 아래에 그 챕터의 발견이나 판단을 한 문장으로 둔다(header.sec-head 안의
+    # p.lede). 첫 챕터는 배경 문단으로 시작하므로 보지 않는다. 요지가 발견을 말하는지는 쓰는 사람이 본다. 한국어 쪽만 본다.
+    if not republished:
+        ledes = [[p for h in s.find("header", "sec-head") for p in h.find("p", "lede")] for s in ko_sections(root)]
+        missing = [str(n) for n, found in enumerate(ledes, 1) if n > 1 and not found]
+        if missing:
+            W("챕터 %s에 한 줄 요지가 없습니다. 첫 챕터가 아닌 챕터는 제목 아래에 그 챕터의 발견이나 판단을 한 문장으로 씁니다"
+              "(header.sec-head 안의 p.lede)." % ", ".join(missing))
+        for n, found in enumerate(ledes, 1):
+            for p in found[:1]:
+                t, vals, bad = squash(p.text()), measures(p), []
+                if sentences(p.text(skip=("code",))) > LEDE_SENTENCES:
+                    bad.append("%d문장" % sentences(p.text(skip=("code",))))
+                if len(vals) > LEDE_MEASURES:
+                    bad.append("측정값 %d개(%s)" % (len(vals), ", ".join(vals[:4])))
+                if len(t) > LEDE_CHARS:
+                    bad.append("%d자" % len(t))
+                if bad:
+                    W("챕터 %d의 한 줄 요지가 %s입니다. 요지는 한 문장으로 쓰고 측정값은 %d개까지, 길이는 %d자까지 씁니다. 범위와 "
+                      "회차별 값은 표에 둡니다: %s" % (n, ", ".join(bad), LEDE_MEASURES, LEDE_CHARS, t[:50]))
     # 제목의 형식: 한국어 챕터 제목(h2)과 작은 제목(h3)은 문장이 아니라 명사로 끝나는 구로 쓴다(함축형). 블로그의 모든 글에
     # 적용하는 규칙이므로 옮겨 싣는 글도 본다.
     spoken = [squash(h.text())[:30] for s in ko_sections(root) for h in s.find("h2")[:1] + s.find("h3") if sentence_heading(h.text())]
     if spoken:
         W("문장형 제목이 %d개 있습니다(%s%s). 챕터 제목과 작은 제목은 서술어나 물음으로 끝내지 않고 명사로 끝나는 구로 줄여 "
           "씁니다(함축형). 옮겨 싣는 글에도 적용합니다." % (len(spoken), " / ".join(spoken[:3]), " 등" if len(spoken) > 3 else ""))
+    boxed = [squash(m.text())[:30] for d in cols["ko"].find(*FOLD) for m in d.kids
+             if isinstance(m, Node) and m.tag == "summary" and sentence_heading(m.text())]
+    if boxed:
+        W("접는 상자의 제목이 문장형입니다(%s%s). 안에 든 것을 이름 붙인 명사구로 씁니다(\"명령과 출력: 볼륨 생성, 상태 확인\")."
+          % (" / ".join(boxed[:3]), " 등" if len(boxed) > 3 else ""))
     # 글쓰기 규칙(references/writing-rules.md): 스크립트가 볼 수 있는 것만 알린다. 문장이 어느 글에나 들어갈 말인지,
     # 비유와 그림이 필요한지, 근거를 구분했는지는 쓰는 사람이 본다. 옮겨 싣는 글은 보지 않는다.
     infos = []
@@ -464,6 +539,13 @@ def main():
             W("같은 측정값이 여러 챕터에 있습니다(%s%s). 같은 수치는 요약과 해당 챕터 두 곳에만 둡니다. 서로 다른 것을 잰 값이면 "
               "둡니다. %s." % ("; ".join("%s: 챕터 %s" % (v, ", ".join(map(str, ns))) for v, ns in spread[:3]),
                            " 등" if len(spread) > 3 else "", old))
+        # 기능 테스트 글: 마지막 챕터에 사용 사례 표를 둔다. 표의 머리글에 "사례"가 있는지만 본다. 기능을 소개했는지와 표의
+        # 행이 테스트에서 확인한 것인지는 쓰는 사람이 본다.
+        if me["kind"] == FEATURE:
+            heads = [squash(th.text()) for t in (secs[-1].find("table") if secs else []) for th in t.find("th")]
+            if not any(USE_CASE in h for h in heads):
+                W("기능 테스트 글의 마지막 챕터에 사용 사례 표가 없습니다. 이 기능을 사용하기 좋은 사례를 표로 정리하고 첫 칸의 머리글에 "
+                  "'%s'를 넣습니다(사례, 그 사례에서 이 기능으로 하는 일, 조건). 행은 이번 테스트에서 확인한 것에서만 뽑습니다." % USE_CASE)
         # 문장: 물음으로 열거나 닫는 문단, 강조어
         asks, strong, first_hit = [], {}, ""
         for s in secs:
@@ -492,11 +574,17 @@ def main():
                 W("같은 날(%s) 게시한 글이 있습니다: %s. 하루에 여러 편을 올리지 않습니다. 게시일은 사용자가 정합니다."
                   % (me["date"], ", ".join(same_day[:3])))
             def row(name, o):
-                return "%s | %s | 챕터 %d: %s | 그림 %s" % (name, o["opening"][:50], len(o["titles"]),
-                                                     " / ".join(t[:16] for t in o["titles"]), ",".join(map(str, o["figures"])))
+                return "%s | %s | 챕터 %d: %s | 그림 %s | 스토리라인 %s" % (
+                    name, o["opening"][:50], len(o["titles"]), " / ".join(t[:16] for t in o["titles"]),
+                    ",".join(map(str, o["figures"])), told(o))
             if posts:
-                infos.append("최근 글 %d편과 나란히 놓은 것(도입 문장, 챕터 제목, 챕터별 그림 수). 같으면 다시 씁니다." % len(posts[:RECENT]))
+                infos.append("최근 글 %d편과 나란히 놓은 것(도입 문장, 챕터 제목, 챕터별 그림 수, 스토리라인). 같으면 다시 씁니다."
+                             % len(posts[:RECENT]))
                 infos.append("  " + row("이 글", me))
+            # 스토리라인: 최근 글 세 편이 모두 이 글과 같으면 알린다. 표시가 없는 이전 글이 섞여 있으면 세지 않는다.
+            if me["storyline"] and len(posts) >= RECENT and all(o["storyline"] == me["storyline"] for o in posts[:RECENT]):
+                W("최근 글 %d편이 모두 이 글과 같은 스토리라인(%s)입니다. 주제의 질문에 맞는 다른 스토리라인이 있는지 다시 봅니다. "
+                  "이 스토리라인만 맞으면 본문 챕터를 나누는 기준을 최근 글과 다르게 잡습니다." % (RECENT, me["storyline"]))
             def edge(s):
                 s = re.sub(r"\s+", "", s)
                 return s[:SAME_HEAD], s[-SAME_HEAD:]
@@ -540,10 +628,31 @@ def main():
         for n, c in enumerate(caps, 1):
             if not c.startswith("%s %d." % (word, n)):
                 E("%s 그림 캡션 번호가 순서대로가 아닙니다 (%s %d. 이어야 함): %s" % (lang, word, n, c[:50]))
-        tcaps = [squash(p.text()) for p in cols[lang].find("p", "cap")]
+        # 본문 층의 표만 번호를 매긴다. 접는 상자 안의 표는 번호 없는 캡션을 쓴다(상자의 제목이 그 표를 가리킨다).
+        tcaps = [squash(p.text()) for p in cols[lang].find("p", "cap") if not p.inside(*FOLD)]
         for n, c in enumerate(tcaps, 1):
             if not c.startswith("%s %d." % (tword, n)):
                 E("%s 표 캡션 번호가 순서대로가 아닙니다 (%s %d. 이어야 함): %s" % (lang, tword, n, c[:50]))
+        for p in cols[lang].find("p", "cap"):
+            if p.inside(*FOLD) and re.match(r"%s \d+\." % tword, squash(p.text())):
+                E("%s 접는 상자 안의 표 캡션에는 번호를 붙이지 않습니다: %s" % (lang, squash(p.text())[:50]))
+        for d in cols[lang].find("details"):
+            title = [k for k in d.kids if isinstance(k, Node) and k.tag == "summary"]
+            if FOLD[1] not in d.cls():
+                E('%s 접는 상자는 <details class="more">로 씁니다.' % lang)
+            if d.inside("details"):
+                E("%s 접는 상자 안에 접는 상자를 넣지 않습니다." % lang)
+            if d.find("figure", "fig"):
+                E("%s 그림은 접는 상자 안에 두지 않습니다: %s" % (lang, squash(title[0].text())[:40] if title else ""))
+            if len(title) != 1 or not squash(title[0].text()):
+                E("%s 접는 상자에 제목(summary)이 없습니다." % lang)
+            else:
+                # summary는 flex로 놓이므로 제목을 span 하나로 감싼다. 감싸지 않으면 제목 안의 <code>와 글자 사이가 벌어진다.
+                inner = [k for k in title[0].kids if not (isinstance(k, str) and not k.strip())]
+                if len(inner) != 1 or isinstance(inner[0], str) or inner[0].tag != "span":
+                    E("%s 접는 상자의 제목은 <summary><span>제목</span></summary>으로 씁니다: %s" % (lang, squash(title[0].text())[:40]))
+            if not [k for k in d.kids if isinstance(k, Node) and k.tag == "div" and "more-body" in k.cls()]:
+                E("%s 접는 상자의 내용은 summary 다음의 div.more-body.prose 안에 둡니다." % lang)
         for f in cols[lang].find("figure", "fig"):
             if len(f.find("figcaption")) != 1:
                 E("%s 그림에 캡션이 하나 있어야 합니다." % lang)
@@ -560,7 +669,7 @@ def main():
     # 5. 글자: 금지 기호, 영어 페이지의 한글
     def prose_nodes(scope):
         for n in scope.walk():
-            if n.tag in ("p", "li", "h1", "h2", "h3", "td", "th", "figcaption", "blockquote") and not n.inside("pre"):
+            if n.tag in ("p", "li", "h1", "h2", "h3", "td", "th", "figcaption", "blockquote", "summary") and not n.inside("pre"):
                 yield n
 
     wrapn = wrap[0] if wrap else root
@@ -648,6 +757,10 @@ def main():
         print("ERROR " + e)
     for w in warns:
         print("WARN  " + w)
+    tables, code, folds = main_layer(cols["ko"])
+    print("INFO  본문 층(ko): 읽는 시간 %d분, 표 %d개, 코드 상자 %d개, 접는 상자 %d개(안에 표 %d개, 코드 상자 %d개)"
+          % (read_minutes(cols["ko"]), tables, code, folds, len(cols["ko"].find("table")) - tables,
+             len(cols["ko"].find("div", "snippet")) - code))
     print("결과: ERROR %d / WARN %d" % (len(errors), len(warns)))
     return 1 if errors else 0
 

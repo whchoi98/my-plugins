@@ -22,10 +22,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.path.join(HERE, "..", "assets", "template.html")
 SITE = "https://whchoi98.github.io"
 READ_CHARS_PER_MIN = 700  # reading time: characters of the Korean body per minute (check_post.py uses the same value)
+# The reading time counts the main layer only: what a reader passes without opening a folding box (details.more).
+# check_post.py leaves the same element out (references/writing-rules.md, "2층 구조").
+FOLD = re.compile(r'<details class="more">.*?</details>', re.S)
 
 
 # The storylines a new post can follow (references/storylines.md); design-spec.md lists the same keys
-STORYLINES = ("qa", "troubleshoot", "measure", "compare", "build", "anatomy", "change", "retro")
+STORYLINES = ("qa", "troubleshoot", "measure", "compare", "build", "anatomy", "change", "retro", "scenario")
+# The kinds of post that carry elements of their own (references/storylines.md, "기능 테스트 글"): a feature-test post
+# opens with an introduction of the feature and closes with a table of use cases. check_post.py reads the kind and the
+# storyline from the basis line of the head (data-kind, data-storyline).
+KINDS = ("feature",)
 
 
 def die(msg):
@@ -55,6 +62,11 @@ def both(d, key):
     if not isinstance(v, dict) or not str(v.get("ko", "")).strip() or not str(v.get("en", "")).strip():
         die("meta.json: %s 에 ko와 en 값이 모두 있어야 합니다." % key)
     return v["ko"], v["en"]
+
+
+def paragraphs(text):
+    """The paragraphs of a note: the pieces between blank lines."""
+    return [p.strip() for p in re.split(r"\n\s*\n", str(text).strip()) if p.strip()]
 
 
 def walk_todo(v, path=""):
@@ -110,6 +122,11 @@ def main():
     storyline = str(meta.get("storyline") or "").strip()
     if storyline and storyline not in STORYLINES:
         die("meta.json: storyline은 %s 가운데 하나입니다: %s" % (", ".join(STORYLINES), storyline))
+    post_kind = str(meta.get("kind") or "").strip()  # not "kind": the sources below have a kind of their own
+    if post_kind and post_kind not in KINDS:
+        die('meta.json: kind는 "feature"(기능 테스트 글)만 쓰거나 비워 둡니다: %s' % post_kind)
+    if post_kind == "feature" and (not isinstance(meta.get("basis"), dict) or meta["basis"].get("type") != "test"):
+        die('meta.json: 기능 테스트 글(kind가 "feature")은 직접 테스트한 글입니다. basis.type이 "test"여야 합니다.')
     title_ko, title_en = both(meta, "title")
     excerpt_ko, excerpt_en = both(meta, "excerpt")
     thesis_ko, thesis_en = both(meta, "thesis")
@@ -119,7 +136,7 @@ def main():
         if not os.path.isfile(p):
             die("%s 가 없습니다." % p)
         bodies[lang] = open(p, encoding="utf-8").read().strip()
-        if "<!-- 안내:" in bodies[lang] or re.search(r"<(h2|h3|p|li)>\s*TODO\s*</\1>", bodies[lang]):
+        if "<!-- 안내:" in bodies[lang] or re.search(r"<(h2|h3|p|li|span)(?: [^>]*)?>\s*TODO\s*</\1>", bodies[lang]):
             die("%s.body.html: 템플릿의 TODO나 안내 주석이 남아 있습니다." % lang)
     secs = {lang: sections(bodies[lang], lang) for lang in ("ko", "en")}
     if len(secs["ko"]) != len(secs["en"]):
@@ -144,7 +161,7 @@ def main():
     canonical = origin.get("url") or post_url
     minutes = int(meta.get("minutes") or 0)
     if minutes <= 0:
-        text = re.sub(r"<[^>]+>", "", re.sub(r"<pre>.*?</pre>", "", bodies["ko"], flags=re.S))
+        text = re.sub(r"<[^>]+>", "", re.sub(r"<pre>.*?</pre>", "", FOLD.sub("", bodies["ko"]), flags=re.S))
         minutes = max(3, round(len(re.sub(r"\s+", "", text)) / READ_CHARS_PER_MIN))
 
     meta_top = ['<span class="mono">%s</span>' % pair("게시 " + esc(meta["date"]), "Published " + esc(meta["date"])),
@@ -156,7 +173,9 @@ def main():
             die('meta.json: basis.type은 "test"(직접 테스트)나 "docs"(문서 정리)입니다.')
         b_ko, b_en = both(meta, "basis")
         kind_ko, kind_en = BASIS[basis["type"]]
-        meta_top.append('<span class="wide basis">%s</span>' % pair("%s: %s" % (kind_ko, esc(b_ko)), "%s: %s" % (kind_en, esc(b_en))))
+        marks = "".join(' data-%s="%s"' % (k, attr(v)) for k, v in (("storyline", storyline), ("kind", post_kind)) if v)
+        meta_top.append('<span class="wide basis"%s>%s</span>'
+                        % (marks, pair("%s: %s" % (kind_ko, esc(b_ko)), "%s: %s" % (kind_en, esc(b_en)))))
     if origin.get("url"):
         name_ko, name_en = both(origin, "name")
         link = '<a href="%s" target="_blank" rel="noopener">%%s</a>' % attr(origin["url"])
@@ -201,7 +220,14 @@ def main():
     note = meta.get("note") or {}
     if str(note.get("ko", "")).strip():
         n_ko, n_en = both(meta, "note")
-        foot.append("<p>%s</p>" % pair(esc(n_ko), esc(n_en)))
+        # A blank line inside note.ko and note.en is a paragraph break: one <p> per paragraph, the two languages in step
+        p_ko, p_en = paragraphs(n_ko), paragraphs(n_en)
+        if len(p_ko) != len(p_en):
+            die("meta.json: note의 문단 수가 다릅니다(ko %d, en %d). 두 언어를 같은 자리에서 빈 줄로 나눕니다." % (len(p_ko), len(p_en)))
+        if len(p_ko) < 2:
+            foot.append("<p>%s</p>" % pair(esc(n_ko), esc(n_en)))
+        else:
+            foot.extend("<p>%s</p>" % pair(esc(a), esc(b)) for a, b in zip(p_ko, p_en))
     colophon = ""
     if meta.get("colophon"):
         c_ko, c_en = both(meta, "colophon")
@@ -232,6 +258,8 @@ def main():
         print("storyline: " + storyline)
     elif not origin.get("url"):
         print("WARN  meta.json에 storyline이 없습니다. 새 글은 references/storylines.md에서 스토리라인을 골라 적습니다.")
+    if post_kind:
+        print("kind: %s (기능 테스트 글: 기능 소개로 시작하고 마지막 챕터에 사용 사례 표를 둡니다)" % post_kind)
     if not basis and not origin.get("url"):
         print("WARN  meta.json에 basis가 없습니다. 새 글은 머리에 유형(직접 테스트, 문서 정리)과 환경, 반복 횟수를 한 줄로 밝힙니다.")
     print("deliverables:")

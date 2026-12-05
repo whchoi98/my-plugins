@@ -41,7 +41,9 @@ as `my-plugins@my-plugins` and call `/my-plugins:<skill>`.
    - techblogs: a design value in `references/design-spec.md`, `assets/template.html` and `scripts/check_post.py`
      changes in all three; the template's `[[tokens]]` are the keys `build_post.py` fills; `build_post.py` writes
      nothing into the skill folder, `import_aws_post.py` fetches only from the AWS blog hosts and `place_post.py`
-     never runs git.
+     never runs git; `review_post.py` writes only `review/` in the work folder, binds `127.0.0.1` only with `--serve`
+     and keeps every link of the screen relative; the reading time leaves the folding boxes (`details.more`) out in
+     `build_post.py` and `check_post.py` alike.
    - aws-infographic: the scripts are files under `scripts/`, not code pasted into SKILL.md; `infokit.py` and
      `icon_png.py` write nothing into the skill folder; the deck step never places the infographic, an SVG or any
      picture other than an `icon:` PNG, and `references/ppt-deck.md`, `check_editable.py`, the aws-ppt-skills

@@ -3,7 +3,8 @@
 ## Role
 Harness tests for the dev hooks, for invariants of the shipped my-plugins plugin (fifteen skills, five
 commands, manifests, licenses, docs), and for the behavior of the scripts it ships. Bash + `jq` + Python 3;
-no model calls. Network: only a local HTTP server on 127.0.0.1 for the URL checker. Optional tools
+no model calls. Network: only local HTTP servers on 127.0.0.1, for the URL checker and for the review screen of
+techblogs. Optional tools
 (`node`, `claude`) are skipped when absent. Run with `bash tests/run-all.sh [filter]`.
 
 ## Key Files
@@ -116,8 +117,9 @@ no model calls. Network: only a local HTTP server on 127.0.0.1 for the URL check
   equal to the keys `build_post.py` fills, the meta.json example in design-spec.md, and the background paragraph
   rule (SKILL.md steps 0, 2 and 3, the `배경 문단` section and the line of every storyline in storylines.md before its
   opening line, design-spec.md; `new_post.py` puts the place of the paragraph with that line first in the first section).
-  The reading-time rule of 2026-11-22 (a new post within 15 minutes, overlap cut first, then a series): SKILL.md
-  steps 0, 2 and 5, storylines.md, design-spec.md and the line `new_post.py` prints.
+  The reading-time rule of 2026-11-22, since 2026-12-05 for the main layer and 10 minutes (detail into folding boxes
+  first, then overlap cut, then a series): SKILL.md steps 0, 2 and 5, storylines.md, design-spec.md and the line
+  `new_post.py` prints.
   The opening rule of 2026-11-28 (a new post opens with the meaning or the insight of its content, results from the
   second section on): SKILL.md steps 0, 2, 3, 5 and 6, the `서두` section of storylines.md with its two example
   paragraphs counted by `check_post.py` (the one to follow passes, the one to avoid warns, the count the text names is
@@ -135,7 +137,7 @@ no model calls. Network: only a local HTTP server on 127.0.0.1 for the URL check
   paragraph, in a key point, in the excerpt or in the Korean first section, or one in its title, with minutes followed
   by seconds as one value and dates, versions, counts of things, caption numbers, inline code, neighbouring table
   cells, the English side and republished posts left alone), front matter,
-  the reading time (a Korean body of 10,780 characters builds as 15 minutes and passes, 10,920 builds as 16 and
+  the reading time (a Korean body of 7,280 characters builds as 10 minutes and passes, 7,420 builds as 11 and
   warns with that number; `minutes` written by hand, a long code box and a republished post do not change it),
   `--blog`). `build_post.py` stops on unfinished input and on an `--out` inside the skill folder (tried on a copy of
   the skill); `import_aws_post.py` reads the saved page `fixtures/techblogs/aws-post.html` (sections, table, code box,
@@ -153,6 +155,23 @@ no model calls. Network: only a local HTTP server on 127.0.0.1 for the URL check
   twenty-one sentences by ending and twenty nouns and noun phrases that only look like one; `check_post.py` on a
   sentence as a chapter title, a question with a small title, a closing parenthesis, look-alike nouns, an English
   sentence (not checked) and a republished post (checked: the rule holds for every post); the line `new_post.py` prints.
+  The feature-test post and the storyline chosen by the topic (2026-12-04): the statements in `storylines.md` (the
+  section `기능 테스트 글` and the choice by the question of the topic), SKILL.md, `writing-rules.md` and `design-spec.md`;
+  the documents against the scripts (the question table with one row per storyline of `build_post.py`, the topic table
+  naming known storylines only and `measure` in fewer than half of its rows, the example table of use cases with the
+  header word of `check_post.py`, the example summary with two measured values at most and the example feature
+  introduction with none, one kind in `build_post.py`, `check_post.py` and `new_post.py`). `build_post.py`: the kind in
+  the output, `data-storyline` and `data-kind` on the basis line, an unknown kind, a feature-test post with a `docs`
+  basis or without a basis. `check_post.py` on a feature-test page built from the fixture with a table of use cases:
+  it passes; the header renamed, the table in another chapter, the English header renamed (not read), no kind, a
+  republished post, the header word in a post that is no feature test. With `--blog`: three recent posts with the
+  storyline of this one warn, one other storyline or one post without the mark ends the run, a post without a
+  storyline is not compared, posts without the mark on both sides are no run, the row of a feature-test post says so.
+  `check_post.py --recent`: the three newest posts written for the blog, newest first, an empty blog, a folder that is
+  no blog repository. `new_post.py`: nine storylines, the two closing lines of `--list`, no kind and no feature guide
+  without `--feature`; with it the kind between storyline and basis, a tested basis, the feature introduction after
+  the background paragraph of the first section and the table of use cases at the end of the last one in both bodies,
+  and the filled template built and told by the checker that the table is missing.
   `check_post.py` on copies of the fixture page: no basis line, a basis line without a type (ERROR), without the number
   of runs, a post written from documents; three and two titles with a number; key points with and without a summary
   section; a three-digit value in two sections and a two-digit one; a paragraph that opens or closes on a question, one
@@ -161,6 +180,27 @@ no model calls. Network: only a local HTTP server on 127.0.0.1 for the URL check
   sentence, the three newest only, republished posts and the post itself left out. `build_post.py`: an unknown basis
   type, a basis without English, a new post without basis (WARN), a `docs` basis. `new_post.py`: the basis TODO and the
   line that names the rule file.
+  The two layers of 2026-12-05 (a one-line finding under each chapter title after the first, detail in folding
+  boxes, the reading time of the main layer): the statements in SKILL.md, `writing-rules.md` (a sixth group between the
+  five of 2026-11-29, whose twenty rules are still counted without it), `design-spec.md` and `storylines.md`; the
+  limits, the characters of 10 minutes and the markup of the box as one value in `check_post.py`, `build_post.py`,
+  `new_post.py` and the documents; the styles of the template. `check_post.py` on copies of the fixture page, whose
+  second section has a finding: no finding, a finding on one side only (ERROR), two sentences, three and two measured
+  values, more than 110 characters; a box in the right form, with a table and an unnumbered caption, with a numbered
+  caption, a figure, no title, a title outside a `span`, markup next to the `span`, no class, a box in a box, content
+  outside `div.more-body`, a box on one side only (ERRORs), a title that reads as a sentence (WARN), a middle dot in
+  a title; a code box inside a box and measured values inside a box of the first chapter counted apart; the last
+  `INFO` line; `--dump-ko` with the finding and the box title; a republished post without findings. `build_post.py`:
+  12,000 characters inside a box are no reading time and the same text in the main layer is, a finding left as
+  `TODO`, a note split by a blank line, in one language only (stops) and not at all. `new_post.py`: the place of the
+  finding in every section after the first, its guide, the markup of the box once and the line it prints.
+  `review_post.py` (the review screen): the statements in SKILL.md step 6 and `publish.md`; an unbuilt folder, the
+  first screen (one frame, the counts, relative addresses, the kept version with its figure and digest), an unchanged
+  run, a revision (the earlier version left, the new one right, both heads), a second revision with the link to the
+  first, a figure changed under its name, a published post that equals the build and one that differs on a fake blog
+  repository (left frame, fonts linked, nothing written there), the later comparison with the kept version, the
+  refusals, and `--serve` through a driver that starts two servers on a free port of 127.0.0.1, reads the screen over
+  HTTP, checks the listening address in `/proc/net/tcp`, asks a second time for the same folder, and stops both by PID.
 - `structure/test-aws-infographic.sh` — aws-infographic: skill files, description routing, sections, the script
   calls in SKILL.md and no claude.ai-only paths, the PPT step (deck through `my-plugins:aws-ppt-skills`, no picture of
   the infographic, `addIcon()`, `check_editable.py`) and the same rule in `references/ppt-deck.md`, whose code blocks
@@ -289,7 +329,7 @@ no model calls. Network: only a local HTTP server on 127.0.0.1 for the URL check
   among them a diagram drawn from shapes; the test puts the SKILL.md helper block and the diagram helpers of
   `references/diagrams.md` in front of it) and `arch.svg` (a three-box diagram for the one picture named `svg:`, the
   way a deck built before the drawing rule carries a diagram). Invented text only.
-- `fixtures/techblogs/` — `work/` (a made-up two-section post: `meta.json`, `ko.body.html`, `en.body.html`, one 8x8 PNG)
+- `fixtures/techblogs/` — `work/` (a made-up two-section post with a one-line finding in its second section: `meta.json`, `ko.body.html`, `en.body.html`, one 8x8 PNG)
   and `aws-post.html` (a made-up saved AWS blog page without images). Invented text only: no real customer, account
   or internal data.
 - `fixtures/hands-on-workshop/test_workshop.py` — the unit tests of the generator and the handbook packager, carried

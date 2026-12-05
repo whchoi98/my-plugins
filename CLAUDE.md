@@ -22,7 +22,7 @@ Public repo `github.com/whchoi98/my-plugins`, MIT (bundled third-party files kee
 - **Content** — Markdown skills (`skills/<name>/SKILL.md`) with on-demand references, templates and assets
 - **Shipped scripts** — Python 3 (blog lint, structure, URL, diagram generation, pre-check metrics and report check, WordPress HTML conversion; icon lookup and embedding;
   diagram self-checks; python-pptx template tools and the deck-to-HTML converter; HTML report checks and image embedding; personal blog post import,
-  build, check and placement; infographic SVG builder, render QA and the editable-deck check), Playwright for Python (`uv run --no-project --with playwright`),
+  build, check, review screen and placement; infographic SVG builder, render QA and the editable-deck check), Playwright for Python (`uv run --no-project --with playwright`),
   Node.js + pptxgenjs v4 (deck builds), Node.js + docx 9 + marked 18 (report builds, `report.mjs`),
   Bash (`package_blog.sh`, `install_fonts.sh`, `setup.sh`), the ES modules of ui-deslop (Node Playwright and ffmpeg,
   both optional and left to the user); the course generator, the reader build (Node.js 24 with unified, remark and
@@ -135,10 +135,24 @@ a plugin component there. Everything under `.claude/` is only active when this r
     starting with the meaning), SKILL.md steps 0, 2, 3 and 5, `references/design-spec.md` and the WARN of
     `scripts/check_post.py` (`OPEN_MAX`, `MEASURE`) together; the two example paragraphs of the `서두` section
     are what the checker says they are.
-    A new post stays within a reading time of 15 minutes (overlap is cut first, then the post is split into a
-    series): SKILL.md steps 0, 2 and 5, `references/storylines.md`, `references/design-spec.md`, the WARN of
-    `scripts/check_post.py` and the line `scripts/new_post.py` prints change together, and `READ_CHARS_PER_MIN`
-    is the same number in `scripts/build_post.py` and `scripts/check_post.py`.
+    A new post is written in two layers (user rule of 2026-12-05): the main layer, which is read without opening
+    anything, holds a one-line finding under each chapter title after the first (`p.lede`), the table or figure that
+    carries it and the verdict; commands, logs, full results and the detail of the method go into folding boxes
+    (`details.more`, the title in `summary > span`), and nothing is deleted. The rule lives in
+    `references/writing-rules.md` ("2층 구조"), SKILL.md steps 0, 2, 3 and 5, `references/storylines.md`,
+    `references/design-spec.md` (the markup and the checks), `assets/template.html` (the styles),
+    `scripts/new_post.py` (the place of the finding, the markup in the guide of the second section) and
+    `scripts/check_post.py` (`FOLD`, `LEDE_SENTENCES`, `LEDE_MEASURES`, `LEDE_CHARS`) together.
+    The main layer of a new post stays within a reading time of 10 minutes (detail goes into folding boxes first,
+    then overlap is cut, then the post is split into a series): SKILL.md steps 0, 2 and 5, `references/storylines.md`,
+    `references/design-spec.md`, `references/writing-rules.md`, the WARN of `scripts/check_post.py` (`MAX_MINUTES`) and
+    the line `scripts/new_post.py` prints change together; `READ_CHARS_PER_MIN` is the same number in
+    `scripts/build_post.py` and `scripts/check_post.py`, and both leave the folding boxes out of the count.
+    Before the user is asked for a review, the built page is shown on a review screen (user rule of 2026-12-05):
+    `scripts/review_post.py` writes `<work-dir>/review/`, keeps every version it showed and sets a revision next to the
+    version before it, or next to the published post of the blog repository; `--serve` binds `127.0.0.1` only and
+    prints the local address and the code-server proxy path. SKILL.md step 6, `references/publish.md` and the script
+    change together, and every link of the screen stays relative.
     A new post follows the writing rules of `references/writing-rules.md` (user rules of 2026-11-29: sentences,
     structure, evidence, length, publishing). An analogy is a condition, no longer a step of every post (none in a
     `measure` post, no fixed lead-in sentence); a figure only for what a table or a list cannot show; one value in
@@ -155,6 +169,20 @@ a plugin component there. Everything under `.claude/` is only active when this r
     and 5, `references/design-spec.md`, the WARN of `scripts/check_post.py` (`HEAD_SENTENCE`, `HEAD_NOUN`, Korean
     side only) and the line `scripts/new_post.py` prints together; every example title in those documents is what
     the checker says it is.
+    A feature-test post (one feature, switched on and tested first-hand; `"kind": "feature"` in `meta.json`,
+    `new_post.py --feature`) opens with a short introduction of the feature and one sentence on what it means and
+    closes with a table of use cases in its last chapter (user rule of 2026-12-04). It is the one element that a rule
+    puts into every post of a kind, so the chapters between the two are meant to differ: a storyline is chosen by what
+    the reader wants to know about the topic, never because a tested post has numbers (`measure` only when the number
+    is the answer), and a feature-test post by the topic of the feature (the table "주제에 따라 고르는 스토리라인").
+    The rule lives in `references/storylines.md` (the section "기능 테스트 글", the question table with one row per
+    storyline, the ninth storyline `scenario`), SKILL.md steps 0, 2, 3, 5, 6 and 7, `references/writing-rules.md`,
+    `references/design-spec.md` (the `kind` key), `scripts/new_post.py` (the two guides), `scripts/build_post.py`
+    (`KINDS`; `data-storyline` and `data-kind` on the basis line) and the WARNs of `scripts/check_post.py` (`FEATURE`,
+    `USE_CASE`: no table with "사례" in a header of the last chapter; with `--blog`, the three most recent posts all
+    with the storyline of this one) together. `check_post.py --recent <blog>` prints the three most recent posts before
+    a storyline is chosen. The storyline keys are one list in `build_post.py` (`STORYLINES`), `storylines.md`,
+    `design-spec.md` and SKILL.md.
   - aws-infographic: the code lives in `scripts/` and is copied into the work folder, never pasted into SKILL.md;
     the icon bundle lookup in `infokit.py` and the `.aws-icon-bundle` step in SKILL.md change together; the deck
     of an infographic holds text boxes, shapes, tables, charts and `icon:` PNG pictures only, so a rule about it
