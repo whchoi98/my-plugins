@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-12-05
+
 ### Added
 - `aws-infographic`: every infographic now also comes as a PowerPoint of the same layout (user request of 2026-12-05, a default output next to the SVG and PNG). `scripts/pptkit.py` runs the page modules a second time with a `Doc` that records the drawing calls and writes one PowerPoint object per call at the same place: boxes and circles as shapes, lines and arrows as lines or freeform shapes, each line of text as a text box with its runs, each AWS icon as one PNG picture named `icon:<set/name>`. One file per theme (`build/<name>_16x9_{dark,light}.pptx`, 4:5 with `--sizes`), one slide per page, the 1920 x 1080 px canvas on a 13.333 x 7.5 in slide. No picture of the infographic is pasted and no SVG is converted. `Doc.path()` data is read (lines, curves, arcs, closed and filled contours); SVG that a page adds with `Doc.add()` has no object, so it is listed and the exit code is 3. The file passes `check_editable.py`. SKILL.md: three default outputs, the step "같은 배치의 PowerPoint" in step 8 (command, checks, render comparison, what to tell the user about fonts, text boxes and freeform arrows), `pptkit.py` in the copy line of step 7, the files in step 10; the description answers "인포그래픽과 같은 PPT" and "SVG, PNG와 동일하게 PPT". Decision in ADR-013. 91 checks added to `tests/structure/test-aws-infographic.sh`, 41 mutations killed
 
@@ -269,7 +271,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The aws-diagram-design references named the export and import commands `/aws-diagram-design:...`, which never existed; they are now `/my-plugins:...`
 - aws-ppt-skills called `/aws-diagram` and `/aws-diagram-design` without a plugin namespace
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.16.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.17.0...HEAD
+[1.17.0]: https://github.com/whchoi98/my-plugins/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/whchoi98/my-plugins/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/whchoi98/my-plugins/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/whchoi98/my-plugins/compare/v1.13.0...v1.14.0
@@ -305,6 +308,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+## [1.17.0] - 2026-12-05
 
 ### Added
 - `aws-infographic`: 인포그래픽마다 같은 배치의 PowerPoint를 함께 만들도록 추가(2026-12-05 사용자 요청, SVG, PNG와 같은 기본 결과물). `scripts/pptkit.py`가 그리기 호출을 기록하는 `Doc`으로 장 모듈을 한 번 더 실행하고, 호출 하나를 같은 자리의 PowerPoint 개체 하나로 씀. 상자와 원은 도형, 선과 화살표는 선이나 자유형 도형, 글은 줄마다 run을 가진 텍스트 상자, AWS 아이콘은 `icon:<set/name>` 이름의 PNG 그림 한 개. 테마마다 한 파일(`build/<이름>_16x9_{dark,light}.pptx`, 4:5는 `--sizes`), 장 하나가 슬라이드 한 장, 1920 x 1080 px 캔버스를 13.333 x 7.5 in 슬라이드에 그대로 배치. 인포그래픽 그림을 붙이지 않고 SVG를 변환하지 않음. `Doc.path()`의 path data(직선, 곡선, 원호, 닫힌 윤곽과 채움)를 읽음. 장이 `Doc.add()`로 직접 넣은 SVG는 대응하는 개체가 없어 목록으로 알리고 종료 코드 3을 냄. 결과 파일은 `check_editable.py`를 통과. SKILL.md: 기본 결과물 세 가지, 8단계의 "같은 배치의 PowerPoint"(명령, 검사, 렌더 비교, 폰트와 텍스트 상자, 자유형 화살표를 사용자에게 알릴 것), 7단계 복사 명령의 `pptkit.py`, 10단계의 파일. description이 "인포그래픽과 같은 PPT", "SVG, PNG와 동일하게 PPT"에 반응. 결정은 ADR-013. `tests/structure/test-aws-infographic.sh`에 검사 91개 추가, 변이 41건 모두 검출
@@ -560,7 +565,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - aws-diagram-design references가 내보내기와 가져오기 command를 존재한 적 없는 `/aws-diagram-design:...`으로 적던 것을 `/my-plugins:...`로 수정
 - aws-ppt-skills가 `/aws-diagram`, `/aws-diagram-design`을 플러그인 이름 공간 없이 부르던 것을 수정
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.16.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.17.0...HEAD
+[1.17.0]: https://github.com/whchoi98/my-plugins/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/whchoi98/my-plugins/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/whchoi98/my-plugins/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/whchoi98/my-plugins/compare/v1.13.0...v1.14.0
