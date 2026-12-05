@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-05
+
 ### Added
 - `techblogs`: a feature-test post (one feature, switched on and tested first-hand) opens with a short introduction of the feature and one sentence on what it means, and closes with a table of use cases in its last chapter (user rule of 2026-12-04, the default for this kind of post). The summary paragraph defines the feature in its first sentence and states the meaning in the second; the first chapter gets a paragraph on what the feature is and how it works after the background paragraph; the table has the columns use case, what the feature does there and the condition, with rows taken only from what the test confirmed, followed by the uses the feature does not fit. `references/storylines.md` has the section "기능 테스트 글" with examples from a published post; SKILL.md (steps 0, 2, 3, 5, 6 and 7), `references/writing-rules.md` and `references/design-spec.md` say the same
 - `techblogs`: `meta.json` takes `"kind": "feature"`, and `new_post.py --feature` writes it with a tested basis and puts the place of the feature introduction into the first section and the place of the table of use cases into the last one. `build_post.py` refuses another kind and a feature-test post whose basis is not `test`, and writes `data-storyline` and `data-kind` on the basis line of the page. `check_post.py` warns when the last chapter of a feature-test post has no table with "사례" in a header (Korean side only, not for republished posts)
@@ -264,7 +266,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The aws-diagram-design references named the export and import commands `/aws-diagram-design:...`, which never existed; they are now `/my-plugins:...`
 - aws-ppt-skills called `/aws-diagram` and `/aws-diagram-design` without a plugin namespace
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.15.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.16.0...HEAD
+[1.16.0]: https://github.com/whchoi98/my-plugins/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/whchoi98/my-plugins/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/whchoi98/my-plugins/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/whchoi98/my-plugins/compare/v1.12.0...v1.13.0
@@ -299,6 +302,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+## [1.16.0] - 2026-12-05
 
 ### Added
 - `techblogs`: 기능 테스트 글(기능 하나를 직접 켜서 확인한 글)을 기능 소개와 의미 문장으로 시작하고 마지막 챕터의 사용 사례 표로 맺는 규칙 추가(2026-12-04 사용자 규칙, 이 종류의 글의 기본). 요약 문단은 첫 문장에 기능을 정의하고 둘째 문장에 의미를 씀. 첫 챕터는 배경 문단 다음에 기능이 무엇이고 어떻게 동작하는지를 쓴 문단을 둠. 표의 열은 사례, 그 사례에서 이 기능으로 하는 일, 조건이고 행은 테스트에서 확인한 것에서만 뽑으며 표 다음에 맞지 않는 용도를 씀. `references/storylines.md`에 게시한 글에서 가져온 예와 함께 "기능 테스트 글" 섹션 추가. SKILL.md(0, 2, 3, 5, 6, 7단계), `references/writing-rules.md`, `references/design-spec.md`에 같은 규칙 반영
@@ -549,7 +554,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - aws-diagram-design references가 내보내기와 가져오기 command를 존재한 적 없는 `/aws-diagram-design:...`으로 적던 것을 `/my-plugins:...`로 수정
 - aws-ppt-skills가 `/aws-diagram`, `/aws-diagram-design`을 플러그인 이름 공간 없이 부르던 것을 수정
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.15.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.16.0...HEAD
+[1.16.0]: https://github.com/whchoi98/my-plugins/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/whchoi98/my-plugins/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/whchoi98/my-plugins/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/whchoi98/my-plugins/compare/v1.12.0...v1.13.0
