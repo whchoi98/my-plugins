@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-06
+
 ### Added
 - `aws-infographic`: a detailed architecture figure (user rule of 2026-12-06: a request with the wording "상세 아키텍처", also written "상세 아키텍쳐" or "detailed architecture", gets a figure built like the method B figure of the Amazon Ergo post). `assets/detail_arch_template.py` is that figure as a starting module: three zones from left to right (internet, the Region, the VPC), one card per component with the official icon, the kind of resource and one to three facts, marks for the public and the private subnets, the node, the Pod and its containers as nested frames, a path numbered 1 to 6 whose arrows are colored by how often a step runs and carry the time of the step, the network elements on the path with their charges (internet gateway, NAT gateway, S3 gateway endpoint), three panels under the map and a footnote with the basis of the numbers. The module depends on `infokit` only, holds the Korean and the English text under the same keys (`FIG_LANG=en`), draws no accent bar on a box and holds no environment identifier; `pptkit.py` writes it as a PowerPoint of the same layout. `references/detailed-architecture.md` lists the elements of the figure, the helper that draws each, where the values come from, the layout, the colors and the checks before delivery.
 - `techblogs`: step 4 draws that figure through `my-plugins:aws-infographic` when the request says "상세 아키텍처" and adds it to the main layer of the chapter that explains the subject, next to the overview figure and not instead of it; the follow-up list has "상세 아키텍처 추가".
@@ -280,7 +282,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The aws-diagram-design references named the export and import commands `/aws-diagram-design:...`, which never existed; they are now `/my-plugins:...`
 - aws-ppt-skills called `/aws-diagram` and `/aws-diagram-design` without a plugin namespace
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.17.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.18.0...HEAD
+[1.18.0]: https://github.com/whchoi98/my-plugins/compare/v1.17.0...v1.18.0
 [1.17.0]: https://github.com/whchoi98/my-plugins/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/whchoi98/my-plugins/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/whchoi98/my-plugins/compare/v1.14.0...v1.15.0
@@ -317,6 +320,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+## [1.18.0] - 2026-12-06
 
 ### Added
 - `aws-infographic`: 상세 아키텍처 그림 추가(2026-12-06 사용자 규칙: 요청에 "상세 아키텍처"라는 말이 있으면 Amazon Ergo 글의 방법 B 그림처럼 만듦. "상세 아키텍쳐"와 "detailed architecture"도 같은 말로 봄). `assets/detail_arch_template.py`가 그 그림을 시작 모듈로 담음. 왼쪽에서 오른쪽으로 영역 세 개(인터넷, 리전, VPC), 구성 요소마다 공식 아이콘과 리소스 종류, 사실 한 줄에서 세 줄을 적은 카드, 퍼블릭과 프라이빗 서브넷 표시, 노드와 Pod, 컨테이너의 포함 관계, 1에서 6까지 번호 붙은 경로(화살표 색은 그 단계가 실행되는 빈도, 라벨은 걸린 시간), 경로가 지나는 네트워크 요소와 요금(인터넷 게이트웨이, NAT 게이트웨이, S3 게이트웨이 엔드포인트), 지도 아래 패널 세 개, 수치의 근거를 쓴 각주. 모듈은 `infokit`만 쓰고 한국어와 영어 문구를 같은 키로 가지며(`FIG_LANG=en`) 상자에 강조 막대를 그리지 않고 환경 식별자를 담지 않음. `pptkit.py`로 같은 배치의 PowerPoint도 만듦. `references/detailed-architecture.md`에 그림의 요소, 요소를 그리는 헬퍼, 값의 출처, 배치, 색, 전달 전 점검을 적음
@@ -583,7 +588,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - aws-diagram-design references가 내보내기와 가져오기 command를 존재한 적 없는 `/aws-diagram-design:...`으로 적던 것을 `/my-plugins:...`로 수정
 - aws-ppt-skills가 `/aws-diagram`, `/aws-diagram-design`을 플러그인 이름 공간 없이 부르던 것을 수정
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.17.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.18.0...HEAD
+[1.18.0]: https://github.com/whchoi98/my-plugins/compare/v1.17.0...v1.18.0
 [1.17.0]: https://github.com/whchoi98/my-plugins/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/whchoi98/my-plugins/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/whchoi98/my-plugins/compare/v1.14.0...v1.15.0
