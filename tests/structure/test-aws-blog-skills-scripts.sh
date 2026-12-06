@@ -156,6 +156,20 @@ assert_contains "lint_prose: flags 제어 평면 and names 컨트롤 플레인" 
 assert_contains "lint_prose: flags 제어평면 written without the space" "$SCR_OUT" "[HARD] '제어평면' ×1 → 컨트롤 플레인 (2026-11-21 확정)"
 scr_lint_line '컨트롤 플레인이 설정을 계산합니다. 접근 제어 평가는 따로 봅니다.'
 assert_contains "lint_prose: 컨트롤 플레인 and 접근 제어 평가 are not flagged" "$SCR_OUT" "hard_findings=0"
+# Word rule of 2026-12-06. The published files of a model are written 오픈웨이트, not 가중치. The word has other
+# meanings (routing weights), so it is a finding only in a text about an open-weight model
+scr_lint_line 'Hugging Face에서 가중치를 받아 S3에 올립니다. 가중치 복사는 1분이 걸렸습니다.'
+assert_eq "lint_prose: 가중치 in a text about an open-weight model exits 1" "1" "$SCR_RC"
+assert_contains "lint_prose: flags both 가중치 and names 오픈웨이트" "$SCR_OUT" \
+    "×2 → 오픈웨이트, 처음 한 번은 오픈웨이트(OpenWeight). 공개된 모델 파일을 가리킬 때 (2026-12-06 확정)"
+scr_lint_line '오픈 웨이트 모델의 가중치를 내려받습니다.'
+assert_contains "lint_prose: the spaced 오픈 웨이트 also marks the text as one about an open-weight model" "$SCR_OUT" "×1 → 오픈웨이트, 처음 한 번은"
+scr_lint_line '대상 그룹의 가중치를 10으로 정했습니다. 가중치는 상대값입니다.'
+assert_contains "lint_prose: 가중치 in a text that is not about an open-weight model is not flagged" "$SCR_OUT" "hard_findings=0"
+scr_lint_line '오픈웨이트 모델 앞에서 가중치 기반 라우팅과 가중치 분산을 사용합니다. 라우팅 가중치와 트래픽 가중치, 채점 가중치는 그대로 둡니다. 양자화는 가중치와 활성값을 줄입니다.'
+assert_contains "lint_prose: routing, scoring and quantization weights are not flagged in such a text" "$SCR_OUT" "hard_findings=0"
+scr_lint_line '오픈웨이트(OpenWeight)를 S3에 올립니다. 오픈웨이트 복사는 1분이 걸렸습니다.'
+assert_contains "lint_prose: 오픈웨이트 is not flagged" "$SCR_OUT" "hard_findings=0"
 # AI-slop rules of 2026-11-29 (style.md "AI 슬롭"). An emoji is a HARD finding in a sentence and in a heading;
 # tables and code blocks are not read, so a status mark in a table stays
 scr_lint_line '🚀 배포가 끝났습니다. 결과는 정상입니다 ✅'

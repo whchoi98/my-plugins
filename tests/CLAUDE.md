@@ -44,7 +44,9 @@ techblogs. Optional tools
   `check_gate.py`, the example report of `precheck.md` run through `check_gate.py` (exit 3), the styles of
   `references/publishing.md` against `md_to_wordpress.py`, `slug:` in both draft skeletons, and the credit to
   comeddy/blog-precheck-plugin (`third_party/LICENSE-blog-precheck`, `NOTICE.md`, the five files that follow it).
-  `style.md` and `lint_prose.py` hold the same rules: the `제어 평면` row with `컨트롤 플레인`, and each rule of the
+  `style.md` and `lint_prose.py` hold the same rules: the `제어 평면` row with `컨트롤 플레인`, the `가중치` row with
+  `오픈웨이트` (word rule of 2026-12-06: the row, the two patterns and the hint of `lint_prose.py`, the sentence in
+  SKILL.md), and each rule of the
   `AI 슬롭` section of `style.md` (emoji, arrows, connective commas, hype words, stock openings and closings) with
   the note the checker prints; SKILL.md step 3 points at that section.
 - `structure/test-aws-blog-skills-scripts.sh` — runs the aws-blog-skills scripts on fixture drafts in
@@ -73,7 +75,9 @@ techblogs. Optional tools
   compared posts, tampered metrics and `--draft` in the checker; a path in the slug, `jpg` images and a stale
   report in the packaging), `check_urls.py` OK/FAIL/REDIRECT against a local server, `render_diagrams.py`
   argument guard, and the diagram generator set up by running SKILL.md step 4's copy lines with an empty
-  `HOME`. Also the word rule of 2026-11-21 (`제어 평면` in both spellings flagged, `컨트롤 플레인` not) and the
+  `HOME`. Also the word rule of 2026-11-21 (`제어 평면` in both spellings flagged, `컨트롤 플레인` not), the word
+  rule of 2026-12-06 (`가중치` flagged only in a text about an open-weight model; routing, scoring and quantization
+  weights and `오픈웨이트` not) and the
   AI-slop rules of 2026-11-29: an emoji in a sentence or a heading is a HARD finding (one per emoji with a
   variation selector or a keycap; none in a table or a code block; a prompt mark, a circled digit, © and ™ are
   not emoji), while arrows in a sentence, commas right after a connective ending (also before a line break; not after a noun that ends in
@@ -84,7 +88,8 @@ techblogs. Optional tools
   `patterns.md`) in README (both languages), `skills/CLAUDE.md`, CLAUDE.md, SKILL.md and the
   aws-blog-skills `humanize-checklist.md`, description triggers, sections, `Changelog` among the English terms
   the polish leaves untouched, the D-9 word row (S1, its words and exclusions, not content anchors), the change-rate
-  snippet, the humanize-korean notice, and the rows changed on 2026-11-29: D-9 names `제어 평면`, D-4 names
+  snippet, the humanize-korean notice, D-9 naming `가중치` for the published files of a model with `오픈웨이트`
+  (2026-12-06), and the rows changed on 2026-11-29: D-9 names `제어 평면`, D-4 names
   강력한 and 완벽한, K-1 the stock openings and closings, and the E-5, F-5 and C-8 prescriptions follow
   humanize-korean v2.4.8 (`humanize-checklist.md` quotes the same E-5 and F-5; SKILL.md and the notice name the
   version).
@@ -204,7 +209,9 @@ techblogs. Optional tools
   The detailed architecture figure (user rule of 2026-12-06): the statements of step 4 (the wording and its two
   other spellings, `my-plugins:aws-infographic`, the reference it reads, next to the overview figure, untested
   setups stated, no environment identifier, both languages from one module), the follow-up bullet, and that the
-  reference exists.
+  reference exists. The word rule of 2026-12-06 (`가중치` for the published files of a model is written `오픈웨이트`):
+  the bullet of step 3, the line of the text rules, the two patterns shared with `lint_prose.py`, and
+  `check_post.py` warning in a post about an open-weight model only, with routing weights left alone.
 - `structure/test-aws-infographic.sh` — aws-infographic: skill files, description routing, sections, the script
   calls in SKILL.md and no claude.ai-only paths, the PPT step (deck through `my-plugins:aws-ppt-skills`, no picture of
   the infographic, `addIcon()`, `check_editable.py`) and the same rule in `references/ppt-deck.md`, whose code blocks
@@ -241,7 +248,8 @@ techblogs. Optional tools
   account ID, ARN or resource ID, and the handover in the description and "When to use" of aws-diagram; with
   Pillow the template rendered without `FIG_LANG`, with `ko` and with `en` in both themes (canvas, icons, boxes,
   Hangul only in the Korean figure, a clean `buildkit.lint`), `T_KO` and `T_EN` of the same shape with three
-  panels, and the path numbered 1 to 6. Skipped parts say why. `buildkit.py build` and the
+  panels, and the path numbered 1 to 6. The word rule of 2026-12-06 in the text rules of step 4 and in the
+  template (no `가중치`, no spaced `오픈 웨이트`). Skipped parts say why. `buildkit.py build` and the
   drawing of an SVG icon (both Playwright) are not run.
 - `structure/test-hands-on-workshop.sh` — hands-on-workshop: skill files, description routing, the SKILL.md statements
   (skill folder as the plugin cache, the generator call, existing handbooks, the source-material guard, build commands,

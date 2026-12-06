@@ -54,7 +54,7 @@ PREFIX = "models/Ergo/"
 HOSTPATH = "/mnt/k8s-disks/0/ergo"
 
 T_KO = dict(
-    title="방법 B의 상세 아키텍처: 가중치 적재에서 API 응답까지",
+    title="방법 B의 상세 아키텍처: 오픈웨이트 적재에서 API 응답까지",
     sub_en="Sync once, then every new node reads from S3",
     sub_ko="회색 화살표는 한 번만 하는 적재, 주황 화살표는 노드가 뜰 때마다 반복되는 경로",
     note="시간은 첫 번째 실행의 기록, 퍼블릭 서브넷의 적재는 실행하지 않은 구성, 2026-12-05, 오리건 리전(us-west-2)",
@@ -83,19 +83,19 @@ T_KO = dict(
     node=("GPU 노드", "Spot", "프라이빗 서브넷", "B200 GPU 8장, NVMe 8개를 RAID0으로 묶은 30.4 TB"),
     pod=("Pod ergo", "서비스 계정에 S3 읽기 역할 연결, fetch가 끝나면 sglang 시작"),
     fetch=dict(title="초기화 컨테이너 fetch", lines=["s5cmd로 S3에서 NVMe로 복사", "626 GB, 초당 12.38 GB"],
-               value="가중치 복사 50.6초"),
-    sglang=dict(title="컨테이너 sglang", lines=["SGLang, TP8 EP8, 포트 8000", "가중치를 NVMe에서 읽어 GPU에 적재"],
+               value="오픈웨이트 복사 50.6초"),
+    sglang=dict(title="컨테이너 sglang", lines=["SGLang, TP8 EP8, 포트 8000", "NVMe의 오픈웨이트를 GPU에 적재"],
                 value="엔진 시작 353초"),
-    nvme=("NVMe 볼륨 (hostPath)", "노드가 사라지면 가중치도 함께 사라짐"),
+    nvme=("NVMe 볼륨 (hostPath)", "노드가 사라지면 오픈웨이트도 함께 사라짐"),
     wr=("쓰기", "읽기"),
-    gpu=dict(title="B200 GPU 8장", lines=["GPU 한 장에 가중치 74.14 GB 적재", "텐서 병렬 8, 전문가 병렬 8"]),
+    gpu=dict(title="B200 GPU 8장", lines=["GPU 한 장에 오픈웨이트 74.14 GB 적재", "텐서 병렬 8, 전문가 병렬 8"]),
     api=dict(title="OpenAI 호환 API", lines=["모델 이름은 Amazon-FMR/Ergo", "Pod 안에서 127.0.0.1:8000으로 요청", "Service는 만들지 않음"],
              value="적용부터 첫 응답까지 598초"),
     panels=[
         ("Spot 회수 뒤의 경로", [
             "회수 통지(2분 전)는 SQS 중단 큐를 거쳐 Karpenter로 전달",
             "새 노드는 2번부터 다시 진행, Hugging Face는 거치지 않음",
-            "S3의 가중치와 IAM 역할은 남고 NVMe의 가중치와 받은 이미지는 사라짐",
+            "S3의 오픈웨이트와 IAM 역할은 남고 NVMe의 것과 받은 이미지는 사라짐",
             "회수는 일어나지 않아 새 노드에서 두 번째 실행으로 확인",
         ]),
         ("네트워크 경로와 요금", [

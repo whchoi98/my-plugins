@@ -77,8 +77,13 @@ for kd_w in '"절"' '"챕터"' '"장"' '"견주다"' '"비교하다"' 'WHERE 절
             '"제어 평면"' '"컨트롤 플레인"'; do
     assert_contains "patterns.md D-9 names $kd_w" "$KD_D9" "$kd_w"
 done
+# Added 2026-12-06: 오픈웨이트 for the published files of a model, not 가중치; weights of another kind stay
+for kd_w in '공개된 모델 파일을 가리키는 "가중치"' '가중치는 "오픈웨이트"로(처음 한 번은 "오픈웨이트(OpenWeight)")' \
+            '라우팅 가중치와 채점 가중치처럼 모델 파일이 아닌 가중치는 대상 아님'; do
+    assert_contains "patterns.md D-9 names $kd_w" "$KD_D9" "$kd_w"
+done
 KD_ANCHOR=$(grep -m1 -F -- '- **내용 앵커**' "$KD_SKILL" || true)
-assert_contains "kor-deslop: the D-9 words are not content anchors" "$KD_ANCHOR" 'D-9 낱말("절", "견주다", "대가가 있다", "제어 평면")'
+assert_contains "kor-deslop: the D-9 words are not content anchors" "$KD_ANCHOR" 'D-9 낱말("절", "견주다", "대가가 있다", "제어 평면", 공개된 모델 파일을 가리키는 "가중치")'
 # AI-slop words of the author's writing rules (2026-11-29): D-4 names 강력한 and 완벽한, K-1 the stock openings and closings
 KD_D4=$(grep -m1 -E '^\| D-4 \|' "$KD_PATTERNS" || true)
 for kd_w in 강력한 완벽한; do assert_contains "patterns.md D-4 names $kd_w" "$KD_D4" "$kd_w"; done

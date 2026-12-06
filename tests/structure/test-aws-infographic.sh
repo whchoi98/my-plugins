@@ -553,6 +553,13 @@ for ig_c in 'LANG = os.environ.get("FIG_LANG", "ko")' 'T = T_EN if LANG == "en" 
 done
 assert_eq "detail_arch_template.py: no account ID, ARN or resource ID" "0" \
     "$(printf '%s\n' "$IG_DA_SRC" | grep -cE '[0-9]{12}|arn:aws|(vpc|subnet|sg|nat|igw|vpce|eni)-[0-9a-f]{8,}' || true)"
+# Word rule of 2026-12-06: text in a figure writes 오픈웨이트 for the published files of a model, and so does the template
+assert_contains "SKILL.md step 4: 가중치 for the published model files is written 오픈웨이트" \
+    "$(sed -n '/^## 4\. 표기 규칙/,/^## 5\. /p' "$IG_DIR/SKILL.md" 2>/dev/null)" \
+    '공개된 모델 파일을 가리키는 "가중치"는 "오픈웨이트"로 쓴다 (2026-12-06 확정). 라우팅 가중치처럼 모델 파일이 아닌 것은 그대로 둔다.'
+assert_eq "detail_arch_template.py: no 가중치 and no spaced 오픈 웨이트" "0" \
+    "$(printf '%s\n' "$IG_DA_SRC" | grep -cE '가중치|오픈 웨이트' || true)"
+assert_contains "detail_arch_template.py: the Korean title says 오픈웨이트" "$IG_DA_SRC" 'title="방법 B의 상세 아키텍처: 오픈웨이트 적재에서 API 응답까지"'
 # aws-diagram answers "architecture" requests, so it hands this wording over
 IG_AD=$(cat skills/aws-diagram/SKILL.md 2>/dev/null)
 assert_contains "aws-diagram description: the wording goes to aws-infographic" \

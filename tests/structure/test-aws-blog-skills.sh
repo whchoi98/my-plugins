@@ -124,6 +124,24 @@ done
 # Word rule of 2026-11-21: "control plane" is written 컨트롤 플레인
 assert_eq "style.md: the 제어 평면 row says to write 컨트롤 플레인" "1" \
     "$(printf '%s\n' "$AB_STYLE" | grep -cE '^\| 제어 평면, 제어평면 [^|]*\| 컨트롤 플레인 \|' || true)"
+# Word rule of 2026-12-06: the published files of a model are written 오픈웨이트, with the English form once
+AB_OW_ROW=$(printf '%s\n' "$AB_STYLE" | grep -E '^\| 가중치 \([^|]*\| 오픈웨이트 \|' || true)
+assert_eq "style.md: the 가중치 row says to write 오픈웨이트" "1" "$(printf '%s\n' "$AB_OW_ROW" | grep -c . || true)"
+for ab_c in '(공개된 모델 파일을 가리킬 때)' '처음 한 번 "오픈웨이트(OpenWeight)"로' '"오픈 웨이트"로 띄어 쓰지 않는다' \
+            '라우팅 가중치' '다른 사람이 쓴 제목은 제외' '(2026-12-06 확정)'; do
+    assert_contains "style.md: the 가중치 row says $ab_c" "$AB_OW_ROW" "$ab_c"
+done
+AB_LINT_OW=$(cat "$SKILL_DIR/scripts/lint_prose.py")
+for ab_c in 'OPEN_WEIGHT_DOC = re.compile(r"오픈\s?웨이트|open[- ]?weights?|Hugging Face|허깅\s?페이스", re.I)' \
+            'OPEN_WEIGHT_RE = (r"(?<!라우팅 )(?<!트래픽 )(?<!채점 )가중치(?! 기반)(?! 라우팅)(?! 분산)(?!와 활성값)"' \
+            '"오픈웨이트, 처음 한 번은 오픈웨이트(OpenWeight). 공개된 모델 파일을 가리킬 때 (2026-12-06 확정)"' \
+            'HARD_RE + ([OPEN_WEIGHT_RE] if OPEN_WEIGHT_DOC.search(body) else [])'; do
+    assert_contains "lint_prose.py: the 오픈웨이트 rule has $ab_c" "$AB_LINT_OW" "$ab_c"
+done
+assert_contains "aws-blog-skills SKILL.md: 가중치 for the published model files is written 오픈웨이트" "$(cat "$SKILL_DIR/SKILL.md")" \
+    '공개된 모델 파일을 가리키는 "가중치"는 "오픈웨이트"로 쓰고 처음 한 번은 "오픈웨이트(OpenWeight)"로 적는다'
+assert_contains "aws-blog-skills SKILL.md: the rule is read only in a text about an open-weight model" "$(cat "$SKILL_DIR/SKILL.md")" \
+    '오픈웨이트 모델을 다루는 글에서만 이 낱말을 HARD로 잡으며 라우팅 가중치처럼 모델 파일이 아닌 것은 제외한다(2026-12-06 확정)'
 # AI-slop rules of 2026-11-29: style.md states each rule and lint_prose.py reports it
 AB_SLOP=$(awk '/^## AI 슬롭/{on=1; next} on && /^## /{on=0} on' "$SKILL_DIR/references/style.md")
 [ -n "$AB_SLOP" ] && pass "style.md: section 'AI 슬롭' present" || fail "style.md: section 'AI 슬롭' present" "no '## AI 슬롭' heading"

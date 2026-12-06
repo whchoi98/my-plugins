@@ -279,6 +279,21 @@ assert_contains "techblogs design-spec.md: the text rules name the 견주다 che
 # Word rule of 2026-11-22: 트레이드 오프가 있다 for 대가가 있다
 assert_contains "techblogs SKILL.md step 3: 대가가 있다 is written 트레이드 오프가 있다" "$TB_STEP3" '"대가가 있다"는 "트레이드 오프가 있다"로'
 assert_contains "techblogs design-spec.md: the text rules name the 대가가 있다 check" "$TB_SPEC_TEXT" '"대가가 있다"는 "트레이드 오프가 있다"로 쓴다(WARN)'
+# Word rule of 2026-12-06: 오픈웨이트 for the published files of a model, with the English form once per surface
+for tb_c in '공개된 모델 파일을 가리키는 "가중치"는 "오픈웨이트"로 쓴다 (2026-12-06 확정)' \
+            '요약 문단, 목록 카드의 요약, 본문에서 각각 처음 한 번은 "오픈웨이트(OpenWeight)"로 적는다' \
+            '그림 안 글자와 코드 상자의 한국어 주석에도 적용한다' \
+            '라우팅 가중치처럼 모델 파일이 아닌 것과 다른 사람이 쓴 제목은 그대로 둔다'; do
+    assert_contains "techblogs SKILL.md step 3: $tb_c" "$TB_STEP3" "$tb_c"
+done
+assert_contains "techblogs design-spec.md: the text rules name the 가중치 check" "$TB_SPEC_TEXT" \
+    '공개된 모델 파일을 가리키는 "가중치"는 "오픈웨이트"로 쓴다(WARN). 오픈웨이트 모델을 다루는 글에서만 보고'
+# check_post.py and lint_prose.py read the word with the same two patterns
+for tb_c in 'r"오픈\s?웨이트|open[- ]?weights?|Hugging Face|허깅\s?페이스", re.I)' \
+            'r"(?<!라우팅 )(?<!트래픽 )(?<!채점 )가중치(?! 기반)(?! 라우팅)(?! 분산)(?!와 활성값)"'; do
+    assert_contains "check_post.py: the 오픈웨이트 rule has $tb_c" "$(cat "$TB_DIR/scripts/check_post.py")" "$tb_c"
+    assert_contains "lint_prose.py: the 오픈웨이트 rule has $tb_c" "$(cat skills/aws-blog-skills/scripts/lint_prose.py)" "$tb_c"
+done
 TB_SPEC_HOOKS=$(sed -n '/^## 블로그 레이아웃과 맞물리는 부분/,/^## meta.json/p' "$TB_SPEC" 2>/dev/null)
 for tb_t in 'div.wrap.page' 'nav.top.theme-bar' 'techblogs-theme' 'techblogs-lang'; do
     assert_contains "techblogs design-spec.md: blog layout hook $tb_t" "$TB_SPEC_HOOKS" "$tb_t"
@@ -567,6 +582,14 @@ if [ "$TB_RC" -eq 0 ] && [ -f "$TB_OUT/$TB_SLUG-report.html" ]; then
         && tb_check "대가가 있다 warns and names 트레이드 오프가 있다" "'대가가 있다'는 트레이드 오프가 있다로 씁니다" 0
     tb_case wordtradeok && tb_edit "$TB_R" '웹 문서' '시간대가 있고 기대가 있습니다' \
         && tb_check "시간대가 있고 and 기대가 있습니다 are not flagged" '결과: ERROR 0 / WARN 0' 0
+    # Word rule of 2026-12-06: 가중치 for the published files of a model is written 오픈웨이트. The word is read only in a
+    # post about an open-weight model, and weights of another kind are left alone there too
+    tb_case wordow && tb_edit "$TB_R" '웹 문서' 'Hugging Face의 가중치' \
+        && tb_check "가중치 in a post about an open-weight model warns and names 오픈웨이트" "'가중치'는 오픈웨이트로 씁니다" 0
+    tb_case wordowoff && tb_edit "$TB_R" '웹 문서' '대상 그룹의 가중치' \
+        && tb_check "가중치 in a post that is not about an open-weight model is not flagged" '결과: ERROR 0 / WARN 0' 0
+    tb_case wordowok && tb_edit "$TB_R" '웹 문서' '오픈웨이트 모델과 라우팅 가중치, 가중치 기반 라우팅' \
+        && tb_check "오픈웨이트 and a routing weight are not flagged" '결과: ERROR 0 / WARN 0' 0
     # Background paragraph (2026-11-22): the first section opens with a paragraph of one or two sentences
     tb_case lead3 && tb_edit "$TB_R" '실행된다고 가정합니다.</p>' '실행된다고 가정합니다. 읽기 단계가 가장 깁니다.</p>' \
         && tb_check "a first paragraph of three sentences warns" 'ko 첫 챕터의 첫 문단이 3문장입니다. 배경 문단은 한두 문장으로 씁니다' 0

@@ -45,6 +45,13 @@ HARD_RE = [
     (r"(?<![가-힣])대가가\s?있", "트레이드 오프가 있다 (2026-11-22 확정)"),
 ]
 
+# 공개된 모델 파일을 가리키는 "가중치"는 "오픈웨이트"로 쓴다 (2026-12-06 확정). 라우팅 가중치처럼 다른 뜻으로도 쓰는 낱말이라
+# 오픈웨이트 모델을 다루는 글(OPEN_WEIGHT_DOC의 낱말이 하나라도 있는 글)에서만 잡는다. 그런 글에서도 라우팅과 채점의 가중치,
+# 양자화를 설명하는 "가중치와 활성값"은 제외한다. techblogs의 check_post.py가 같은 정규식 두 개로 표와 캡션을 본다
+OPEN_WEIGHT_DOC = re.compile(r"오픈\s?웨이트|open[- ]?weights?|Hugging Face|허깅\s?페이스", re.I)
+OPEN_WEIGHT_RE = (r"(?<!라우팅 )(?<!트래픽 )(?<!채점 )가중치(?! 기반)(?! 라우팅)(?! 분산)(?!와 활성값)",
+                  "오픈웨이트, 처음 한 번은 오픈웨이트(OpenWeight). 공개된 모델 파일을 가리킬 때 (2026-12-06 확정)")
+
 # 이모지: 그림 문자, 날씨와 표지 기호, 체크와 가위표, 별, 키캡. 뒤따르는 변형 선택자(U+FE0F)는 같은 글자로 센다.
 # 프롬프트 기호(U+276F), 원 숫자(U+2776~), 저작권과 상표 기호, 화살표(U+2192)는 이모지로 보지 않는다.
 # 표와 코드 블록은 검사 범위 밖이므로 표의 상태 표시는 잡지 않는다 (style.md "AI 슬롭", 2026-11-29 추가)
@@ -129,7 +136,7 @@ def main(path):
             for m in re.finditer(re.escape(term), src):
                 ctx = src[max(0, m.start()-30): m.end()+30].replace("\n", " ")
                 print(f"         …{ctx}…")
-    for pat, hint in HARD_RE:
+    for pat, hint in HARD_RE + ([OPEN_WEIGHT_RE] if OPEN_WEIGHT_DOC.search(body) else []):
         ms = list(re.finditer(pat, body_no_title))
         if ms:
             bad += 1

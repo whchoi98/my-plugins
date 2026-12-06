@@ -75,6 +75,10 @@ WORDING = [
     (re.compile(r"(?<![가-힣])견[주줍줘줬준줄줌]"), "견주다", "비교하다로"),
     (re.compile(r"(?<![가-힣])대가가\s?있"), "대가가 있다", "트레이드 오프가 있다로"),
 ]
+# 공개된 모델 파일을 가리키는 "가중치"는 "오픈웨이트"로 쓴다 (2026-12-06 확정). 라우팅 가중치처럼 다른 뜻으로도 쓰는 낱말이라
+# 오픈웨이트 모델을 다루는 글(OPEN_WEIGHT_DOC의 낱말이 있는 글)에서만 본다. 정규식 두 개는 lint_prose.py의 것과 같다.
+OPEN_WEIGHT_DOC = re.compile(r"오픈\s?웨이트|open[- ]?weights?|Hugging Face|허깅\s?페이스", re.I)
+OPEN_WEIGHT_WORD = (re.compile(r"(?<!라우팅 )(?<!트래픽 )(?<!채점 )가중치(?! 기반)(?! 라우팅)(?! 분산)(?!와 활성값)"), "가중치", "오픈웨이트로")
 
 
 class Node:
@@ -674,6 +678,7 @@ def main():
 
     wrapn = wrap[0] if wrap else root
     seen = set()
+    wording = WORDING + ([OPEN_WEIGHT_WORD] if OPEN_WEIGHT_DOC.search(wrapn.text(skip=("pre",))) else [])
     for n in prose_nodes(wrapn):
         t = n.text(skip=("pre", "code"))
         for ch, name in BANNED.items():
@@ -684,7 +689,7 @@ def main():
             W("문장 안의 화살표(→)는 말로 풉니다: %s" % squash(t)[:60])
         # 낱말 규칙은 인라인 코드를 남긴 글에서 찾는다. <code>WHERE</code> 절의 "절"은 SQL의 절이다.
         tc = n.text(skip=("pre",))
-        for pat, word, use in WORDING:
+        for pat, word, use in wording:
             m = pat.search(tc)
             shown = word or (squash(m.group(0)) if m else "")
             if m and (shown, squash(t)[:30]) not in seen:
