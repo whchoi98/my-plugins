@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.19.0] - 2026-12-06
+
 ### Added
 - `techblogs`: a notice under the date row of every post written for the blog (user rule of 2026-12-06): "이 글은 AWS의 공식 입장과 무관하며 개인이 테스트한 환경과 결과입니다.", in English "This post does not represent the official position of AWS. It reports the environment and the results of the author's own tests." `build_post.py` adds it as the last element of `div.meta-top` (`span.wide.notice`, `NOTICE`), the template gives it a row of its own (`.meta-top .notice`), and a post republished from the AWS blog (`origin.url` in `meta.json`) carries none. `check_post.py` reports a post written for the blog without the sentence or with another one, and a republished post with it, as ERROR. SKILL.md step 0, `design-spec.md` ("머리의 고지") and `writing-rules.md` quote the sentence.
 
@@ -294,7 +296,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The aws-diagram-design references named the export and import commands `/aws-diagram-design:...`, which never existed; they are now `/my-plugins:...`
 - aws-ppt-skills called `/aws-diagram` and `/aws-diagram-design` without a plugin namespace
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.18.1...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.19.0...HEAD
+[1.19.0]: https://github.com/whchoi98/my-plugins/compare/v1.18.1...v1.19.0
 [1.18.1]: https://github.com/whchoi98/my-plugins/compare/v1.18.0...v1.18.1
 [1.18.0]: https://github.com/whchoi98/my-plugins/compare/v1.17.0...v1.18.0
 [1.17.0]: https://github.com/whchoi98/my-plugins/compare/v1.16.0...v1.17.0
@@ -333,6 +336,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+## [1.19.0] - 2026-12-06
 
 ### Added
 - `techblogs`: 이 블로그에 쓴 글의 머리, 게시일 줄 아래에 고지 문장 추가(2026-12-06 사용자 규칙). 한국어는 "이 글은 AWS의 공식 입장과 무관하며 개인이 테스트한 환경과 결과입니다.", 영어는 "This post does not represent the official position of AWS. It reports the environment and the results of the author's own tests." `build_post.py`가 `div.meta-top`의 마지막 요소로 넣고(`span.wide.notice`, `NOTICE`) 템플릿이 한 줄을 통째로 쓰게 함(`.meta-top .notice`). AWS 블로그에서 옮겨 싣는 글(`meta.json`에 `origin.url`이 있는 글)에는 넣지 않음. `check_post.py`는 이 블로그에 쓴 글에 문장이 없거나 다른 경우와 옮겨 싣는 글에 문장이 있는 경우를 ERROR로 알림. SKILL.md 0단계, `design-spec.md`("머리의 고지"), `writing-rules.md`에 같은 문장을 적음
@@ -613,7 +618,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - aws-diagram-design references가 내보내기와 가져오기 command를 존재한 적 없는 `/aws-diagram-design:...`으로 적던 것을 `/my-plugins:...`로 수정
 - aws-ppt-skills가 `/aws-diagram`, `/aws-diagram-design`을 플러그인 이름 공간 없이 부르던 것을 수정
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.18.1...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.19.0...HEAD
+[1.19.0]: https://github.com/whchoi98/my-plugins/compare/v1.18.1...v1.19.0
 [1.18.1]: https://github.com/whchoi98/my-plugins/compare/v1.18.0...v1.18.1
 [1.18.0]: https://github.com/whchoi98/my-plugins/compare/v1.17.0...v1.18.0
 [1.17.0]: https://github.com/whchoi98/my-plugins/compare/v1.16.0...v1.17.0
