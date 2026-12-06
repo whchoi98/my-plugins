@@ -83,6 +83,11 @@ Everything in the repo root ships to users (`marketplace.json` has `"source": ".
   the page modules: every drawing method of `infokit.Doc` has its method in `RecDoc` and its object in `render()`,
   the file holds shapes, lines, text boxes and `icon:` PNG pictures only, nothing is dropped without being listed
   (exit 3), and SKILL.md step 7 copies `pptkit.py` into the work folder
+- The detailed architecture figure (the wording "상세 아키텍처", user rule of 2026-12-06) is stated the same way in
+  the description and the `상세 아키텍처 그림` section of SKILL.md, `references/detailed-architecture.md`,
+  `assets/detail_arch_template.py`, techblogs SKILL.md step 4 and the routing line of aws-diagram; the helpers the
+  reference names exist in the template, `T_KO` and `T_EN` have the same keys and list lengths, and the template
+  holds no accent bar and no environment identifier (account ID, ARN, bucket, cluster or resource ID)
 - Every aws-ppt-skills deck draws its diagrams from shapes, lines and `icon:` PNG pictures (ADR-012): the rule in
   SKILL.md, the helper block and group table of `references/diagrams.md` and the picture rules of `check_deck.py`
   agree; no helper places a diagram as a picture, and `addPhoto()` is only for a picture the user supplied

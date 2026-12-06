@@ -201,6 +201,10 @@ techblogs. Optional tools
   repository (left frame, fonts linked, nothing written there), the later comparison with the kept version, the
   refusals, and `--serve` through a driver that starts two servers on a free port of 127.0.0.1, reads the screen over
   HTTP, checks the listening address in `/proc/net/tcp`, asks a second time for the same folder, and stops both by PID.
+  The detailed architecture figure (user rule of 2026-12-06): the statements of step 4 (the wording and its two
+  other spellings, `my-plugins:aws-infographic`, the reference it reads, next to the overview figure, untested
+  setups stated, no environment identifier, both languages from one module), the follow-up bullet, and that the
+  reference exists.
 - `structure/test-aws-infographic.sh` — aws-infographic: skill files, description routing, sections, the script
   calls in SKILL.md and no claude.ai-only paths, the PPT step (deck through `my-plugins:aws-ppt-skills`, no picture of
   the infographic, `addIcon()`, `check_editable.py`) and the same rule in `references/ppt-deck.md`, whose code blocks
@@ -229,7 +233,15 @@ techblogs. Optional tools
   no theme style, dashes, arrow heads, alpha, freeforms, connectors, line ends, corner radii, text boxes without
   wrapping, typefaces, the bold code face, raised and lowered runs, character spacing, colors, document
   properties, 4:5, `--themes`, the default file name, exit 3 with the list of what was left out, an unknown size, a
-  page on another canvas, and an SVG icon without Playwright. ADR-013 exists. Skipped parts say why. `buildkit.py build` and the
+  page on another canvas, and an SVG icon without Playwright. ADR-013 exists. The detailed architecture figure (user
+  rule of 2026-12-06): the wording in the description ("상세 아키텍처", "상세 아키텍쳐", "detailed architecture") and
+  the exception to the aws-diagram routing, the statements of the `상세 아키텍처 그림` section and its commands, the
+  file table, the element rows and headings of `references/detailed-architecture.md`, every helper the reference
+  names defined in `assets/detail_arch_template.py`, the template importing `infokit` and `os` only and holding no
+  account ID, ARN or resource ID, and the handover in the description and "When to use" of aws-diagram; with
+  Pillow the template rendered without `FIG_LANG`, with `ko` and with `en` in both themes (canvas, icons, boxes,
+  Hangul only in the Korean figure, a clean `buildkit.lint`), `T_KO` and `T_EN` of the same shape with three
+  panels, and the path numbered 1 to 6. Skipped parts say why. `buildkit.py build` and the
   drawing of an SVG icon (both Playwright) are not run.
 - `structure/test-hands-on-workshop.sh` — hands-on-workshop: skill files, description routing, the SKILL.md statements
   (skill folder as the plugin cache, the generator call, existing handbooks, the source-material guard, build commands,

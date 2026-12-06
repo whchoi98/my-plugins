@@ -193,6 +193,13 @@ a plugin component there. Everything under `.claude/` is only active when this r
     gets its recording method in `RecDoc` and its object in `render()` together, the file holds shapes, lines, text
     boxes and `icon:` PNG pictures only and passes `check_editable.py`, an element with no object is listed and
     never dropped silently (exit 3), and the `cp` line of SKILL.md step 7 carries `pptkit.py` into the work folder.
+    The detailed architecture figure (user rule of 2026-12-06: a request with the wording "상세 아키텍처", also
+    "상세 아키텍쳐" and "detailed architecture", gets a figure built like the method B figure of the Amazon Ergo
+    post) is one statement in six places that change together: the description and the `상세 아키텍처 그림` section
+    of SKILL.md, `references/detailed-architecture.md` (the elements of the figure and the helper that draws
+    each), `assets/detail_arch_template.py` (stands alone on `infokit`, `T_KO` and `T_EN` with the same keys and
+    list lengths, no accent bar, no environment identifier), techblogs SKILL.md step 4 with its follow-up bullet,
+    and the routing line in the description and "When to use" of aws-diagram.
   - hands-on-workshop: the author's my-workshop plugin (whchoi98/my-workshop at `c88aad7`) under a new name, moved in
     and edited here, not vendored ([ADR-011](docs/decisions/ADR-011-hands-on-workshop-moved-in-from-my-workshop.md)). The reader's identifiers keep the earlier
     name (`my-workshop/v1` in `build.mjs` and `package_handbook.py`, the storage namespace in `theme.js`, the cache
@@ -270,6 +277,7 @@ After exiting Plan mode (`/plan`), before starting implementation:
 - New external tool or font -> Update `skills/setup/scripts/setup.sh`, `skills/setup/SKILL.md`, README (both languages)
 - New or changed aws-blog-skills script -> Update its SKILL.md and `tests/structure/test-aws-blog-skills-scripts.sh`
 - Changed `skills/aws-ppt-skills/scripts/deck_to_html.py`, `preview_html_deck.py` or `assets/html/` -> Run `bash tests/run-all.sh aws-ppt-skills` with the deck tools and a cached Playwright (the fixture deck is converted and opened in a browser there)
+- Changed `skills/aws-infographic/assets/detail_arch_template.py` or `references/detailed-architecture.md` -> Keep the helper names of the reference and the template equal, both text sets of the same shape and the template free of environment identifiers, and run `bash tests/run-all.sh aws-infographic` with Pillow (the figure is rendered in both languages and themes there)
 - Changed deck helper in `skills/aws-infographic/references/ppt-deck.md` or `addIcon()` -> Run `bash tests/run-all.sh aws-infographic` with the deck tools installed (the example deck is built there)
 - Changed `skills/aws-ppt-skills/references/diagrams.md` (helper block, group table, example) or the picture rules of `check_deck.py` -> Run `bash tests/run-all.sh aws-ppt-skills` and `bash tests/run-all.sh aws-infographic` with the deck tools installed (the example of `diagrams.md` is built on both templates)
 - Changed `skills/hands-on-workshop/assets/workshop-template/` or `scripts/create_workshop.py` -> Run `bash tests/run-all.sh hands-on-workshop` with Node 24 and the reader's packages in the npm cache (the example course is built and packaged there; without them that part is skipped)

@@ -503,3 +503,110 @@ else
     skip "pptkit build" "python-pptx, lxml or Pillow is not importable; run my-plugins:setup install"
 fi
 assert_eq "aws-infographic: pptkit tests left no __pycache__ in the skill" "" "$(find "$IG_DIR" -name __pycache__ | tr '\n' ' ')"
+
+# --- Detailed architecture figure (user rule of 2026-12-06): a request with the wording "상세 아키텍처" gets a figure
+# built like assets/detail_arch_template.py. The rule is one statement in the description, the SKILL.md section, the
+# reference, the template and the routing line of aws-diagram (techblogs step 4 is checked in test-techblogs.sh) ---
+IG_DA=$(cat "$IG_DIR/references/detailed-architecture.md" 2>/dev/null)
+IG_DA_SRC=$(cat "$IG_DIR/assets/detail_arch_template.py" 2>/dev/null)
+IG_DA_SEC=$(printf '%s\n' "$IG_SKILL" | sed -n '/^## 상세 아키텍처 그림/,/^## 시각 패턴 레시피/p')
+for ig_f in assets/detail_arch_template.py references/detailed-architecture.md; do
+    assert_file_exists "aws-infographic: $ig_f" "$IG_DIR/$ig_f"
+done
+for ig_t in "상세 아키텍처" "상세 아키텍쳐" "detailed architecture" "번호 붙은 경로" "네트워크 요소와 요금" \
+            "그 밖의 순수 AWS 구성도는 my-plugins:aws-diagram"; do
+    assert_contains "aws-infographic description (detailed architecture): '$ig_t'" "$IG_DESC" "$ig_t"
+done
+for ig_c in '요청에 "상세 아키텍처"라는 말이 있으면 이 그림을 만든다 (2026-12-06 확정)' \
+            '"상세 아키텍쳐"와 "detailed architecture"도 같은 말로 본다' \
+            "[references/detailed-architecture.md](references/detailed-architecture.md)를 읽은 뒤 \`assets/detail_arch_template.py\`에서 시작한다" \
+            'cp "${CLAUDE_SKILL_DIR}/assets/detail_arch_template.py" "$W/arch.py"' \
+            'FIG_LANG=en uv run --no-project --with playwright==1.64.1 --with pillow python buildkit.py build arch:01-detail-architecture-en' \
+            "서브넷 표시" "번호 붙은 경로" "경로가 지나는 네트워크 요소와 요금" "패널 세 개" "수치의 근거를 쓴 각주" \
+            "실행하지 않은 구성은 각주와 패널에 밝히고" "환경 식별자는 넣지 않는다" "가장자리에 강조 막대를 넣지 않는다" \
+            "PPT 덱(9단계)은 요청할 때만 만든다" "\`T_KO\`와 \`T_EN\`은 키와 목록 길이를 같게 둔다"; do
+    assert_contains "aws-infographic SKILL.md (detailed architecture): $ig_c" "$IG_DA_SEC" "$ig_c"
+done
+assert_contains "aws-infographic SKILL.md: the detailed architecture figure is the exception to the aws-diagram routing" "$IG_SKILL" \
+    '요청에 "상세 아키텍처"라는 말이 있으면 AWS 구성도라도 이 스킬의 "상세 아키텍처 그림" 절차로 만든다'
+for ig_c in "| \`assets/detail_arch_template.py\` |" "| [references/detailed-architecture.md](references/detailed-architecture.md) |"; do
+    assert_contains "aws-infographic SKILL.md file table: $ig_c" "$IG_SKILL" "$ig_c"
+done
+# the reference names every element of the figure and the helper that draws it; each helper is in the template
+for ig_c in "| 제목과 범례 |" "| 영역 |" "| 구성 요소 카드 |" "| 서브넷 표시 |" "| 포함 관계 |" "| 번호 붙은 경로 |" "| 네트워크 요소 |" \
+            "| 단계의 시간 |" "| 패널 세 개 |" "| 각주 |" '요청에 "상세 아키텍처"라는 말이 있을 때 읽는다 (2026-12-06 확정)' \
+            "그 그림을 대신하지 않고" "환경 식별자는 넣지 않는다" "가장자리에 강조 막대를 넣지 않는다" "15 아래로 줄이지 않는다" \
+            "## 값의 출처" "## 만드는 순서" "## 배치와 글자" "## 색과 표기" "## 전달 전 점검" \
+            'cp "${CLAUDE_SKILL_DIR}/assets/detail_arch_template.py" "$W/arch.py"'; do
+    assert_contains "detailed-architecture.md: $ig_c" "$IG_DA" "$ig_c"
+done
+for ig_c in comp subnet_mark gate frame panel; do
+    assert_contains "detailed-architecture.md names the helper $ig_c()" "$IG_DA" "\`$ig_c()\`"
+    assert_contains "detail_arch_template.py defines $ig_c()" "$IG_DA_SRC" "def $ig_c("
+done
+# the template stands alone (infokit and the standard library), keeps both text sets and holds no environment identifier
+assert_eq "detail_arch_template.py: imports infokit and os only" "" \
+    "$(grep -nE '^(from|import) ' "$IG_DIR/assets/detail_arch_template.py" 2>/dev/null | grep -vE '^[0-9]+:(import os$|from infokit import )' | tr '\n' ' ')"
+for ig_c in 'LANG = os.environ.get("FIG_LANG", "ko")' 'T = T_EN if LANG == "en" else T_KO' "group/Public-subnet_32" \
+            "group/Private-subnet_32" "group/Virtual-private-cloud-VPC_32" 'ONCE = "slate"' 'EACH = "orange"'; do
+    assert_contains "detail_arch_template.py: $ig_c" "$IG_DA_SRC" "$ig_c"
+done
+assert_eq "detail_arch_template.py: no account ID, ARN or resource ID" "0" \
+    "$(printf '%s\n' "$IG_DA_SRC" | grep -cE '[0-9]{12}|arn:aws|(vpc|subnet|sg|nat|igw|vpce|eni)-[0-9a-f]{8,}' || true)"
+# aws-diagram answers "architecture" requests, so it hands this wording over
+IG_AD=$(cat skills/aws-diagram/SKILL.md 2>/dev/null)
+assert_contains "aws-diagram description: the wording goes to aws-infographic" \
+    "$(sed -n '2,/^---$/s/^description: //p' skills/aws-diagram/SKILL.md 2>/dev/null)" \
+    'If the request says "상세 아키텍처" ("상세 아키텍쳐", "detailed architecture"), use aws-infographic in this plugin instead'
+assert_contains "aws-diagram SKILL.md: When to use hands the wording over" "$IG_AD" '`my-plugins:aws-infographic` (user rule of 2026-12-06)'
+if "${IG_PY[@]}" -c "import PIL" >/dev/null 2>&1; then
+    cp "$IG_DIR/assets/detail_arch_template.py" "$IG_W/work/detail_arch_template.py" 2>/dev/null
+    IG_OUT=$( (cd "$IG_W/work" && env -u AWS_ICON_BUNDLE -u FIG_LANG "${IG_PY[@]}" - <<'PY' 2>&1
+import importlib, os, re, sys
+import buildkit
+mods = {}
+for lang in ("", "ko", "en"):
+    os.environ.pop("FIG_LANG", None)
+    if lang:
+        os.environ["FIG_LANG"] = lang
+    sys.modules.pop("detail_arch_template", None)
+    m = mods[lang] = importlib.import_module("detail_arch_template")
+    for theme in ("dark", "light"):
+        svg = m.landscape(theme)
+        issues = buildkit.lint(svg)
+        text = " ".join(re.findall(r"<text[^>]*>(.*?)</text>", svg, re.S))
+        print("da", lang or "unset", theme, "viewBox=%s" % ('viewBox="0 0 1920 1080"' in svg),
+              "icons=%s" % (svg.count('<image href="data:image/') >= 15), "boxes=%s" % (svg.count("data-box=") >= 60),
+              "hangul=%s" % bool(re.search("[가-힣]", text)), "lint=%d" % len(issues), issues[:3])
+
+
+def shape(v):
+    if isinstance(v, dict):
+        return {k: shape(x) for k, x in sorted(v.items())}
+    if isinstance(v, (list, tuple)):
+        return [shape(x) for x in v]
+    return "s"
+
+
+m = mods["ko"]
+src = open("detail_arch_template.py", encoding="utf-8").read()
+print("same shape %s, panels %d, unset is ko %s, en is en %s" % (
+    shape(m.T_KO) == shape(m.T_EN), len(m.T_KO["panels"]), mods[""].T is mods[""].T_KO, mods["en"].T is mods["en"].T_EN))
+print("numbers", sorted(set(int(n) for n in re.findall(r"num=(\d)", src)) | set(int(n) for n in re.findall(r"badge\(d, [^,]+, [^,]+, (\d),", src))))
+PY
+    ) )
+    for ig_c in "da unset dark viewBox=True icons=True boxes=True hangul=True lint=0 []" \
+                "da unset light viewBox=True icons=True boxes=True hangul=True lint=0 []" \
+                "da ko dark viewBox=True icons=True boxes=True hangul=True lint=0 []" \
+                "da ko light viewBox=True icons=True boxes=True hangul=True lint=0 []" \
+                "da en dark viewBox=True icons=True boxes=True hangul=False lint=0 []" \
+                "da en light viewBox=True icons=True boxes=True hangul=False lint=0 []"; do
+        assert_contains "detail_arch_template: $ig_c" "$IG_OUT" "$ig_c"
+    done
+    assert_contains "detail_arch_template: both text sets have the same keys and list lengths, three panels, Korean by default" "$IG_OUT" \
+        "same shape True, panels 3, unset is ko True, en is en True"
+    assert_contains "detail_arch_template: the path is numbered 1 to 6" "$IG_OUT" "numbers [1, 2, 3, 4, 5, 6]"
+else
+    skip "aws-infographic detailed architecture template" "Pillow is not importable by python3; run my-plugins:setup install"
+fi
+assert_eq "aws-infographic: the detailed architecture tests left no __pycache__ in the skill" "" "$(find "$IG_DIR" -name __pycache__ | tr '\n' ' ')"

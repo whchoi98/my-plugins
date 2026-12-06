@@ -68,7 +68,10 @@ Output goes to the user's current directory, never into the plugin cache.
   Playwright, layout QA, text lint), `pptkit.py` (the pages as PowerPoint slides of the same layout: it records the
   drawing calls of the page modules and writes one shape, line, text box or icon picture per call; python-pptx),
   `icon_png.py` (bundle icons as PNG for a deck), `check_editable.py` (a deck holds
-  only text boxes, shapes, tables, charts and icon pictures; standard library)
+  only text boxes, shapes, tables, charts and icon pictures; standard library); the starting modules are
+  `assets/page_template.py` (an infographic page) and `assets/detail_arch_template.py` (the detailed architecture
+  figure a request with the wording "상세 아키텍처" gets: zones, component cards, subnet marks, a numbered path,
+  network elements with their charges, three panels)
 - hands-on-workshop — `create_workshop.py` (copies the reader template into a new folder; refuses an existing folder,
   a symlinked parent and any path inside the skill folder); in the copied template `scripts/build.mjs` (Markdown to the
   static reader with unified, remark and rehype; link, time-budget and output-ownership checks), `pwa.mjs` (a service
@@ -134,6 +137,7 @@ flowchart LR
     HTML -->|"../aws-blog-skills/scripts/lint_prose.py"| BLOG
     TB -->|Skill tool| DIAG
     TB -->|Skill tool| DD
+    TB -->|"Skill tool (detailed architecture figure)"| INFO
     TB -->|Skill tool| DESLOP
     TB -->|Skill tool| SETUP
     TB -->|"../aws-blog-skills/scripts/lint_prose.py, check_urls.py"| BLOG
@@ -316,7 +320,7 @@ aws-diagram-design and aws-diagram icons and fonts (about 9 MB).
 - aws-reports — `report.mjs`(Markdown을 docx + HTML로, Node.js), `check_report.py`(스타일 계약, `--profile benchmark|poc`), `chart_style.py`, `fonts.py`(글꼴 부분집합), `preview.py`(Playwright), `svg2png.py`
 - html-report — `check_html.py`(디자인 계약, `--dump-ko`), `embed_images.py`(그림을 data URI로, 페이지 폴더 안만), `preview.py`(Playwright, 화면 네 가지)
 - techblogs — `new_post.py`(주제에 맞게 고른 스토리라인의 작업 폴더, 기능 테스트 글이면 `--feature`), `import_aws_post.py`(게시된 AWS 블로그 글을 작업 폴더로), `build_post.py`(조각 파일을 템플릿에 채움), `check_post.py`(디자인 계약, 스크립트가 볼 수 있는 글쓰기 규칙, `--dump-ko`, `--urls`, `--blog`를 주면 새 글을 최근 글 세 편과 나란히 놓음, `--recent`는 스토리라인을 고르기 전에 그 세 편을 출력), `review_post.py`(작업 폴더의 리뷰 화면. 빌드한 페이지 하나, 또는 고친 판을 이전에 보여 준 판이나 게시본과 나란히 놓음. `--serve`는 `127.0.0.1`에서 실행), `place_post.py`(블로그 저장소에 복사, `--build`로 Jekyll 빌드, git 실행 없음), `preview.py`(Playwright, 리포트 페이지와 그 페이지를 넣은 글 페이지)
-- aws-infographic — `infokit.py`(SVG 빌더: 팔레트, 글자 폭 측정, 컴포넌트, 아이콘), `buildkit.py`(Playwright 렌더, 레이아웃 QA, 문구 lint), `pptkit.py`(장을 같은 배치의 PowerPoint 슬라이드로: 장 모듈의 그리기 호출을 기록해서 호출마다 도형, 선, 텍스트 상자, 아이콘 그림 하나를 씀, python-pptx), `icon_png.py`(번들 아이콘을 덱용 PNG로), `check_editable.py`(덱이 텍스트 상자, 도형, 표, 차트, 아이콘 그림으로만 되어 있는지 검사, 표준 라이브러리)
+- aws-infographic — `infokit.py`(SVG 빌더: 팔레트, 글자 폭 측정, 컴포넌트, 아이콘), `buildkit.py`(Playwright 렌더, 레이아웃 QA, 문구 lint), `pptkit.py`(장을 같은 배치의 PowerPoint 슬라이드로: 장 모듈의 그리기 호출을 기록해서 호출마다 도형, 선, 텍스트 상자, 아이콘 그림 하나를 씀, python-pptx), `icon_png.py`(번들 아이콘을 덱용 PNG로), `check_editable.py`(덱이 텍스트 상자, 도형, 표, 차트, 아이콘 그림으로만 되어 있는지 검사, 표준 라이브러리). 시작 모듈은 `assets/page_template.py`(인포그래픽 한 장)와 `assets/detail_arch_template.py`(요청에 "상세 아키텍처"라는 말이 있을 때 만드는 상세 아키텍처 그림: 영역, 구성 요소 카드, 서브넷 표시, 번호 붙은 경로, 네트워크 요소와 요금, 패널 세 개)
 - hands-on-workshop — `create_workshop.py`(리더 템플릿을 새 폴더에 복사. 이미 있는 폴더, 심볼릭 링크가 낀 경로, skill 폴더 안의 경로는 거부). 복사된 템플릿의 `scripts/build.mjs`(unified, remark, rehype로 Markdown을 정적 리더로 빌드. 링크, 시간 예산, 출력 폴더 소유 검사), `pwa.mjs`(교재 범위의 서비스 워커), `package_handbook.py`(읽기용 ZIP과 SHA-256, 표준 라이브러리)
 - setup — `scripts/setup.sh`(점검, `install`, `install --sudo`)
 
@@ -376,6 +380,7 @@ flowchart LR
     HTML -->|"../aws-blog-skills/scripts/lint_prose.py"| BLOG
     TB -->|Skill tool| DIAG
     TB -->|Skill tool| DD
+    TB -->|"Skill tool (detailed architecture figure)"| INFO
     TB -->|Skill tool| DESLOP
     TB -->|Skill tool| SETUP
     TB -->|"../aws-blog-skills/scripts/lint_prose.py, check_urls.py"| BLOG

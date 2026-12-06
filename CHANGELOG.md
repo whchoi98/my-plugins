@@ -15,6 +15,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `aws-infographic`: a detailed architecture figure (user rule of 2026-12-06: a request with the wording "상세 아키텍처", also written "상세 아키텍쳐" or "detailed architecture", gets a figure built like the method B figure of the Amazon Ergo post). `assets/detail_arch_template.py` is that figure as a starting module: three zones from left to right (internet, the Region, the VPC), one card per component with the official icon, the kind of resource and one to three facts, marks for the public and the private subnets, the node, the Pod and its containers as nested frames, a path numbered 1 to 6 whose arrows are colored by how often a step runs and carry the time of the step, the network elements on the path with their charges (internet gateway, NAT gateway, S3 gateway endpoint), three panels under the map and a footnote with the basis of the numbers. The module depends on `infokit` only, holds the Korean and the English text under the same keys (`FIG_LANG=en`), draws no accent bar on a box and holds no environment identifier; `pptkit.py` writes it as a PowerPoint of the same layout. `references/detailed-architecture.md` lists the elements of the figure, the helper that draws each, where the values come from, the layout, the colors and the checks before delivery.
+- `techblogs`: step 4 draws that figure through `my-plugins:aws-infographic` when the request says "상세 아키텍처" and adds it to the main layer of the chapter that explains the subject, next to the overview figure and not instead of it; the follow-up list has "상세 아키텍처 추가".
+
+### Changed
+- `aws-infographic`: the description and the scope paragraph name the detailed architecture figure as the exception to "a plain AWS architecture diagram goes to aws-diagram". For this figure step 1 does not ask about a series, an overview page or a deck, and the deck of step 9 is made on request only.
+- `aws-diagram`: the description and "When to use" hand a request with the wording "상세 아키텍처" to `aws-infographic`.
+- Tests: `test-aws-infographic.sh` checks the wording in the description, the SKILL.md section, the reference and the template (every helper the reference names is defined in the template, the template imports `infokit` and `os` only and holds no account ID, ARN or resource ID, both text sets have the same keys and list lengths, the figure renders in both languages and themes with a clean `buildkit.lint`, the path is numbered 1 to 6) and the routing line of aws-diagram; `test-techblogs.sh` checks step 4 and the follow-up bullet.
+
 ## [1.17.0] - 2026-12-05
 
 ### Added
@@ -308,6 +317,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+### Added
+- `aws-infographic`: 상세 아키텍처 그림 추가(2026-12-06 사용자 규칙: 요청에 "상세 아키텍처"라는 말이 있으면 Amazon Ergo 글의 방법 B 그림처럼 만듦. "상세 아키텍쳐"와 "detailed architecture"도 같은 말로 봄). `assets/detail_arch_template.py`가 그 그림을 시작 모듈로 담음. 왼쪽에서 오른쪽으로 영역 세 개(인터넷, 리전, VPC), 구성 요소마다 공식 아이콘과 리소스 종류, 사실 한 줄에서 세 줄을 적은 카드, 퍼블릭과 프라이빗 서브넷 표시, 노드와 Pod, 컨테이너의 포함 관계, 1에서 6까지 번호 붙은 경로(화살표 색은 그 단계가 실행되는 빈도, 라벨은 걸린 시간), 경로가 지나는 네트워크 요소와 요금(인터넷 게이트웨이, NAT 게이트웨이, S3 게이트웨이 엔드포인트), 지도 아래 패널 세 개, 수치의 근거를 쓴 각주. 모듈은 `infokit`만 쓰고 한국어와 영어 문구를 같은 키로 가지며(`FIG_LANG=en`) 상자에 강조 막대를 그리지 않고 환경 식별자를 담지 않음. `pptkit.py`로 같은 배치의 PowerPoint도 만듦. `references/detailed-architecture.md`에 그림의 요소, 요소를 그리는 헬퍼, 값의 출처, 배치, 색, 전달 전 점검을 적음
+- `techblogs`: 요청에 "상세 아키텍처"라는 말이 있으면 4단계에서 `my-plugins:aws-infographic`으로 그 그림을 만들어 대상을 설명하는 챕터의 본문 층에 넣음. 개요 그림을 대신하지 않고 그 옆에 더함. 후속 요청 목록에 "상세 아키텍처 추가" 항목 추가
+
+### Changed
+- `aws-infographic`: description과 범위 문단에 "순수 AWS 구성도는 aws-diagram" 규칙의 예외로 상세 아키텍처 그림을 적음. 이 그림은 1단계에서 시리즈, 통합 개요, 덱을 묻지 않고 9단계의 덱은 요청할 때만 만듦
+- `aws-diagram`: description과 "When to use"가 "상세 아키텍처"라는 말이 든 요청을 `aws-infographic`으로 넘김
+- 테스트: `test-aws-infographic.sh`가 description, SKILL.md의 해당 장, 참조 문서, 템플릿의 문구(참조 문서가 이름을 든 헬퍼가 템플릿에 모두 정의되어 있는지, 템플릿이 `infokit`과 `os`만 import하고 계정 ID, ARN, 리소스 ID를 담지 않는지, 두 언어의 문구가 같은 키와 목록 길이를 갖는지, 두 언어와 두 테마에서 `buildkit.lint` 0건으로 그려지는지, 경로 번호가 1에서 6까지인지)와 aws-diagram의 넘기는 문장을 검사. `test-techblogs.sh`가 4단계와 후속 요청 항목을 검사
 
 ## [1.17.0] - 2026-12-05
 

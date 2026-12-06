@@ -2084,3 +2084,18 @@ python3 -I "$TB_REVIEW" "$TB_W/w-reviewserve" >/dev/null 2>&1
 # --- nothing was written into the skill folder ---
 assert_eq "techblogs: the skill folder is unchanged by the scripts" "$TB_FILES_BEFORE" "$(find "$TB_DIR" | sort)"
 assert_eq "techblogs: no __pycache__ in the skill" "" "$(find "$TB_DIR" -name __pycache__ | tr '\n' ' ')"
+
+# --- Detailed architecture figure (user rule of 2026-12-06): step 4 hands the wording to aws-infographic, and the
+# follow-up list says where the figure goes ---
+TB_STEP4=$(printf '%s\n' "$TB_SKILL" | sed -n '/^## 4\. 그림/,/^## 5\./p')
+for tb_c in '사용자의 요청에 "상세 아키텍처"라는 말이 있으면 그 대상의 상세 아키텍처 그림을 `my-plugins:aws-infographic`의 상세 아키텍처 템플릿으로 그린다 (2026-12-06 확정)' \
+            '"상세 아키텍쳐"와 "detailed architecture"도 같은 말로 본다' \
+            '`../aws-infographic/references/detailed-architecture.md`를 읽는다' \
+            '개요 그림을 대신하지 않고 그 대상을 설명하는 챕터의 본문 층에 더한다' \
+            '실행하지 않은 구성은 그림의 각주와 캡션에 밝힌다' '환경 식별자는 넣지 않는다' \
+            '한국어판과 영어판을 한 모듈에서 만들고(`FIG_LANG=en`) 라이트 테마 PNG를 `images/`에 둔다'; do
+    assert_contains "techblogs step 4 (detailed architecture): $tb_c" "$TB_STEP4" "$tb_c"
+done
+assert_contains "techblogs follow-ups: adding a detailed architecture figure" "$TB_SKILL" \
+    '**상세 아키텍처 추가**("상세 아키텍처를 더 넣어 줘"): 4단계의 규칙대로 `my-plugins:aws-infographic`의 상세 아키텍처 그림을 만들어 그 대상을 설명하는 챕터에 넣는다.'
+assert_file_exists "techblogs step 4: the reference it names exists" skills/aws-infographic/references/detailed-architecture.md
