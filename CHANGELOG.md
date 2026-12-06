@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.18.1] - 2026-12-06
+
 ### Changed
 - `aws-blog-skills`, `techblogs`, `kor-deslop`, `aws-infographic`: word rule confirmed on 2026-12-06. The published files of a model are written "오픈웨이트", not "가중치", with the English form once as "오픈웨이트(OpenWeight)"; weights of another kind (routing, scoring, "가중치와 활성값" in quantization) and titles written by other people stay. `style.md` lists it, `lint_prose.py` reports it as a HARD finding and techblogs `check_post.py` warns about it in tables and captions, both only in a text about an open-weight model (one that says 오픈웨이트, open-weight or Hugging Face). kor-deslop D-9 names it (still 81 patterns), techblogs step 3 and the text rules of `design-spec.md` state it, and step 4 of aws-infographic applies it to text in a figure; the Korean text of `assets/detail_arch_template.py` follows it
 
@@ -285,7 +287,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The aws-diagram-design references named the export and import commands `/aws-diagram-design:...`, which never existed; they are now `/my-plugins:...`
 - aws-ppt-skills called `/aws-diagram` and `/aws-diagram-design` without a plugin namespace
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.18.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.18.1...HEAD
+[1.18.1]: https://github.com/whchoi98/my-plugins/compare/v1.18.0...v1.18.1
 [1.18.0]: https://github.com/whchoi98/my-plugins/compare/v1.17.0...v1.18.0
 [1.17.0]: https://github.com/whchoi98/my-plugins/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/whchoi98/my-plugins/compare/v1.15.0...v1.16.0
@@ -323,6 +326,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+## [1.18.1] - 2026-12-06
 
 ### Changed
 - `aws-blog-skills`, `techblogs`, `kor-deslop`, `aws-infographic`: 2026-12-06에 확정한 낱말 규칙. 공개된 모델 파일은 "가중치"가 아니라 "오픈웨이트"로 쓰고 처음 한 번은 "오픈웨이트(OpenWeight)"로 영어를 붙임. 라우팅과 채점의 가중치, 양자화를 설명하는 "가중치와 활성값", 다른 사람이 쓴 제목은 그대로 둠. `style.md`에 등록하고 `lint_prose.py`가 HARD로, techblogs `check_post.py`가 표와 캡션에서 WARN으로 알림. 두 검사기 모두 오픈웨이트 모델을 다루는 글(오픈웨이트, open-weight, Hugging Face라는 말이 있는 글)에서만 봄. kor-deslop D-9에 넣고(패턴은 그대로 81개) techblogs 3단계와 `design-spec.md`의 글자 규칙에 적었으며 aws-infographic 4단계가 그림 안 글자에 적용함. `assets/detail_arch_template.py`의 한국어 문구도 이 규칙을 따름
@@ -594,7 +599,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - aws-diagram-design references가 내보내기와 가져오기 command를 존재한 적 없는 `/aws-diagram-design:...`으로 적던 것을 `/my-plugins:...`로 수정
 - aws-ppt-skills가 `/aws-diagram`, `/aws-diagram-design`을 플러그인 이름 공간 없이 부르던 것을 수정
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.18.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.18.1...HEAD
+[1.18.1]: https://github.com/whchoi98/my-plugins/compare/v1.18.0...v1.18.1
 [1.18.0]: https://github.com/whchoi98/my-plugins/compare/v1.17.0...v1.18.0
 [1.17.0]: https://github.com/whchoi98/my-plugins/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/whchoi98/my-plugins/compare/v1.15.0...v1.16.0
