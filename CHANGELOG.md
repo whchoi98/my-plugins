@@ -15,6 +15,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `techblogs`: a notice under the date row of every post written for the blog (user rule of 2026-12-06): "이 글은 AWS의 공식 입장과 무관하며 개인이 테스트한 환경과 결과입니다.", in English "This post does not represent the official position of AWS. It reports the environment and the results of the author's own tests." `build_post.py` adds it as the last element of `div.meta-top` (`span.wide.notice`, `NOTICE`), the template gives it a row of its own (`.meta-top .notice`), and a post republished from the AWS blog (`origin.url` in `meta.json`) carries none. `check_post.py` reports a post written for the blog without the sentence or with another one, and a republished post with it, as ERROR. SKILL.md step 0, `design-spec.md` ("머리의 고지") and `writing-rules.md` quote the sentence.
+
+### Changed
+- `techblogs`: the number of a chapter stands in front of its title, inside the `h2`, in the font and size of the title (`<h2>1. 제목</h2>`), and no longer as a small number above it (user rule of 2026-12-06 for every post of the blog). The `.eyebrow` style is gone from `assets/template.html`; `new_post.py` and `import_aws_post.py` write the number into the title; `build_post.py` stops on a `p.eyebrow` in a body and treats a numbered title left as `TODO` as unfinished; the menu shows the number with the title. `check_post.py` reports a `p.eyebrow`, numbers that are not 1, 2, 3 in order and numbers that differ between the two languages as ERROR, and a new post whose first chapter is numbered or whose later chapters are not as WARN (a republished post follows the numbering of the original). The rules that count titles with a number and report sentence titles read the title without its chapter number. SKILL.md steps 2 and 5, the follow-up list (a work folder made before the rule), `design-spec.md`, `writing-rules.md` and the root `CLAUDE.md` state the rule. A work folder made before this version has to move its numbers into the titles before it builds.
+- Tests: `test-techblogs.sh` checks both rules (the statements in the documents, one notice sentence in the two scripts and three documents, the built page, the build stops, fourteen `check_post.py` cases on copies of the fixture and of a republished post, the template of `new_post.py`); the fixture's second chapter is numbered. Each new check was proven against a mutation of the skill in a scratch copy.
+
 ## [1.18.1] - 2026-12-06
 
 ### Changed
@@ -326,6 +333,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+### Added
+- `techblogs`: 이 블로그에 쓴 글의 머리, 게시일 줄 아래에 고지 문장 추가(2026-12-06 사용자 규칙). 한국어는 "이 글은 AWS의 공식 입장과 무관하며 개인이 테스트한 환경과 결과입니다.", 영어는 "This post does not represent the official position of AWS. It reports the environment and the results of the author's own tests." `build_post.py`가 `div.meta-top`의 마지막 요소로 넣고(`span.wide.notice`, `NOTICE`) 템플릿이 한 줄을 통째로 쓰게 함(`.meta-top .notice`). AWS 블로그에서 옮겨 싣는 글(`meta.json`에 `origin.url`이 있는 글)에는 넣지 않음. `check_post.py`는 이 블로그에 쓴 글에 문장이 없거나 다른 경우와 옮겨 싣는 글에 문장이 있는 경우를 ERROR로 알림. SKILL.md 0단계, `design-spec.md`("머리의 고지"), `writing-rules.md`에 같은 문장을 적음
+
+### Changed
+- `techblogs`: 챕터 번호를 제목 위의 작은 번호로 두지 않고 `h2` 안, 제목 앞에 제목과 같은 글꼴과 크기로 씀(`<h2>1. 제목</h2>`. 2026-12-06 사용자 규칙, 블로그의 모든 글에 적용). `assets/template.html`에서 `.eyebrow` 스타일을 빼고 `new_post.py`와 `import_aws_post.py`가 번호를 제목에 씀. `build_post.py`는 본문 조각에 `p.eyebrow`가 있으면 멈추고 번호만 붙은 `TODO` 제목도 미완성으로 봄. 이동 메뉴에도 번호가 함께 나옴. `check_post.py`는 `p.eyebrow`, 1부터 순서대로가 아닌 번호, 두 언어에서 다른 번호를 ERROR로, 새 글에서 첫 챕터에 번호가 있거나 그 뒤 챕터에 번호가 없는 경우를 WARN으로 알림(옮겨 싣는 글은 원문의 번호를 따름). 숫자를 넣은 제목을 세는 규칙과 문장형 제목을 알리는 규칙은 챕터 번호를 뺀 제목을 읽음. SKILL.md 2단계와 5단계, 후속 요청 목록(규칙 전에 만든 작업 폴더), `design-spec.md`, `writing-rules.md`, 루트 `CLAUDE.md`에 규칙을 적음. 이 버전 전에 만든 작업 폴더는 번호를 제목 안으로 옮겨야 빌드됨
+- 테스트: `test-techblogs.sh`가 두 규칙을 검사(문서의 문장, 스크립트 둘과 문서 셋의 고지 문장 일치, 빌드된 페이지, 빌드가 멈추는 경우, fixture와 옮겨 싣는 글의 복사본에서 `check_post.py` 사례 14가지, `new_post.py`의 템플릿). fixture의 둘째 챕터에 번호를 붙임. 새 검사는 skill 복사본에 변이를 넣어 실패하는지 확인함
 
 ## [1.18.1] - 2026-12-06
 

@@ -162,6 +162,18 @@ a plugin component there. Everything under `.claude/` is only active when this r
     that applies it, `references/storylines.md`, `references/design-spec.md` and the WARN of `check_post.py` together
     (`TITLE_NUM_MAX`, `RECENT`, `EMPHASIS`, and `BASIS_KO` equal to `BASIS` of `build_post.py`). No rule puts the same
     step or element into every post: that is what the rules of 2026-11-29 took out.
+    A chapter number stands in front of the chapter title, inside the `h2`, in the font and size of the title
+    (`<h2>1. 제목</h2>`), and no longer as a small number above it (user rule of 2026-12-06 for every post of the
+    blog): `p.eyebrow` is gone from `assets/template.html`, `scripts/new_post.py` and `scripts/import_aws_post.py`
+    write the number into the title, `scripts/build_post.py` stops on a `p.eyebrow`, and `scripts/check_post.py`
+    (`CHAPTER_NO`) reports an eyebrow, numbers out of order and numbers that differ between the two languages as
+    ERROR, and a new post whose first chapter is numbered or whose later chapters are not as WARN. The same rule is in
+    SKILL.md steps 2 and 5, `references/design-spec.md` ("챕터") and `references/writing-rules.md`.
+    A post written for this blog carries a notice under the date row of its head (user rule of 2026-12-06; a post
+    republished from the AWS blog carries none): `NOTICE` of `scripts/build_post.py` (`span.wide.notice` in
+    `div.meta-top`) and `NOTICE_KO` of `scripts/check_post.py` are the same sentence, the style is
+    `.meta-top .notice` of the template, and SKILL.md step 0, `references/design-spec.md` ("머리의 고지") and
+    `references/writing-rules.md` quote it. It is the one element a rule puts into every post written for the blog.
     A chapter title (`h2`) and a small title (`h3`) are a noun phrase, not a sentence (user rule of 2026-12-03 for
     every post of the blog, so it is the one writing rule that also holds for a republished post): no title that
     ends in a predicate or in a question, and the content of the chapter stays in the title. The rule lives in `references/writing-rules.md` ("챕터 제목과 작은 제목": the order of shortening and the

@@ -478,7 +478,7 @@ if [ "$TB_RC" -eq 0 ] && [ -f "$TB_OUT/$TB_SLUG-report.html" ]; then
     assert_contains "build_post: canonical is the post address when there is no origin" "$TB_PAGE" \
         "<link rel=\"canonical\" href=\"https://whchoi98.github.io/docs/techblog/sample/$TB_SLUG/\">"
     assert_contains "build_post: Korean menu links every section and the references" "$TB_PAGE" \
-        '<a href="#ko-s1">문제와 측정</a><a href="#ko-s2">읽기 단계 나누기</a><a href="#sources">참고 자료</a>'
+        '<a href="#ko-s1">문제와 측정</a><a href="#ko-s2">1. 읽기 단계 나누기</a><a href="#sources">참고 자료</a>'
     assert_contains "build_post: source table row" "$TB_PAGE" '<tr id="src-1">'
     TB_FRONT=$(cat "$TB_OUT/$TB_SLUG.md")
     for tb_t in 'layout: report' "report_src: /docs/techblog/sample/$TB_SLUG-report.html" 'date: 2026-01-15' \
@@ -1039,16 +1039,16 @@ if [ -f "$TB_OUT/$TB_SLUG-report.html" ]; then
         && tb_check "a post written from documents needs no number of runs" '결과: ERROR 0 / WARN 0' 0
     # Numbers in the title and the section titles: two at most
     tb_case titles3 && tb_edit "$TB_R" '예시 배치 작업의 실행 시간 줄이기' '예시 배치 작업을 줄이는 3가지 방법' \
-            '<h2>문제와 측정</h2>' '<h2>세 단계로 본 문제</h2>' '<h2>읽기 단계 나누기</h2>' '<h2>읽기 단계를 4개로 나누기</h2>' \
+            '<h2>문제와 측정</h2>' '<h2>세 단계로 본 문제</h2>' '<h2>1. 읽기 단계 나누기</h2>' '<h2>1. 읽기 단계를 4개로 나누기</h2>' \
         && tb_check "three titles with a number warn and are listed" \
             '숫자를 넣은 제목이 3개입니다(예시 배치 작업을 줄이는 3가지 방법 / 세 단계로 본 문제 / 읽기 단계를 4개로 나누기). 제목과 챕터 제목에 숫자를 넣는 방식은 글마다 2번까지 씁니다.' 0
-    tb_case titles2 && tb_edit "$TB_R" '예시 배치 작업의 실행 시간 줄이기' '예시 배치 작업을 줄이는 3가지 방법' '<h2>읽기 단계 나누기</h2>' '<h2>읽기 단계를 4개로 나누기</h2>' \
+    tb_case titles2 && tb_edit "$TB_R" '예시 배치 작업의 실행 시간 줄이기' '예시 배치 작업을 줄이는 3가지 방법' '<h2>1. 읽기 단계 나누기</h2>' '<h2>1. 읽기 단계를 4개로 나누기</h2>' \
         && tb_check "two titles with a number are within the limit" '결과: ERROR 0 / WARN 0' 0
     # One summary: the key points of the head, or a summary section
-    tb_case recap && tb_edit "$TB_R" '<h2>읽기 단계 나누기</h2>' '<h2>결과 요약</h2>' \
+    tb_case recap && tb_edit "$TB_R" '<h2>1. 읽기 단계 나누기</h2>' '<h2>1. 결과 요약</h2>' \
         && tb_check "key points and a summary section together warn" \
             '머리의 요점 목록과 요약 챕터(결과 요약)가 함께 있습니다. 요약 목록과 결과 요약 챕터는 하나만 둡니다.' 0
-    tb_case recaponly && tb_edit "$TB_R" '<h2>읽기 단계 나누기</h2>' '<h2>결과 요약</h2>' \
+    tb_case recaponly && tb_edit "$TB_R" '<h2>1. 읽기 단계 나누기</h2>' '<h2>1. 결과 요약</h2>' \
         && tb_resub "$TB_R" '<ul class="facts">.*?</ul>' '' \
         && tb_check "a summary section without key points is the one summary" '결과: ERROR 0 / WARN 0' 0
     # The same measured value in two sections (three digits or more)
@@ -1071,17 +1071,17 @@ if [ -f "$TB_OUT/$TB_SLUG-report.html" ]; then
         && tb_check "emphasis words warn with their counts" '강조어가 있습니다(핵심 1, 한눈에 1). 강조어 대신 수치와 조건을 씁니다:' 0
 
     # Chapter titles and small titles (2026-12-03): a noun phrase, not a sentence. The Korean side only.
-    tb_case headsent && tb_edit "$TB_R" '<h2>읽기 단계 나누기</h2>' '<h2>읽기 단계를 나누면 시간이 줄어듭니다</h2>' \
+    tb_case headsent && tb_edit "$TB_R" '<h2>1. 읽기 단계 나누기</h2>' '<h2>1. 읽기 단계를 나누면 시간이 줄어듭니다</h2>' \
         && tb_check "a chapter title that is a sentence warns and is listed" \
             '문장형 제목이 1개 있습니다(읽기 단계를 나누면 시간이 줄어듭니다). 챕터 제목과 작은 제목은 서술어나 물음으로 끝내지 않고 명사로 끝나는 구로 줄여 씁니다(함축형). 옮겨 싣는 글에도 적용합니다.' 0
     tb_case headsmall && tb_edit "$TB_R" '<h2>문제와 측정</h2>' '<h2>읽기는 왜 느린가</h2>' '<h3>단계별 시간</h3>' '<h3>읽기가 가장 깁니다</h3>' \
         && tb_check "a question as a chapter title and a small title count too, in page order" \
             '문장형 제목이 2개 있습니다(읽기는 왜 느린가 / 읽기가 가장 깁니다).' 0
-    tb_case headplain && tb_edit "$TB_R" '<h2>읽기 단계 나누기</h2>' '<h2>읽기 단계를 나눈다 (예시)</h2>' \
+    tb_case headplain && tb_edit "$TB_R" '<h2>1. 읽기 단계 나누기</h2>' '<h2>1. 읽기 단계를 나눈다 (예시)</h2>' \
         && tb_check "a plain-form sentence before a closing parenthesis warns" '문장형 제목이 1개 있습니다(읽기 단계를 나눈다 (예시)).' 0
-    tb_case headnoun && tb_edit "$TB_R" '<h2>읽기 단계 나누기</h2>' '<h2>읽기 단계와 람다</h2>' '<h3>단계별 시간</h3>' '<h3>토큰 단가와 서비스 개요</h3>' \
+    tb_case headnoun && tb_edit "$TB_R" '<h2>1. 읽기 단계 나누기</h2>' '<h2>1. 읽기 단계와 람다</h2>' '<h3>단계별 시간</h3>' '<h3>토큰 단가와 서비스 개요</h3>' \
         && tb_check "nouns that end like a predicate (람다, 개요) are not reported" '결과: ERROR 0 / WARN 0' 0
-    tb_case headen && tb_edit "$TB_R" '<h2>Splitting the read stage</h2>' '<h2>The read stage was split in four.</h2>' \
+    tb_case headen && tb_edit "$TB_R" '<h2>1. Splitting the read stage</h2>' '<h2>1. The read stage was split in four.</h2>' \
         && tb_check "the form of a title is checked on the Korean side only" '결과: ERROR 0 / WARN 0' 0
 
     # A feature-test post (2026-12-04): the last chapter holds the table of use cases. The Korean side only.
@@ -1274,7 +1274,7 @@ TB_MSG=$("${TB_PY[@]}" "$TB_CHECK" "$TB_WK/out/$TB_SLUG-report.html" 2>&1); TB_R
 assert_not_contains "check_post: a republished post is not checked for measured values in the opening" "$TB_MSG" "측정값"
 assert_contains "check_post: a republished post with numbers in its opening has no ERROR and no WARN" "$TB_MSG" "결과: ERROR 0 / WARN 0"
 # The form of titles is the one rule that also holds for a republished post (every post of the blog)
-tb_edit "$TB_WK/out/$TB_SLUG-report.html" '<h2>읽기 단계 나누기</h2>' '<h2>읽기 단계를 나누면 시간이 줄어듭니다</h2>'
+tb_edit "$TB_WK/out/$TB_SLUG-report.html" '<h2>1. 읽기 단계 나누기</h2>' '<h2>1. 읽기 단계를 나누면 시간이 줄어듭니다</h2>'
 TB_MSG=$("${TB_PY[@]}" "$TB_CHECK" "$TB_WK/out/$TB_SLUG-report.html" 2>&1); TB_RC=$?
 assert_contains "check_post: a republished post with a sentence as a chapter title warns" "$TB_MSG" \
     '문장형 제목이 1개 있습니다(읽기 단계를 나누면 시간이 줄어듭니다). 챕터 제목과 작은 제목은 서술어나 물음으로 끝내지 않고 명사로 끝나는 구로 줄여 씁니다(함축형). 옮겨 싣는 글에도 적용합니다.'
@@ -1416,8 +1416,8 @@ assert_eq "import_aws_post: the closing note goes to meta.json, fields to fill a
     "$(jq -r '[.note.ko, .category, .title.en, .thesis.ko] | join("|")' "$TB_IMP/meta.json" 2>/dev/null)"
 TB_BODY=$(cat "$TB_IMP/ko.body.html" 2>/dev/null)
 for tb_t in '<section class="sec" id="ko-s1"><header class="sec-head"><h2>들어가며</h2>' \
-            '<section class="sec" id="ko-s2"><header class="sec-head"><p class="eyebrow">01</p><h2>측정</h2>' \
-            '<section class="sec" id="ko-s3"><header class="sec-head"><p class="eyebrow">02</p><h2>설정</h2>' \
+            '<section class="sec" id="ko-s2"><header class="sec-head"><h2>1. 측정</h2>' \
+            '<section class="sec" id="ko-s3"><header class="sec-head"><h2>2. 설정</h2>' \
             '<div class="scroll"><table>' '<tr><th>작업자 수</th><th>처리 시간(초)</th></tr>' \
             '<p class="cap"><b>표 1.</b> 작업자 수별 처리 시간</p>' '<h3>고른 값</h3>' \
             '<li>작업자 <b>4개</b>를 씁니다.</li>' \
@@ -1554,8 +1554,8 @@ assert_contains "new_post: the background paragraph comes first in the first sec
 assert_eq "new_post: only the first section has the place of the background paragraph" "1" \
     "$(sed -n '/id="ko-s1"/,/<\/section>/p' "$TB_W/np-troubleshoot/ko.body.html" 2>/dev/null | grep -cF '<!-- 안내: 배경 문단.')"
 assert_contains "new_post: the last section carries how the storyline closes" "$TB_BODY" '<!-- 안내: 6번째 챕터. 재발을 막는 장치 닫는 방식: '
-assert_contains "new_post: the first section has no number, the second is 01 and has the place of the one-line finding" "$TB_BODY" \
-    '<section class="sec" id="ko-s2"><header class="sec-head"><p class="eyebrow">01</p><h2>TODO</h2><p class="lede">TODO</p></header>'
+assert_contains "new_post: the first section has no number, the second carries 1 in its title and has the place of the one-line finding" "$TB_BODY" \
+    '<section class="sec" id="ko-s2"><header class="sec-head"><h2>1. TODO</h2><p class="lede">TODO</p></header>'
 # The template does not build as it is: meta.json first, then the bodies
 TB_WK="$TB_W/np-troubleshoot" tb_build_fails "a new work folder does not build while meta.json is TODO" 'meta.json: category 가 TODO로 남아 있습니다'
 jq --slurpfile f "$TB_FIX/work/meta.json" '$f[0] + {slug: .slug, storyline: .storyline}' "$TB_W/np-troubleshoot/meta.json" \
@@ -1571,7 +1571,7 @@ s = p.read_text(encoding="utf-8")
 if sys.argv[2] == "guide":
     s = re.sub(r"<!-- 안내: [^\n]*-->\n", "", s)
 else:
-    s = s.replace("<h2>TODO</h2>", "<h2>Sample</h2>").replace("<p>TODO</p>", "<p>Sample.</p>").replace('<p class="lede">TODO</p>', '<p class="lede">Sample.</p>')
+    s = re.sub(r"<h2>(\d+\. )?TODO</h2>", r"<h2>\1Sample</h2>", s).replace("<p>TODO</p>", "<p>Sample.</p>").replace('<p class="lede">TODO</p>', '<p class="lede">Sample.</p>')
 p.write_text(s, encoding="utf-8")
 PY
 }
@@ -1677,7 +1677,7 @@ for tb_t in '2층 구조는 2026-12-05 확정' '## 2층 구조' '### 본문 층�
 done
 for tb_t in '### 접는 상자' \
             '<details class="more"><summary><span>명령과 출력: 클러스터 목록 확인</span></summary><div class="more-body prose">' \
-            '<h2>챕터 제목</h2><p class="lede">이 챕터의 발견이나 판단 한 문장.</p></header>' \
+            '<h2>1. 챕터 제목</h2><p class="lede">이 챕터의 발견이나 판단 한 문장.</p></header>' \
             '- 한 줄 요지(`p.lede`)는 `header.sec-head` 안에서 `h2` 다음에 둔다.' \
             '- 제목은 `summary` 안의 `span` 하나에 쓴다.' \
             '- 그림은 상자 안에 넣지 않는다. 그림은 모두 본문 층에 둔다.' \
@@ -1830,7 +1830,7 @@ if [ -f "$TB_OUT/$TB_SLUG-report.html" ]; then
         && "${TB_PY[@]}" "$TB_CHECK" "$TB_R" --dump-ko "$TB_C/ko.md" >/dev/null 2>&1
     TB_KO=$(cat "$TB_W/c-folddump/ko.md" 2>/dev/null)
     assert_contains "check_post --dump-ko: the one-line finding is a paragraph after its chapter title" "$TB_KO" \
-        $'## 읽기 단계 나누기\n\n읽기 단계를 나누면 전체 실행 시간이 짧아집니다.'
+        $'## 1. 읽기 단계 나누기\n\n읽기 단계를 나누면 전체 실행 시간이 짧아집니다.'
     assert_contains "check_post --dump-ko: the title of a folding box is a fourth-level heading and its text follows" "$TB_KO" \
         $'#### 명령과 출력: 읽기 단계 실행\n\n읽기 단계를 실행한 명령입니다.'
 else
@@ -1896,7 +1896,7 @@ assert_contains "build_post: a note without a blank line stays one paragraph" "$
 TB_BODY=$(cat "$TB_W/np-qa/ko.body.html" 2>/dev/null)
 tb_n=$(printf '%s\n' "$TB_BODY" | grep -c '<section class="sec"')
 assert_eq "new_post: one place for the finding in every section after the first, in both bodies" "$((tb_n - 1)) $((tb_n - 1))" \
-    "$(grep -c '<h2>TODO</h2><p class="lede">TODO</p></header>' "$TB_W/np-qa/ko.body.html" 2>/dev/null) $(grep -c '<h2>TODO</h2><p class="lede">TODO</p></header>' "$TB_W/np-qa/en.body.html" 2>/dev/null)"
+    "$(grep -c '<h2>[0-9][0-9]*\. TODO</h2><p class="lede">TODO</p></header>' "$TB_W/np-qa/ko.body.html" 2>/dev/null) $(grep -c '<h2>[0-9][0-9]*\. TODO</h2><p class="lede">TODO</p></header>' "$TB_W/np-qa/en.body.html" 2>/dev/null)"
 assert_contains "new_post: the first section has no place for a finding" "$TB_BODY" \
     '<section class="sec" id="ko-s1"><header class="sec-head"><h2>TODO</h2></header>'
 assert_eq "new_post: the guide of every section after the first asks for the finding" "$((tb_n - 1))" \
@@ -2103,6 +2103,160 @@ assert_eq "review_post --serve: addresses printed, the screen served, bound to t
     "local=True proxy=True pid=True served=True state=True loopback=True again=True next=True stopped=True" "$TB_SERVE"
 # importing check_post.py leaves no bytecode in the skill folder, also without the cache option of this test file
 python3 -I "$TB_REVIEW" "$TB_W/w-reviewserve" >/dev/null 2>&1
+
+# --- Chapter numbers in the title and the notice in the head (user rules of 2026-12-06) ---
+# The number of a chapter stands in front of its title, inside the h2, and no longer above it (p.eyebrow). A post
+# written for this blog carries the notice under the date row; a post republished from the AWS blog carries none.
+TB_NOTICE='이 글은 AWS의 공식 입장과 무관하며 개인이 테스트한 환경과 결과입니다.'
+TB_NOTICE_EN="This post does not represent the official position of AWS. It reports the environment and the results of the author's own tests."
+TB_NOTICE_SPAN="<span class=\"wide notice\"><span class=\"l-ko\">$TB_NOTICE</span><span class=\"l-en\">$TB_NOTICE_EN</span></span>"
+TB_ORIGIN='.origin = {name: {ko: "예시 블로그", en: "Example blog"}, url: "https://example.com/blog/original-post/", date: "2026-01-10"}'
+assert_not_contains "techblogs template: no style for a number above the chapter title" "$TB_TPL_TEXT" "eyebrow"
+assert_contains "techblogs template: the notice takes a row of its own under the date row" "$TB_TPL_TEXT" '.meta-top .notice{flex-basis:100%}'
+for tb_f in new_post.py import_aws_post.py; do
+    assert_not_contains "techblogs $tb_f: writes no number above the chapter title" "$(cat "$TB_DIR/scripts/$tb_f" 2>/dev/null)" 'class="eyebrow"'
+done
+# one sentence in the two scripts and the three documents
+TB_SAME=$("${TB_PY[@]}" - "$TB_DIR" 2>&1 <<'PY' || true
+import pathlib, sys
+root = pathlib.Path(sys.argv[1])
+sys.path.insert(0, str(root / "scripts"))
+import build_post as b, check_post as c
+bad = []
+if b.NOTICE[0] != c.NOTICE_KO:
+    bad.append("build_post NOTICE and check_post NOTICE_KO differ")
+for name, want in (("SKILL.md", [b.NOTICE[0]]), ("references/writing-rules.md", [b.NOTICE[0]]),
+                   ("references/design-spec.md", ["- 한국어: " + b.NOTICE[0], "- 영어: " + b.NOTICE[1]])):
+    text = (root / name).read_text(encoding="utf-8")
+    bad += ["%s lacks: %s" % (name, w[:40]) for w in want if w not in text]
+print(b.NOTICE[0] + "|" + b.NOTICE[1] + "|" + " / ".join(bad))
+PY
+)
+assert_eq "techblogs notice: one sentence in build_post.py, check_post.py, SKILL.md, design-spec.md and writing-rules.md" \
+    "$TB_NOTICE|$TB_NOTICE_EN|" "$TB_SAME"
+for tb_t in '| 고지 | 이 블로그에 쓴 글은 머리의 게시일 줄 아래에 "이 글은 AWS의 공식 입장과 무관하며 개인이 테스트한 환경과 결과입니다."가 들어간다(2026-12-06 확정).' \
+            'AWS 블로그에서 옮겨 싣는 글(`origin`이 있는 글)에는 넣지 않는다 |' \
+            '- 챕터 번호는 제목 위에 따로 두지 않고 제목 앞에 같은 글꼴과 크기로 직접 쓴다(2026-12-06 확정). `<h2>1. 사이드카 준비 전에 거절되는 첫 TCP 연결</h2>`처럼 쓰고 제목 위의 작은 번호(`p.eyebrow`)는 쓰지 않는다.' \
+            '새 글은 첫 챕터에 번호를 붙이지 않고 둘째 챕터부터 1, 2, 3을 붙이며 영어 조각에도 같은 번호를 쓴다. 옮겨 싣는 글은 원문의 번호를 제목 앞에 둔다' \
+            '챕터 번호(제목 위에 따로 둔 번호, 순서가 틀린 번호, 두 언어에서 다른 번호), 머리의 고지 문장(이 블로그에 쓴 글에 없거나 옮겨 싣는 글에 있는 경우)' \
+            '- **챕터 번호와 고지 규칙 전에 만든 작업 폴더**: 본문 조각에 제목 위의 번호(`p.eyebrow`)가 남아 있으면 빌드가 멈춘다.'; do
+    assert_contains "techblogs SKILL.md (chapter numbers and the notice): '${tb_t:0:40}'" "$TB_SKILL" "$tb_t"
+done
+TB_SPEC_ALL=$(cat "$TB_SPEC" 2>/dev/null)
+for tb_t in '| 머리의 고지 | 게시일 줄(`div.meta-top`)의 마지막 요소 `span.wide.notice`.' \
+            '| 챕터 머리 | 위쪽 2px 선, 26px 제목, 그 아래 17px 한 줄 요지(`p.lede`). 챕터 번호는 제목 위에 따로 두지 않고 제목 앞에 같은 글꼴과 크기로 쓴다(`1. 제목`) |' \
+            '### 머리의 고지 (2026-12-06 확정)' \
+            'AWS 블로그에서 옮겨 싣는 글(`origin`의 `url`이 있는 글)에는 넣지 않는다. 문장을 바꾸려면 `build_post.py`의 `NOTICE`와 `check_post.py`의 `NOTICE_KO`를 함께 고치고 이미 올린 글을 다시 빌드한다.' \
+            '- 챕터 번호는 제목 위에 따로 두지 않고 제목 앞에 직접 쓴다(2026-12-06 확정).' \
+            '제목 위의 작은 번호(`p.eyebrow`)는 쓰지 않으며 남아 있으면 빌드가 멈춘다. 번호는 1부터 순서대로 매기고 영어 조각에도 같은 챕터에 같은 번호를 쓴다. 이동 메뉴에도 번호가 함께 나온다.' \
+            '- 새 글은 첫 챕터에 번호를 붙이지 않고 둘째 챕터부터 1, 2, 3을 붙인다. 옮겨 싣는 글은 원문의 번호를 따르므로 번호가 없는 챕터가 있을 수 있다' \
+            '- 챕터 머리에 제목 위의 번호(`p.eyebrow`)가 있으면 ERROR다. 제목 앞에 쓴 챕터 번호가 1부터 순서대로가 아니거나 두 언어의 번호가 다르면 ERROR다. 새 글에서 첫 챕터에 번호가 있거나 그 뒤의 챕터에 번호가 없으면 WARN이다.' \
+            '- 이 블로그에 쓴 글의 머리(게시일 줄)에 고지 문장이 없거나 문장이 다르면 ERROR다. 옮겨 싣는 글의 머리에 고지 문장이 있어도 ERROR다.'; do
+    assert_contains "techblogs design-spec.md (chapter numbers and the notice): '${tb_t:0:40}'" "$TB_SPEC_ALL" "$tb_t"
+done
+assert_not_contains "techblogs design-spec.md: no example with a number above the chapter title" "$TB_SPEC_ALL" '<p class="eyebrow">'
+for tb_t in '챕터 번호는 제목 위에 따로 두지 않고 제목 앞에 직접 쓴다(2026-12-06 확정). "1. 사이드카 준비 전에 거절되는 첫 TCP 연결"처럼 숫자와 마침표를 제목과 같은 글꼴과 크기로 쓴다.' \
+            '챕터 번호는 숫자를 넣은 제목을 세는 규칙에 들지 않는다.' \
+            '이 블로그에 쓴 글은 유형 줄 아래에 고지 문장("이 글은 AWS의 공식 입장과 무관하며 개인이 테스트한 환경과 결과입니다.")이 들어간다(2026-12-06 확정). `build_post.py`가 넣고 AWS 블로그에서 옮겨 싣는 글에는 넣지 않는다.' \
+            '첫 챕터에 번호가 있거나 그 뒤의 챕터에 번호가 없다. 제목 위의 번호(`p.eyebrow`), 순서가 틀린 번호, 두 언어에서 다른 번호는 `ERROR`다 |' \
+            '머리에 고지 문장이 없거나 옮겨 싣는 글에 고지 문장이 있으면 `ERROR`다 |'; do
+    assert_contains "techblogs writing-rules.md (chapter numbers and the notice): '${tb_t:0:40}'" "$TB_RULES" "$tb_t"
+done
+TB_ROOT_RULES=$(cat CLAUDE.md 2>/dev/null)
+for tb_t in 'A chapter number stands in front of the chapter title, inside the `h2`, in the font and size of the title' \
+            '`scripts/build_post.py` stops on a `p.eyebrow`' \
+            'A post written for this blog carries a notice under the date row of its head (user rule of 2026-12-06; a post' \
+            '`NOTICE` of `scripts/build_post.py` (`span.wide.notice` in'; do
+    assert_contains "CLAUDE.md (techblogs chapter numbers and the notice): '${tb_t:0:40}'" "$TB_ROOT_RULES" "$tb_t"
+done
+
+# build_post.py: the notice is the last element of the date row of a post written for this blog, in both languages;
+# the number of a chapter is inside its title; a number above a title stops the build
+if [ -f "$TB_OUT/$TB_SLUG-report.html" ]; then
+    TB_PAGE=$(cat "$TB_OUT/$TB_SLUG-report.html")
+    assert_contains "build_post: the notice closes the date row of a post written for this blog, in both languages" "$TB_PAGE" "$TB_NOTICE_SPAN</div>"
+    assert_eq "build_post: the notice is in the page once" "1" "$(grep -o 'class="wide notice"' "$TB_OUT/$TB_SLUG-report.html" | wc -l | tr -d ' ')"
+    assert_contains "build_post: the chapter number is inside the title of the chapter" "$TB_PAGE" \
+        '<section class="sec" id="ko-s2"><header class="sec-head"><h2>1. 읽기 단계 나누기</h2>'
+    assert_contains "build_post: the English chapter carries the same number" "$TB_PAGE" \
+        '<section class="sec" id="en-s2"><header class="sec-head"><h2>1. Splitting the read stage</h2>'
+    assert_contains "build_post: the English menu shows the number with the title" "$TB_PAGE" '<a href="#en-s2">1. Splitting the read stage</a>'
+    assert_not_contains "build_post: the page has no number above a chapter title" "$TB_PAGE" 'eyebrow'
+else
+    fail "build_post: the notice and the chapter numbers of the built fixture" "the fixture did not build"
+fi
+tb_work eyebrow-ko && tb_edit "$TB_WK/ko.body.html" '<h2>1. 읽기 단계 나누기</h2>' '<p class="eyebrow">01</p><h2>읽기 단계 나누기</h2>' \
+    && tb_build_fails "a number above a chapter title stops the build" \
+        'ko.body.html: 챕터 번호를 제목 위에 따로 두지 않습니다(p.eyebrow). 제목 앞에 직접 씁니다: <h2>1. 제목</h2>'
+tb_work eyebrow-en && tb_edit "$TB_WK/en.body.html" '<h2>1. Splitting the read stage</h2>' '<p class="eyebrow">01</p><h2>Splitting the read stage</h2>' \
+    && tb_build_fails "a number above an English chapter title stops the build" \
+        'en.body.html: 챕터 번호를 제목 위에 따로 두지 않습니다(p.eyebrow). 제목 앞에 직접 씁니다: <h2>1. 제목</h2>'
+tb_work numtodo && tb_edit "$TB_WK/ko.body.html" '<h2>1. 읽기 단계 나누기</h2>' '<h2>1. TODO</h2>' \
+    && tb_build_fails "a numbered chapter title left as TODO does not build" 'ko.body.html: 템플릿의 TODO나 안내 주석이 남아 있습니다'
+
+# check_post.py: the number above a title, the order of the numbers, the two languages (ERROR); the numbering of a new
+# post (WARN); the notice (ERROR)
+if [ -f "$TB_OUT/$TB_SLUG-report.html" ]; then
+    tb_case numeyebrow && tb_edit "$TB_R" '<h2>1. 읽기 단계 나누기</h2>' '<p class="eyebrow">01</p><h2>1. 읽기 단계 나누기</h2>' \
+        && tb_check "a number above a chapter title is an error" \
+            'ko 챕터 번호를 제목 위에 따로 두지 않습니다(p.eyebrow). 제목 앞에 같은 글자로 직접 씁니다: <h2>1. 제목</h2>' 1
+    tb_case numorder && tb_edit "$TB_R" '<h2>1. 읽기 단계 나누기</h2>' '<h2>2. 읽기 단계 나누기</h2>' '<h2>1. Splitting the read stage</h2>' '<h2>2. Splitting the read stage</h2>' \
+        && tb_check "chapter numbers that do not start at 1 are an error" 'ko 챕터 번호가 1부터 순서대로가 아닙니다: 2' 1
+    tb_case numlang && tb_edit "$TB_R" '<h2>1. Splitting the read stage</h2>' '<h2>Splitting the read stage</h2>' \
+        && tb_check "chapter numbers that differ between the two languages are an error" '두 언어의 챕터 번호가 다릅니다: ko -, 1, en -, -' 1
+    tb_case numnone && tb_edit "$TB_R" '<h2>1. 읽기 단계 나누기</h2>' '<h2>읽기 단계 나누기</h2>' '<h2>1. Splitting the read stage</h2>' '<h2>Splitting the read stage</h2>' \
+        && tb_check "a new post with a later chapter without a number warns" \
+            '챕터 번호가 규칙과 다릅니다(-, -). 새 글은 첫 챕터에 번호를 붙이지 않고 둘째 챕터부터 제목 앞에 1, 2, 3을 붙입니다: <h2>1. 제목</h2>' 0 \
+        && tb_check "the numbering is the only finding of that post" '결과: ERROR 0 / WARN 1' 0
+    tb_case numfirst && tb_edit "$TB_R" '<h2>문제와 측정</h2>' '<h2>1. 문제와 측정</h2>' '<h2>1. 읽기 단계 나누기</h2>' '<h2>2. 읽기 단계 나누기</h2>' \
+            '<h2>The problem and the numbers</h2>' '<h2>1. The problem and the numbers</h2>' '<h2>1. Splitting the read stage</h2>' '<h2>2. Splitting the read stage</h2>' \
+        && tb_check "a new post with a numbered first chapter warns" '챕터 번호가 규칙과 다릅니다(1, 2).' 0
+    # a chapter number is not a number in a title: two titles with a number and a numbered chapter are within the limit
+    tb_case numtitle && tb_edit "$TB_R" '예시 배치 작업의 실행 시간 줄이기' '예시 배치 작업을 줄이는 3가지 방법' '<h2>문제와 측정</h2>' '<h2>세 단계로 본 문제</h2>' \
+        && tb_check "a chapter number is not counted as a number in a title" '결과: ERROR 0 / WARN 0' 0
+    tb_case nonotice && tb_edit "$TB_R" "$TB_NOTICE_SPAN" '' \
+        && tb_check "a post written for this blog without the notice is an error" \
+            "머리의 게시일 줄 아래에 고지 문장이 없거나 다릅니다('$TB_NOTICE'). build_post.py가 넣으므로 다시 빌드합니다." 1
+    tb_case othernotice && tb_edit "$TB_R" "<span class=\"l-ko\">$TB_NOTICE</span>" '<span class="l-ko">이 글은 개인의 의견입니다.</span>' \
+        && tb_check "a notice with another sentence is an error" '머리의 게시일 줄 아래에 고지 문장이 없거나 다릅니다' 1
+    tb_case noticebody && tb_edit "$TB_R" "$TB_NOTICE_SPAN" '' '<h3>단계별 시간</h3>' "<p>$TB_NOTICE</p>"$'\n''<h3>단계별 시간</h3>' \
+        && tb_check "the sentence in the body does not stand for the notice in the head" '머리의 게시일 줄 아래에 고지 문장이 없거나 다릅니다' 1
+fi
+# a republished post: no notice, and the notice is an error there; its numbering follows the original (no warning)
+tb_work orignotice && tb_meta "$TB_ORIGIN"
+# tb_orig NAME: a fresh copy of the built republished post; sets TB_R
+tb_orig() {
+    rm -rf "$TB_W/c-$1"; cp -a "$TB_W/w-orignotice/out" "$TB_W/c-$1"
+    TB_R="$TB_W/c-$1/$TB_SLUG-report.html"
+}
+if "${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1; then
+    TB_ORIG="$TB_WK/out/$TB_SLUG-report.html"
+    assert_not_contains "build_post: a post republished from another blog carries no notice" "$(cat "$TB_ORIG")" 'class="wide notice"'
+    TB_R="$TB_ORIG"; tb_check "a republished post without the notice has no finding" '결과: ERROR 0 / WARN 0' 0
+    tb_orig orignotice
+    tb_edit "$TB_R" $'</div>\n<h1>' "$TB_NOTICE_SPAN"$'</div>\n<h1>' \
+        && tb_check "a republished post with the notice is an error" \
+            '옮겨 싣는 글의 머리에 고지 문장이 있습니다. 고지는 이 블로그에 쓴 글에만 둡니다: 이 글은 AWS의 공식 입장과 무관하며' 1
+    tb_orig orignone
+    tb_edit "$TB_R" '<h2>1. 읽기 단계 나누기</h2>' '<h2>읽기 단계 나누기</h2>' '<h2>1. Splitting the read stage</h2>' '<h2>Splitting the read stage</h2>' \
+        && tb_check "a republished post without chapter numbers is not warned about its numbering" '결과: ERROR 0 / WARN 0' 0
+    tb_orig origfirst
+    tb_edit "$TB_R" '<h2>문제와 측정</h2>' '<h2>1. 문제와 측정</h2>' '<h2>1. 읽기 단계 나누기</h2>' '<h2>2. 읽기 단계 나누기</h2>' \
+            '<h2>The problem and the numbers</h2>' '<h2>1. The problem and the numbers</h2>' '<h2>1. Splitting the read stage</h2>' '<h2>2. Splitting the read stage</h2>' \
+        && tb_check "a republished post with a numbered first chapter is not warned about its numbering" '결과: ERROR 0 / WARN 0' 0
+    tb_orig origorder
+    tb_edit "$TB_R" '<h2>1. 읽기 단계 나누기</h2>' '<h2>3. 읽기 단계 나누기</h2>' '<h2>1. Splitting the read stage</h2>' '<h2>3. Splitting the read stage</h2>' \
+        && tb_check "numbers out of order are an error in a republished post too" 'ko 챕터 번호가 1부터 순서대로가 아닙니다: 3' 1
+else
+    fail "check_post: the notice and the numbering of a republished post" "the post with an origin did not build"
+fi
+
+# new_post.py: the number of every chapter after the first is in its title, in both bodies
+for tb_l in ko en; do
+    assert_eq "new_post ($tb_l): chapters after the first carry 1, 2, 3 in the title and none has a number above it" \
+        "$(seq 1 $((tb_n - 1)) | tr '\n' ' ')|0" \
+        "$(grep -o '<h2>[0-9]*\. TODO</h2>' "$TB_W/np-qa/$tb_l.body.html" 2>/dev/null | sed 's/<h2>\([0-9]*\)\..*/\1/' | tr '\n' ' ')|$(grep -c 'eyebrow' "$TB_W/np-qa/$tb_l.body.html" 2>/dev/null)"
+done
 
 # --- nothing was written into the skill folder ---
 assert_eq "techblogs: the skill folder is unchanged by the scripts" "$TB_FILES_BEFORE" "$(find "$TB_DIR" | sort)"

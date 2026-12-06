@@ -103,7 +103,8 @@ def load():
 
 
 def section(lang, n, total, step, extra, background="", intro="", cases=""):
-    eyebrow = "" if n == 1 else '<p class="eyebrow">%02d</p>' % (n - 1)
+    # The first chapter has no number; the others carry theirs in front of the title: <h2>1. 제목</h2>
+    number = "" if n == 1 else "%d. " % (n - 1)
     guide = "<!-- %s %d번째 챕터. %s%s%s%s -->" % (GUIDE, n, step, extra, LEDE_GUIDE if n > 1 else "", FOLD_GUIDE if n == 2 else "")
     lede = "" if n == 1 else '<p class="lede">TODO</p>'  # the first section opens with the background paragraph instead
     lead = tail = ""
@@ -116,8 +117,8 @@ def section(lang, n, total, step, extra, background="", intro="", cases=""):
     if cases:
         # A feature-test post closes with the table of use cases.
         tail = "<!-- %s %s -->\n<p>TODO</p>\n" % (GUIDE, cases)
-    return ('<section class="sec" id="%s-s%d"><header class="sec-head">%s<h2>TODO</h2>%s</header><div class="prose">\n'
-            "%s%s\n<p>TODO</p>\n%s</div></section>\n" % (lang, n, eyebrow, lede, lead, guide, tail))
+    return ('<section class="sec" id="%s-s%d"><header class="sec-head"><h2>%sTODO</h2>%s</header><div class="prose">\n'
+            "%s%s\n<p>TODO</p>\n%s</div></section>\n" % (lang, n, number, lede, lead, guide, tail))
 
 
 def body(lang, item, feature=False):

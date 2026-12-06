@@ -51,6 +51,14 @@ def attr(s):
 # The line at the top of a new post that says what it rests on (references/writing-rules.md, "근거").
 # check_post.py reads the Korean words (BASIS_KO there).
 BASIS = {"test": ("직접 테스트", "Tested first-hand"), "docs": ("문서 정리", "From the documentation")}
+# The notice under the date row of a post written for this blog (2026-12-06). A post republished from the AWS blog
+# (meta.json has origin.url) carries none. check_post.py reads the Korean sentence (NOTICE_KO there).
+NOTICE = ("이 글은 AWS의 공식 입장과 무관하며 개인이 테스트한 환경과 결과입니다.",
+          "This post does not represent the official position of AWS. It reports the environment and the results of the "
+          "author's own tests.")
+# A chapter number is written in front of the title, inside the h2: <h2>1. 제목</h2> (2026-12-06). The small number
+# above the title (p.eyebrow) is no longer used; check_post.py checks the order of the numbers.
+EYEBROW = '<p class="eyebrow">'
 
 
 def pair(ko, en):
@@ -136,8 +144,10 @@ def main():
         if not os.path.isfile(p):
             die("%s 가 없습니다." % p)
         bodies[lang] = open(p, encoding="utf-8").read().strip()
-        if "<!-- 안내:" in bodies[lang] or re.search(r"<(h2|h3|p|li|span)(?: [^>]*)?>\s*TODO\s*</\1>", bodies[lang]):
+        if "<!-- 안내:" in bodies[lang] or re.search(r"<(h2|h3|p|li|span)(?: [^>]*)?>\s*(?:\d+\.\s*)?TODO\s*</\1>", bodies[lang]):
             die("%s.body.html: 템플릿의 TODO나 안내 주석이 남아 있습니다." % lang)
+        if EYEBROW in bodies[lang]:
+            die("%s.body.html: 챕터 번호를 제목 위에 따로 두지 않습니다(p.eyebrow). 제목 앞에 직접 씁니다: <h2>1. 제목</h2>" % lang)
     secs = {lang: sections(bodies[lang], lang) for lang in ("ko", "en")}
     if len(secs["ko"]) != len(secs["en"]):
         die("챕터 수가 다릅니다: ko %d, en %d" % (len(secs["ko"]), len(secs["en"])))
@@ -176,6 +186,8 @@ def main():
         marks = "".join(' data-%s="%s"' % (k, attr(v)) for k, v in (("storyline", storyline), ("kind", post_kind)) if v)
         meta_top.append('<span class="wide basis"%s>%s</span>'
                         % (marks, pair("%s: %s" % (kind_ko, esc(b_ko)), "%s: %s" % (kind_en, esc(b_en)))))
+    if not origin.get("url"):
+        meta_top.append('<span class="wide notice">%s</span>' % pair(esc(NOTICE[0]), esc(NOTICE[1])))
     if origin.get("url"):
         name_ko, name_en = both(origin, "name")
         link = '<a href="%s" target="_blank" rel="noopener">%%s</a>' % attr(origin["url"])

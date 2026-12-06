@@ -66,6 +66,12 @@ BASIS_KO = ("직접 테스트", "문서 정리")  # 머리의 유형 줄이 시�
 FEATURE = "feature"
 USE_CASE = "사례"
 RUNS = re.compile(r"\d+\s?(?:회|번|차례)")  # 유형 줄의 반복 횟수
+# 챕터 번호(references/design-spec.md의 "챕터", 2026-12-06 확정): 번호는 제목 위에 따로 두지 않고 제목 앞에 같은 글꼴과
+# 크기로 직접 쓴다(<h2>1. 제목</h2>). 번호는 1부터 순서대로이고 두 언어가 같다. 새 글은 첫 챕터에 번호를 붙이지 않는다.
+CHAPTER_NO = re.compile(r"^(\d+)\.\s+(?=\S)")
+# 고지(2026-12-06 확정): 이 블로그에 쓴 글은 머리의 게시일 줄 아래에 이 문장을 둔다(build_post.py의 NOTICE와 같은 값).
+# AWS 블로그에서 옮겨 싣는 글에는 넣지 않는다.
+NOTICE_KO = "이 글은 AWS의 공식 입장과 무관하며 개인이 테스트한 환경과 결과입니다."
 # 낱말 규칙: (정규식, 메시지에 보일 낱말, 대신 쓸 말). 낱말이 None이면 찾은 글자를 그대로 보인다.
 # ../aws-blog-skills/references/style.md의 금지어 표와 같고, 정규식은 lint_prose.py의 HARD_RE와 같다.
 # lint_prose.py는 표를 읽지 않으므로 표, 캡션, 참고 자료의 종류 이름은 여기서 본다.
@@ -189,6 +195,13 @@ def sentence_heading(text):
     return t[-1] in "?.!" or (bool(HEAD_SENTENCE.search(t)) and not t.endswith(HEAD_NOUN))
 
 
+def chapter(h2):
+    """A chapter title as (number, title without the number); the number is None when the title carries none."""
+    t = squash(h2 if isinstance(h2, str) else h2.text())
+    m = CHAPTER_NO.match(t)
+    return (int(m.group(1)), t[m.end():]) if m else (None, t)
+
+
 def first_sentence(text):
     parts = [p for p in re.split(r"(?<=[.?!])\s+", squash(text)) if p]
     return parts[0] if parts else ""
@@ -217,7 +230,7 @@ def outline(root):
         "date": date.group(0) if date else "",
         "republished": any(squash(b.text()) == "원문" for f in root.find("footer", "foot") for b in f.find("b")),
         "opening": first_sentence(thesis[0].text(skip=("code",))) if thesis else "",
-        "titles": [squash(h.text()) for s in secs for h in s.find("h2")[:1]],
+        "titles": [chapter(h)[1] for s in secs for h in s.find("h2")[:1]],
         "figures": [len(s.find("figure", "fig")) for s in secs],
         "kinds": [(bool(s.find("figure", "fig")), bool(s.find("table")), bool(s.find("div", "snippet"))) for s in secs],
         "storyline": marks(root)[0],
@@ -395,9 +408,16 @@ def main():
         c = [n for n in root.find("div", "col") if "l-" + lang in n.cls()]
         need("div.col.l-%s" % lang, c, 1)
         cols[lang] = c[0] if c else Node("div")
-    shape = {}
+    shape, numbering = {}, {}
     for lang, col in cols.items():
         secs = [n for n in col.kids if isinstance(n, Node) and n.tag == "section"]
+        # 챕터 번호: 제목 위의 작은 번호(p.eyebrow)는 쓰지 않고 제목 앞에 직접 쓴 번호가 1부터 순서대로인지 본다
+        numbering[lang] = [chapter(s.find("h2")[0])[0] if s.find("h2") else None for s in secs]
+        if [s for s in secs if s.find("p", "eyebrow")]:
+            E("%s 챕터 번호를 제목 위에 따로 두지 않습니다(p.eyebrow). 제목 앞에 같은 글자로 직접 씁니다: <h2>1. 제목</h2>" % lang)
+        seq = [x for x in numbering[lang] if x is not None]
+        if seq != list(range(1, len(seq) + 1)):
+            E("%s 챕터 번호가 1부터 순서대로가 아닙니다: %s" % (lang, ", ".join(map(str, seq))))
         for n, s in enumerate(secs, 1):
             if s.attrs.get("id") != "%s-s%d" % (lang, n):
                 E("%s %d번째 챕터의 id가 %s-s%d 가 아닙니다: %s" % (lang, n, lang, n, s.attrs.get("id")))
@@ -418,6 +438,9 @@ def main():
     if len(shape["ko"]) != len(shape["en"]):
         E("챕터 수가 다릅니다: ko %d, en %d" % (len(shape["ko"]), len(shape["en"])))
     else:
+        if numbering["ko"] != numbering["en"]:
+            E("두 언어의 챕터 번호가 다릅니다: ko %s, en %s" % tuple(
+                ", ".join("-" if x is None else str(x) for x in numbering[lang]) for lang in ("ko", "en")))
         names = ("h3", "그림", "표", "코드 상자", "인용 상자", "한 줄 요지", "접는 상자")
         for n, (a, b) in enumerate(zip(shape["ko"], shape["en"]), 1):
             for name, x, y in zip(names, a, b):
@@ -426,6 +449,16 @@ def main():
     # 배경 문단: 새 글의 첫 챕터는 주제의 배경이나 필요를 말하는 한두 문장짜리 문단으로 시작한다.
     # 옮겨 싣는 글(끝의 글에 "원문" 줄이 있다)은 원문의 구성을 유지하므로 보지 않는다.
     republished = any(squash(b.text()) == "원문" for f in root.find("footer", "foot") for b in f.find("b"))
+    # 고지: 이 블로그에 쓴 글은 게시일 줄 아래에 고지 문장이 있고 옮겨 싣는 글에는 없다. build_post.py가 넣는다.
+    notice = [squash(sp.text()) for d in root.find("div", "meta-top") for n in d.find("span", "notice") for sp in n.find("span", "l-ko")]
+    if republished and notice:
+        E("옮겨 싣는 글의 머리에 고지 문장이 있습니다. 고지는 이 블로그에 쓴 글에만 둡니다: %s" % notice[0][:40])
+    elif not republished and notice != [NOTICE_KO]:
+        E("머리의 게시일 줄 아래에 고지 문장이 없거나 다릅니다('%s'). build_post.py가 넣으므로 다시 빌드합니다." % NOTICE_KO)
+    # 새 글의 챕터 번호: 첫 챕터에는 붙이지 않고 둘째 챕터부터 1, 2, 3을 붙인다. 옮겨 싣는 글은 원문의 번호를 따른다.
+    if not republished and numbering["ko"] and (numbering["ko"][0] is not None or None in numbering["ko"][1:]):
+        W("챕터 번호가 규칙과 다릅니다(%s). 새 글은 첫 챕터에 번호를 붙이지 않고 둘째 챕터부터 제목 앞에 1, 2, 3을 "
+          "붙입니다: <h2>1. 제목</h2>" % ", ".join("-" if x is None else str(x) for x in numbering["ko"]))
     for lang, col in ([] if republished else cols.items()):
         secs = [n for n in col.kids if isinstance(n, Node) and n.tag == "section"]
         prose = secs[0].find("div", "prose") if secs else []
@@ -498,7 +531,8 @@ def main():
                       "회차별 값은 표에 둡니다: %s" % (n, ", ".join(bad), LEDE_MEASURES, LEDE_CHARS, t[:50]))
     # 제목의 형식: 한국어 챕터 제목(h2)과 작은 제목(h3)은 문장이 아니라 명사로 끝나는 구로 쓴다(함축형). 블로그의 모든 글에
     # 적용하는 규칙이므로 옮겨 싣는 글도 본다.
-    spoken = [squash(h.text())[:30] for s in ko_sections(root) for h in s.find("h2")[:1] + s.find("h3") if sentence_heading(h.text())]
+    spoken = [(chapter(h)[1] if h.tag == "h2" else squash(h.text()))[:30]  # 챕터 번호는 제목의 일부로 보이지 않게 뺀다
+              for s in ko_sections(root) for h in s.find("h2")[:1] + s.find("h3") if sentence_heading(h.text())]
     if spoken:
         W("문장형 제목이 %d개 있습니다(%s%s). 챕터 제목과 작은 제목은 서술어나 물음으로 끝내지 않고 명사로 끝나는 구로 줄여 "
           "씁니다(함축형). 옮겨 싣는 글에도 적용합니다." % (len(spoken), " / ".join(spoken[:3]), " 등" if len(spoken) > 3 else ""))
@@ -526,7 +560,7 @@ def main():
             W("유형 줄에 반복 횟수가 없습니다(%s). 직접 테스트한 글은 환경과 함께 몇 번 실행했는지 씁니다." % basis[0][:50])
         # 구조: 숫자를 넣은 제목, 요약의 중복, 같은 수치가 있는 챕터
         heads = [sp for h in root.find("h1") for sp in h.find("span", "l-ko")] + [h for s in secs for h in s.find("h2")[:1]]
-        numbered = [squash(h.text())[:30] for h in heads if title_numbers(h)]
+        numbered = [chapter(h)[1][:30] for h in heads if title_numbers(h)]  # 제목 앞의 챕터 번호는 세지 않고 보이지도 않는다
         if len(numbered) > TITLE_NUM_MAX:
             W("숫자를 넣은 제목이 %d개입니다(%s%s). 제목과 챕터 제목에 숫자를 넣는 방식은 글마다 %d번까지 씁니다. %s."
               % (len(numbered), " / ".join(numbered[:3]), " 등" if len(numbered) > 3 else "", TITLE_NUM_MAX, old))

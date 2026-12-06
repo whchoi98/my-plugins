@@ -212,6 +212,17 @@ techblogs. Optional tools
   reference exists. The word rule of 2026-12-06 (`가중치` for the published files of a model is written `오픈웨이트`):
   the bullet of step 3, the line of the text rules, the two patterns shared with `lint_prose.py`, and
   `check_post.py` warning in a post about an open-weight model only, with routing weights left alone.
+  The chapter number in the title and the notice in the head (user rules of 2026-12-06): no `eyebrow` in the
+  template, `new_post.py` and `import_aws_post.py`, the notice style of the template, one notice sentence in
+  `build_post.py` (`NOTICE`), `check_post.py` (`NOTICE_KO`), SKILL.md, `design-spec.md` and `writing-rules.md`, and
+  the statements of the rule in those documents and the root `CLAUDE.md`. `build_post.py`: the notice closes the date
+  row once and in both languages, the number is inside the `h2` and in the menu of both languages, a post with an
+  origin carries no notice, a `p.eyebrow` in either body and a numbered title left as `TODO` stop the build.
+  `check_post.py` on copies of the built fixture: a number above a title, numbers that do not start at 1 and numbers
+  that differ between the languages (ERRORs), a later chapter without a number and a numbered first chapter (WARN),
+  two titles with a number next to a numbered chapter (not counted), no notice, another sentence, the sentence in
+  the body only (ERRORs); on a republished post: the notice (ERROR), no numbers and a numbered first chapter (no
+  warning), numbers out of order (ERROR). `new_post.py`: 1, 2, 3 in the titles after the first in both bodies.
 - `structure/test-aws-infographic.sh` — aws-infographic: skill files, description routing, sections, the script
   calls in SKILL.md and no claude.ai-only paths, the PPT step (deck through `my-plugins:aws-ppt-skills`, no picture of
   the infographic, `addIcon()`, `check_editable.py`) and the same rule in `references/ppt-deck.md`, whose code blocks
@@ -365,7 +376,7 @@ techblogs. Optional tools
   PNG icon of the bundle so that no browser is needed), `pptkit_raw.py` (the same page with SVG added through
   `Doc.add()` and path data that cannot be read) and `pptkit_probe.py` (prints facts about `parse_path()`, the
   recording `Doc` and a written `.pptx`, one per line, for the test to compare). Invented text only.
-- `fixtures/techblogs/` — `work/` (a made-up two-section post with a one-line finding in its second section: `meta.json`, `ko.body.html`, `en.body.html`, one 8x8 PNG)
+- `fixtures/techblogs/` — `work/` (a made-up two-section post with a one-line finding in its second section, whose title carries the chapter number 1: `meta.json`, `ko.body.html`, `en.body.html`, one 8x8 PNG)
   and `aws-post.html` (a made-up saved AWS blog page without images). Invented text only: no real customer, account
   or internal data.
 - `fixtures/hands-on-workshop/test_workshop.py` — the unit tests of the generator and the handbook packager, carried

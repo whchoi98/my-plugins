@@ -287,9 +287,10 @@ def convert(body, slug, images, dropped):
 
 
 def section_html(lang, n, number, title, blocks):
-    eyebrow = '<p class="eyebrow">%02d</p>' % int(number) if number else ""
-    return ('<section class="sec" id="%s-s%d"><header class="sec-head">%s<h2>%s</h2></header><div class="prose">\n%s\n</div></section>'
-            % (lang, n, eyebrow, esc(title), "\n".join(blocks)))
+    # The number of a chapter stays in front of its title, inside the h2: <h2>1. 제목</h2>
+    lead = "%d. " % int(number) if number else ""
+    return ('<section class="sec" id="%s-s%d"><header class="sec-head"><h2>%s%s</h2></header><div class="prose">\n%s\n</div></section>'
+            % (lang, n, lead, esc(title), "\n".join(blocks)))
 
 
 def source_kind(url):
@@ -443,7 +444,7 @@ def main():
         return re.sub(r"\s+", "", s)
     src_body = re.sub(r"<footer\b.*?</footer>", "", m.group(1), flags=re.S)
     src_n = len(squeeze(plain(src_body)))
-    kept = re.sub(r'<div class="snippet-bar">.*?</div>|<p class="eyebrow">.*?</p>|<b>(그림|표) \d+\.</b>', "", body)
+    kept = re.sub(r'<div class="snippet-bar">.*?</div>|<b>(그림|표) \d+\.</b>', "", body)
     kept_n = len(squeeze(plain(kept))) + sum(len(squeeze(s["title"])) for s in sources) + sum(len(squeeze(plain(n))) for n in notes)
     ratio = kept_n / src_n if src_n else 1.0
     print("sections: %d, figures: %d, sources: %d, coverage: %.1f%% (%d of %d characters)"
