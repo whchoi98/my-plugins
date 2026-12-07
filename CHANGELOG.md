@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.20.0] - 2026-12-07
+
 ### Changed
 - `aws-ppt-skills`: decks are built on `assets/templates/AWS-PPT-Template-2027.pptx` (user request of 2026-12-07). The one file holds both themes as slide masters: `블랙 테마` (also asked for as `다크 테마`) is the dark master and `화이트 테마` the light one. `apply_template.py` takes the master by its color map and not by its position in the file, accepts either name of a layout (the dark master carries the Korean names of the built-in layouts) and refuses a template whose masters it cannot tell apart. `--theme` and the theme a build records are unchanged, so an existing build script runs as it is. What changed with the template: the cover, divider and closing helpers stand right of the template's logo box and clear of its corner art, and `addCoverSlide()` draws the eyebrow badge on both themes; the white palette follows the off-white background (`bg` `F5F3EF`, white cards with a warm gray border); a deck carries no page number, because the template shows none. The body font stays `NanumSquareOTF Bold`. The template does not embed it, so a deck shows it where the font is installed. The two 2026 template files stay in the folder (user decision of 2026-12-07) and are no longer read.
 - `consulting-ppt-white-ppt`: the pointer to `aws-ppt-skills` names the AWS template without a year.
@@ -301,7 +303,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The aws-diagram-design references named the export and import commands `/aws-diagram-design:...`, which never existed; they are now `/my-plugins:...`
 - aws-ppt-skills called `/aws-diagram` and `/aws-diagram-design` without a plugin namespace
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.19.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.20.0...HEAD
+[1.20.0]: https://github.com/whchoi98/my-plugins/compare/v1.19.0...v1.20.0
 [1.19.0]: https://github.com/whchoi98/my-plugins/compare/v1.18.1...v1.19.0
 [1.18.1]: https://github.com/whchoi98/my-plugins/compare/v1.18.0...v1.18.1
 [1.18.0]: https://github.com/whchoi98/my-plugins/compare/v1.17.0...v1.18.0
@@ -341,6 +344,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+## [1.20.0] - 2026-12-07
 
 ### Changed
 - `aws-ppt-skills`: 덱을 `assets/templates/AWS-PPT-Template-2027.pptx` 위에 만듦(2026-12-07 사용자 요청). 이 한 파일에 두 테마가 슬라이드 마스터로 들어 있음. `블랙 테마`(`다크 테마`로 요청해도 같음)는 어두운 마스터, `화이트 테마`는 밝은 마스터. `apply_template.py`는 마스터를 파일 안의 순서가 아니라 색 매핑으로 고르고, 레이아웃 이름은 두 가지를 모두 받으며(어두운 마스터의 기본 레이아웃은 한국어 이름), 두 마스터를 구분할 수 없는 템플릿은 거부함. `--theme`와 빌드가 기록하는 테마는 그대로여서 기존 빌드 스크립트는 고치지 않고 실행됨. 템플릿과 함께 바뀐 것: 표지, 구역 머리글, 맺음 helper를 템플릿의 로고 상자 오른쪽, 모서리 그림을 피한 자리로 옮기고 `addCoverSlide()`가 두 테마 모두 eyebrow 배지를 직접 그림. 화이트 팔레트는 템플릿의 미색 배경에 맞춤(`bg` `F5F3EF`, 흰 카드와 따뜻한 회색 테두리). 템플릿에 쪽 번호가 없어 덱에도 쪽 번호가 없음. 본문 글꼴은 `NanumSquareOTF Bold` 그대로이며, 템플릿이 이 글꼴을 포함하지 않아 글꼴이 설치된 곳에서만 그 글꼴로 보임. 2026 템플릿 파일 둘은 폴더에 그대로 두고(2026-12-07 사용자 결정) 더는 읽지 않음
@@ -628,7 +633,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - aws-diagram-design references가 내보내기와 가져오기 command를 존재한 적 없는 `/aws-diagram-design:...`으로 적던 것을 `/my-plugins:...`로 수정
 - aws-ppt-skills가 `/aws-diagram`, `/aws-diagram-design`을 플러그인 이름 공간 없이 부르던 것을 수정
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.19.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.20.0...HEAD
+[1.20.0]: https://github.com/whchoi98/my-plugins/compare/v1.19.0...v1.20.0
 [1.19.0]: https://github.com/whchoi98/my-plugins/compare/v1.18.1...v1.19.0
 [1.18.1]: https://github.com/whchoi98/my-plugins/compare/v1.18.0...v1.18.1
 [1.18.0]: https://github.com/whchoi98/my-plugins/compare/v1.17.0...v1.18.0
