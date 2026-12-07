@@ -48,7 +48,17 @@ techblogs. Optional tools
   `오픈웨이트` (word rule of 2026-12-06: the row, the two patterns and the hint of `lint_prose.py`, the sentence in
   SKILL.md), and each rule of the
   `AI 슬롭` section of `style.md` (emoji, arrows, connective commas, hype words, stock openings and closings) with
-  the note the checker prints; SKILL.md step 3 points at that section.
+  the note the checker prints; SKILL.md step 3 points at that section. The voice and tone baseline (user request
+  of 2026-12-07): `references/voice.md` names the post it was measured from, has its eight sections and its rules,
+  and says that the rule files win over the post; each habit of the post that is not followed names the rule that
+  wins, and `lint_prose.py` and `check_structure.py` still hold those rules; the example sentences of `voice.md`
+  pass `lint_prose.py` without a HARD finding; SKILL.md steps 2 and 3, `style.md` (the bold rule, the plain present
+  for what the reader does), `humanize-checklist.md` (the guard that keeps the voice), `structure.md` (no H4, the
+  heading form, the part list and the next part of a series), `exemplars.md`, the skill's README and the root
+  CLAUDE.md point at it. The three decisions made after the baseline was tried on a real draft: the closing
+  sentence in `structure.md` and `blog-template.md` has no "여러분", the 서법 보존 guard and SKILL.md step 3 allow
+  a recommendation to become the plain present only on the user's request with every changed sentence reported,
+  and `voice.md` gives way to a confirmed form of `style.md` (the forms it names are in `style.md`).
 - `structure/test-aws-blog-skills-scripts.sh` — runs the aws-blog-skills scripts on fixture drafts in
   `$TEST_TMP`: `lint_prose.py` and `check_structure.py` exit codes, the `실측` and `축` rules (the axis
   metaphor flagged, chart axes and compounds such as `x축`, `압축` not), the `변경 기록` rule (both spellings
@@ -56,7 +66,9 @@ techblogs. Optional tools
   of the text in four forms and every form of `견주다` flagged; `절차`, `절반`, SQL clauses, `관형절` and
   `의견 주시면` not; a numbered `절` reported once; `이 챕터에서는` counted as C-6; a numbered `챕터`
   reference flagged, a count of `챕터` not), the word rule of 2026-11-22 (every form of `대가가 있다` flagged with
-  `트레이드 오프가 있다` as the hint; `시간대가 있고` and `기대가 있습니다` not), `package_blog.sh` bundle
+  `트레이드 오프가 있다` as the hint; `시간대가 있고` and `기대가 있습니다` not), the bold rule of 2026-12-07 (a bold
+  lead sentence and bold list labels not counted, bold in the middle of a sentence counted as J-1 without
+  changing the exit code, a bold lead sentence measured apart from the sentence after it), `package_blog.sh` bundle
   (`wordpress.md` and `gate-report.md` inside) and no zip on a failure, without a gate report, on a 반려 report,
   on a verdict the scores do not support and on an image name the converter refuses (`--no-gate` packages
   without the report), the score table at the end of the output (`scores:`, the whole block for a pass, the

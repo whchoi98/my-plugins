@@ -240,6 +240,104 @@ for ab_f in scripts/redundancy_metrics.py scripts/check_gate.py scripts/md_to_wo
     assert_contains "$ab_f credits the source" "$(cat "$SKILL_DIR/$ab_f")" "github.com/comeddy/blog-precheck-plugin"
 done
 
+# --- Voice and tone baseline (user request of 2026-12-07): voice.md and the files that point at it ---
+# The baseline was measured from one published post. Where that post differs from a rule of the skill, the rule wins.
+AB_VOICE_F=$SKILL_DIR/references/voice.md
+assert_file_exists "aws-blog-skills: references/voice.md exists" "$AB_VOICE_F"
+AB_VOICE=$(cat "$AB_VOICE_F" 2>/dev/null)
+assert_contains "voice.md names the post it was measured from" "$AB_VOICE" \
+    "(https://aws.amazon.com/ko/blogs/tech/physical-ai-model-training/)"
+for ab_section in "기준 글의 측정값" "어투" "설명하는 순서" "낱말" "문장" "굵은 요지 문장" "헤딩과 그림을 가리키는 문장" \
+                  "기준 글에 있어도 따르지 않는 것"; do
+    assert_eq "voice.md: section '$ab_section'" "1" "$(printf '%s\n' "$AB_VOICE" | grep -cFx -- "## $ab_section" || true)"
+done
+for ab_c in '합쇼체 평서문으로만 쓴다' '글쓴이와 독자를 부르지 않는다' '할 일은 평서형 현재로 쓴다' \
+            'AWS 문서의 권장은 AWS를 주어로 쓴다' '하는 일을 먼저 풀어 쓰고 이름은 그 다음에 붙인다' \
+            'AWS 서비스는 문제의 해법으로 등장시킨다' '무엇을 하는 서비스인지 한 문장으로 정의한다' \
+            '완결된 문장 하나를 마침표까지 굵게 쓴다' '문장 중간의 낱말은 굵게 쓰지 않는다' \
+            '평균 52자, 중앙값 48자' '문단이나 목록 항목의 첫 문장 28회, 목록 라벨 13회, 문장 중간의 낱말 0회'; do
+    assert_contains "voice.md says: $ab_c" "$AB_VOICE" "$ab_c"
+done
+assert_contains "voice.md: the rule files win over the post" "$AB_VOICE" "기준 글의 습관이 세 파일의 규칙과 다르면 세 파일을 따른다"
+# The habits of the post that the skill does not follow: each row names the rule that wins, and the checker still holds it
+AB_VOICE_NOT=$(awk '/^## 기준 글에 있어도 따르지 않는 것/{on=1; next} on && /^## /{on=0} on' "$AB_VOICE_F")
+for ab_c in '"사용합니다" (style.md 금지어)' '내용으로 가리킨다 (SKILL.md 3단계, 2026-10-28 확정)' '"챕터", "장" (2026-11-18 확정)' \
+            '도입구 없이 바로 서술' '쉼표를 찍지 않는다 (style.md "AI 슬롭")' '나눈다 (style.md "문장 원칙")' \
+            'H3까지만 쓰고 그 아래는 굵은 요지 문장으로 나눈다' '"마치며"와 structure.md의 마지막 문장' \
+            '한 가지 이름만 쓴다 (precheck.md "표기 규범")' '대상 독자와 선행 지식을 적는다 (structure.md)'; do
+    assert_contains "voice.md, not followed: $ab_c" "$AB_VOICE_NOT" "$ab_c"
+done
+for ab_c in '("씁니다", "사용합니다")' '("다음과 같습니다", "도입구 삭제")' '"섹션 번호 참조 금지, 내용으로 지칭 (2026-10-28 확정)"' \
+            '"연결어미 뒤 쉼표 C-11"' 'SENT_WARN, SENT_HARD = 120, 140'; do
+    assert_contains "lint_prose.py still holds the rule a habit of the post breaks: $ab_c" "$AB_LINT" "$ab_c"
+done
+AB_STRUCT_PY=$(cat "$SKILL_DIR/scripts/check_structure.py")
+assert_contains "check_structure.py still refuses H4" "$AB_STRUCT_PY" 'H4 사용 금지'
+assert_contains "check_structure.py still asks for the 마치며 section" "$AB_STRUCT_PY" '("## 마치며", "## 참고 자료", "## 저자 소개")'
+# The example sentences of voice.md are copied by whoever writes a draft: none may break a HARD rule
+grep -oP '예: \K.*' "$AB_VOICE_F" | grep -oP '"[^"]{12,}"' | tr -d '"' | sed 's/\*\*//g' > "$TEST_TMP/ab-voice-examples.md"
+assert_eq "voice.md: the example sentences were found (20 or more)" "1" "$([ "$(wc -l < "$TEST_TMP/ab-voice-examples.md")" -ge 20 ] && echo 1 || echo 0)"
+AB_VOICE_LINT=$(python3 -I "$SKILL_DIR/scripts/lint_prose.py" "$TEST_TMP/ab-voice-examples.md" 2>&1 || true)
+assert_contains "voice.md: no example sentence breaks a HARD rule of lint_prose.py" "$AB_VOICE_LINT" "hard_findings=0"
+# The files that point at voice.md
+AB_STEP2=$(awk '/^## 2\. /{on=1; next} on && /^## /{on=0} on' "$AB_SKILL")
+AB_STEP3=$(awk '/^## 3\. /{on=1; next} on && /^## /{on=0} on' "$AB_SKILL")
+assert_contains "SKILL.md step 2: the draft is written in the voice of voice.md" "$AB_STEP2" \
+    '문체와 어투는 [references/voice.md](references/voice.md)를 기준으로 쓴다(2026-12-07 추가)'
+assert_contains "SKILL.md step 2: the habits that differ from a confirmed rule are not followed" "$AB_STEP2" \
+    'voice.md의 마지막 표대로 따르지 않는다'
+assert_contains "SKILL.md step 3: polishing keeps the voice" "$AB_STEP3" '윤문은 voice.md의 어투를 지키면서 한다(2026-12-07 추가)'
+assert_contains "SKILL.md step 3: lint counts only bold in the middle of a sentence" "$AB_STEP3" \
+    '`lint_prose.py`는 볼드 가운데 문장 중간의 것만 세고(J-1)'
+assert_contains "style.md points at voice.md and keeps its own rules above the post" "$AB_STYLE" \
+    'voice.md의 기준 글이 이 파일의 금지어나 표기 규칙과 다르게 쓴 곳에서는 이 파일을 따른다'
+assert_contains "style.md: voice.md is for this skill's drafts only" "$AB_STYLE" 'voice.md는 이 skill의 원고에만 적용하고'
+assert_contains "style.md: bold is a lead sentence, a list label or the name in the bio" "$AB_STYLE" \
+    '본문 볼드는 낱말을 강조하는 데 쓰지 않는다. 문단 첫머리의 굵은 요지 문장, 목록 항목의 라벨, 저자 소개의 이름에만 쓴다'
+assert_contains "style.md: what the reader does is written in the plain present, not as a recommendation" "$AB_STYLE" \
+    '독자가 할 일은 권고문으로 바꾸지 않고 평서형 현재로 쓴다'
+AB_HUMANIZE=$(cat "$SKILL_DIR/references/humanize-checklist.md")
+assert_contains "humanize-checklist.md: only bold in the middle of a sentence is removed" "$AB_HUMANIZE" \
+    '문장 중간의 볼드 → 제거. 문단 첫머리의 굵은 요지 문장, 목록 항목의 라벨, 저자 소개의 이름은 남긴다'
+assert_contains "humanize-checklist.md: the polishing guard keeps the voice" "$AB_HUMANIZE" '- **어투 보존** (2026-12-07 추가)'
+assert_contains "lint_prose.py reports bold in the middle of a sentence (J-1)" "$AB_LINT" '문장 중간의 볼드 ×{n} (임계 0) J-1'
+assert_not_contains "lint_prose.py no longer counts every bold" "$AB_LINT" '본문 볼드 J-1'
+AB_STRUCT_MD=$(cat "$SKILL_DIR/references/structure.md")
+assert_contains "structure.md: a deeper level is a bold lead sentence, not H4" "$AB_STRUCT_MD" \
+    'H4를 쓰지 않고 문단 첫머리의 굵은 요지 문장으로 나눈다'
+assert_contains "structure.md: a heading says what its term does" "$AB_STRUCT_MD" '그 용어가 하는 일을 꾸미는 말로 앞에 붙인다'
+assert_contains "structure.md: a series post lists its parts in the lead" "$AB_STRUCT_MD" '지금 읽는 부는 굵게 쓰고 "(이 글)"을 붙이며'
+assert_contains "structure.md: a series post ends with what the next part covers" "$AB_STRUCT_MD" \
+    '"다음 편"을 굵은 한 줄로 두고 다음 부가 무엇을 다루는지 두 문장 이내로 적는다'
+AB_EXEMPLARS=$(cat "$SKILL_DIR/references/exemplars.md")
+assert_contains "exemplars.md lists the post as the voice baseline" "$AB_EXEMPLARS" \
+    '## 7. AWS 환경에서 Physical AI 모델 구축하기 – (2) 모델 학습 (문체와 어투 기준)'
+assert_contains "exemplars.md: the other posts are not a source of voice" "$AB_EXEMPLARS" '나머지 글에서는 문체를 가져오지 않는다'
+assert_contains "the skill's README lists voice.md" "$(cat "$SKILL_DIR/README.md")" '- references/voice.md'
+assert_contains "CLAUDE.md states the voice baseline rule" "$(cat CLAUDE.md)" '`references/voice.md`'
+# Decided by the user after the baseline was tried on a real draft (2026-12-07): the three places where voice.md
+# met another rule of the skill
+assert_contains "structure.md: the closing sentence does not address the reader" "$AB_STRUCT_MD" \
+    '마지막 문장은 "이 글의 계산식과 표가 ~ 검토에 실질적인 참고가 되기를 바랍니다." 계열. 이 문장에서도 독자를 "여러분"으로 부르지 않는다'
+assert_not_contains "structure.md: the closing sentence has no '여러분의'" "$AB_STRUCT_MD" '여러분의'
+AB_TEMPLATE=$(cat "$SKILL_DIR/assets/templates/blog-template.md")
+assert_contains "blog-template.md: the closing sentence is the one of structure.md" "$AB_TEMPLATE" \
+    '"이 글의 계산식과 표가 ~ 검토에 실질적인 참고가 되기를 바랍니다."'
+assert_not_contains "blog-template.md: no '여러분'" "$AB_TEMPLATE" '여러분'
+assert_contains "voice.md: the closing sentence does not address the reader either" "$AB_VOICE" \
+    '마치며의 마지막 문장에서도 독자를 부르지 않는다(structure.md)'
+assert_contains "humanize-checklist.md: a recommendation becomes the plain present only when the user asks for the voice" \
+    "$AB_HUMANIZE" '사용자가 어투 전환을 요청한 때에만 voice.md의 평서형 현재로 바꾸고 바꾼 문장을 모두 알린다 (2026-12-07 확정)'
+assert_contains "SKILL.md step 3 says the same" "$AB_STEP3" \
+    '이미 쓴 원고의 권고문을 평서형 현재로 바꾸는 것은 사용자가 어투 전환을 요청한 때에만 하고 바꾼 문장을 모두 알린다(같은 가드의 "서법 보존", 2026-12-07 확정)'
+assert_contains "voice.md points at that guard" "$AB_VOICE" \
+    '이미 쓴 원고의 권고문은 사용자가 어투 전환을 요청한 때에만 평서형 현재로 바꾸고 바꾼 문장을 모두 알린다(humanize-checklist.md "서법 보존")'
+assert_contains "voice.md: a confirmed form of style.md wins over lower case in mid-sentence" "$AB_VOICE" \
+    'style.md에 확정 표기가 있으면 그 표기를 따른다("Prefix", "Pathspec"는 문장 중간에서도 대문자로 시작한다)'
+for ab_c in '"Prefix(요청의 앞부분)"' '"Pathspec(경로 패턴)"'; do
+    assert_contains "style.md holds the confirmed form voice.md names: $ab_c" "$AB_STYLE" "$ab_c"
+done
+
 # --- Shipped scripts: shebang means executable ---
 for ab_f in "$SKILL_DIR"/scripts/*; do
     if head -1 "$ab_f" | grep -q '^#!'; then

@@ -42,7 +42,7 @@ by WOO HYUNG CHOI on 1 1월 2026 in [Best Practices](https://aws.amazon.com/ko/b
 
 ## 2. 마치며
 
-이 글의 표가 여러분의 VPC 검토에 실질적인 참고가 되기를 바랍니다.
+이 글의 표가 VPC 검토에 실질적인 참고가 되기를 바랍니다.
 
 ## 참고 자료
 
@@ -202,6 +202,21 @@ scr_lint_line '이 구성은 안전하다고 할 수 있습니다. 대안이라�
 assert_contains "lint_prose: ~라고 할 수 있다 counts with the summing-up words (D-1)" "$SCR_OUT" "×2 (임계 3) 결산 lexicon D-1"
 SCR_OUT=$(python3 -I "$SCR/lint_prose.py" "$SCR_MD" 2>&1)
 assert_not_contains "lint_prose: the clean draft has no AI-slop count over its threshold" "$SCR_OUT" "[!]"
+# Bold (voice.md, 2026-12-07): the first sentence of a paragraph and the label of a list item may be bold,
+# a word in the middle of a sentence may not. Only the second kind is counted (J-1)
+scr_lint_line '**구성은 서브넷 두 개로 시작합니다.** 서브넷은 가용 영역마다 하나씩 둡니다.\n\n- **퍼블릭 서브넷**: 로드 밸런서를 둡니다.\n- **프라이빗 서브넷**: Pod를 둡니다.\n\n1. **라우팅 테이블을 확인합니다.** 경로는 두 개입니다.'
+assert_not_contains "lint_prose: a bold lead sentence and bold list labels are not counted (J-1)" "$SCR_OUT" "문장 중간의 볼드"
+assert_not_contains "lint_prose: a draft with a bold lead sentence and bold labels has no count over its threshold" "$SCR_OUT" "[!]"
+scr_lint_line '서브넷은 **가용 영역**마다 하나씩 두고 경로는 **두 개**입니다.'
+assert_contains "lint_prose: bold in the middle of a sentence is counted (J-1)" "$SCR_OUT" "[!] 문장 중간의 볼드 ×2 (임계 0) J-1"
+assert_contains "lint_prose: bold is a warning, not a HARD finding" "$SCR_OUT" "hard_findings=0"
+scr_lint_line '**구성은 서브넷 두 개로 시작합니다.** 서브넷은 **가용 영역**마다 하나씩 둡니다.'
+assert_contains "lint_prose: a bold word after a bold lead sentence is counted, the lead sentence is not" "$SCR_OUT" "[!] 문장 중간의 볼드 ×1 (임계 0) J-1"
+# A bold lead sentence ends in ".**": it is measured apart from the sentence after it (84 and 84, not 170)
+SCR_L80=$(printf '가%.0s' $(seq 1 80))
+scr_lint_line "**${SCR_L80}입니다.** ${SCR_L80}입니다."
+assert_eq "lint_prose: a bold lead sentence and the sentence after it are two sentences" "0" "$SCR_RC"
+assert_not_contains "lint_prose: neither of the two is reported as a long sentence" "$SCR_OUT" "자 초과 문장"
 SCR_LONG=$(printf '가%.0s' $(seq 1 150))
 sed "s/샘플 구성은 서브넷 두 개로 시작합니다./${SCR_LONG}입니다./" "$SCR_MD" > "$TEST_TMP/lint-long.md"
 SCR_OUT=$(python3 -I "$SCR/lint_prose.py" "$TEST_TMP/lint-long.md" 2>&1); SCR_RC=$?

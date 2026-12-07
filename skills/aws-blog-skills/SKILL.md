@@ -13,10 +13,11 @@ description: "AWS Korea Tech Blog(aws.amazon.com/ko/blogs/tech) 게시용 한국
 |---|---|
 | [references/structure.md](references/structure.md) | 초안 골격을 잡을 때. 프론트매터, 바이라인, 리드, 헤딩, 표·그림 캡션, 저자 소개 원문 |
 | [references/style.md](references/style.md) | 문장을 쓰거나 고치는 모든 단계. 금지어, 용어 표기, 권고 표현, 출처 서술 |
+| [references/voice.md](references/voice.md) | 초안을 쓰기 전에 한 번, 윤문할 때 다시. 문체와 어투의 기준(기준 글의 측정값, 어투, 설명하는 순서, 낱말, 문장, 굵은 요지 문장)과 기준 글에 있어도 따르지 않는 것 |
 | [references/humanize-checklist.md](references/humanize-checklist.md) | 초안 완성 직후와 최종 패키징 직전. AI 티 패턴 점검 |
 | [references/verification.md](references/verification.md) | 사실 검증 단계. URL 검증 절차, 바이라인 카테고리, 문서 상충 처리 |
 | [references/diagrams.md](references/diagrams.md) | 다이어그램을 만들 때. 블로그 프로필 토큰, 타입 램프, 색 규칙, 렌더 파이프라인 |
-| [references/exemplars.md](references/exemplars.md) | 톤·밀도 기준이 필요할 때 |
+| [references/exemplars.md](references/exemplars.md) | 구조와 근거 밀도의 기준이 필요할 때. 문체와 어투는 voice.md를 본다 |
 | [references/collaboration.md](references/collaboration.md) | 공동 저자가 있을 때. 시작 합의, 코멘트 형식, 협업 도구 이관 점검 |
 | [references/precheck.md](references/precheck.md) | 패키징 전 사전 점검. 여섯 기준과 최저선, 채점 원칙, gate-report.md 형식, 수정과 재채점 |
 | [references/publishing.md](references/publishing.md) | 패키징할 때와 게시가 끝난 뒤. WordPress 변환 규칙, URL slug, 리뷰어에게 넘길 것, 게시 후 공지 문구 |
@@ -73,6 +74,8 @@ URL 상태는 `python3 "${CLAUDE_SKILL_DIR}/scripts/check_urls.py" "$W/drafts/<s
 
 레벨 200~300 독자를 위해 리드 마지막 문장에 대상 독자와 선행 지식을 적고, 각 섹션은 원리 → 영향 → 행동 순서로, 추상 규칙에는 구체 수치나 명령을 짝지어 쓴다. 계산이 들어가면 계산식을 코드 블록으로 한 번 보여주고, 표 캡션에 단위와 전제(시간 수, TB 정의, 세전)를 적는다.
 
+문체와 어투는 [references/voice.md](references/voice.md)를 기준으로 쓴다(2026-12-07 추가). 합쇼체 평서문으로만 쓰고 글쓴이와 독자를 부르지 않는다. 독자가 할 일은 평서형 현재로 적고("용량을 미리 예약합니다"), 개념은 하는 일을 먼저 풀어 쓴 뒤 이름을 붙이며, AWS 서비스는 문제의 해법으로 등장시키고 처음 나올 때 하는 일을 한 문장으로 정의한다. 판단이나 절차가 나란히 이어지는 챕터에서는 문단의 첫 문장을 굵은 요지 문장으로 쓴다. 기준 글의 습관 가운데 확정 규칙과 다른 것(사용의 뜻으로 쓴 "쓰다", 섹션 번호 참조, 연결어미 뒤 쉼표, H4와 콜론 부제 헤딩)은 voice.md의 마지막 표대로 따르지 않는다.
+
 계산은 Python으로 검산한 뒤 표에 옮긴다. 비율은 합계 금액으로 계산하고 월별 비율의 평균을 쓰지 않는다.
 
 ## 3. 문장 규칙과 윤문
@@ -82,6 +85,8 @@ URL 상태는 `python3 "${CLAUDE_SKILL_DIR}/scripts/check_urls.py" "$W/drafts/<s
 영어 개념어를 직역한 "계약"(contract)과 "축"(axis)은 쓰지 않고 "요구 사항", "조건", "기준", "방식"으로 풀어 쓴다(예: "런타임 계약" → "런타임 요구 사항", "두 축으로 확장" → "두 가지 방식으로 용량을 늘림"). `lint_prose.py`가 두 표현을 HARD로 잡으며, 그래프의 x축, y축, 가로축, 세로축과 축소, 압축, 구축, 단축, 축적 같은 합성어는 제외한다(2026-10-24 확정, 제외 범위는 2026-11-11 정리).
 
 글의 한 부분은 "절"이라 하지 않고 "챕터"나 "장"으로 쓰고, "견주다"는 "비교하다"로 쓴다. `lint_prose.py`가 두 낱말을 HARD로 잡으며, 절차, 절반, 관형절 같은 합성어와 SQL의 "WHERE 절"은 제외한다(2026-11-18 확정). 얻는 것과 잃는 것이 함께 있다는 뜻의 "대가가 있다"는 "트레이드 오프가 있다"로 쓴다. 이 표현도 HARD이고 "시간대가 있다"처럼 앞 낱말에 붙은 것은 제외한다(2026-11-22 확정). control plane은 "제어 평면"으로 옮기지 않고 "컨트롤 플레인"으로 쓴다. 이 표현도 HARD다(2026-11-21 확정). 공개된 모델 파일을 가리키는 "가중치"는 "오픈웨이트"로 쓰고 처음 한 번은 "오픈웨이트(OpenWeight)"로 적는다. `lint_prose.py`는 오픈웨이트 모델을 다루는 글에서만 이 낱말을 HARD로 잡으며 라우팅 가중치처럼 모델 파일이 아닌 것은 제외한다(2026-12-06 확정).
+
+윤문은 voice.md의 어투를 지키면서 한다(2026-12-07 추가). 평서형 현재로 쓴 할 일, 이름을 붙이는 문장, 짧은 전환 문장, 굵은 요지 문장은 AI 티가 아니므로 고치지 않는다(humanize-checklist.md 윤문 가드의 "어투 보존"). 이미 쓴 원고의 권고문을 평서형 현재로 바꾸는 것은 사용자가 어투 전환을 요청한 때에만 하고 바꾼 문장을 모두 알린다(같은 가드의 "서법 보존", 2026-12-07 확정). `lint_prose.py`는 볼드 가운데 문장 중간의 것만 세고(J-1) 문단 첫머리의 굵은 요지 문장과 목록 항목의 라벨은 세지 않는다. 굵은 요지 문장은 뒤 문장과 따로 길이를 잰다.
 
 AI가 쓴 글에서 자주 보이는 표현은 style.md의 "AI 슬롭"에 모았다. 본문과 헤딩의 이모지는 `lint_prose.py`가 HARD로 잡는다. 문장 안의 화살표, 연결어미 바로 뒤의 쉼표, 근거 없는 과장, 상투적인 도입과 맺음은 횟수로 알리므로 출력에서 `[!]`가 붙은 줄을 하나씩 읽고 고친다(2026-11-29 추가).
 

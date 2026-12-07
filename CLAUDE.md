@@ -87,6 +87,16 @@ a plugin component there. Everything under `.claude/` is only active when this r
     connective ending, hype words and stock openings and closings are counts that never change the exit code);
     the author bio is verbatim in
     `references/structure.md` and `assets/templates/blog-template.md`; keep the description trigger phrases.
+    The voice and tone of a draft follow `references/voice.md` (user request of 2026-12-07): it was measured from one
+    published post the user named, and SKILL.md steps 2 and 3, `style.md`, `structure.md`, `humanize-checklist.md` and
+    `exemplars.md` point at it. Where that post differs from a rule of the skill the rule wins, and the last table of
+    `voice.md` lists each such habit; its example sentences break no HARD rule. Bold is the first sentence of a
+    paragraph or the label of a list item, never a word inside a sentence: `lint_prose.py` counts only the latter
+    (J-1) and measures a bold lead sentence apart from the sentence after it. Three decisions of the user after the
+    baseline was tried on a real draft (2026-12-07): the closing sentence of 마치며 does not address the reader (no
+    "여러분의" in `structure.md` and `blog-template.md`); a recommendation in an existing draft becomes the plain
+    present only when the user asks for the voice, and every changed sentence is reported (the 서법 보존 guard of
+    `humanize-checklist.md`, SKILL.md step 3); a confirmed form of `style.md` wins over lower case in mid-sentence.
     The pre-check (step 6) is one rule in three places: the criteria and minimums of `references/precheck.md` equal
     `CRITERIA` and `PASS_TOTAL` in `scripts/check_gate.py`, and the example report in `precheck.md` is one the checker
     accepts. `scripts/package_blog.sh` writes no zip without a gate report it accepts (`--no-gate` only when the user

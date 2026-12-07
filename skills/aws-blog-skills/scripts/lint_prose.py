@@ -71,7 +71,6 @@ COUNT = [  # pattern, threshold, note
     (r"시사하는 바|주목할 만|매우 중요", 1, "의의 과장 D-2"),
     (r"혁신적|획기적|압도적|파격적|폭발적|전례 없는|강력한|완벽한|막강한|대대적", 1, "hype D-4"),
     (r"가 아니라 ", 2, "대구 C-8"),
-    (r"\*\*[^*]+\*\*", 3, "본문 볼드 J-1 (저자 소개 제외)"),
     (r"가지고 있", 1, "A-7"),
     (r"되어진|지게 된", 1, "이중 피동 A-8"),
     (r"에 의해", 1, "A-9"),
@@ -101,6 +100,20 @@ COUNT = [  # pattern, threshold, note
     (r"(?:지만|면서|[하되이으]며|[하되이있없않]고),\s", 0, "연결어미 뒤 쉼표 C-11"),
     (r"살펴보겠습니다|알아보겠습니다|알아보도록 하겠습니다|도움이 되셨길 바랍니다|도움이 되(?:셨기|었기|기)를 바랍니다|궁금한 점은 말씀해 주세요|궁금한 점이 있으시면", 0, "상투적 도입과 맺음 K-1"),
 ]
+
+
+BOLD_RE = re.compile(r"\*\*[^*\n]+\*\*")
+LIST_MARK_RE = re.compile(r"^\s*(?:[-*]|\d+\.)\s+")
+
+
+def mid_bold(body):
+    """Bold that is not the first thing of a paragraph or a list item.
+
+    voice.md (2026-12-07): the first sentence of a paragraph and the label of a list item may be bold;
+    a word in the middle of a sentence may not. Only the second kind is counted (J-1).
+    """
+    return sum(1 for line in body.splitlines()
+               for m in BOLD_RE.finditer(LIST_MARK_RE.sub("", line)) if m.start() > 0)
 
 
 def body_text(md):
@@ -156,11 +169,15 @@ def main(path):
         flag = "!" if n > th else " "
         if n:
             print(f"  [{flag}] {pat} ×{n} (임계 {th}) {note}")
-    # long sentences: 줄(문단, 불릿) 단위로 나눈 뒤 문장 부호로 자른다. 링크는 표시 텍스트, 인라인 코드는 내용만 센다
+    n = mid_bold(body)
+    if n:
+        print(f"  [!] 문장 중간의 볼드 ×{n} (임계 0) J-1 (문단 첫머리의 요지 문장, 목록 라벨, 저자 소개 제외)")
+    # long sentences: 줄(문단, 불릿) 단위로 나눈 뒤 문장 부호로 자른다. 링크는 표시 텍스트, 인라인 코드는 내용만 센다.
+    # 볼드 표시(**)는 글자로 세지 않는다: 굵은 요지 문장("**…합니다.** 다음 문장")이 뒤 문장과 한 문장으로 묶이지 않게 한다
     sents = []
     for line in prose_only(body).splitlines():
         line = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", line)
-        line = re.sub(r"^\s*(?:[-*]|\d+\.)\s+", "", line).replace("`", "").strip()
+        line = LIST_MARK_RE.sub("", line).replace("`", "").replace("**", "").strip()
         sents += [x.strip() for x in re.split(r"(?<=[.?!])\s+", line) if x.strip()]
     hard_long = [x for x in sents if len(x) > SENT_HARD]
     warn_long = [x for x in sents if SENT_WARN < len(x) <= SENT_HARD]

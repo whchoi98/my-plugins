@@ -15,6 +15,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `aws-blog-skills`: `references/voice.md`, the voice and tone baseline of a draft (user request of 2026-12-07). It was measured from one published AWS Korea tech blog post the user named, "AWS 환경에서 Physical AI 모델 구축하기 – (2) 모델 학습": 363 sentences with a mean of 52 characters and a median of 48, 62% ending in a present-tense verb, no question or exclamation mark, no "필자" or "여러분", no "권고". The rules it gives: polite declarative sentences only; what the reader does is written in the plain present ("용량을 미리 예약합니다"); what a thing does is described first and its name comes after; an AWS service enters as the answer to a problem and gets a one-sentence definition at its first mention; plain verbs; English terms stay in English; a reason is given inside the sentence. Its last table lists the habits of the post that the skill does not follow because a rule of the skill says otherwise ("씁니다" for 사용합니다, section-number references, a comma right after a connective ending, sentences over 140 characters, H4 and colon headings, "정리" as the last chapter). SKILL.md steps 2 and 3, `style.md`, `structure.md`, `humanize-checklist.md` and `exemplars.md` (entry 7) point at it
+
+### Changed
+- `aws-blog-skills`: bold is the first sentence of a paragraph (a lead sentence that states the judgment or the step of that paragraph) or the label of a list item, and never a word inside a sentence. Before, bold was kept for the name in the author bio. `lint_prose.py` counts only bold in the middle of a line (J-1, threshold 0, never a HARD finding) instead of every bold over three, and it no longer joins a bold lead sentence to the sentence after it when it measures sentence length. `humanize-checklist.md` removes only bold inside a sentence and has a new polishing guard, "어투 보존", that keeps the plain present, the naming sentences, the short turning sentences and the bold lead sentences. The other skills that run `lint_prose.py` get the same count
+- `aws-blog-skills`: `style.md` says that an order or a choice the reader makes is written in the plain present and that "~하는 것을 권고합니다" is for a judgment of the author. `structure.md` says that a heading with a bare term gets a modifier that tells what the term does, that a level below H3 is a bold lead sentence, and that a series post lists its parts in the lead (the current part in bold with "(이 글)") and ends with what the next part covers
+- `aws-blog-skills`: three decisions of the user after the voice baseline was tried on a copy of a real draft (2026-12-07). The closing sentence of 마치며 no longer addresses the reader: "여러분의" is gone from the sentence in `structure.md` and `assets/templates/blog-template.md` ("이 글의 계산식과 표가 ~ 검토에 실질적인 참고가 되기를 바랍니다."). A recommendation in an existing draft ("~하는 것을 권고합니다") becomes the plain present only when the user asks for the voice, and every changed sentence is reported: the 서법 보존 guard of `humanize-checklist.md`, SKILL.md step 3 and `voice.md` say so. Where `style.md` has a confirmed form of a term ("Prefix", "Pathspec"), `voice.md` follows that form instead of lower case in mid-sentence
+- Tests: `test-aws-blog-skills.sh` reads `voice.md` (the post it names, its sections and rules, the habits that are not followed and the checkers that still hold those rules, its example sentences through `lint_prose.py`) and the files that point at it. `test-aws-blog-skills-scripts.sh` runs `lint_prose.py` on bold lead sentences, bold labels, bold inside a sentence and a bold lead sentence followed by a second sentence
+
 ## [1.20.0] - 2026-12-07
 
 ### Changed
@@ -344,6 +353,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+### Added
+- `aws-blog-skills`: 원고의 문체와 어투 기준인 `references/voice.md` 추가(2026-12-07 사용자 요청). 사용자가 지정한 AWS 기술 블로그 글 "AWS 환경에서 Physical AI 모델 구축하기 – (2) 모델 학습"의 문장 363개를 세어 정리함. 평균 52자, 중앙값 48자이고 62%가 용언 현재형으로 끝나며 물음표, 느낌표, "필자", "여러분", "권고"가 없음. 정한 규칙: 합쇼체 평서문만 사용, 독자가 할 일은 평서형 현재로("용량을 미리 예약합니다"), 하는 일을 먼저 풀어 쓴 뒤 이름을 붙임, AWS 서비스는 문제의 해법으로 등장시키고 처음 나올 때 한 문장으로 정의, 쉬운 동사, 영어 용어는 영어 그대로, 이유는 문장 안에서 밝힘. 마지막 표에 기준 글의 습관 가운데 skill의 규칙과 달라 따르지 않는 것을 적음(사용의 뜻으로 쓴 "씁니다", 섹션 번호 참조, 연결어미 뒤 쉼표, 140자를 넘는 문장, H4와 콜론 부제 헤딩, 마지막 챕터 "정리"). SKILL.md 2단계와 3단계, `style.md`, `structure.md`, `humanize-checklist.md`, `exemplars.md`(7번)가 이 파일을 가리킴
+
+### Changed
+- `aws-blog-skills`: 볼드는 문단의 첫 문장(그 문단의 판단이나 할 일을 말하는 굵은 요지 문장)과 목록 항목의 라벨에만 쓰고 문장 중간의 낱말에는 쓰지 않음. 이전에는 저자 소개의 이름에만 썼음. `lint_prose.py`는 볼드를 모두 세어 세 번을 넘으면 알리던 것을 문장 중간의 볼드만 세도록 바꿈(J-1, 임계 0, HARD 아님). 문장 길이를 잴 때 굵은 요지 문장을 뒤 문장과 한 문장으로 묶지 않음. `humanize-checklist.md`는 문장 중간의 볼드만 지우고, 윤문 가드에 평서형 현재, 이름을 붙이는 문장, 짧은 전환 문장, 굵은 요지 문장을 지키는 "어투 보존"을 추가함. `lint_prose.py`를 실행하는 다른 skill도 같은 방식으로 셈
+- `aws-blog-skills`: `style.md`에 독자가 하는 순서와 선택은 평서형 현재로 쓰고 "~하는 것을 권고합니다"는 저자의 판단임을 밝힐 때 쓴다고 적음. `structure.md`에 용어만 쓴 헤딩에는 그 용어가 하는 일을 꾸미는 말로 붙이고, H3 아래는 굵은 요지 문장으로 나누며, 시리즈 글은 리드에 부의 목록을 두고(지금 읽는 부는 굵게, "(이 글)") 끝에 다음 부가 다루는 내용을 적는다고 추가함
+- `aws-blog-skills`: 문체 기준을 실제 원고의 사본에 시범 적용한 뒤 사용자가 정한 세 가지(2026-12-07). 마치며의 마지막 문장에서 독자를 부르지 않음: `structure.md`와 `assets/templates/blog-template.md`의 문장에서 "여러분의"를 뺌("이 글의 계산식과 표가 ~ 검토에 실질적인 참고가 되기를 바랍니다."). 이미 쓴 원고의 권고문("~하는 것을 권고합니다")은 사용자가 어투 전환을 요청한 때에만 평서형 현재로 바꾸고 바꾼 문장을 모두 알림: `humanize-checklist.md`의 서법 보존 가드, SKILL.md 3단계, `voice.md`에 적음. `style.md`에 확정 표기가 있는 용어("Prefix", "Pathspec")는 `voice.md`의 문장 중간 소문자 대신 그 표기를 따름
+- 테스트: `test-aws-blog-skills.sh`가 `voice.md`(기준 글, 섹션과 규칙, 따르지 않는 습관과 그 규칙을 여전히 잡는 검사기, 예시 문장의 `lint_prose.py` 통과)와 이 파일을 가리키는 문서를 확인함. `test-aws-blog-skills-scripts.sh`가 굵은 요지 문장, 굵은 라벨, 문장 중간의 볼드, 굵은 요지 문장 뒤에 문장이 이어진 줄에 `lint_prose.py`를 실행함
 
 ## [1.20.0] - 2026-12-07
 
