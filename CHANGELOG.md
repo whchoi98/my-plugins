@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.21.0] - 2026-12-07
+
 ### Added
 - `aws-blog-skills`: `references/voice.md`, the voice and tone baseline of a draft (user request of 2026-12-07). It was measured from one published AWS Korea tech blog post the user named, "AWS 환경에서 Physical AI 모델 구축하기 – (2) 모델 학습": 363 sentences with a mean of 52 characters and a median of 48, 62% ending in a present-tense verb, no question or exclamation mark, no "필자" or "여러분", no "권고". The rules it gives: polite declarative sentences only; what the reader does is written in the plain present ("용량을 미리 예약합니다"); what a thing does is described first and its name comes after; an AWS service enters as the answer to a problem and gets a one-sentence definition at its first mention; plain verbs; English terms stay in English; a reason is given inside the sentence. Its last table lists the habits of the post that the skill does not follow because a rule of the skill says otherwise ("씁니다" for 사용합니다, section-number references, a comma right after a connective ending, sentences over 140 characters, H4 and colon headings, "정리" as the last chapter). SKILL.md steps 2 and 3, `style.md`, `structure.md`, `humanize-checklist.md` and `exemplars.md` (entry 7) point at it
 
@@ -312,7 +314,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The aws-diagram-design references named the export and import commands `/aws-diagram-design:...`, which never existed; they are now `/my-plugins:...`
 - aws-ppt-skills called `/aws-diagram` and `/aws-diagram-design` without a plugin namespace
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.20.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.21.0...HEAD
+[1.21.0]: https://github.com/whchoi98/my-plugins/compare/v1.20.0...v1.21.0
 [1.20.0]: https://github.com/whchoi98/my-plugins/compare/v1.19.0...v1.20.0
 [1.19.0]: https://github.com/whchoi98/my-plugins/compare/v1.18.1...v1.19.0
 [1.18.1]: https://github.com/whchoi98/my-plugins/compare/v1.18.0...v1.18.1
@@ -353,6 +356,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+## [1.21.0] - 2026-12-07
 
 ### Added
 - `aws-blog-skills`: 원고의 문체와 어투 기준인 `references/voice.md` 추가(2026-12-07 사용자 요청). 사용자가 지정한 AWS 기술 블로그 글 "AWS 환경에서 Physical AI 모델 구축하기 – (2) 모델 학습"의 문장 363개를 세어 정리함. 평균 52자, 중앙값 48자이고 62%가 용언 현재형으로 끝나며 물음표, 느낌표, "필자", "여러분", "권고"가 없음. 정한 규칙: 합쇼체 평서문만 사용, 독자가 할 일은 평서형 현재로("용량을 미리 예약합니다"), 하는 일을 먼저 풀어 쓴 뒤 이름을 붙임, AWS 서비스는 문제의 해법으로 등장시키고 처음 나올 때 한 문장으로 정의, 쉬운 동사, 영어 용어는 영어 그대로, 이유는 문장 안에서 밝힘. 마지막 표에 기준 글의 습관 가운데 skill의 규칙과 달라 따르지 않는 것을 적음(사용의 뜻으로 쓴 "씁니다", 섹션 번호 참조, 연결어미 뒤 쉼표, 140자를 넘는 문장, H4와 콜론 부제 헤딩, 마지막 챕터 "정리"). SKILL.md 2단계와 3단계, `style.md`, `structure.md`, `humanize-checklist.md`, `exemplars.md`(7번)가 이 파일을 가리킴
@@ -651,7 +656,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - aws-diagram-design references가 내보내기와 가져오기 command를 존재한 적 없는 `/aws-diagram-design:...`으로 적던 것을 `/my-plugins:...`로 수정
 - aws-ppt-skills가 `/aws-diagram`, `/aws-diagram-design`을 플러그인 이름 공간 없이 부르던 것을 수정
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.20.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.21.0...HEAD
+[1.21.0]: https://github.com/whchoi98/my-plugins/compare/v1.20.0...v1.21.0
 [1.20.0]: https://github.com/whchoi98/my-plugins/compare/v1.19.0...v1.20.0
 [1.19.0]: https://github.com/whchoi98/my-plugins/compare/v1.18.1...v1.19.0
 [1.18.1]: https://github.com/whchoi98/my-plugins/compare/v1.18.0...v1.18.1
