@@ -122,7 +122,7 @@ if [[ "$FILE_PATH" == skills/kor-deslop/references/* || "$FILE_PATH" == skills/k
 fi
 
 if [[ "$FILE_PATH" == skills/aws-ppt-skills/* || "$FILE_PATH" == skills/consulting-ppt-white-ppt/* || "$FILE_PATH" == skills/pptx-template-fill/* ]]; then
-    MESSAGES+=("[doc-sync] Deck skill changed: slides keep the template's background, logo, footer and page numbers; no '·' or '—' in slide copy; node build steps keep NODE_PATH=\"\$(npm root -g)\".")
+    MESSAGES+=("[doc-sync] Deck skill changed: slides keep the template's background, logo and footer (aws-ppt-skills: one template file with a dark and a light slide master, no page number); no '·' or '—' in slide copy; node build steps keep NODE_PATH=\"\$(npm root -g)\".")
 fi
 
 if [[ "$FILE_PATH" == skills/aws-ppt-skills/scripts/install_fonts.sh ]]; then

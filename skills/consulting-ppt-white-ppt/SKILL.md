@@ -21,7 +21,7 @@ in the management-consulting look. Modeled on the Yogiyo WADD deliverable.
 ## When to use
 - Cost / Well-Architected (WADD) reviews, AS-IS → TO-BE assessments, peer benchmarks, CxO technical analyses.
 - The deliverable is **read-heavy and data-dense** (tables, charts, multi-section analysis), not a sparse seminar deck.
-- For seminar decks on the AWS 2026 black or white template use `aws-ppt-skills` instead.
+- For seminar decks on the AWS template (black or white theme) use `aws-ppt-skills` instead.
 
 ## Files
 `SKILL_DIR` below means the base directory of this skill (shown when the skill loads). Run the tools and require the lib through it, because the working directory is the user's project, not the skill folder.

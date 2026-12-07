@@ -65,7 +65,7 @@ uv run --no-project --with playwright==1.64.1 --with pillow python -B "$SKILL_DI
   icons --theme dark service/Amazon-CloudFront service/Elastic-Load-Balancing group/AWS-Cloud_32_Dark
 ```
 
-- `--theme dark` for the black template, `--theme light` for the white one. Dark lightens squid-ink glyphs (`resource/*` icons such as `resource/Users`); icons with their own tile keep their colors.
+- `--theme dark` for the black theme, `--theme light` for the white one. Dark lightens squid-ink glyphs (`resource/*` icons such as `resource/Users`); icons with their own tile keep their colors.
 - In the build: `const icon = (ref) => ({ png: "icons/" + ref.replace("/", "-") + ".png", ref: ref });`
 - One icon is 0.30 to 0.60 design units wide. A picture named `icon:` that is wider than 1.2 in on the slide is an error in `check_deck.py`: it is a figure, not an icon.
 

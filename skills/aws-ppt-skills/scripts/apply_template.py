@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Apply the AWS Korea V-team black/white template to a deck built with pptxgenjs.
+"""Apply the AWS Korea V-team template to a deck built with pptxgenjs.
 
 pptxgenjs cannot open an existing .pptx, so build_<deck>.js renders every slide on an
-empty "AWS_<TYPE>" slide master (13.333 x 7.5 in). This script opens the chosen template,
-removes its sample slides, and re-homes each built slide onto the matching template layout.
-Backgrounds, AWS logo, copyright footer, slide-number fields and embedded fonts therefore
-come from the template itself - the build never draws them.
+empty "AWS_<TYPE>" slide master (13.333 x 7.5 in). This script opens the template
+(assets/templates/AWS-PPT-Template-2027.pptx), removes its sample slides, and re-homes each
+built slide onto the matching layout of the slide master of its theme. The one file holds
+both masters: the dark one for THEME "black" and the light one for THEME "white".
+Backgrounds, AWS logo and copyright footer therefore come from the template itself - the
+build never draws them.
 
 It also
   * copies pictures, native charts (with their embedded Excel workbook) and hyperlinks,
@@ -17,8 +19,9 @@ It also
     in viewers that draw transparency as white. Only a build script written before diagrams
     became shapes names a picture that way: a new deck draws its diagrams from shapes, lines and
     icon pictures (references/diagrams.md), and check_deck.py reports an SVG picture as an error,
-  * clones the template's slide-number placeholder where the template's own sample
-    slides carry one (white theme), and drops the template's sample slides and sections.
+  * clones the layout's slide-number placeholder onto agenda, divider and content slides when
+    the layout has one (the five layouts of the 2027 template have none, so a deck carries no
+    page number), and drops the template's sample slides and sections.
 
 Usage
   python3 apply_template.py <Deck>_raw.pptx --out <Deck>.pptx [--theme black|white] [--assets-dir DIR]
@@ -44,37 +47,29 @@ from pptx.opc.packuri import PackURI
 SKILL_DIR = Path(__file__).resolve().parent.parent
 TEMPLATE_DIR = SKILL_DIR / "assets" / "templates"
 
-# Slide type (pptxgenjs master "AWS_<TYPE>") -> template layout. Mirrors each template's own
-# sample slides. "slide_number" lists the types whose sample slides carry a slide-number
-# placeholder; the black master shows numbers through its own text box instead.
+TEMPLATE = "AWS-PPT-Template-2027.pptx"
+
+# One template file, two slide masters. A theme takes the master by its color map, never by its
+# position in the file: the dark master maps the background to the dark color (bg1 = "dk1"), the
+# light master to the light one (bg1 = "lt1"). "bg" is the slide background of that master; a
+# diagram picture of an older build script gets an opaque backdrop in this color.
 THEMES = {
-    "black": {
-        "file": "2026_aws_powerpoint_template_whchoi_black.pptx",
-        "master": 0,
-        "bg": "000000",  # content background; diagrams get an opaque backdrop in this color
-        "layouts": {
-            "COVER": "1_Title Slide 2B",
-            "AGENDA": "Agenda Slide 3",
-            "DIVIDER": "Section Header Option 2",
-            "CONTENT": "Title Only",
-            "CLOSING": "Thank You Option 1",
-        },
-        "slide_number": set(),
-    },
-    "white": {
-        "file": "2026_aws_powerpoint_template_whchoi_white.pptx",
-        "master": 0,
-        "bg": "FFFFFF",
-        "layouts": {
-            "COVER": "Title Side 1A",
-            "AGENDA": "Agenda Slide 1",
-            "DIVIDER": "Section Header Option 2",
-            "CONTENT": "Title Only",
-            "CLOSING": "Thank You Option 1",
-        },
-        "slide_number": {"AGENDA", "DIVIDER", "CONTENT"},
-    },
+    "black": {"bg1": "dk1", "bg": "000000"},
+    "white": {"bg1": "lt1", "bg": "F5F3EF"},
 }
+
+# Slide type (pptxgenjs master "AWS_<TYPE>") -> the names of its layout, tried in this order. Both
+# masters hold the same 34 layouts. The dark master of the 2027 template carries the names that
+# PowerPoint in Korean gives a built-in layout, the light master the English ones.
+LAYOUTS = {
+    "COVER": ("Title Slide", "제목 슬라이드"),
+    "AGENDA": ("Agenda",),
+    "DIVIDER": ("Section Header", "구역 머리글"),
+    "CONTENT": ("Title Only", "제목만"),
+    "CLOSING": ("Thank you",),
+}
+# Slide types that take the layout's slide-number placeholder when the layout has one.
+NUMBERED = {"AGENDA", "DIVIDER", "CONTENT"}
 
 P_NS = "http://schemas.openxmlformats.org/presentationml/2006/main"
 A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main"
@@ -145,11 +140,25 @@ def remap_attrs(root, rid_map: dict[str, str]) -> None:
                 node.set(attr, rid_map[val])
 
 
-def find_layout(prs, master_idx: int, name: str):
-    for layout in prs.slide_masters[master_idx].slide_layouts:
-        if layout.name == name:
-            return layout
-    raise SystemExit(f"layout {name!r} not found in master {master_idx}")
+def find_master(prs, bg1: str):
+    """The slide master whose color map sends the background to `bg1` ("dk1" = dark, "lt1" = light)."""
+    hits = []
+    for master in prs.slide_masters:
+        clr_map = master._element.find(q(P_NS, "clrMap"))
+        if clr_map is not None and clr_map.get("bg1") == bg1:
+            hits.append(master)
+    if len(hits) != 1:
+        raise SystemExit(f"{TEMPLATE}: {len(hits)} slide masters with bg1={bg1!r}, expected 1 "
+                         "(one dark master and one light master)")
+    return hits[0]
+
+
+def find_layout(master, names):
+    for name in names:
+        for layout in master.slide_layouts:
+            if layout.name == name:
+                return layout
+    raise SystemExit(f"{TEMPLATE}: no layout named {' or '.join(repr(n) for n in names)} in the slide master")
 
 
 def clear_template_slides(prs) -> None:
@@ -364,7 +373,7 @@ def main() -> int:
         print("ERROR: theme unknown - pass --theme black|white", file=sys.stderr)
         return 2
     cfg = THEMES[args.theme]
-    dst = Presentation(str(TEMPLATE_DIR / cfg["file"]))
+    dst = Presentation(str(TEMPLATE_DIR / TEMPLATE))
     if (src.slide_width, src.slide_height) != (dst.slide_width, dst.slide_height):
         print(f"ERROR: built deck is {src.slide_width}x{src.slide_height} EMU, template is "
               f"{dst.slide_width}x{dst.slide_height}. Use pres.layout = 'LAYOUT_WIDE'.", file=sys.stderr)
@@ -372,7 +381,8 @@ def main() -> int:
 
     clear_template_slides(dst)
     copier = Copier(dst)
-    layouts = {t: find_layout(dst, cfg["master"], n) for t, n in cfg["layouts"].items()}
+    master = find_master(dst, cfg["bg1"])
+    layouts = {t: find_layout(master, names) for t, names in LAYOUTS.items()}
     missing_svgs, unknown = [], []
 
     for i, s in enumerate(src.slides, 1):
@@ -384,14 +394,14 @@ def main() -> int:
         d = dst.slides.add_slide(layout)
         strip_placeholders(d)
         copy_shapes(s, d, copier)
-        if kind in cfg["slide_number"]:
+        if kind in NUMBERED:
             add_slide_number(d, layout)
         missing_svgs += embed_svgs(d, copier, Path(args.assets_dir), cfg["bg"])
         copy_notes(s, d)
 
     dst.save(args.out)
-    print(f"OK {args.out}: {len(src.slides)} slides on {args.theme} template "
-          f"({', '.join(f'{k}->{v}' for k, v in cfg['layouts'].items())})")
+    print(f"OK {args.out}: {len(src.slides)} slides on the {'dark' if cfg['bg1'] == 'dk1' else 'light'} master of {TEMPLATE} "
+          f"(theme {args.theme}; {', '.join(f'{k}->{v.name}' for k, v in layouts.items())})")
     for i, kind in unknown:
         print(f"WARN slide {i}: unknown type {kind!r}, used CONTENT layout", file=sys.stderr)
     for path in missing_svgs:

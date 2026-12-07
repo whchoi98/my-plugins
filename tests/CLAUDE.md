@@ -288,7 +288,14 @@ techblogs. Optional tools
   three answers, the question, the aws-infographic default), the HTML Deck section (commands, never edited by hand,
   `--no-notes`), the bundled-assets rows, `references/html-deck.md` (every key of the page's own help listed, tools,
   limits, presenter guide), and the runtime files (`deck.css`, `deck.js`: one stage size, nothing from the network,
-  `.pic` without a background shorthand). The drawing rule of 2026-11-29 (a diagram is drawn from shapes, lines and
+  `.pic` without a background shorthand). The template of 2026-12-07 (one file, `AWS-PPT-Template-2027.pptx`, whose
+  dark and light slide masters are the two themes): the file, `TEMPLATE` of `apply_template.py`, no 2026 template
+  name in a text file of the skill, the two template files of 2026 kept in the folder next to it (user decision of
+  2026-12-07; three files, and SKILL.md says nothing reads them), and the statements in SKILL.md and `html-deck.md` (the two themes as masters,
+  the master taken by its color map, no page number, the body font); with python-pptx and lxml the template itself
+  (two masters, the five layouts of each theme under the names the SKILL.md table gives, one background in the
+  template, `THEMES`, the palette and the text, no slide number on a layout in use) and `find_master()` and
+  `find_layout()` refusing two dark masters, no light master and an unknown layout. The drawing rule of 2026-11-29 (a diagram is drawn from shapes, lines and
   AWS icons, never placed as a picture): the statements in SKILL.md (description, "Charts and Diagrams", the helper
   block with `addPhoto()` and without `addDiagram()`, the build workflow, QA item 17, the forbidden list) and in
   `references/diagrams.md`, whose code blocks call no `addImage()` and name no SVG; the group table of `diagrams.md`
@@ -296,17 +303,20 @@ techblogs. Optional tools
   infographic's `ppt-deck.md`). With python-pptx and lxml: the helpers of `deck_to_html.py` that need no
   deck (number formats, tick scale, preset shapes, color and font-name checks, the external-file pattern), `--help`,
   a missing file and a file that is not a deck. With node, pptxgenjs, Pillow, `soffice` and `pdftoppm`: the fixture
-  deck (`fixtures/aws-ppt-skills/html-deck.js` behind the SKILL.md helper block and the diagram helpers) built,
-  templated and converted, and the page read back (one section and one notes block per slide, one chrome picture per
-  layout plus page-number patches, `deck.css` and `deck.js` in the page unchanged, no network load, embedded fonts,
+  deck (`fixtures/aws-ppt-skills/html-deck.js` behind the SKILL.md helper block and the diagram helpers) built
+  and templated on both masters (every slide on the master of its theme and on the layout of its type, no slide
+  number, nothing drawn on the logo box, the corner art or the template's own text of the cover, divider and closing
+  slides; a deck without the template told apart as a self-test), converted, and the page read back (one section and
+  one notes block per slide, one chrome picture for the slides of a layout and no patch, `deck.css` and `deck.js` in the page unchanged, no network load, embedded fonts,
   charts as SVG, the table, pictures, escaped slide and note text, a `javascript:` link dropped, number formats in
   data labels, and the slide drawn from shapes: node text, the decision polygon, arrowheads at either end, a dashed
-  arrow, the dashed Region boundary and the subnet tint); `check_deck.py` on that deck, whose one picture named
+  arrow, the dashed Region boundary and the subnet tint); a copy of the deck with a slide number on each content slide,
+  converted (a page-number patch on every content slide after the first, one shared chrome picture); `check_deck.py` on that deck, whose one picture named
   `svg:` is its only error; the page
   without fontTools (shadowed module: whole fonts, PNG diagram), `--no-notes`, `--lang`, `--title`; a raw deck, a
   `PATH` without `soffice` and a bad `--chrome-width` refused without writing a page. With node, pptxgenjs,
-  python-pptx and lxml: the example of `diagrams.md` behind both helper blocks, built on the black and the white
-  template, passed through `check_deck.py` (0 errors, 0 warnings) and `check_editable.py` (lines and icon pictures
+  python-pptx and lxml: the example of `diagrams.md` behind both helper blocks, built on the dark and the light
+  master (both slides on the master of the theme), passed through `check_deck.py` (0 errors, 0 warnings) and `check_editable.py` (lines and icon pictures
   counted per slide, no slide linking an SVG), its objects read with python-pptx (a node is one shape that holds its
   text, the decision is a diamond, one arrowhead per arrow and the dashes on each segment, the 14% tint of both
   subnets, icon pictures only), then the same deck with a figure pasted as one picture (an error) and with

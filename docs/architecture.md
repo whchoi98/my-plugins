@@ -33,7 +33,7 @@ Output goes to the user's current directory, never into the plugin cache.
 | `aws-diagram` | aws-diagrams 1.0.0 | AWS architecture SVG with the official AWS and Bedrock AgentCore icon bundle |
 | `aws-diagram-design` | cathrynlavery/diagram-design (MIT), AWS edition rebuilt by a recipe | Structure diagrams and charts in the source's visual types as HTML/SVG/PNG, with draw.io, Mermaid, Excalidraw and PlantUML import; holds the shared `assets/` |
 | `kor-deslop` | kor-writing 1.0.0 | Korean AI-tell removal in one pass from an 81-pattern rulebook, content unchanged |
-| `aws-ppt-skills` | aws-deck 1.0.0 | Seminar decks on the bundled 2026 black or white template with pptxgenjs, delivered as PowerPoint, as one HTML file presented in a browser, or both; diagrams are drawn from editable shapes and AWS icons |
+| `aws-ppt-skills` | aws-deck 1.0.0 | Seminar decks on the bundled 2027 AWS template (black or white theme, the two slide masters of one file) with pptxgenjs, delivered as PowerPoint, as one HTML file presented in a browser, or both; diagrams are drawn from editable shapes and AWS icons |
 | `consulting-ppt-white-ppt` | aws-deck 1.0.0 | Dense, light consulting-report decks with a customer brand accent |
 | `pptx-template-fill` | aws-deck 1.0.0 | Fills a user-supplied .pptx in place with python-pptx |
 | `aws-reports` | aws-reports 1.0.0 | Benchmark and PoC result reports as MS Word + standalone HTML from one Markdown draft |
@@ -208,8 +208,9 @@ flowchart LR
 | `.github/workflows/` | yes | no | Weekly check of the vendored skills; it runs on GitHub, never on an installer's machine |
 | `docs/`, `docs/diagrams/`, `scripts/`, `tests/`, `CLAUDE.md` | yes | no | Inert for installers |
 
-The installed copy is about 26 MB, mostly the aws-ppt-skills templates and fonts (about 15 MB) and the
-aws-diagram-design and aws-diagram icons and fonts (about 9 MB).
+The installed copy is about 39 MB, mostly the aws-ppt-skills templates and fonts (about 22 MB, of which the two
+template files of 2026 that are kept and no longer read are about 10 MB) and the aws-diagram-design and aws-diagram
+icons and fonts (about 11 MB).
 
 ## Key Design Decisions
 - **One plugin, one namespace** — four plugins merged so cross-skill calls resolve inside one install
@@ -297,7 +298,7 @@ aws-diagram-design and aws-diagram icons and fonts (about 9 MB).
 | `aws-diagram` | aws-diagrams 1.0.0 | 공식 AWS 아이콘과 Bedrock AgentCore 아이콘 묶음으로 그리는 AWS 아키텍처 SVG |
 | `aws-diagram-design` | cathrynlavery/diagram-design(MIT)의 AWS 판, 변환 규칙으로 다시 만듦 | 원본의 시각 유형으로 그리는 구조 다이어그램과 차트 HTML/SVG/PNG. draw.io, Mermaid, Excalidraw, PlantUML 가져오기. 공용 `assets/`를 가짐 |
 | `kor-deslop` | kor-writing 1.0.0 | 패턴 81개 규칙집으로 한국어 AI 티를 한 번에 제거. 내용은 그대로 |
-| `aws-ppt-skills` | aws-deck 1.0.0 | 포함된 2026 블랙·화이트 템플릿 위에 pptxgenjs로 만드는 세미나 덱. PowerPoint, 브라우저에서 발표하는 HTML 한 파일, 또는 둘 다로 전달. 다이어그램은 편집 가능한 도형과 AWS 아이콘으로 그림 |
+| `aws-ppt-skills` | aws-deck 1.0.0 | 포함된 2027 AWS 템플릿(블랙, 화이트 테마가 한 파일의 두 슬라이드 마스터) 위에 pptxgenjs로 만드는 세미나 덱. PowerPoint, 브라우저에서 발표하는 HTML 한 파일, 또는 둘 다로 전달. 다이어그램은 편집 가능한 도형과 AWS 아이콘으로 그림 |
 | `consulting-ppt-white-ppt` | aws-deck 1.0.0 | 고객 브랜드 색을 쓰는 밝은 고밀도 컨설팅 리포트 덱 |
 | `pptx-template-fill` | aws-deck 1.0.0 | 사용자가 준 .pptx를 python-pptx로 제자리에서 채우기 |
 | `aws-reports` | aws-reports 1.0.0 | Markdown 원고 하나로 만드는 벤치마크·PoC 결과 보고서(MS Word + 단일 HTML) |
@@ -443,7 +444,7 @@ flowchart LR
 | `.github/workflows/` | 예 | 아니요 | 가져온 skill의 주간 점검. GitHub에서만 실행되고 설치자의 머신에서는 실행되지 않음 |
 | `docs/`, `docs/diagrams/`, `scripts/`, `tests/`, `CLAUDE.md` | 예 | 아니요 | 설치자에게는 동작하지 않음 |
 
-설치본은 약 26 MB입니다. 대부분 aws-ppt-skills의 템플릿과 폰트(약 15 MB), aws-diagram-design과 aws-diagram의 아이콘과 폰트(약 9 MB)입니다.
+설치본은 약 39 MB입니다. 대부분 aws-ppt-skills의 템플릿과 폰트(약 22 MB, 이 가운데 남겨 두고 더는 읽지 않는 2026 템플릿 파일 둘이 약 10 MB), aws-diagram-design과 aws-diagram의 아이콘과 폰트(약 11 MB)입니다.
 
 ## 주요 설계 결정
 - **플러그인 하나, 이름 공간 하나** — 네 플러그인을 합쳐 skill 사이의 호출이 설치본 하나 안에서 풀리게 했습니다([ADR-002](decisions/ADR-002-merge-four-plugins-into-one.md)).

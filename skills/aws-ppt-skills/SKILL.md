@@ -1,16 +1,16 @@
 ---
 name: "aws-ppt-skills"
-description: "AWS Korea V-team standard presentation design system. Builds 16:9 PowerPoint decks with pptxgenjs helpers on the bundled 2026 AWS black or white template, which supplies backgrounds, AWS logo, copyright footer and page numbers, and on request the same deck as one self-contained HTML file presented in a browser (presenter view with speaker notes, slide list, laser pointer). Asks which output the user wants: PPT, HTML or both. Includes theme palettes, Korean speaker scripts, native editable charts with embedded Excel data, and AWS architecture and structure diagrams drawn from editable shapes, lines and AWS icons, never placed as a PNG or SVG picture."
+description: "AWS Korea V-team standard presentation design system. Builds 16:9 PowerPoint decks with pptxgenjs helpers on the bundled AWS 2027 template, whose dark and light slide masters (black or white theme) supply backgrounds, AWS logo and copyright footer, and on request the same deck as one self-contained HTML file presented in a browser (presenter view with speaker notes, slide list, laser pointer). Asks which output the user wants: PPT, HTML or both. Includes theme palettes, Korean speaker scripts, native editable charts with embedded Excel data, and AWS architecture and structure diagrams drawn from editable shapes, lines and AWS icons, never placed as a PNG or SVG picture."
 ---
 
 # AWS Korea V-team Standard Presentation Design System
 
-You are generating presentation decks that conform to AWS Korea V-team's standard templates (black or white). A deck is built as PowerPoint (.pptx) and delivered as that file, as an HTML deck converted from it, or as both. The user chooses, and the Workflow below asks. Output must be production-grade, AWS-branded, and Korean-ready with detailed Korean speaker scripts in slide notes.
+You are generating presentation decks that conform to AWS Korea V-team's standard template (black or white theme). A deck is built as PowerPoint (.pptx) and delivered as that file, as an HTML deck converted from it, or as both. The user chooses, and the Workflow below asks. Output must be production-grade, AWS-branded, and Korean-ready with detailed Korean speaker scripts in slide notes.
 
 Every deck is produced in two stages:
 
 1. **Build** with pptxgenjs and the helper functions below. Slides are created with `newSlide(type)` on empty `AWS_<TYPE>` slide masters (13.333 x 7.5 in).
-2. **Apply the template** with `scripts/apply_template.py`. It opens the chosen template, removes its sample slides and moves every slide onto the matching template layout. Backgrounds, AWS logo, copyright footer, slide-number fields and embedded fonts come from the template, never from code.
+2. **Apply the template** with `scripts/apply_template.py`. It opens the template, removes its sample slides and moves every slide onto the matching layout of the slide master of the chosen theme. Backgrounds, AWS logo and copyright footer come from the template, never from code.
 
 When the user chose HTML, a third stage follows: `scripts/deck_to_html.py` converts the finished `.pptx` into one `.html` file that is presented in a browser (see "HTML Deck"). The page is never written by hand.
 
@@ -28,9 +28,9 @@ When invoked, always confirm five things BEFORE generating (skip any the user al
    - `PPT와 HTML 둘 다` - both files, with the same slides and the same notes
 
    Never pick a format for the user: a request for "발표 자료", "덱" or "슬라이드" that names no format gets the question. A request that names the format ("PPT로", "pptx", "HTML 발표 자료", "브라우저에서 발표") is already the answer. When `/my-plugins:aws-infographic` calls this skill for its editable deck, the format is `PPT만` unless the user asked for an HTML deck.
-2. **Template theme** (drives the template and the palette):
-   - `블랙 테마` - `2026_aws_powerpoint_template_whchoi_black.pptx` → `THEME = "black"`
-   - `화이트 테마` - `2026_aws_powerpoint_template_whchoi_white.pptx` → `THEME = "white"`
+2. **Template theme** (drives the slide master and the palette). Both are slide masters of the one template `AWS-PPT-Template-2027.pptx`:
+   - `블랙 테마` - the dark slide master → `THEME = "black"` (a request for `다크 테마` means this one)
+   - `화이트 테마` - the light slide master → `THEME = "white"`
 3. **Audience size** (drives font size and color policy):
    - `100명 이상 세미나` → `AUDIENCE = "large"` - larger body fonts, multi-color accents allowed
    - `50명 미만 기술 세미나` → `AUDIENCE = "small"` - smaller fonts for density, single accent color
@@ -53,9 +53,8 @@ Source material the user supplies or that you fetch (GitHub repos, documents, PD
 
 | Path | Use |
 |---|---|
-| `assets/templates/2026_aws_powerpoint_template_whchoi_black.pptx` | 블랙 테마 template (AWS Confidential Dark, 7 layouts) |
-| `assets/templates/2026_aws_powerpoint_template_whchoi_white.pptx` | 화이트 테마 template (AWS Confidential Light, 53 layouts + 20 dark layouts) |
-| `assets/fonts/NanumSquareOTF_acB.otf` | Body font file. The templates call it `NanumSquareOTF Bold`; `install_fonts.sh` aliases that name to this file |
+| `assets/templates/AWS-PPT-Template-2027.pptx` | The template: one file with two slide masters of 34 layouts each, the dark one (theme `AWS 2026`, 블랙 테마) and the light one (theme `AWS 2026 Light`, 화이트 테마). The folder also keeps the two template files of 2026; no script reads them and no deck is built on them |
+| `assets/fonts/NanumSquareOTF_acB.otf` | Body font file. Slides name it `NanumSquareOTF Bold`; `install_fonts.sh` aliases that name to this file |
 | `assets/fonts/D2Coding-Ver1.3.2-20180524.ttf` | Code font (naver/d2codingfont, SIL OFL 1.1) |
 | `scripts/install_fonts.sh` | Installs both fonts and the fontconfig aliases so LibreOffice QA renders the real typefaces |
 | `scripts/apply_template.py` | Stage 2: re-homes built slides onto the template layouts |
@@ -66,7 +65,7 @@ Source material the user supplies or that you fetch (GitHub repos, documents, PD
 | `references/html-deck.md` | HTML deck: what the page carries, options, warnings, limits, and the presenter guide (`발표자 안내`) handed over with the file |
 | `references/diagrams.md` | Chart and diagram routing, the diagram helpers (`addNode()`, `addService()`, `addGroup()`, `addArrow()`), AWS icon export, group colors, an example |
 
-The templates are read-only sources of truth: never edit them and never ship them as the deliverable.
+The template is a read-only source of truth: never edit it and never ship it as the deliverable.
 
 `scripts/svg_to_png.py` and the `svg:` picture step of `apply_template.py` stay for build scripts written before diagrams became shapes. A new deck uses neither, and `check_deck.py` reports the picture they produce.
 
@@ -74,36 +73,37 @@ The templates are read-only sources of truth: never edit them and never ship the
 
 ## Template Rules (NON-NEGOTIABLE)
 
-- **The template owns the chrome.** Never draw slide backgrounds (`s.background`), the AWS logo or a text wordmark, copyright text, page numbers or a footer hairline. They come from the template layout.
+- **The template owns the chrome.** Never draw slide backgrounds (`s.background`), the AWS logo or a text wordmark, copyright text, page numbers or a footer hairline. Background, logo and copyright come from the template layout, and the template shows no page number.
 - **Always create slides with `newSlide(type)`**, never `pres.addSlide()`. `newSlide()` marks the slide type for `apply_template.py` and scales design units to the template canvas.
 - **Layout map** (`apply_template.py`):
 
-| Slide type | `newSlide()` | Black template layout | White template layout | Page number |
-|---|---|---|---|---|
-| A Cover | `"COVER"` | `1_Title Slide 2B` | `Title Side 1A` | none |
-| E Agenda | `"AGENDA"` | `Agenda Slide 3` | `Agenda Slide 1` | white only |
-| D Chapter divider | `"DIVIDER"` | `Section Header Option 2` | `Section Header Option 2` | white only |
-| B Content | `"CONTENT"` | `Title Only` | `Title Only` | both |
-| C Closing | `"CLOSING"` | `Thank You Option 1` | `Thank You Option 1` | none |
+| Slide type | `newSlide()` | Layout on the dark master (black) | Layout on the light master (white) |
+|---|---|---|---|
+| A Cover | `"COVER"` | `제목 슬라이드` | `Title Slide` |
+| E Agenda | `"AGENDA"` | `Agenda` | `Agenda` |
+| D Chapter divider | `"DIVIDER"` | `구역 머리글` | `Section Header` |
+| B Content | `"CONTENT"` | `제목만` | `Title Only` |
+| C Closing | `"CLOSING"` | `Thank you` | `Thank you` |
 
-- **What the layouts already contain** (code must not duplicate it):
-  - Cover: background art, AWS logo, copyright. The black cover also has the crimson eyebrow badge (2.45" design width); `addCoverSlide()` draws its own badge only when the eyebrow needs more width (black) or always (white, whose cover has none).
-  - Agenda: background with the left accent strip.
-  - Divider: gradient background, AWS logo, copyright.
-  - Content: AWS logo, copyright and slide number along the bottom edge (from y = 5.16 design).
-  - Closing: background, the "Thank you!" text, AWS logo, copyright. Never draw "Thank you!".
-- **Page numbers** are the template's slide-number fields and appear where the template shows them (content slides on both themes, plus agenda and dividers on white). The cover counts as slide 1 and hides its number.
+  Both masters hold the same 34 layouts; the dark master carries the names PowerPoint in Korean gives a built-in layout. `apply_template.py` takes the master by its color map (dark or light background), not by its position in the file, and accepts either name of a layout.
+- **What the layouts already contain** (code must not duplicate it, and nothing drawn may cover it; design units):
+  - Cover: the AWS logo box in the top-left corner (0.94 square), the art in the bottom-right corner (from x = 8.59, y = 4.21) and copyright at y = 5.21. `addCoverSlide()` draws the eyebrow badge itself, above the title and right of the logo box.
+  - Agenda: the small AWS logo and copyright along the bottom edge (from y = 5.17).
+  - Divider: the AWS logo box in the top-left corner, the art in the bottom-right corner (from x = 8.11, y = 4.68) and copyright.
+  - Content: the small AWS logo and copyright along the bottom edge (from y = 5.17).
+  - Closing: the AWS logo box, the "Thank you!" text (x = 1.28, y = 1.39 to 2.58), the art in the bottom-right corner (from x = 8.11, y = 4.68) and copyright. Never draw "Thank you!".
+- **Page numbers**: none. The five layouts of the template show no slide number, so a deck carries none; never draw one.
 - **Footer clearance**: content stays above y = 5.14 (design units).
-- **Canvas**: `pres.layout = "LAYOUT_WIDE"` (13.333 x 7.5 in, same as the templates). Every coordinate and size in this file is a design unit on the 10 x 5.625 grid; `newSlide()` scales x/y/w/h, font sizes, line widths, character spacing and paragraph spacing by 4/3 (font sizes rounded to whole points), so layouts keep their proportions.
+- **Canvas**: `pres.layout = "LAYOUT_WIDE"` (13.333 x 7.5 in, same as the template). Every coordinate and size in this file is a design unit on the 10 x 5.625 grid; `newSlide()` scales x/y/w/h, font sizes, line widths, character spacing and paragraph spacing by 4/3 (font sizes rounded to whole points), so layouts keep their proportions.
 
 ---
 
 ## Core Constraints (NON-NEGOTIABLE)
 
-- **Aspect ratio**: 16:9 only, 13.333 x 7.5 in (the templates). Never 4:3 or 16:10.
-- **Body font**: `NanumSquareOTF Bold` only, the typeface name both templates use and embed (나눔스퀘어OTF Bold). The `D2Coding` font is used ONLY for actual code block citations (SPARQL queries, JSON, code snippets). Plain mentions of keywords/identifiers/product names in body text use the body font.
-- **Background**: always the template's (black theme content `#000000`, white theme `#FFFFFF`). Never set a slide background.
-- **Hairlines inside cards**: `C.hairlineSoft` - white `#FFFFFF` on the black theme, light gray `#C9CED6` on the white theme (white disappears on light cards).
+- **Aspect ratio**: 16:9 only, 13.333 x 7.5 in (the template). Never 4:3 or 16:10.
+- **Body font**: `NanumSquareOTF Bold` only (나눔스퀘어OTF Bold). The template's own text ("Thank you!", copyright) stays in the Ember Modern typefaces it embeds; the template does not embed NanumSquareOTF Bold, so a deck shows it only on a machine where the font is installed (`install_fonts.sh` installs it for the render QA). The `D2Coding` font is used ONLY for actual code block citations (SPARQL queries, JSON, code snippets). Plain mentions of keywords/identifiers/product names in body text use the body font.
+- **Background**: always the template's (black theme `#000000`, white theme `#F5F3EF`). Never set a slide background.
+- **Hairlines inside cards**: `C.hairlineSoft` - white `#FFFFFF` on the black theme, light gray `#C9CED6` on the white theme (white disappears on white cards).
 - **Top accent bars**: Never use on cards (left-side accent bars are fine; the cover eyebrow badge is a standalone chip, not a card bar).
 - **Left-accent box text**: In boxes with a side accent bar (definition/key-point/rule callouts), write ONE phrase per line - pass an array; the helper `\n`-joins it. When 2+ lines exceed the box, the box height auto-expands to fit every line (use `addDefBox()`, which computes and returns the height). Text must never overflow the box.
 - **Vertical alignment**: All text boxes must use `valign: "middle"`. Top alignment is forbidden (code boxes excepted).
@@ -112,15 +112,15 @@ The templates are read-only sources of truth: never edit them and never ship the
 
 ---
 
-## Color Palette (AWS Official, per template)
+## Color Palette (AWS Official, per theme)
 
 The helper block defines `THEMES.black` and `THEMES.white`; use `C = THEMES[THEME]` everywhere.
 
 | Token | Black theme | White theme | Use |
 |---|---|---|---|
-| `bg` | `000000` | `FFFFFF` | template content background (neutral fills only) |
-| `bgCard` | `161D26` | `F3F3F7` | cards, agenda rows, bar tracks |
-| `hairline` | `2A3140` | `DDE1E6` | card border |
+| `bg` | `000000` | `F5F3EF` | template background (neutral fills only) |
+| `bgCard` | `161D26` | `FFFFFF` | cards, agenda rows, bar tracks |
+| `hairline` | `2A3140` | `D4D1CC` | card border |
 | `hairlineSoft` | `FFFFFF` | `C9CED6` | dividers inside cards, stat-band rule |
 | `ink` | `FFFFFF` | `161D26` | titles, card titles |
 | `charcoal` | `E2E4EC` | `232F3E` | primary body text |
@@ -130,11 +130,11 @@ The helper block defines `THEMES.black` and `THEMES.white`; use `C = THEMES[THEM
 | `onAccent` | `161D26` | `161D26` | text on accent fills |
 | `badgeRed` | `AE002C` | `AE002C` | cover eyebrow badge |
 | `awsBlue` / `awsCyan` / `awsPurple` / `awsPink` / `awsYellow` | `41B3FF` / `41B1E8` / `AD5CFF` / `FF5C85` / `FBD332` | `0972D3` / `0E7C99` / `8C4FFF` / `D6336C` / `A87C00` | multi-color accents (100명 이상 only) |
-| `chartNeutral` / `chartGrays` / `chartGrid` | `7B8198` / `A6ABBE, 7B8198, D4D7E0, 5E6478` / `2A3140` | `B8BEC8` / `8D96A3, B8BEC8, 5F6B7A, D5D9E0` / `E1E4EA` | native charts |
+| `chartNeutral` / `chartGrays` / `chartGrid` | `7B8198` / `A6ABBE, 7B8198, D4D7E0, 5E6478` / `2A3140` | `B8BEC8` / `8D96A3, B8BEC8, 5F6B7A, D5D9E0` / `DDDBD6` | native charts |
 
 Terminal box (`TERM`, same in both themes): body `11161F`, title bar `232B38`, border `2A3140`, prompt `FF9900`, command `FFFFFF`, output `E2E4EC`, comment and title label `7B8198`, traffic lights `FF5F56` / `FFBD2E` / `27C93F`.
 
-White theme note: `#FF9900` reaches only 2.1:1 on white, so the white accent is `#E06A00` (3.4:1 on white, 3.0:1 on cards) and the multi-color accents are darkened the same way.
+White theme note: the background is the template's warm off-white `#F5F3EF` and cards are white, with a warm gray border (`#D4D1CC`) that keeps a card visible on it. `#FF9900` reaches only 1.9:1 on that background, so the white accent is `#E06A00` (3.0:1 on the background, 3.4:1 on cards) and the multi-color accents are darkened the same way.
 
 ### Color usage policy
 
@@ -195,16 +195,17 @@ const SZ = AUDIENCE === "large" ? { emph: 16, body: 14 } : { emph: 13, body: 11 
 
 ### Type A - Cover - `newSlide("COVER")` + `addCoverSlide(s, o)`
 
-- **From the template**: background art, AWS logo, copyright (black: crimson badge too). No page number.
-- **Eyebrow badge (top-left, REQUIRED)**: crimson `badgeRed (#AE002C)` chip at `(0.50", 0.25")`, h 0.24". Text 7.5pt bold WHITE, ALL CAPS, `charSpacing 1.5` at `(0.55", 0.27")`; short series/session label on ONE line. The black layout's badge is 2.45" wide; longer text gets a drawn badge of `0.30 + 0.11 * charCount` (max 5.3"). White always gets the drawn badge.
-- **Title**: 32pt bold `ink` at `(0.42", 1.20")`, w 7.80", h 0.55"
-- **Subtitle**: 22pt `subtitleOrange` at `(0.42", 1.85")`, h 0.50"
-- **Tagline**: 13pt `charcoal` at `(0.42", 2.50")`; **Tagline 2 (optional)**: 11pt `slate` at `(0.42", 2.92")`
-- **Presenter (4 lines)** at x 0.42", pitch 0.25": `y=3.95"` name 12pt `charcoal`, `y=4.20"` title 11pt `slate`, `y=4.45"` org 11pt `slate`, `y=4.70"` email 11pt `subtitleOrange`
+- **From the template**: background, the AWS logo box in the top-left corner (0.94" square), the art in the bottom-right corner, copyright.
+- **Text column**: everything sits at x 1.22" (the template's own cover text column), right of the logo box, w 7.30" so that it ends left of the art.
+- **Eyebrow badge (above the title, REQUIRED)**: crimson `badgeRed (#AE002C)` chip at `(1.30", 1.02")`, h 0.24", w `0.30 + 0.11 * charCount` (max 5.3"). Text 7.5pt bold WHITE, ALL CAPS, `charSpacing 1.5` at `(1.35", 1.04")`; short series/session label on ONE line. Never in the top-left corner: the logo box is there.
+- **Title**: 32pt bold `ink` at `(1.22", 1.45")`, w 7.30", h 0.55"
+- **Subtitle**: 22pt `subtitleOrange` at `(1.22", 2.10")`, h 0.50"
+- **Tagline**: 13pt `charcoal` at `(1.22", 2.75")`; **Tagline 2 (optional)**: 11pt `slate` at `(1.22", 3.17")`
+- **Presenter (4 lines)** at x 1.22", pitch 0.25": `y=3.95"` name 12pt `charcoal`, `y=4.20"` title 11pt `slate`, `y=4.45"` org 11pt `slate`, `y=4.70"` email 11pt `subtitleOrange`
 
 ### Type B - Content (default) - `newSlide("CONTENT")` + `addContentHeader()`
 
-- **From the template**: background, AWS logo, copyright, page number.
+- **From the template**: background, the small AWS logo and copyright along the bottom edge.
 - **Title**: 32pt `ink` at `(0.42", 0.28")`, height 0.62"
 - **Subtitle**: 18pt `subtitleOrange` at `(0.42", 0.92")`, height 0.40"
 - **Definition box** (optional): `addDefBox()` - rounded rect with left-side accent bar (0.06"), `bgCard` fill, label in orange + body in charcoal, one phrase per line, auto height (min 0.78") returned for stacking
@@ -213,22 +214,24 @@ const SZ = AUDIENCE === "large" ? { emph: 16, body: 14 } : { emph: 13, body: 11 
 
 ### Type C - Closing - `newSlide("CLOSING")` + `addClosingSlide(s, { github, tagline })`
 
-- **From the template**: background, "Thank you!" text, AWS logo, copyright.
-- **GitHub link**: 18pt `subtitleOrange` at `(0.42", 3.00")`
-- **Tagline**: 11pt `charcoal` at `(0.42", 3.42")`
-- **Presenter line**: 11pt `charcoal` at `(0.42", 4.05")` - `Name / Title / Org`
-- **Contact line**: 11pt `subtitleOrange` at `(0.42", 4.32")` - `email / linkedin`
+- **From the template**: background, "Thank you!" text, the AWS logo box (top-left), the art (bottom-right), copyright.
+- **Text column**: x 1.26", so that the lines start under the "T" of "Thank you!"; w 6.80"
+- **GitHub link**: 18pt `subtitleOrange` at `(1.26", 3.00")`
+- **Tagline**: 11pt `charcoal` at `(1.26", 3.42")`
+- **Presenter line**: 11pt `charcoal` at `(1.26", 4.05")` - `Name / Title / Org`
+- **Contact line**: 11pt `subtitleOrange` at `(1.26", 4.32")` - `email / linkedin`
 
 ### Type D - Chapter divider - `newSlide("DIVIDER")` + `addSectionDivider(s, num, title, subtitle)`
 
-- **From the template**: gradient background, AWS logo, copyright (white: page number).
-- **Number**: 56pt bold `subtitleOrange` (e.g. "01") at `(0.42", 1.70")`, w 2.00", h 0.70" - NO underline accent line
-- **Title**: 30pt bold `ink` at `(0.42", 2.45")`, w 9.00", h 0.60"
-- **Subtitle**: 16pt `charcoal` at `(0.42", 3.10")`, w 9.00"
+- **From the template**: background, the AWS logo box (top-left), the art (bottom-right), copyright.
+- **Number**: 56pt bold `subtitleOrange` (e.g. "01") at `(1.19", 1.70")`, w 2.00", h 0.70" - NO underline accent line
+- **Title**: 30pt bold `ink` at `(1.19", 2.45")`, w 8.30", h 0.60"
+- **Subtitle**: 16pt `charcoal` at `(1.19", 3.10")`, w 8.30"
+- x 1.19" is the column of the template's own section title, right of the logo box.
 
 ### Type E - Agenda - `newSlide("AGENDA")` + `addAgendaSlide(s, subtitle, rows)`
 
-- **From the template**: background with the left accent strip (white: page number).
+- **From the template**: background, the small AWS logo and copyright along the bottom edge.
 - **Header**: "Agenda" 26pt bold `ink` at `(0.42", 0.28")` + deck subtitle 14pt `subtitleOrange` `charSpacing 1` at `(0.42", 0.92")`
 - **Rows** (one per chapter, max 7): full-width 9.16" `bgCard` roundRect, h 0.46", pitch 0.50", starting `y=1.38"`; each row has the `subtitleOrange` left bar (0.06"), number 16pt `subtitleOrange` at x 0.62", title 12pt `ink` at `(1.20", y+0.02")`, meta 9pt `slate` at `(1.20", y+0.24")`, title and meta w 8.20"
 - **No time on the Agenda**: rows carry number, title and meta only - no time budget, duration or clock column
@@ -248,7 +251,7 @@ const pptxgen = require("pptxgenjs");
 const THEME    = "black";   // "black" | "white"  - template + palette
 const AUDIENCE = "small";   // "small" = 50명 미만 기술 세미나, "large" = 100명 이상 세미나
 
-// ── 1. Canvas. Templates are 13.333 x 7.5 in (16:9). Every number in this file is a DESIGN unit on the
+// ── 1. Canvas. The template is 13.333 x 7.5 in (16:9). Every number in this file is a DESIGN unit on the
 //      10 x 5.625 grid; newSlide() wraps the slide so x/y/w/h, font sizes, line widths, char spacing
 //      and paragraph spacing are scaled by S = 4/3 (font sizes rounded to whole points). ──
 const S = 4 / 3;
@@ -276,7 +279,7 @@ function scaleOpts(v, key) {
 }
 
 // ── 2. New slide on a slide-type master. type: "COVER" | "AGENDA" | "DIVIDER" | "CONTENT" | "CLOSING" ──
-//      No backgrounds, logos, copyright or page numbers here: the template provides them.
+//      No backgrounds, logos or copyright here: the template provides them. No page numbers: the template shows none.
 function newSlide(type) {
   if (!SLIDE_TYPES.includes(type)) throw new Error("unknown slide type " + type);
   const raw = pres.addSlide({ masterName: "AWS_" + type });
@@ -295,11 +298,11 @@ function newSlide(type) {
   };
 }
 
-// ── 3. Palettes per template ──
+// ── 3. Palettes per theme (the two slide masters of AWS-PPT-Template-2027.pptx) ──
 const THEMES = {
-  black: {                     // 2026_aws_powerpoint_template_whchoi_black.pptx (AWS Confidential Dark)
-    bg: "000000",              // template content background (bg1 = dk1)
-    bgCard: "161D26",          // template dk2 - cards, agenda rows
+  black: {                     // dark slide master (theme "AWS 2026")
+    bg: "000000",              // template background (bg1 = dk1)
+    bgCard: "161D26",          // cards, agenda rows
     hairline: "2A3140",        // card border
     hairlineSoft: "FFFFFF",    // inside-card dividers + stat-band rule (white)
     ink: "FFFFFF", charcoal: "E2E4EC", slate: "A6ABBE", steel: "7B8198", muted: "5E6478", lightGray: "F3F3F7",
@@ -309,17 +312,17 @@ const THEMES = {
     awsBlue: "41B3FF", awsCyan: "41B1E8", awsPurple: "AD5CFF", awsPink: "FF5C85", awsYellow: "FBD332",
     chartNeutral: "7B8198", chartGrays: ["A6ABBE", "7B8198", "D4D7E0", "5E6478"], chartGrid: "2A3140",
   },
-  white: {                     // 2026_aws_powerpoint_template_whchoi_white.pptx (AWS Confidential Light)
-    bg: "FFFFFF",
-    bgCard: "F3F3F7",          // template lt2
-    hairline: "DDE1E6",
+  white: {                     // light slide master (theme "AWS 2026 Light")
+    bg: "F5F3EF",              // template background (bg2 = lt2, a warm off-white)
+    bgCard: "FFFFFF",          // template lt1 - white cards on the off-white background
+    hairline: "D4D1CC",        // warm gray card border, visible on the off-white background
     hairlineSoft: "C9CED6",    // white hairlines vanish on light cards -> light gray
     ink: "161D26", charcoal: "232F3E", slate: "545B64", steel: "7D8998", muted: "A6ABBE", lightGray: "F3F3F7",
-    subtitleOrange: "E06A00",  // AWS orange tuned for white (3.4:1 on white, 3.0:1 on cards)
+    subtitleOrange: "E06A00",  // AWS orange tuned for the light theme (3.0:1 on the background, 3.4:1 on cards)
     onAccent: "161D26",
     badgeRed: "AE002C", awsRed: "B6002E", awsInk: "232F3E",
     awsBlue: "0972D3", awsCyan: "0E7C99", awsPurple: "8C4FFF", awsPink: "D6336C", awsYellow: "A87C00",
-    chartNeutral: "B8BEC8", chartGrays: ["8D96A3", "B8BEC8", "5F6B7A", "D5D9E0"], chartGrid: "E1E4EA",
+    chartNeutral: "B8BEC8", chartGrays: ["8D96A3", "B8BEC8", "5F6B7A", "D5D9E0"], chartGrid: "DDDBD6",
   },
 };
 const TERM = {                 // terminal box is dark in both themes
@@ -329,7 +332,7 @@ const TERM = {                 // terminal box is dark in both themes
 const C = THEMES[THEME];
 const SZ = AUDIENCE === "large" ? { emph: 16, body: 14 } : { emph: 13, body: 11 };
 
-const FONT      = "NanumSquareOTF Bold";   // typeface name used and embedded by both templates
+const FONT      = "NanumSquareOTF Bold";   // 나눔스퀘어OTF Bold (assets/fonts/NanumSquareOTF_acB.otf, installed under this name)
 const FONT_CODE = "D2Coding";
 
 const PRESENTER = {
@@ -341,22 +344,21 @@ const PRESENTER = {
 };
 
 // ── Type A cover; o = { eyebrow, title, subtitle, tagline, tagline2, presenter? } ──
-// Template supplies background, AWS logo and copyright. Black layout already has the crimson badge
-// (2.45" wide): draw our own badge only when the text needs more room, or when the layout has none (white).
-const COVER_BADGE_W = { black: 2.45, white: 0 };
+// Template supplies background, the AWS logo box in the top-left corner (0.94" square), the art in the
+// bottom-right corner (from x 8.59") and copyright. The cover text sits on the template's own text column
+// (x 1.22"), right of the logo box and left of the art; the eyebrow badge is drawn above the title.
 function addCoverSlide(s, o) {
   const eyebrow = (o.eyebrow || "").toUpperCase();
-  const need = Math.min(5.3, 0.30 + eyebrow.length * 0.11);
-  const tplW = COVER_BADGE_W[THEME];
-  if (need > tplW) s.addShape("roundRect", { x: 0.50, y: 0.25, w: need, h: 0.24, fill: { color: C.badgeRed }, line: { color: C.badgeRed, width: 0 }, rectRadius: 0.04 });
-  s.addText(eyebrow, { x: 0.55, y: 0.27, w: Math.max(need, tplW), h: 0.20, fontFace: FONT, fontSize: 7.5, bold: true, color: "FFFFFF", charSpacing: 1.5, valign: "middle", lineSpacingMultiple: 1.0 });
-  s.addText(o.title, { x: 0.42, y: 1.20, w: 7.80, h: 0.55, fontFace: FONT, fontSize: 32, bold: true, color: C.ink, valign: "middle", lineSpacingMultiple: 1.2 });
-  s.addText(o.subtitle, { x: 0.42, y: 1.85, w: 7.80, h: 0.50, fontFace: FONT, fontSize: 22, color: C.subtitleOrange, valign: "middle", lineSpacingMultiple: 1.2 });
-  if (o.tagline)  s.addText(o.tagline,  { x: 0.42, y: 2.50, w: 7.80, h: 0.40, fontFace: FONT, fontSize: 13, color: C.charcoal, valign: "middle", lineSpacingMultiple: 1.2 });
-  if (o.tagline2) s.addText(o.tagline2, { x: 0.42, y: 2.92, w: 7.80, h: 0.34, fontFace: FONT, fontSize: 11, color: C.slate, valign: "middle", lineSpacingMultiple: 1.2 });
+  const badgeW = Math.min(5.3, 0.30 + eyebrow.length * 0.11);
+  s.addShape("roundRect", { x: 1.30, y: 1.02, w: badgeW, h: 0.24, fill: { color: C.badgeRed }, line: { color: C.badgeRed, width: 0 }, rectRadius: 0.04 });
+  s.addText(eyebrow, { x: 1.35, y: 1.04, w: badgeW, h: 0.20, fontFace: FONT, fontSize: 7.5, bold: true, color: "FFFFFF", charSpacing: 1.5, valign: "middle", lineSpacingMultiple: 1.0 });
+  s.addText(o.title, { x: 1.22, y: 1.45, w: 7.30, h: 0.55, fontFace: FONT, fontSize: 32, bold: true, color: C.ink, valign: "middle", lineSpacingMultiple: 1.2 });
+  s.addText(o.subtitle, { x: 1.22, y: 2.10, w: 7.30, h: 0.50, fontFace: FONT, fontSize: 22, color: C.subtitleOrange, valign: "middle", lineSpacingMultiple: 1.2 });
+  if (o.tagline)  s.addText(o.tagline,  { x: 1.22, y: 2.75, w: 7.30, h: 0.40, fontFace: FONT, fontSize: 13, color: C.charcoal, valign: "middle", lineSpacingMultiple: 1.2 });
+  if (o.tagline2) s.addText(o.tagline2, { x: 1.22, y: 3.17, w: 7.30, h: 0.34, fontFace: FONT, fontSize: 11, color: C.slate, valign: "middle", lineSpacingMultiple: 1.2 });
   const p = o.presenter || PRESENTER;
   [[p.name, 12, C.charcoal, 3.95], [p.title, 11, C.slate, 4.20], [p.org, 11, C.slate, 4.45], [p.email, 11, C.subtitleOrange, 4.70]]
-    .forEach(([t, sz, cc, y]) => s.addText(t, { x: 0.42, y: y, w: 7.80, h: 0.26, fontFace: FONT, fontSize: sz, color: cc, valign: "middle", lineSpacingMultiple: 1.2 }));
+    .forEach(([t, sz, cc, y]) => s.addText(t, { x: 1.22, y: y, w: 7.30, h: 0.26, fontFace: FONT, fontSize: sz, color: cc, valign: "middle", lineSpacingMultiple: 1.2 }));
 }
 
 // ── Type E agenda; rows = [{ num, title, meta }], max 7 rows. No time budget column ──
@@ -599,21 +601,23 @@ function addCodeBox(s, title, lines, opts = {}) {
   return y + h;
 }
 
-// ── Type D chapter divider. Template supplies gradient background, logo, copyright ──
+// ── Type D chapter divider. Template supplies background, the logo box (top-left), the art (bottom-right)
+//    and copyright. The text sits on the column of the template's own section title (x 1.19") ──
 function addSectionDivider(s, num, title, subtitle) {
-  s.addText(num, { x: 0.42, y: 1.70, w: 2.00, h: 0.70, fontFace: FONT, fontSize: 56, bold: true, color: C.subtitleOrange, valign: "middle", lineSpacingMultiple: 1.0 });
-  s.addText(title, { x: 0.42, y: 2.45, w: 9.00, h: 0.60, fontFace: FONT, fontSize: 30, bold: true, color: C.ink, valign: "middle", lineSpacingMultiple: 1.2 });
-  s.addText(subtitle, { x: 0.42, y: 3.10, w: 9.00, h: 0.40, fontFace: FONT, fontSize: 16, color: C.charcoal, valign: "middle", lineSpacingMultiple: 1.2 });
+  s.addText(num, { x: 1.19, y: 1.70, w: 2.00, h: 0.70, fontFace: FONT, fontSize: 56, bold: true, color: C.subtitleOrange, valign: "middle", lineSpacingMultiple: 1.0 });
+  s.addText(title, { x: 1.19, y: 2.45, w: 8.30, h: 0.60, fontFace: FONT, fontSize: 30, bold: true, color: C.ink, valign: "middle", lineSpacingMultiple: 1.2 });
+  s.addText(subtitle, { x: 1.19, y: 3.10, w: 8.30, h: 0.40, fontFace: FONT, fontSize: 16, color: C.charcoal, valign: "middle", lineSpacingMultiple: 1.2 });
 }
 
-// ── Type C closing. Template supplies background, "Thank you!", logo, copyright ──
+// ── Type C closing. Template supplies background, "Thank you!" (x 1.28", y 1.39" to 2.58"), the logo box,
+//    the art (bottom-right, from x 8.12") and copyright. The text lines up under "Thank you!" (x 1.26") ──
 // o = { github, tagline, presenter? }
 function addClosingSlide(s, o = {}) {
   const p = o.presenter || PRESENTER;
-  if (o.github) s.addText(o.github, { x: 0.42, y: 3.00, w: 7.60, h: 0.36, fontFace: FONT, fontSize: 18, color: C.subtitleOrange, valign: "middle", lineSpacingMultiple: 1.2 });
-  if (o.tagline) s.addText(o.tagline, { x: 0.42, y: 3.42, w: 7.60, h: 0.30, fontFace: FONT, fontSize: 11, color: C.charcoal, valign: "middle", lineSpacingMultiple: 1.2 });
-  s.addText(`${p.name} / ${p.title} / ${p.org}`, { x: 0.42, y: 4.05, w: 7.60, h: 0.26, fontFace: FONT, fontSize: 11, color: C.charcoal, valign: "middle", lineSpacingMultiple: 1.2 });
-  s.addText(`${p.email} / ${p.linkedin}`, { x: 0.42, y: 4.32, w: 7.60, h: 0.26, fontFace: FONT, fontSize: 11, color: C.subtitleOrange, valign: "middle", lineSpacingMultiple: 1.2 });
+  if (o.github) s.addText(o.github, { x: 1.26, y: 3.00, w: 6.80, h: 0.36, fontFace: FONT, fontSize: 18, color: C.subtitleOrange, valign: "middle", lineSpacingMultiple: 1.2 });
+  if (o.tagline) s.addText(o.tagline, { x: 1.26, y: 3.42, w: 6.80, h: 0.30, fontFace: FONT, fontSize: 11, color: C.charcoal, valign: "middle", lineSpacingMultiple: 1.2 });
+  s.addText(`${p.name} / ${p.title} / ${p.org}`, { x: 1.26, y: 4.05, w: 6.80, h: 0.26, fontFace: FONT, fontSize: 11, color: C.charcoal, valign: "middle", lineSpacingMultiple: 1.2 });
+  s.addText(`${p.email} / ${p.linkedin}`, { x: 1.26, y: 4.32, w: 6.80, h: 0.26, fontFace: FONT, fontSize: 11, color: C.subtitleOrange, valign: "middle", lineSpacingMultiple: 1.2 });
 }
 
 // ── Token/budget comparison bars (single accent, diagram) ──
@@ -871,7 +875,7 @@ export NODE_PATH="$(npm root -g)"
 node build_<deck>.js                 # → <DeckName>_raw.pptx
 #    missing tools (pptxgenjs, python-pptx, LibreOffice, Poppler, Playwright Chromium): run the my-plugins:setup skill
 
-# 3. Apply the template recorded by the build (backgrounds, logo, copyright, page numbers)
+# 3. Apply the template on the slide master of the theme the build recorded (backgrounds, logo, copyright)
 python3 "$SKILL_DIR/scripts/apply_template.py" <DeckName>_raw.pptx --out <DeckName>.pptx
 
 # 4. Lint: template applied, no drawn footer, punctuation, noun phrases, fonts, chart workbooks, notes, pictures
@@ -907,7 +911,7 @@ uv run --no-project --with playwright==1.64.1 python "$SKILL_DIR/scripts/preview
 #   missing tools (LibreOffice, Poppler, Pillow, fontTools, Playwright Chromium): run the my-plugins:setup skill
 ```
 
-- **What the page holds**: every slide as real HTML at the deck's coordinates (text, shapes, tables), charts drawn as SVG from the chart data, diagrams as the same shapes, lines and icon pictures, the template's background, logo, copyright and page numbers as pictures rendered from the template, and the notes for the presenter view (key N). It is one self-contained file: it opens from a disk, a mail attachment or a static host with no other file and no network.
+- **What the page holds**: every slide as real HTML at the deck's coordinates (text, shapes, tables), charts drawn as SVG from the chart data, diagrams as the same shapes, lines and icon pictures, the template's background, logo and copyright as pictures rendered from the template, and the notes for the presenter view (key N). It is one self-contained file: it opens from a disk, a mail attachment or a static host with no other file and no network.
 - **Never write or edit the HTML by hand.** A change goes into `build_<deck>.js`; then build, apply the template, lint and convert again, so the page and the deck cannot differ.
 - **Check**: `deck_to_html.py` exits 0 and every `WARN` line is resolved or reported to the user; `preview_html_deck.py` exits 0; compare `qa-html/<DeckName>-NN.png` with the deck's `qa-NN.jpg` slide by slide (same text, same positions, same chart values) and look at `<DeckName>-presenter.png` (current slide, next slide, notes).
 - **Notes are readable by anyone who has the file.** Before delivering a page that will be published or sent outside the team, ask whether the notes may go with it, and convert with `--no-notes` when they should stay private.
@@ -920,7 +924,7 @@ uv run --no-project --with playwright==1.64.1 python "$SKILL_DIR/scripts/preview
 
 Run `check_deck.py` (0 errors, warnings resolved), then visually inspect every slide for:
 
-1. Template applied: every slide sits on its layout; the template's background, AWS logo, copyright and page numbers show exactly once (no drawn logo, copyright, page number or "Thank you!").
+1. Template applied: every slide sits on its layout; the template's background, AWS logo and copyright show exactly once (no drawn logo, copyright, page number or "Thank you!"), and nothing drawn covers the logo box or the corner art of the cover, divider and closing slides.
 2. Title and subtitle land at identical x/y across all content slides.
 3. No card body text wraps onto a 3rd line in a 2-line region.
 4. No body text intrudes into the stat band region (`y >= 4.55"`) or the template footer (`y >= 5.14"`).
@@ -932,8 +936,8 @@ Run `check_deck.py` (0 errors, warnings resolved), then visually inspect every s
 10. Slide copy uses noun phrases (no `~합니다`/`~입니다` endings), one phrase per line in left-accent boxes.
 11. No `·` middle dots and no `—` em-dashes anywhere (text or notes).
 12. All code/CLI/config content sits inside `addCodeBox()` terminal boxes (traffic lights + title bar visible); code arrays <= 12 lines; last code line clears the box bottom border.
-13. Cover: eyebrow on ONE line inside the crimson badge, presenter block is 4 lines, NO page number.
-14. Dividers: 56pt bold orange chapter number with NO underline accent; template gradient, logo and copyright visible.
+13. Cover: eyebrow on ONE line inside the crimson badge above the title, clear of the logo box; presenter block is 4 lines.
+14. Dividers: 56pt bold orange chapter number with NO underline accent; template logo box, corner art and copyright visible.
 15. Closing has the template "Thank you!" + GitHub link + Presenter line + Email/LinkedIn line.
 16. Charts are native (`addNativeChart`): data editable in PowerPoint, highlight or palette per policy, labels legible, no chart images.
 17. Diagrams are drawn from shapes, lines and `addIcon()` pictures with the helpers of `references/diagrams.md`: no diagram, graph or text placed as a PNG or SVG picture, an official icon for every AWS service, theme-matched colors (black theme: light labels, `agentcore-light` icons, the `group/AWS-Cloud_32_Dark` badge), arrows that end on a node's edge and cross no icon or label.
@@ -951,7 +955,7 @@ Run `check_deck.py` (0 errors, warnings resolved), then visually inspect every s
 - ❌ Aspect ratios other than 16:9 (13.333 x 7.5 template); slides created without `newSlide()`
 - ❌ Drawing template chrome: slide backgrounds, AWS logo or text wordmark "aws", copyright, page numbers, footer hairline
 - ❌ Drawing "Thank you!" on the closing slide (the template has it)
-- ❌ Editing the template files, or shipping a deck that skipped `apply_template.py`
+- ❌ Editing the template file, or shipping a deck that skipped `apply_template.py`
 - ❌ Chart images (PNG/SVG/screenshots of graphs) - graphs are native `addNativeChart()` charts
 - ❌ A diagram placed as a picture (PNG, SVG, a screenshot of a figure, an export of `/my-plugins:aws-diagram` or `/my-plugins:aws-diagram-design`) - diagrams are shapes, lines and AWS icons that stay editable
 - ❌ An AWS icon drawn from shapes, or a figure placed under an `icon:` or `photo:` name
@@ -964,7 +968,7 @@ Run `check_deck.py` (0 errors, warnings resolved), then visually inspect every s
 - ❌ Colors outside the theme palette (no generic blue/teal palettes; the AWS group border colors of an architecture diagram are the one exception)
 - ❌ Top alignment in text boxes (always `middle`, code boxes excepted)
 - ❌ Card body that wraps to a 4th line without resizing region
-- ❌ NDA notice on cover; page number on cover
+- ❌ NDA notice on cover; a page number on any slide (the template shows none)
 - ❌ Skipping speaker scripts
 - ❌ Writing or editing the HTML deck by hand, or converting a deck that has `check_deck.py` errors
 - ❌ Choosing the output format (PPT, HTML or both) without asking, when the request did not name it

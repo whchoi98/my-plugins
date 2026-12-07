@@ -28,6 +28,146 @@ for pp_f in SKILL.md scripts/deck_to_html.py scripts/preview_html_deck.py assets
     assert_file_exists "aws-ppt-skills: $pp_f" "$PP_DIR/$pp_f"
 done
 
+# --- The 2027 template: one file whose dark and light slide masters are the two themes (user request of 2026-12-07) ---
+PP_TPL=AWS-PPT-Template-2027.pptx
+assert_file_exists "template: assets/templates/$PP_TPL" "$PP_DIR/assets/templates/$PP_TPL"
+assert_contains "apply_template.py: opens the 2027 template" "$(cat "$PP_DIR/scripts/apply_template.py" 2>/dev/null)" "TEMPLATE = \"$PP_TPL\""
+assert_eq "no text file of the skill names a 2026 template file" "" \
+    "$(grep -rIl '2026_aws_powerpoint_template' "$PP_DIR" 2>/dev/null | tr '\n' ' ')"
+# the two templates of 2026 stay in the folder, unread (user decision of 2026-12-07)
+for pp_t in black white; do
+    assert_file_exists "template: the 2026 $pp_t template is kept" "$PP_DIR/assets/templates/2026_aws_powerpoint_template_whchoi_$pp_t.pptx"
+done
+assert_eq "templates folder: the 2027 template and the two kept files of 2026" "3" \
+    "$(find "$PP_DIR/assets/templates" -maxdepth 1 -type f | wc -l | tr -d ' ')"
+assert_contains "SKILL.md: the 2026 template files are kept and not read" "$PP_SKILL" \
+    "The folder also keeps the two template files of 2026; no script reads them and no deck is built on them"
+assert_contains "description: the 2027 template and its two slide masters" "$PP_DESC" \
+    "on the bundled AWS 2027 template, whose dark and light slide masters (black or white theme) supply backgrounds, AWS logo and copyright footer"
+assert_not_contains "description: no page numbers from the template" "$PP_DESC" "page numbers"
+for pp_t in "Both are slide masters of the one template \`$PP_TPL\`:" \
+            '   - `블랙 테마` - the dark slide master → `THEME = "black"` (a request for `다크 테마` means this one)' \
+            '   - `화이트 테마` - the light slide master → `THEME = "white"`' \
+            "| \`assets/templates/$PP_TPL\` | The template: one file with two slide masters" \
+            '`apply_template.py` takes the master by its color map (dark or light background), not by its position in the file, and accepts either name of a layout.' \
+            '- **Page numbers**: none. The five layouts of the template show no slide number, so a deck carries none; never draw one.' \
+            '- **Body font**: `NanumSquareOTF Bold` only (나눔스퀘어OTF Bold).' \
+            'nothing drawn covers the logo box or the corner art of the cover, divider and closing slides' \
+            'a page number on any slide (the template shows none)'; do
+    assert_contains "SKILL.md: '$pp_t'" "$PP_SKILL" "$pp_t"
+done
+assert_contains "html-deck.md: a page-number patch only for a layout that shows a slide number" "$PP_REF" \
+    "A layout that shows a slide number gets a small patch per page number; the layouts of the bundled template show none"
+# the facts the statements above rest on, read from the template itself; and the deck facts used further down
+cat > "$PP_W/deck_facts.py" <<'PY'
+"""Facts about a deck that took the template: its master, its layouts, slide numbers, shapes on the artwork."""
+import importlib.util, sys
+from pptx import Presentation
+from pptx.enum.shapes import MSO_SHAPE_TYPE as T
+P = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
+spec = importlib.util.spec_from_file_location("apply_template", sys.argv[1])
+at = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(at)
+prs = Presentation(sys.argv[2])
+kind_of = {name: kind for kind, names in at.LAYOUTS.items() for name in names}
+print("masters %s" % sorted({s.slide_layout.slide_master._element.find(P + "clrMap").get("bg1") for s in prs.slides}))
+print("layouts %s" % " ".join(kind_of.get(s.slide_layout.name, "?") for s in prs.slides))
+print("slide-number placeholders %d" % sum(1 for s in prs.slides for ph in s._element.iter(P + "ph") if ph.get("type") == "sldNum"))
+tol = prs.slide_width * 0.001                      # 0.01 design unit
+def rect(sh):
+    if sh.left is None or sh.width is None:
+        return None
+    return (sh.left, sh.top, sh.left + sh.width, sh.top + sh.height)
+hits, checked = [], []
+for no, s in enumerate(prs.slides, 1):
+    if kind_of.get(s.slide_layout.name) not in ("COVER", "DIVIDER", "CLOSING"):
+        continue
+    # the logo box, the corner art, the copyright and "Thank you!"; the plain rectangles only hide the master's footer
+    art = [(a.name, rect(a)) for a in s.slide_layout.shapes
+           if not a.is_placeholder and a.shape_type in (T.PICTURE, T.GROUP, T.TEXT_BOX) and rect(a)]
+    checked.append(len(art))
+    for sh in s.shapes:
+        r = rect(sh)
+        for name, a in art:
+            if r and min(r[2], a[2]) - max(r[0], a[0]) > tol and min(r[3], a[3]) - max(r[1], a[1]) > tol:
+                hits.append("slide %d %r on %r" % (no, sh.name, name))
+print("artwork checked on %d slides, none without artwork %s" % (len(checked), all(checked)))
+print("drawn on the artwork %s" % ("; ".join(hits) or "nothing"))
+PY
+if "${PP_PY[@]}" -c "import pptx, lxml" >/dev/null 2>&1; then
+    PP_OUT=$("${PP_PY[@]}" - "$PP_REPO/$PP_DIR" <<'PY' 2>&1
+import importlib.util, re, sys
+from lxml import etree
+from pptx import Presentation
+from pptx.opc.constants import RELATIONSHIP_TYPE as RT
+A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+P = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
+skill = sys.argv[1]
+spec = importlib.util.spec_from_file_location("apply_template", skill + "/scripts/apply_template.py")
+at = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(at)
+md = open(skill + "/SKILL.md", encoding="utf-8").read()
+prs = Presentation(str(at.TEMPLATE_DIR / at.TEMPLATE))
+print("masters %d, themes %s" % (len(prs.slide_masters), sorted(at.THEMES)))
+def background(master):
+    el = next(e for e in master._element.find(P + "cSld/" + P + "bg").iter() if e.tag in (A + "srgbClr", A + "schemeClr"))
+    if el.tag == A + "srgbClr":
+        return el.get("val").upper()
+    name = master._element.find(P + "clrMap").get(el.get("val"), el.get("val"))
+    color = etree.fromstring(master.part.part_related_by(RT.THEME).blob).find(".//%sclrScheme/%s%s" % (A, A, name))[0]
+    return (color.get("lastClr") or color.get("val")).upper()      # a system color keeps its value in lastClr
+block = [b for b in re.findall(r"```javascript\n(.*?)```", md, flags=re.S) if "function newSlide(" in b][0]
+table = {kind: {"black": dark, "white": light} for kind, dark, light in
+         re.findall(r'^\| [A-E] [^|]+\| `"(\w+)"` \| `([^`]+)` \| `([^`]+)` \|$', md, flags=re.M)}
+text = re.search(r"\*\*Background\*\*: always the template's \(black theme `#(\w{6})`, white theme `#(\w{6})`\)", md)
+for no, theme in enumerate(("black", "white")):
+    master = at.find_master(prs, at.THEMES[theme]["bg1"])
+    found = {kind: at.find_layout(master, names).name for kind, names in at.LAYOUTS.items()}
+    print("%s: %d of 5 layouts on its master, named as in SKILL.md %s" % (
+        theme, len(found), sorted(table) == sorted(found) and all(table[k][theme] == v for k, v in found.items())))
+    palette = re.search(r'\b%s:\s*\{[^}]*?\bbg:\s*"(\w{6})"' % theme, block)
+    colors = {background(master), at.THEMES[theme]["bg"], palette.group(1) if palette else "no palette",
+              text.group(no + 1) if text else "no text"}
+    print("%s: one background in the template, THEMES, the palette and the text %s" % (theme, sorted(colors)))
+    names = set(found.values())
+    print("%s: layouts with a slide number %d" % (theme, sum(
+        1 for lay in master.slide_layouts if lay.name in names
+        for ph in lay._element.iter(P + "ph") if ph.get("type") == "sldNum")))
+def refused(call):
+    try:
+        call()
+    except SystemExit as exc:
+        return "refused: %s" % exc
+    return "accepted"
+light = at.find_master(prs, "lt1")
+clr_map = light._element.find(P + "clrMap")
+clr_map.set("bg1", "dk1")
+print("two dark masters %s" % refused(lambda: at.find_master(prs, "dk1")))
+print("no light master %s" % refused(lambda: at.find_master(prs, "lt1")))
+clr_map.set("bg1", "lt1")
+print("unknown layout %s" % refused(lambda: at.find_layout(light, ("No such layout",))))
+PY
+)
+    assert_contains "template: two slide masters for the two themes" "$PP_OUT" "masters 2, themes ['black', 'white']"
+    for pp_th in black white; do
+        assert_contains "template ($pp_th): its master holds the five layouts under the names SKILL.md gives" "$PP_OUT" \
+            "$pp_th: 5 of 5 layouts on its master, named as in SKILL.md True"
+        assert_contains "template ($pp_th): no layout in use shows a slide number" "$PP_OUT" "$pp_th: layouts with a slide number 0"
+    done
+    assert_contains "template (black): the master's background is the one of THEMES, the palette and the text" "$PP_OUT" \
+        "black: one background in the template, THEMES, the palette and the text ['000000']"
+    assert_contains "template (white): the master's background is the one of THEMES, the palette and the text" "$PP_OUT" \
+        "white: one background in the template, THEMES, the palette and the text ['F5F3EF']"
+    assert_contains "apply_template.py: a template with two dark masters is refused" "$PP_OUT" \
+        "two dark masters refused: $PP_TPL: 2 slide masters with bg1='dk1', expected 1"
+    assert_contains "apply_template.py: a template without a light master is refused" "$PP_OUT" \
+        "no light master refused: $PP_TPL: 0 slide masters with bg1='lt1', expected 1"
+    assert_contains "apply_template.py: a master without the layout is refused" "$PP_OUT" \
+        "unknown layout refused: $PP_TPL: no layout named 'No such layout' in the slide master"
+else
+    skip "aws-ppt-skills template facts" "python-pptx or lxml is not importable by python3; run my-plugins:setup install"
+fi
+
 # --- Diagrams are drawn from shapes, lines and AWS icons, never placed as a picture (user rule of 2026-11-29) ---
 assert_file_exists "aws-ppt-skills: references/diagrams.md" "$PP_DIR/references/diagrams.md"
 PP_DG=$(cat "$PP_DIR/references/diagrams.md" 2>/dev/null)
@@ -284,6 +424,31 @@ PY
         && "${PP_PY[@]}" "$PP_REPO/$PP_DIR/scripts/apply_template.py" fixture_raw.pptx --out fixture.pptx 2>&1) ); PP_RC=$?
     assert_eq "fixture deck: builds and takes the template (exit 0)" "0" "$PP_RC"
     [ "$PP_RC" -eq 0 ] || echo "    $PP_OUT" | head -5
+    assert_contains "apply_template.py: names the master and the template the deck sits on" "$PP_OUT" \
+        "9 slides on the dark master of $PP_TPL (theme black; COVER->"
+    # the same deck on the light master: the theme line of the helper block is the only difference
+    sed -e 's/^const THEME    = "black";/const THEME    = "white";/' -e 's/fixture_raw\.pptx/fixture_white_raw.pptx/' \
+        "$PP_W/deck/build_fixture.js" > "$PP_W/deck/build_fixture_white.js"
+    PP_OUT=$( (cd "$PP_W/deck" && NODE_PATH="$PP_NODE_PATH" node build_fixture_white.js 2>&1 \
+        && "${PP_PY[@]}" "$PP_REPO/$PP_DIR/scripts/apply_template.py" fixture_white_raw.pptx --out fixture_white.pptx 2>&1) ); PP_RC=$?
+    assert_eq "fixture deck (white): builds and takes the template (exit 0)" "0" "$PP_RC"
+    [ "$PP_RC" -eq 0 ] || echo "    $PP_OUT" | head -5
+    assert_contains "apply_template.py: the white theme sits on the light master" "$PP_OUT" \
+        "9 slides on the light master of $PP_TPL (theme white; COVER->"
+    for pp_th in black white; do
+        [ "$pp_th" = black ] && { pp_f=fixture.pptx; pp_m=dk1; } || { pp_f=fixture_white.pptx; pp_m=lt1; }
+        PP_OUT=$("${PP_PY[@]}" "$PP_W/deck_facts.py" "$PP_REPO/$PP_DIR/scripts/apply_template.py" "$PP_W/deck/$pp_f" 2>&1)
+        assert_contains "fixture deck ($pp_th): every slide on the one master of its theme" "$PP_OUT" "masters ['$pp_m']"
+        assert_contains "fixture deck ($pp_th): each slide type on its layout" "$PP_OUT" \
+            "layouts COVER AGENDA DIVIDER CONTENT CONTENT CONTENT CONTENT CONTENT CLOSING"
+        assert_contains "fixture deck ($pp_th): no slide number, the template shows none" "$PP_OUT" "slide-number placeholders 0"
+        assert_contains "fixture deck ($pp_th): cover, divider and closing carry the template's artwork" "$PP_OUT" \
+            "artwork checked on 3 slides, none without artwork True"
+        assert_contains "fixture deck ($pp_th): the helpers draw nothing on the logo box, the corner art or the template's text" "$PP_OUT" \
+            "drawn on the artwork nothing"
+    done
+    PP_OUT=$("${PP_PY[@]}" "$PP_W/deck_facts.py" "$PP_REPO/$PP_DIR/scripts/apply_template.py" "$PP_W/deck/fixture_raw.pptx" 2>&1)
+    assert_contains "deck facts: a deck without the template is told apart (self-test)" "$PP_OUT" "layouts ? ? ? ? ? ? ? ? ?"
 
     PP_OUT=$( (cd "$PP_W/deck" && "${PP_PY[@]}" "$PP_REPO/$PP_DIR/scripts/deck_to_html.py" fixture.pptx 2>&1) ); PP_RC=$?
     assert_eq "deck_to_html.py: converts the fixture deck (exit 0)" "0" "$PP_RC"
@@ -303,11 +468,11 @@ slides = re.findall(r'<section class="slide".*?</section>', page, flags=re.S)
 print("slides %d of %d" % (len(slides), len(prs.slides)))
 print("notes %d" % sum(1 for s in slides if '<aside class="notes">' in s))
 print("chrome on every slide %s" % all('<div class="chrome im' in s for s in slides))
-layouts = {s.slide_layout.name for s in prs.slides}
-chrome = set(re.findall(r'<div class="chrome (im\d+)"', page))
-print("chrome pictures %d for %d layouts" % (len(chrome), len(layouts)))
-content = [s for s in slides if 'data-layout="Title Only"' in s]
-print("page-number patches %d on %d content slides" % (sum(1 for s in content if '<div class="patch"' in s), len(content)))
+by_layout = {}
+for s, section in zip(prs.slides, slides):
+    by_layout.setdefault(s.slide_layout.name, set()).update(re.findall(r'<div class="chrome (im\d+)"', section))
+print("layouts %d, one chrome picture each %s" % (len(by_layout), all(len(v) == 1 for v in by_layout.values())))
+print("patches %d" % page.count('<div class="patch"'))
 runtime = re.search(r'<style id="deck-runtime">\n(.*?)</style>', page, flags=re.S)
 script = re.search(r'<script id="deck-script">\n(.*?)</script>', page, flags=re.S)
 print("runtime css verbatim %s" % (runtime is not None and runtime.group(1) == css))
@@ -327,8 +492,49 @@ PY
     assert_contains "page: one section per slide" "$PP_FACTS" "slides 9 of 9"
     assert_contains "page: every slide carries its notes" "$PP_FACTS" "notes 9"
     assert_contains "page: template chrome behind every slide" "$PP_FACTS" "chrome on every slide True"
-    assert_contains "page: one chrome picture per layout" "$PP_FACTS" "chrome pictures 5 for 5 layouts"
-    assert_contains "page: content slides after the first get a page-number patch" "$PP_FACTS" "page-number patches 4 on 5 content slides"
+    assert_contains "page: the slides of a layout share one chrome picture" "$PP_FACTS" "layouts 5, one chrome picture each True"
+    assert_contains "page: no page-number patch, the template shows no slide number" "$PP_FACTS" "patches 0"
+    # a deck whose content slides carry a slide number (no layout of the bundled template has one): the first
+    # slide of the layout gives the shared picture, each later one a small patch with its own number
+    PP_NUM=$("${PP_PY[@]}" - "$PP_W/deck/fixture.pptx" "$PP_W/deck/numbered.pptx" "$PP_REPO/$PP_DIR/scripts/apply_template.py" <<'PY' 2>&1
+import importlib.util, sys
+from lxml import etree
+from pptx import Presentation
+spec = importlib.util.spec_from_file_location("apply_template", sys.argv[3])
+at = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(at)
+SP = """<p:sp xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+<p:nvSpPr><p:cNvPr id="%d" name="Slide Number"/><p:cNvSpPr/><p:nvPr><p:ph type="sldNum" sz="quarter" idx="12"/></p:nvPr></p:nvSpPr>
+<p:spPr><a:xfrm><a:off x="10607040" y="6217920"/><a:ext cx="1097280" cy="365760"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:pPr algn="r"/><a:fld id="{B6F15528-21DE-4FAA-801E-634DDDAF4B2B}" type="slidenum"><a:rPr lang="en-US" sz="1400"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:rPr><a:t>0</a:t></a:fld></a:p></p:txBody></p:sp>"""
+prs = Presentation(sys.argv[1])
+content = [s for s in prs.slides if s.slide_layout.name in at.LAYOUTS["CONTENT"]]
+for s in content:
+    s.shapes._spTree.append(etree.fromstring(SP % (at.max_shape_id(s) + 1)))
+prs.save(sys.argv[2])
+print("numbered %d" % len(content))
+PY
+)
+    assert_eq "numbered deck: a slide number on each content slide" "numbered 5" "$PP_NUM"
+    PP_NUM=$( (cd "$PP_W/deck" && "${PP_PY[@]}" "$PP_REPO/$PP_DIR/scripts/deck_to_html.py" numbered.pptx 2>&1) ); PP_NRC=$?
+    assert_eq "numbered deck: converts (exit 0)" "0" "$PP_NRC"
+    [ "$PP_NRC" -eq 0 ] || echo "    $PP_NUM" | head -5
+    PP_NUM=$("${PP_PYI[@]}" - "$PP_W/deck/numbered.html" <<'PY' 2>&1
+import re, sys
+slides = re.findall(r'<section class="slide".*?</section>', open(sys.argv[1], encoding="utf-8").read(), flags=re.S)
+by_layout = {}
+for section in slides:
+    by_layout.setdefault(re.search(r'data-layout="([^"]*)"', section).group(1), []).append(section)
+content = max(by_layout.values(), key=len)
+print("page-number patches %d on %d content slides, first without %s, elsewhere %d" % (
+    sum(1 for s in content if '<div class="patch"' in s), len(content), '<div class="patch"' not in content[0],
+    sum(s.count('<div class="patch"') for v in by_layout.values() if v is not content for s in v)))
+print("chrome pictures on the content slides %d" % len({c for s in content for c in re.findall(r'<div class="chrome (im\d+)"', s)}))
+PY
+)
+    assert_contains "numbered deck: content slides after the first get a page-number patch" "$PP_NUM" \
+        "page-number patches 4 on 5 content slides, first without True, elsewhere 0"
+    assert_contains "numbered deck: the content slides still share one chrome picture" "$PP_NUM" "chrome pictures on the content slides 1"
     assert_contains "page: deck.css is in the page unchanged" "$PP_FACTS" "runtime css verbatim True"
     assert_contains "page: deck.js is in the page unchanged" "$PP_FACTS" "runtime js verbatim True"
     assert_contains "page: one script, the runtime" "$PP_FACTS" "scripts 1"
@@ -456,6 +662,10 @@ PY
             && "${PP_PY[@]}" "$PP_REPO/$PP_DIR/scripts/apply_template.py" "diagram_${pp_th}_raw.pptx" --out "diagram_$pp_th.pptx" 2>&1) ); PP_RC=$?
         assert_eq "diagram example ($pp_th): builds and takes the template (exit 0)" "0" "$PP_RC"
         [ "$PP_RC" -eq 0 ] || echo "    $PP_OUT" | head -5
+        [ "$pp_th" = black ] && pp_m=dk1 || pp_m=lt1
+        assert_contains "diagram example ($pp_th): both slides on the master of the theme" \
+            "$("${PP_PY[@]}" "$PP_W/deck_facts.py" "$PP_REPO/$PP_DIR/scripts/apply_template.py" "$PP_W/dg/diagram_$pp_th.pptx" 2>&1)" \
+            "masters ['$pp_m']"
         PP_OUT=$("${PP_PY[@]}" "$PP_DIR/scripts/check_deck.py" "$PP_W/dg/diagram_$pp_th.pptx" 2>&1)
         assert_contains "diagram example ($pp_th): check_deck.py has no errors and no warnings" "$PP_OUT" "2 slides, 0 error(s), 0 warning(s)"
         PP_OUT=$("${PP_PYI[@]}" skills/aws-infographic/scripts/check_editable.py "$PP_W/dg/diagram_$pp_th.pptx" 2>&1); PP_RC=$?
@@ -464,7 +674,7 @@ PY
             "$(printf '%s\n' "$PP_OUT" | grep '^slide 1:')" "선 4, 표 0, 차트 0, 아이콘 9"
         assert_contains "diagram example ($pp_th): the flowchart has one line per arrow segment" \
             "$(printf '%s\n' "$PP_OUT" | grep '^slide 2:')" "선 9, 표 0, 차트 0, 아이콘 1"
-        # the white template carries SVG artwork of its own, so the slides' links are read, not the file list
+        # the template carries SVG artwork of its own, so the slides' links are read, not the file list
         assert_eq "diagram example ($pp_th): no slide links an SVG" "" \
             "$(unzip -p "$PP_W/dg/diagram_$pp_th.pptx" 'ppt/slides/_rels/*.rels' 2>/dev/null | grep -io 'Target="[^"]*\.svg"' | tr '\n' ' ')"
     done

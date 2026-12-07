@@ -121,7 +121,9 @@ a structure diagram loads aws-blog-skills, aws-diagram-design and kor-deslop bod
 - kor-deslop only subtracts: user request, then meaning preservation, then patterns; whole-sentence deletions are
   reported as candidates.
 - aws-ppt-skills builds on empty masters and moves slides onto the bundled template with `apply_template.py`, so
-  the template stays the only source of background, logo, footer and page numbers.
+  the template stays the only source of background, logo and footer. The template is one file
+  (`AWS-PPT-Template-2027.pptx`): its dark slide master is the black theme, its light one the white theme, and it
+  shows no page number.
 - aws-blog-skills appends confirmed rules with `(YYYY-MM-DD 확정)` so later sessions can tell rule age from the text.
 
 ### 4. Code Pointers
@@ -251,7 +253,7 @@ a structure diagram loads aws-blog-skills, aws-diagram-design and kor-deslop bod
 - 기계적 규칙은 종료 코드가 있는 스크립트로 둡니다(`lint_prose.py`, `check_structure.py`, `check_urls.py`, `check_gate.py`, `diagram_lib.py`의 기하 assert, `self_check.py`, `check_deck.py`, `qa_check.py`). SKILL.md에는 판단과 작업 순서만 남깁니다.
 - 경로: `${CLAUDE_SKILL_DIR}`는 SKILL.md에서만 치환됩니다(aws-blog-skills, setup). 다이어그램과 덱 skill은 "Base directory for this skill"에서 `SKILL_DIR`을 정합니다. Bash 호출 사이에 셸 상태가 남지 않으므로 모델은 절대 경로를 씁니다([ADR-001](../decisions/ADR-001-claude-code-skill-conventions.md)).
 - kor-deslop은 빼기만 합니다. 사용자 요청, 의미 보존, 패턴 순으로 우선하며, 문장 전체 삭제는 후보로만 알립니다.
-- aws-ppt-skills는 빈 마스터 위에 빌드한 뒤 `apply_template.py`로 슬라이드를 포함된 템플릿으로 옮기므로, 배경, 로고, 바닥글, 쪽 번호의 출처는 템플릿 하나뿐입니다.
+- aws-ppt-skills는 빈 마스터 위에 빌드한 뒤 `apply_template.py`로 슬라이드를 포함된 템플릿으로 옮기므로, 배경, 로고, 바닥글의 출처는 템플릿 하나뿐입니다. 템플릿은 한 파일(`AWS-PPT-Template-2027.pptx`)이며, 어두운 슬라이드 마스터가 블랙 테마, 밝은 슬라이드 마스터가 화이트 테마입니다. 쪽 번호는 템플릿에 없습니다.
 - aws-blog-skills는 확정한 규칙에 `(YYYY-MM-DD 확정)`을 붙여, 이후 세션이 본문만 보고도 규칙이 언제 생겼는지 알 수 있게 합니다.
 
 ### 4. 코드 포인터

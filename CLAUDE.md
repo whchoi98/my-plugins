@@ -99,7 +99,15 @@ a plugin component there. Everything under `.claude/` is only active when this r
     aws-blog-skills together. The patterns are a hand-made digest of humanize-korean v2.3.2 that no sync checks; the
     C-8, E-5 and F-5 prescriptions follow v2.4.8 (SKILL.md and `third_party/NOTICE-kor-deslop.md` say so, and
     `humanize-checklist.md` quotes the same rows), and the word list v2.4.0 added upstream is not carried over.
-  - aws-ppt-skills: slides keep the template's background, logo, footer and page numbers; no `·` or `—`. The HTML
+  - aws-ppt-skills: slides keep the template's background, logo and footer; no `·` or `—`. The template is one file,
+    `assets/templates/AWS-PPT-Template-2027.pptx`, whose dark and light slide masters are the black and the white
+    theme (user request of 2026-12-07). `apply_template.py` takes the master by its color map (`THEMES`) and a layout
+    by either of its names (`LAYOUTS`); the template shows no page number, so a deck carries none. What rests on the
+    template changes together: `TEMPLATE`, `THEMES` and `LAYOUTS` of `apply_template.py`, the `bg` of both palettes,
+    the layout table and "What the layouts already contain" of SKILL.md, and the coordinates of `addCoverSlide()`,
+    `addSectionDivider()` and `addClosingSlide()`, which stay clear of the logo box, the corner art and the
+    template's own text. The body font stays `NanumSquareOTF Bold`; the template does not embed it. The two template files of 2026
+    stay in the folder, unread (user decision of 2026-12-07): no script and no text of the skill names them. The HTML
     deck is only ever converted from the finished `.pptx` (`scripts/deck_to_html.py`); a key or a control of the page
     goes into `assets/html/deck.js`, the key table of `references/html-deck.md` and `scripts/preview_html_deck.py`
     together, and the output format (PPT, HTML or both) stays the first question of the Workflow. A diagram is
@@ -291,7 +299,8 @@ After exiting Plan mode (`/plan`), before starting implementation:
 - Changed `skills/aws-ppt-skills/scripts/deck_to_html.py`, `preview_html_deck.py` or `assets/html/` -> Run `bash tests/run-all.sh aws-ppt-skills` with the deck tools and a cached Playwright (the fixture deck is converted and opened in a browser there)
 - Changed `skills/aws-infographic/assets/detail_arch_template.py` or `references/detailed-architecture.md` -> Keep the helper names of the reference and the template equal, both text sets of the same shape and the template free of environment identifiers, and run `bash tests/run-all.sh aws-infographic` with Pillow (the figure is rendered in both languages and themes there)
 - Changed deck helper in `skills/aws-infographic/references/ppt-deck.md` or `addIcon()` -> Run `bash tests/run-all.sh aws-infographic` with the deck tools installed (the example deck is built there)
-- Changed `skills/aws-ppt-skills/references/diagrams.md` (helper block, group table, example) or the picture rules of `check_deck.py` -> Run `bash tests/run-all.sh aws-ppt-skills` and `bash tests/run-all.sh aws-infographic` with the deck tools installed (the example of `diagrams.md` is built on both templates)
+- Changed `skills/aws-ppt-skills/references/diagrams.md` (helper block, group table, example) or the picture rules of `check_deck.py` -> Run `bash tests/run-all.sh aws-ppt-skills` and `bash tests/run-all.sh aws-infographic` with the deck tools installed (the example of `diagrams.md` is built on both themes)
+- Changed `skills/aws-ppt-skills/assets/templates/`, `TEMPLATE`, `THEMES` or `LAYOUTS` of `apply_template.py`, a palette `bg` or the cover, divider or closing helper -> Run `bash tests/run-all.sh aws-ppt-skills` and `bash tests/run-all.sh aws-infographic` with the deck tools installed (the template's masters, layouts and background are read and the fixture deck is built on both masters there), then render a deck of each theme and look at the cover, divider and closing slides
 - Changed `skills/hands-on-workshop/assets/workshop-template/` or `scripts/create_workshop.py` -> Run `bash tests/run-all.sh hands-on-workshop` with Node 24 and the reader's packages in the npm cache (the example course is built and packaged there; without them that part is skipped)
 - Vendored skill (`skills/ui-deslop`, `skills/eng-deslop`) -> Change it only with `scripts/sync_upstream_skills.py` (`update`, or `render` for the description), read the source's diff first, run `bash tests/run-all.sh upstream-skills` (`docs/runbooks/sync-upstream-skills.md`)
 - aws-diagram-design -> Never edit a file of the source or `commands/*.md` by hand. Change `scripts/upstream/aws-diagram-design/recipe.json` or a block, run `python3 scripts/sync_upstream_skills.py update --skill aws-diagram-design --pinned`, then `bash tests/run-all.sh upstream` and `bash tests/run-all.sh 'aws-diagram-design$'`. An edition file (`local` in the recipe) is edited directly (`docs/runbooks/sync-upstream-skills.md`)

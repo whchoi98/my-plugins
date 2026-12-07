@@ -34,7 +34,7 @@ step with their repositories: `ui-deslop` (heydamir/unslop) removes AI slop from
 | `/my-plugins:aws-diagram-design` | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) (MIT), AWS edition | AWS-branded structure diagrams and charts in the source's visual types (flowchart, sequence, timeline, ER, heatmap, Sankey, kanban and more), with draw.io, Mermaid, Excalidraw and PlantUML import |
 | `/my-plugins:export-diagram`, `/my-plugins:import-drawio`, `/my-plugins:import-excalidraw`, `/my-plugins:import-mermaid`, `/my-plugins:import-plantuml` | cathrynlavery/diagram-design (MIT), AWS edition | Export an aws-diagram-design HTML file to SVG/PNG; redraw draw.io, Excalidraw, Mermaid or PlantUML sources |
 | `/my-plugins:kor-deslop` | kor-writing 1.0.0 | Removes AI tells from Korean text in one pass (81 patterns), content unchanged |
-| `/my-plugins:aws-ppt-skills` | aws-deck 1.0.0 | AWS Korea 2026 black or white template decks with pptxgenjs and Korean speaker notes, as PowerPoint, as one HTML file presented in a browser (presenter view with the notes), or both; the skill asks which. Diagrams are drawn from editable shapes and AWS icons, never pasted as a picture |
+| `/my-plugins:aws-ppt-skills` | aws-deck 1.0.0 | AWS Korea decks on the 2027 AWS template (black or white theme, the two slide masters of one file) with pptxgenjs and Korean speaker notes, as PowerPoint, as one HTML file presented in a browser (presenter view with the notes), or both; the skill asks which. Diagrams are drawn from editable shapes and AWS icons, never pasted as a picture |
 | `/my-plugins:consulting-ppt-white-ppt` | aws-deck 1.0.0 | Dense consulting-report decks with a customer brand accent |
 | `/my-plugins:pptx-template-fill` | aws-deck 1.0.0 | Fills an existing .pptx template in place, keeping its layout |
 | `/my-plugins:aws-reports` | aws-reports 1.0.0 | Customer reports as MS Word + standalone HTML from one Markdown draft: benchmarks, and PoC results with success criteria, verdicts and next steps |
@@ -261,7 +261,7 @@ HTML)를 한 번에 설치하고, 공통 디자인의 한영 단일 HTML 보고�
 | `/my-plugins:aws-diagram-design` | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design)(MIT)의 AWS 판 | 원본의 시각 유형(흐름도, 시퀀스, 타임라인, ER, 히트맵, Sankey, 칸반 등)을 AWS 브랜드 스킨으로 그리는 구조 다이어그램과 차트. draw.io, Mermaid, Excalidraw, PlantUML 가져오기 지원 |
 | `/my-plugins:export-diagram`, `/my-plugins:import-drawio`, `/my-plugins:import-excalidraw`, `/my-plugins:import-mermaid`, `/my-plugins:import-plantuml` | cathrynlavery/diagram-design(MIT)의 AWS 판 | aws-diagram-design HTML을 SVG/PNG로 내보내기, draw.io, Excalidraw, Mermaid, PlantUML 다시 그리기 |
 | `/my-plugins:kor-deslop` | kor-writing 1.0.0 | 한국어 글의 AI 티를 한 번에 제거(패턴 81개). 내용은 그대로 둡니다 |
-| `/my-plugins:aws-ppt-skills` | aws-deck 1.0.0 | 2026 AWS Korea 블랙·화이트 템플릿 덱(pptxgenjs, 한국어 발표 대본). PowerPoint, 브라우저에서 발표하는 HTML 한 파일(노트가 나오는 발표자 보기 포함), 또는 둘 다로 만들며 어느 것을 만들지 skill이 물어봄. 다이어그램은 그림으로 넣지 않고 편집 가능한 도형과 AWS 아이콘으로 그림 |
+| `/my-plugins:aws-ppt-skills` | aws-deck 1.0.0 | 2027 AWS 템플릿의 블랙, 화이트 테마 덱(한 파일의 두 슬라이드 마스터. pptxgenjs, 한국어 발표 대본). PowerPoint, 브라우저에서 발표하는 HTML 한 파일(노트가 나오는 발표자 보기 포함), 또는 둘 다로 만들며 어느 것을 만들지 skill이 물어봄. 다이어그램은 그림으로 넣지 않고 편집 가능한 도형과 AWS 아이콘으로 그림 |
 | `/my-plugins:consulting-ppt-white-ppt` | aws-deck 1.0.0 | 고객 브랜드 색을 쓰는 고밀도 컨설팅 리포트 덱 |
 | `/my-plugins:pptx-template-fill` | aws-deck 1.0.0 | 기존 .pptx 템플릿의 레이아웃을 유지하며 내용 채우기 |
 | `/my-plugins:aws-reports` | aws-reports 1.0.0 | Markdown 원고 하나로 만드는 고객 공유용 Word + 단일 HTML 보고서: 벤치마크, 성공 기준별 판정과 다음 단계를 담은 PoC 결과 |

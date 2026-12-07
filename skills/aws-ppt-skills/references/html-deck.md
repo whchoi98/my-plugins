@@ -19,7 +19,7 @@ build_<deck>.js → <DeckName>_raw.pptx → apply_template.py → <DeckName>.ppt
 | Diagrams (`addNode()`, `addService()`, `addGroup()`, `addArrow()`) | The same shapes with their text, lines with their arrowheads and dashes, and one picture per icon |
 | Icons (`addIcon()`) and photos (`addPhoto()`) | The same picture |
 | A picture with an SVG inside (a deck built before diagrams became shapes) | The embedded vector SVG, with the fonts it names embedded. Without fontTools the PNG fallback is used |
-| Template chrome: background, AWS logo, copyright, page number, "Thank you!" | Pictures rendered from the template by LibreOffice, one per layout, plus a small patch per page number |
+| Template chrome: background, AWS logo, corner art, copyright, "Thank you!" | Pictures rendered from the template by LibreOffice, one per layout. A layout that shows a slide number gets a small patch per page number; the layouts of the bundled template show none |
 | Speaker notes | Presenter view only. The audience window never shows them |
 | Fonts | `NanumSquareOTF Bold` and `D2Coding`, embedded as subsets of the characters the deck uses |
 

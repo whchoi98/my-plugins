@@ -340,7 +340,11 @@ PY
     assert_contains "example deck: a native table on the first content slide" "$IG_OUT" "slide 2: 텍스트와 도형"
     assert_contains "example deck: table and no chart counted" "$(printf '%s\n' "$IG_OUT" | grep '^slide 2:')" "표 1"
     assert_contains "example deck: the AWS icon is an icon picture" "$(printf '%s\n' "$IG_OUT" | grep '^slide 3:')" "아이콘 1"
-    assert_eq "example deck: no SVG part in the file" "" "$(unzip -Z1 "$IG_W/deck/infographic.pptx" 2>/dev/null | grep -i '\.svg$' | tr '\n' ' ')"
+    # the template carries SVG artwork of its own (logo box, corner art), so the slides' links are read, not the file list
+    assert_eq "example deck: no slide links an SVG" "" \
+        "$(unzip -p "$IG_W/deck/infographic.pptx" 'ppt/slides/_rels/*.rels' 2>/dev/null | grep -io 'Target="[^"]*\.svg"' | tr '\n' ' ')"
+    assert_contains "example deck: the slide links are read (self-test: the slides link their layouts)" \
+        "$(unzip -p "$IG_W/deck/infographic.pptx" 'ppt/slides/_rels/*.rels' 2>/dev/null | grep -io 'Target="[^"]*slideLayout[0-9]*\.xml"' | head -1)" "slideLayout"
     # a timeline and a table without a header row, as the mapping table names them
     "${IG_PYI[@]}" - "$IG_W/deck/build_deck.js" "$IG_W/deck/build_more.js" <<'PY'
 import sys

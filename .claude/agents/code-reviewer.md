@@ -58,8 +58,9 @@ as `my-plugins@my-plugins` and call `/my-plugins:<skill>`.
      `setup.sh`; a `course.json` field is in `references/reader.md` and `build.mjs` together. Step 4 of SKILL.md
      removes AI slop before the build (`lint_prose.py` with `hard_findings=0`, then kor-deslop check-only) without
      touching code fences or `ai-prompt` blocks that were run, and the example course passes that checker.
-   - aws-ppt-skills and the deck skills: slides keep the template's background, logo, footer and page numbers;
-     no `·` or `—` in slide copy; build steps set `NODE_PATH="$(npm root -g)"` before `node`.
+   - aws-ppt-skills and the deck skills: slides keep the template's background, logo and footer (an
+     aws-ppt-skills deck sits on the dark or the light slide master of `AWS-PPT-Template-2027.pptx` and carries no
+     page number); no `·` or `—` in slide copy; build steps set `NODE_PATH="$(npm root -g)"` before `node`.
    - aws-diagram-design and `commands/`: the commands follow `references/export.md`, `import-drawio.md`,
      `import-mermaid.md` and `output-spec.md`; an argument change lands in both.
    - setup: a new external tool or font appears in `skills/setup/scripts/setup.sh` (check and install),

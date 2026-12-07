@@ -108,7 +108,8 @@ Everything in the repo root ships to users (`marketplace.json` has `"source": ".
   `ai-prompt` blocks that were run stay as they are. The example course and the writing templates pass the checker
 
 **Deck skills (aws-ppt-skills, consulting-ppt-white-ppt, pptx-template-fill)**
-- Slides keep the template's background, logo, footer and page numbers; no `·` or `—` in slide copy
+- Slides keep the template's background, logo and footer; no `·` or `—` in slide copy. An aws-ppt-skills deck sits
+  on the dark or the light slide master of `AWS-PPT-Template-2027.pptx` and carries no page number
 - `node` build steps set `NODE_PATH="$(npm root -g)"` first; templates in `assets/templates/` are never edited
 - `install_fonts.sh` keeps its path; `skills/setup/scripts/setup.sh` calls it
 
