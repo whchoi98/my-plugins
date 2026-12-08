@@ -30,7 +30,7 @@ step with their repositories: `ui-deslop` (heydamir/unslop) removes AI slop from
 | Skill / command | Source plugin | What it does |
 |---|---|---|
 | `/my-plugins:aws-blog-skills` | aws-blog-skills 1.2.2 | Korean AWS Korea Tech Blog draft from source to zip: scope, fact and URL check, diagrams, 윤문, a pre-check before review (six criteria, `gate-report.md`; the scores are shown at the end without being asked), HTML for the WordPress code editor (`wordpress.md`), packaging, and the notice text after publishing |
-| `/my-plugins:aws-diagram` | aws-diagrams 1.0.0 | AWS architecture diagrams with the official AWS and Bedrock AgentCore icon sets |
+| `/my-plugins:aws-diagram` | aws-diagrams 1.0.0 | AWS architecture diagrams with the official AWS and Bedrock AgentCore icon sets, and pictograms and concept icons for what is not an AWS service |
 | `/my-plugins:aws-diagram-design` | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) (MIT), AWS edition | AWS-branded structure diagrams and charts in the source's visual types (flowchart, sequence, timeline, ER, heatmap, Sankey, kanban and more), with draw.io, Mermaid, Excalidraw and PlantUML import |
 | `/my-plugins:export-diagram`, `/my-plugins:import-drawio`, `/my-plugins:import-excalidraw`, `/my-plugins:import-mermaid`, `/my-plugins:import-plantuml` | cathrynlavery/diagram-design (MIT), AWS edition | Export an aws-diagram-design HTML file to SVG/PNG; redraw draw.io, Excalidraw, Mermaid or PlantUML sources |
 | `/my-plugins:kor-deslop` | kor-writing 1.0.0 | Removes AI tells from Korean text in one pass (81 patterns), content unchanged |
@@ -223,7 +223,7 @@ claude plugin validate .          # Claude Code manifest and skill validation (I
 
 MIT ([LICENSE](LICENSE)) for the plugin's own work: aws-blog-skills, kor-deslop, the aws-deck skills, aws-reports and setup.
 Details per part are in [NOTICE.md](NOTICE.md). aws-diagram-design is MIT from its upstream
-([third_party/LICENSE-aws-diagram-design](third_party/LICENSE-aws-diagram-design)); AWS icons, Amazon Ember and
+([third_party/LICENSE-aws-diagram-design](third_party/LICENSE-aws-diagram-design)); AWS icons (the Architecture Icons, pictograms and concept icons), Amazon Ember and
 the AWS PowerPoint templates and deck fonts follow their own terms and are not covered by the MIT license.
 `ui-deslop` is CC BY 4.0 by Damir Sokolovsky ([third_party/LICENSE-ui-deslop](third_party/LICENSE-ui-deslop)) and
 `eng-deslop` is MIT by Siqi Chen ([third_party/LICENSE-eng-deslop](third_party/LICENSE-eng-deslop)); both are copies of
@@ -257,7 +257,7 @@ HTML)를 한 번에 설치하고, 공통 디자인의 한영 단일 HTML 보고�
 | skill / command | 원래 플러그인 | 하는 일 |
 |---|---|---|
 | `/my-plugins:aws-blog-skills` | aws-blog-skills 1.2.2 | 소재부터 zip까지 AWS Korea Tech Blog 한국어 원고: 범위, 사실과 URL 검증, 다이어그램, 윤문, 리뷰 전 사전 점검(여섯 기준, `gate-report.md`. 점수는 묻지 않아도 마지막에 제시), WordPress 코드 편집기용 HTML(`wordpress.md`), 패키징, 게시 후 공지 문구 |
-| `/my-plugins:aws-diagram` | aws-diagrams 1.0.0 | 공식 AWS 아이콘과 Bedrock AgentCore 아이콘으로 그리는 AWS 아키텍처 구성도 |
+| `/my-plugins:aws-diagram` | aws-diagrams 1.0.0 | 공식 AWS 아이콘과 Bedrock AgentCore 아이콘, 서비스가 아닌 것을 그리는 픽토그램과 주제별 아이콘으로 그리는 AWS 아키텍처 구성도 |
 | `/my-plugins:aws-diagram-design` | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design)(MIT)의 AWS 판 | 원본의 시각 유형(흐름도, 시퀀스, 타임라인, ER, 히트맵, Sankey, 칸반 등)을 AWS 브랜드 스킨으로 그리는 구조 다이어그램과 차트. draw.io, Mermaid, Excalidraw, PlantUML 가져오기 지원 |
 | `/my-plugins:export-diagram`, `/my-plugins:import-drawio`, `/my-plugins:import-excalidraw`, `/my-plugins:import-mermaid`, `/my-plugins:import-plantuml` | cathrynlavery/diagram-design(MIT)의 AWS 판 | aws-diagram-design HTML을 SVG/PNG로 내보내기, draw.io, Excalidraw, Mermaid, PlantUML 다시 그리기 |
 | `/my-plugins:kor-deslop` | kor-writing 1.0.0 | 한국어 글의 AI 티를 한 번에 제거(패턴 81개). 내용은 그대로 둡니다 |
@@ -447,7 +447,7 @@ claude plugin validate .          # Claude Code manifest와 skill 검증(ICON_MI
 
 플러그인 자체 저작물(aws-blog-skills, kor-deslop, aws-deck skill, aws-reports, setup)은 MIT([LICENSE](LICENSE))입니다.
 부분별 내용은 [NOTICE.md](NOTICE.md)에 있습니다. aws-diagram-design은 원 저작물의 MIT
-([third_party/LICENSE-aws-diagram-design](third_party/LICENSE-aws-diagram-design))이고, AWS 아이콘, Amazon Ember,
+([third_party/LICENSE-aws-diagram-design](third_party/LICENSE-aws-diagram-design))이고, AWS 아이콘(Architecture Icons, 픽토그램, 주제별 아이콘), Amazon Ember,
 AWS PowerPoint 템플릿, 덱 폰트는 MIT 대상이 아니며 각자의 이용 조건을 따릅니다.
 `ui-deslop`은 Damir Sokolovsky의 CC BY 4.0 저작물([third_party/LICENSE-ui-deslop](third_party/LICENSE-ui-deslop))이고
 `eng-deslop`은 Siqi Chen의 MIT 저작물([third_party/LICENSE-eng-deslop](third_party/LICENSE-eng-deslop))입니다. 둘 다 원본

@@ -272,8 +272,15 @@ techblogs. Optional tools
   Pillow the template rendered without `FIG_LANG`, with `ko` and with `en` in both themes (canvas, icons, boxes,
   Hangul only in the Korean figure, a clean `buildkit.lint`), `T_KO` and `T_EN` of the same shape with three
   panels, and the path numbered 1 to 6. The word rule of 2026-12-06 in the text rules of step 4 and in the
-  template (no `가중치`, no spaced `오픈 웨이트`). Skipped parts say why. `buildkit.py build` and the
-  drawing of an SVG icon (both Playwright) are not run.
+  template (no `가중치`, no spaced `오픈 웨이트`). Pictograms and concept icons (2026-12-08), with the standard
+  library only: `infokit.icon_source()` gives the icon's own drawing on a light theme and the white icon of the same
+  name on a dark theme, takes a reference to a `-dark` set as written, doubles the line with `bold=2`, leaves an
+  official icon alone and refuses a factor outside 1 to 4; `infokit.line_bold()` at five sizes and for an official
+  and an unknown icon; `Doc.icon()` with and without `bold`; `pptkit.RecDoc.icon()` recording the factor of the
+  SVG; and, with a stand-in for Playwright that keeps the SVG the browser is given, `icon_png.py --theme dark
+  --bold 2` (the white icon with a doubled line under the name of the reference, an official icon as without it,
+  a factor out of range refused with nothing written) and `pptkit.icon_pngs()` (one picture per icon and factor).
+  Skipped parts say why. `buildkit.py build` and the drawing of an SVG icon (both Playwright) are not run.
 - `structure/test-hands-on-workshop.sh` — hands-on-workshop: skill files, description routing, the SKILL.md statements
   (skill folder as the plugin cache, the generator call, existing handbooks, the source-material guard, build commands,
   the Node range, the calls to other skills), and what must not ship (an `agents/` folder or Codex manifest, generated
@@ -332,7 +339,14 @@ techblogs. Optional tools
   counted per slide, no slide linking an SVG), its objects read with python-pptx (a node is one shape that holds its
   text, the decision is a diamond, one arrowhead per arrow and the dashes on each segment, the 14% tint of both
   subnets, icon pictures only), then the same deck with a figure pasted as one picture (an error) and with
-  `addPhoto()` (a warning that names it; refused by `check_editable.py`). With uv and a cached
+  `addPhoto()` (a warning that names it; refused by `check_editable.py`). With node, pptxgenjs,
+  python-pptx and lxml: the pictogram deck (`fixtures/aws-ppt-skills/pictogram-deck.js` behind the helper block; the
+  helper block names `addIconTiles()` and the `icon` field of an agenda row and a card) built on both masters and
+  passed through `check_deck.py` (0 errors, 0 warnings) and `check_editable.py`, its pictures read with python-pptx:
+  three icons at the right end of the agenda rows, three in the top right corner of their cards and nine tiles in
+  rows of six and three, each an `icon:` picture of the documented size, inside one card and clear of every text
+  box; and on a slide of its own eight tiles handed over in one call, which wrap after the sixth (rows of six and
+  two, each icon still in a card of its own). With uv and a cached
   Playwright 1.64.1 (offline): `preview_html_deck.py` on the page (a picture per slide, the list, the presenter view
   following the audience window) and on a copy whose `go()` does nothing (exit 1 with WARN lines, no traceback).
   Skipped parts say why.
@@ -379,6 +393,27 @@ techblogs. Optional tools
   import only the modules in the test's list and call nothing that runs code or a process. `aws_check.py` is run on
   pages made in `$TEST_TMP` (twelve cases), on the four templates and on every shipped page (no middle dot in SVG
   text). The sync workflow runs this file, so it must never run a script of the source.
+- `structure/test-aws-diagram.sh` — aws-diagram and the icon rule of 2026-12-08 (a service takes its official icon,
+  what is not a service takes a pictogram or a concept icon). The bundle: the eleven sets and their sizes (1,619
+  icons), `pictogram` and `concept` holding the same names as their `-dark` sets and never the same drawing, kit
+  names in lower case with hyphens, every concept icon named `<theme>-<name>` in 11 themes, no SVG in the whole
+  bundle with a script, an event handler, an embedded image or an external reference, the 11 services of release
+  07312026 and a sample of the icons that figures already refer to. `build_bundle.py` on bundles and sources made
+  in `$TEST_TMP`: without an option it lists the sets and leaves the file as it was (same file, same bytes);
+  `--official` adds nothing to a copy of the shipped bundle, and on a small bundle adds only missing names (`&`
+  written `and`, the 64 px file before the 48 px one, the light resource icon, an icon of the bundle not replaced,
+  other sets kept); `--kit` writes the four sets (a concept icon named by its theme, a white line made for an icon
+  without a white file and a dark line for one with a white file only, the accent color kept, a white file of the
+  kit used as it is); ten bad sources exit 2 with the reason and "Nothing written", the bundle unchanged and no
+  `.tmp` file left (a missing or empty release folder, a script, an external reference, a pictogram without its
+  dark file, a name with capitals, an event handler, an unknown line color, a folder that is not a kit, a file
+  that is not a bundle). `find_icon.py`: a service that also has a pictogram comes first as the service, the
+  `-dark` sets are left out without `--set`, `--set pictogram,concept` lists nothing else, an unknown set exits 2
+  with the list of sets, `--list`, the count of matches left out, three services of the new release.
+  `embed.py --bold`: the line width of a pictogram and of a concept icon doubled, an official icon that has a line
+  width embedded as it is, values outside 1 to 4 refused without a file. The rule and the lookup command in the
+  documents of the five skills that draw, the set counts of SKILL.md, ADR-014, the third-party notice and the
+  NOTICE.md row. The shipped bundle has the same hash at the end. Needs python3 only.
 - `structure/test-integration.sh` — behavior of the merge fixes, each run with `HOME` on a scratch folder:
   `diagram_lib.py` asset lookup order (sibling skill, `AWS_DIAGRAM_ASSETS`, `.aws-diagram-assets`, plugin
   caches in numeric version order), `skills/setup/scripts/setup.sh` check mode and usage exit codes, sudo
@@ -390,7 +425,8 @@ techblogs. Optional tools
   rows, regex definitions and `lint_prose.py` are left out; the templates are not read).
 - `fixtures/secret-samples.txt` — TAB-separated `name / prefix / body`; joined at runtime so no full
   token is stored. `fixtures/false-positives.txt` — one non-secret per line.
-- `fixtures/aws-ppt-skills/` — `html-deck.js` (deck content with one slide per kind of element the HTML deck carries,
+- `fixtures/aws-ppt-skills/` — `pictogram-deck.js` (an agenda, a card grid, two rows of icon tiles and a list of eight tiles that wraps, with pictograms and
+  concept icons; the test puts the SKILL.md helper block in front of it), `html-deck.js` (deck content with one slide per kind of element the HTML deck carries,
   among them a diagram drawn from shapes; the test puts the SKILL.md helper block and the diagram helpers of
   `references/diagrams.md` in front of it) and `arch.svg` (a three-box diagram for the one picture named `svg:`, the
   way a deck built before the drawing rule carries a diagram). Invented text only.
@@ -410,7 +446,7 @@ techblogs. Optional tools
   non-zero (`|| true`, or capture `$?`). Run `cd` only in a subshell.
 - Sourcing shares the runner's scope. Never assign `TOTAL`, `PASSED`, `FAILED`, `SKIPPED`, `FAILURES`,
   `FILTER`, `TEST_TMP`, `PROJECT_ROOT` or `SCRIPT_DIR`; a structure test rejects it. Prefix test-local
-  names per file (`PS_`, `AB_`, `SCR_`, `KD_`, `IT_`, `HK_`, `SP_`, `AR_`, `HR_`, `TB_`, `IG_`, `PP_`, `US_`, `UD_`, `AD_`). Never export or assign `HOME`; pass it
+  names per file (`PS_`, `AB_`, `SCR_`, `KD_`, `IT_`, `HK_`, `SP_`, `AR_`, `HR_`, `TB_`, `IG_`, `PP_`, `US_`, `UD_`, `AD_`, `DG_`). Never export or assign `HOME`; pass it
   per command (`env HOME="$TEST_TMP/..." ...`).
 - Never write a complete secret literal anywhere; split it into prefix and body.
 - Use `$TEST_TMP` for scratch files and repos; it is removed on exit. Never write into `skills/`

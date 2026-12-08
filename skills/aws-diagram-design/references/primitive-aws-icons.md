@@ -153,7 +153,7 @@ Rules for the corner slot:
 - Scale factors at 16px: service `16/64 = 0.25`, resource `16/48 ≈ 0.333`, group badge `16/40 = 0.4`.
 - **One icon per node** — the node's primary service. A node listing two tools (`Kinesis, DMS`) shows the dominant one; the sublabel already names the rest.
 - **Keep the title clear of the icon.** With a centered title and a 16px top-right icon on a 100px-wide node, cap the title at ~13 characters; if the title can't shrink, move to the icon-left pattern or a wider node.
-- Nodes for non-AWS subjects (roles, generic actors, on-prem tools) take no AWS service icon. A generic mark from `resource/General-Icons/` (client, user, internet) or from the monochrome set ([primitive-icons.md](primitive-icons.md)) is fine in the same diagram; pick one of the two sets per diagram.
+- Nodes for non-AWS subjects (roles, generic actors, on-prem tools) take no AWS service icon. A generic mark from `resource/General-Icons/` (client, user, internet), from the monochrome set ([primitive-icons.md](primitive-icons.md)) or from the pictograms and concept icons below is fine in the same diagram; pick one of the three per diagram.
 
 ### Group containers (zones)
 
@@ -185,9 +185,51 @@ AWS zone containers follow the official convention: **border in the group color,
 
 Zone dashes use `stroke-dasharray="4,4"`; nested zones inset by ≥16px. These zone borders are *identity colors* and don't count against the accent budget — but the §6 connector rules and §7 complexity budget still apply unchanged.
 
+## Pictograms and concept icons (what is not an AWS service)
+
+The icon bundle of the aws-diagram skill next to this one (`../aws-diagram/assets/icons.json`) holds two more kinds of icon: 227 **pictograms** (people, devices, data, security, cost, buildings, vehicles) and 159 **concept icons** in 11 themes (analytics, energy, genomics, healthcare, iot, life-sciences, machine-learning, migration, public-sector, storage, travel). They are line drawings made for AWS presentations, not official AWS Architecture Icons, and they carry no category color.
+
+**The rule.** An AWS service takes its official icon from `assets/aws-icons/`. A subject that is not a service (a person, a device, data, security, cost, an industry) takes a pictogram or a concept icon. Never draw a service with a pictogram, even where one shows it (`pictogram/sns`, `concept/storage-s3-bucket`), and never use a service icon for a subject that is not that service.
+
+| Set | Reference | Canvas (`viewBox`) | Skin |
+|---|---|---|---|
+| `pictogram` | `pictogram/<name>` | `0 0 200 200`, 2px squid-ink line | light |
+| `pictogram-dark` | `pictogram-dark/<name>`, the same names | the same drawing in white | dark |
+| `concept` | `concept/<theme>-<name>` | `0 0 120 120` (30 icons `0 0 60 60`), 2px line, some with a yellow accent | light |
+| `concept-dark` | `concept-dark/<theme>-<name>`, the same names | the same drawing in white | dark |
+
+### Lookup
+
+```bash
+python3 <skill-dir>/../aws-diagram/scripts/find_icon.py --set pictogram,concept user cost security
+```
+
+It prints `set/name` references. A search without `--set` lists the official icons first and leaves the two `-dark` sets out.
+
+### Placing one
+
+These icons live in the bundle, not in files, so they are not inlined like the official icons. Put an `<image>` with a `bundle:` reference where the icon goes, then let `embed.py` of aws-diagram replace every reference with a data URI inside the same file:
+
+```svg
+<!-- 40×40 pictogram on the title row of a 56px node: it takes the place of the 24px service icon -->
+<image href="bundle:pictogram/user-desktop" x="X+8" y="Y+8" width="40" height="40" aria-hidden="true"/>
+<text x="X+56" y="Y+33" fill="#232F3E" font-size="13" font-weight="600"
+      font-family="'Amazon Ember', 'Helvetica Neue', Helvetica, Arial, sans-serif">Operator</text>
+```
+
+```bash
+python3 <skill-dir>/../aws-diagram/scripts/embed.py my-diagram.html my-diagram.html --bold 2
+```
+
+- **Embed before the checks.** `self_check.py` accepts an image data URL on an element and reports any other scheme, `bundle:` included. `embed.py` prints the references it could not resolve; fix them with `find_icon.py`.
+- **`--bold 2`** doubles the line width of pictograms and concept icons (1 to 4). At 40px a 2px line on a 200px canvas would be 0.4px; with `--bold 2` it is 0.8px, with `--bold 4` 1.6px. Official icons are embedded as they are.
+- **Size.** The drawing has a margin inside its box (a pictogram fills about 60% of it), so place it larger than a service icon: 40px on a title row, 48 to 64px when it stands alone above a label. 32px is the floor. Round the placement to the 4px grid.
+- **Dark skin.** Write `bundle:pictogram-dark/<name>` or `bundle:concept-dark/<name>`: the same names, drawn in white. The name tells the background, like the `_Dark` group badge.
+- **One per node**, and only on nodes whose subject is not an AWS service: the user, the operator's laptop, the on-premises server room, the customer's industry.
+
 ## Rules (official brand + skill integration)
 
-1. **Never recolor, restyle, distort, rotate, or crop an official icon.** If the diagram must be monochrome, use the generic set ([primitive-icons.md](primitive-icons.md)) instead of tinting AWS icons.
+1. **Never recolor, restyle, distort, rotate, or crop an official icon.** If the diagram must be monochrome, use the generic set ([primitive-icons.md](primitive-icons.md)) instead of tinting AWS icons. The heavier line of `embed.py --bold` applies to pictograms and concept icons only.
 2. **Minimum render 16px**; 24–32px inside nodes is the sweet spot. Keep the 1:1 aspect ratio.
 3. **Icon and zone-border colors are identity marks, exempt from the accent budget.** The `accent` budget of 1–2 still governs editorial elements: focal node strokes, highlighted arrows, callouts.
 4. **Don't pair a full-color icon with a colored type tag** — the icon already carries the category signal. Node text stays `ink`/`muted`.
@@ -197,3 +239,5 @@ Zone dashes use `stroke-dasharray="4,4"`; nested zones inset by ≥16px. These z
 ## License attribution
 
 AWS Architecture Icons © Amazon Web Services, Inc. — provided by AWS for use in architecture diagrams per the AWS Architecture Icons terms (https://aws.amazon.com/architecture/icons/). Do not alter the icons or use them to imply AWS sponsorship of non-AWS products.
+
+The pictograms and concept icons of the aws-diagram bundle are © Amazon Web Services, Inc. as well; they come from AWS presentation assets and are not part of the AWS Architecture Icons package. `third_party/THIRD_PARTY_LICENSES-aws-diagrams.md` in the plugin names their source.

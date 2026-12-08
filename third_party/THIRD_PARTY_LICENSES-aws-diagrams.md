@@ -17,9 +17,39 @@ content from the following third-party sources under their respective licenses.
 - **Copyright:** © Amazon Web Services, Inc. or its affiliates.
 - **Release:** Icon package 07312026.
 - **Used in:** `skills/aws-diagram-design/assets/aws-icons/` (812 SVGs: 305 service, 466 resource, 15 group, 26 category), the gallery `assets/aws-icons.html`, and `references/primitive-aws-icons.md`.
+- **Also in:** the icon bundle `skills/aws-diagram/assets/icons.json` (sets `service` 318, `resource` 466, `group` 15,
+  `category` 25), which aws-diagram, aws-infographic and aws-ppt-skills read. The 11 service icons and 419 resource
+  icons added to the bundle on 2026-12-08 are copied unchanged from the release above by
+  `skills/aws-diagram/scripts/build_bundle.py --official`.
 
 Provided by AWS for use in architecture diagrams per the terms above. The icons must not be
 altered, recolored, or used to imply AWS sponsorship of non-AWS products.
+
+## AWS pictograms and concept icons
+
+- **Copyright:** © Amazon Web Services, Inc. or its affiliates.
+- **License / terms:** none ships with the icons. The source set (`aws-icon-kit`, put together by the repository's
+  author from AWS presentation asset packages) holds no license file. These icons are **not** covered by the MIT
+  license of this repository and stay the property of AWS; they are bundled for drawing diagrams, infographics and
+  slides about AWS, the purpose the asset packages were made for.
+- **Source, as the kit's README states it:** pictograms from the AWS deck assets (`Deck_Assets_2021`, 221 icons, and 6
+  icons found only in the 2019 set); concept icons from the "Category Icons" of the asset packages by topic.
+- **Used in:** `skills/aws-diagram/assets/icons.json`, sets `pictogram` and `pictogram-dark` (227 names each) and
+  `concept` and `concept-dark` (159 names each, 11 topics: analytics, energy, genomics, healthcare, iot,
+  life-sciences, machine-learning, migration, public-sector, storage, travel). The sets are written by
+  `skills/aws-diagram/scripts/build_bundle.py --kit <folder>`; the kit itself is not in this repository.
+- **Changes:** the shapes are the source's. A set named `-dark` holds the white icon for a dark background. Where the
+  kit has an icon in one line color only (93 concept icons without a white file, 12 with a white file only), the
+  other one is made by replacing the line color (`#232f3e` and its near values, or the gray of the public-sector
+  icons, with `#fff`, and back); accent colors are kept. `embed.py --bold` and `Doc.icon(..., bold=)` multiply the
+  `stroke-width` of these four sets in the output file, never in the bundle.
+- **Other companies' marks:** eight pictograms carry a mark of another company (`facebook-desktop`, `facebook-mobile`,
+  `facebook-screen`, `facebook-social`, `instagram-mobile`, `instagram-social`, `twitter`, `twitter-social`). Those
+  marks stay the trademarks of their owners (see Trademarks below).
+
+The official AWS Architecture Icons above are the icons of AWS services. A pictogram or a concept icon stands for
+something that is not a service (a person, a device, data, security, cost, an industry) and never replaces a service
+icon.
 
 ## Amazon Ember (font — bundled)
 

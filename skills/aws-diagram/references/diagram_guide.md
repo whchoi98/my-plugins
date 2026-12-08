@@ -47,9 +47,11 @@ label next to it. The group icon PNGs/SVGs are 32px corner badges, NOT full fram
 All icons live in one bundle, `assets/icons.json`, organized into sets. Reference them
 by `set/name` (see "Finding the right icon"). The relevant sets:
 
-- `service` — 307 service product icons (the primary set).
-- `resource` — 47 resource-level icons (finer-grained, e.g. specific EC2 instance
-  types). Prefer `service` unless you specifically need a resource variant.
+- `service` — 318 service product icons (the primary set).
+- `resource` — 466 resource-level icons: the parts of a service (an S3 bucket, a Lambda
+  function, a NAT gateway, an EC2 instance type), named `<Service>_<Resource>`, and 47
+  general marks (`Users`, `Internet`, `Client`). Prefer `service` unless you specifically
+  need a resource variant.
 - `category` — 25 category icons (Compute, Storage...), for legends/agendas.
 
 Each service icon is a self-contained square SVG with the product's colored gradient
@@ -59,6 +61,30 @@ tile. Render at 48–64px in the diagram. Always put a text label directly below
 **Never invent or hand-draw a service icon.** If a service isn't in the bundle,
 use the closest category icon or a plain labeled rounded rect — don't approximate the
 official mark.
+
+## Pictograms and concept icons
+
+An AWS service is shown with its official icon. A subject that is not a service takes a
+pictogram or a concept icon:
+
+- `pictogram` — 227 line pictograms: people and roles, devices, data and documents,
+  security, cost, buildings, vehicles. Named by what they show (`pictogram/user-desktop`,
+  `pictogram/cost-optimization`, `pictogram/data-center`).
+- `concept` — 159 concept icons in 11 themes (analytics, energy, genomics, healthcare, iot,
+  life-sciences, machine-learning, migration, public-sector, storage, travel), named
+  `<theme>-<name>` (`concept/migration-cost-savings`, `concept/public-sector-government`).
+- `pictogram-dark`, `concept-dark` — the same names drawn in white, for a dark background.
+
+Rules:
+
+- Never draw an AWS service with one of these, even where a pictogram or a concept icon
+  shows it (`pictogram/sns`, `concept/storage-s3-bucket`). The service takes `service/...`.
+- Use them for what stands around the services: the user at a laptop, the on-premises
+  office, the cost a design saves, the industry of the customer.
+- They are thin line drawings with a margin inside their box. Render them at 72–96px,
+  larger than a service icon, and run `embed.py` with `--bold 2` so the line holds up.
+- They are not official AWS Architecture Icons and carry no category color. Give each one a
+  label, like any other icon.
 
 ## AgentCore icons
 
@@ -88,6 +114,15 @@ python "$SKILL_DIR/scripts/find_icon.py" "s3" "step functions" "cloudfront"
 
 It prints ranked `set/name` references. List a whole set with
 `python "$SKILL_DIR/scripts/find_icon.py" --list service`.
+
+For a subject that is not a service, search only the pictograms and concept icons:
+
+```bash
+python "$SKILL_DIR/scripts/find_icon.py" --set pictogram,concept "user" "cost" "security"
+```
+
+A search without `--set` lists the official icons first, whatever the score, and leaves
+`pictogram-dark` and `concept-dark` out (they repeat the names of the light sets).
 
 ## Composing the SVG
 
@@ -162,6 +197,7 @@ these elements:
 | Connectors, arrowhead, AWS Cloud border | `#232F3E` | `#A6ABBE` |
 | AWS Cloud badge | `group/AWS-Cloud_32` (squid-ink glyph) | `group/AWS-Cloud_32_Dark` (white glyph); logo badge `group/AWS-Cloud-logo_32_Dark` |
 | AgentCore icons | `agentcore-dark/*` | `agentcore-light/*` |
+| Pictograms, concept icons | `pictogram/*`, `concept/*` (dark lines) | `pictogram-dark/*`, `concept-dark/*` (white lines, same names) |
 | `resource/*` icons (squid-ink glyphs, e.g. `resource/Users`) | as is | on a light chip: `<rect rx="12" fill="#E2E4EC"/>` behind the icon |
 | Public / private subnet fill | `#E9F3E6` / `#E6F2F8` | `fill="#7AA116" fill-opacity="0.14"` / `fill="#00A4A6" fill-opacity="0.14"` |
 | Region, VPC, subnet borders; service icons | unchanged | unchanged |
@@ -170,7 +206,8 @@ these elements:
   (some slide previews, PNG fallbacks) would hide the light labels entirely.
 - Use `fill-opacity` instead of `rgba()` for tints; Office's SVG renderer is safest with it.
 - Group icons use the opposite naming from AgentCore: a `_Dark` group icon is drawn in
-  white for dark backgrounds.
+  white for dark backgrounds. `pictogram-dark` and `concept-dark` follow the group icons:
+  the name tells the background, and the icons in them are white.
 
 ## Font
 
@@ -188,3 +225,6 @@ degrades gracefully. Korean labels are fine and common for FSI customer diagrams
   AWS Cloud on the other, connected via Direct Connect / VPN / Transit Gateway icon.
 - **Agentic AI (AgentCore)**: use the AgentCore icon set — Runtime, Gateway, Memory,
   Identity — plus Bedrock, and standard icons for the surrounding infra.
+- **Around any of them**: the people, devices and places outside AWS take pictograms
+  (`pictogram/user-desktop` for a user at a laptop, `pictogram/data-center` for an office
+  or a server room), never a service icon that only looks similar.

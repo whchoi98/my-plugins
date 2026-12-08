@@ -43,7 +43,7 @@ the dev harness cannot be bypassed silently.
 | Skill | Reads | Writes | Runs or fetches |
 |---|---|---|---|
 | aws-blog-skills | drafts, sibling `aws-diagram-design/assets` | work folder `<YYYY-MM-DD>-<slug>/` only | Playwright Chromium on local files; GET on draft URLs |
-| aws-diagram | bundled `assets/icons.json`, the draft SVG | output SVG in the working directory | nothing |
+| aws-diagram | bundled `assets/icons.json`, the draft SVG | output SVG in the working directory | nothing. `build_bundle.py` is a maintainer's tool that no diagram runs: it reads a release folder or a kit folder the maintainer names, refuses an SVG with a script, an event handler, an embedded image or an external reference, and then writes nothing |
 | aws-diagram-design | the HTML, `.drawio`, `.mmd`, `.excalidraw` or PlantUML file given; a profile under `~/.aws-diagram-design/profiles/` and the project's `.aws-diagram-design` marker | HTML/SVG/PNG next to the source or at `--output`; a profile and a marker when the user saves a custom skin | Playwright Chromium for export, with network and JavaScript on |
 | aws-ppt-skills | bundled templates and fonts, built deck | deck, HTML deck and QA images in the working directory; fonts in the home | `node`, `soffice`, `pdftoppm`; the icons of a diagram are exported by `../aws-infographic/scripts/icon_png.py` (Playwright Chromium on SVG data of the icon bundle); `svg_to_png.py` (Playwright, cairosvg, `rsvg-convert`, `convert`) is kept for older build scripts and not run for a new deck; `deck_to_html.py` runs `soffice` (a LibreOffice profile of its own in a temporary folder) and `pdftoppm`; `preview_html_deck.py` opens the page in Playwright Chromium. The HTML deck loads nothing from the network, escapes slide and note text, keeps only `http`, `https` and `mailto` links, and holds the speaker notes as readable text unless `--no-notes` is given |
 | consulting-ppt-white-ppt | logo image, built deck | deck in the working directory; `fix_pptx.py` rewrites it in place | `node`, `soffice`, `pdftoppm` |
@@ -183,6 +183,8 @@ User-level writes: `~/.local/bin`, `~/.local/opt/libreoffice`, `~/.local/share/f
 - `.github/workflows/sync-aws-diagram-design.yml`
 - `tests/structure/test-upstream-derived.sh`
 - `tests/structure/test-aws-diagram-design.sh`
+- `skills/aws-diagram/scripts/build_bundle.py`
+- `tests/structure/test-aws-diagram.sh`
 - `.github/workflows/sync-upstream-skills.yml`
 - `tests/structure/test-upstream-skills.sh`
 
@@ -229,7 +231,7 @@ User-level writes: `~/.local/bin`, `~/.local/opt/libreoffice`, `~/.local/share/f
 | skill | 읽는 것 | 쓰는 곳 | 실행하거나 내려받는 것 |
 |---|---|---|---|
 | aws-blog-skills | 원고, 옆 skill의 `aws-diagram-design/assets` | 작업 폴더 `<YYYY-MM-DD>-<slug>/`만 | 로컬 파일을 여는 Playwright Chromium, 원고 URL에 GET |
-| aws-diagram | 포함된 `assets/icons.json`, 초안 SVG | 작업 디렉터리의 결과 SVG | 없음 |
+| aws-diagram | 포함된 `assets/icons.json`, 초안 SVG | 작업 디렉터리의 결과 SVG | 없음. `build_bundle.py`는 다이어그램을 그릴 때 실행하지 않는 관리자용 스크립트이며, 관리자가 지정한 릴리스 폴더나 키트 폴더를 읽고, 스크립트나 이벤트 처리기나 내장 이미지나 외부 참조가 있는 SVG는 거부한 뒤 아무것도 쓰지 않음 |
 | aws-diagram-design | 지정한 HTML, `.drawio`, `.mmd`, `.excalidraw`, PlantUML 파일. `~/.aws-diagram-design/profiles/`의 프로필과 프로젝트의 `.aws-diagram-design` 마커 | 원본 옆이나 `--output`의 HTML/SVG/PNG. 사용자가 사용자 스킨을 저장하면 프로필과 마커 | 내보내기용 Playwright Chromium(네트워크와 JavaScript가 켜진 상태) |
 | aws-ppt-skills | 포함된 템플릿과 폰트, 빌드한 덱 | 작업 디렉터리의 덱, HTML 덱, QA 이미지, 홈의 폰트 | `node`, `soffice`, `pdftoppm`. 다이어그램의 아이콘은 `../aws-infographic/scripts/icon_png.py`가 내보냄(아이콘 번들의 SVG 데이터를 Playwright Chromium으로 그림). `svg_to_png.py`(Playwright, cairosvg, `rsvg-convert`, `convert` 순으로 시도)는 이전 빌드 스크립트용으로 남아 있고 새 덱에서는 실행하지 않음. `deck_to_html.py`는 `soffice`(임시 폴더의 전용 LibreOffice 프로필)와 `pdftoppm`을 실행하고, `preview_html_deck.py`는 Playwright Chromium으로 페이지를 엽니다. HTML 덱은 네트워크에서 아무것도 불러오지 않고, 슬라이드와 노트의 글자를 이스케이프하며, `http`, `https`, `mailto` 링크만 남깁니다. 발표자 노트는 `--no-notes`를 주지 않으면 읽을 수 있는 글자로 들어갑니다 |
 | consulting-ppt-white-ppt | 로고 이미지, 빌드한 덱 | 작업 디렉터리의 덱. `fix_pptx.py`가 제자리에서 고침 | `node`, `soffice`, `pdftoppm` |
@@ -313,6 +315,8 @@ User-level writes: `~/.local/bin`, `~/.local/opt/libreoffice`, `~/.local/share/f
 - `.github/workflows/sync-aws-diagram-design.yml`
 - `tests/structure/test-upstream-derived.sh`
 - `tests/structure/test-aws-diagram-design.sh`
+- `skills/aws-diagram/scripts/build_bundle.py`
+- `tests/structure/test-aws-diagram.sh`
 - `.github/workflows/sync-upstream-skills.yml`
 - `tests/structure/test-upstream-skills.sh`
 

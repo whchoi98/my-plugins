@@ -15,6 +15,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `aws-diagram`: pictograms and concept icons in the icon bundle, and the rule for their use (user request of 2026-12-08): an AWS service takes its official icon, and what is not a service (a person, a device, data, security, cost, an industry) takes a pictogram or a concept icon. `assets/icons.json` gains four sets: `pictogram` and `pictogram-dark` (227 names each), `concept` and `concept-dark` (159 names each in 11 themes, named `<theme>-<name>`). A `-dark` set holds the white icon for a dark background under the same name. The bundle also gains the service and resource icons of release 07312026 that it lacked: 11 services (Amazon Bedrock AgentCore, Amazon Quick, Amazon WorkSpaces, AWS DevOps Agent, AWS Security Agent, AWS FinOps Agent, AWS Elemental Inference, AWS Interconnect, AWS Partner Central, AWS RTB Fabric, AWS Sustainability) and 419 resources. Service icons go from 307 to 318, resource icons from 47 to 466, the bundle from 417 to 1,619 icons and from 1.9 MB to 4.6 MB. No icon that was in the bundle is changed or removed. `find_icon.py --set <set>[,<set>...]` searches the sets it names; a search without it lists official icons first, leaves the `-dark` sets out and counts the matches it does not show. `embed.py --bold N` (1 to 4) multiplies the line width of pictograms and concept icons and embeds an official icon as it is. SKILL.md and `references/diagram_guide.md` carry the rule, the sets, the lookup, the size (72 to 96 px) and the `-dark` sets for dark backgrounds. The decision is [ADR-014](docs/decisions/ADR-014-one-icon-bundle-holds-every-set.md).
+- `aws-infographic`: pictograms and concept icons in an infographic and in both PowerPoint outputs. `infokit.icon_source()` gives the white icon of the same name on the dark theme, so a page writes `pictogram/...` or `concept/...` once for both themes. `Doc.icon()` takes `bold` (1 to 4) and without it sets the line to about 1.5 px at the drawn size (`infokit.line_bold()`); `pptkit.py` records that factor and draws one picture per icon and factor; `icon_png.py --bold N` exports an icon with a heavier line. Section 6 of SKILL.md, `references/ppt-deck.md` and `references/detailed-architecture.md` carry the rule and the sizes (56 to 72 px on a figure, 0.50 to 0.80 on a slide).
+- `aws-ppt-skills`: pictograms and concept icons on a slide. The helper `addIconTiles()` draws a grid of small cards with an icon above a name and one line of text, up to six across. `addFourCardGrid()` takes `icon` on a card (top right corner) and `addAgendaSlide()` on a row (right end); the text boxes end before the icon. SKILL.md has the section "Pictograms and concept icons" (lookup, export with `--bold 2`, a table of places and sizes) and `references/diagrams.md` the rule.
+- `aws-diagram-design`: `references/primitive-aws-icons.md` has the section "Pictograms and concept icons (what is not an AWS service)": the rule, the sets, the lookup, and how to place one with a `bundle:` reference that `embed.py` of aws-diagram replaces before the checks run. A page of the AWS skin with two such icons passes `aws_check.py`.
+- `aws-blog-skills`: `references/diagrams.md` names the pictogram and concept sets for what is not an AWS service, with the lookup and embed commands.
+- `third_party/THIRD_PARTY_LICENSES-aws-diagrams.md` and `NOTICE.md`: a section on the pictograms and concept icons. They are © Amazon Web Services, come without a license file and are not covered by the MIT license; eight pictograms carry the mark of another company.
+- Tests: the new `test-aws-diagram.sh` reads the bundle (set sizes, equal names in a light and a dark set, only plain SVG, the 11 new services), runs `build_bundle.py` on bundles and sources made in the scratch folder (nothing written without an option, only missing names added, the four kit sets, ten bad sources refused with nothing written), `find_icon.py` and `embed.py --bold`, and reads the rule in the documents of the five skills. `test-aws-infographic.sh` checks the white icon on the dark theme, the line factor in `infokit.py`, `pptkit.py` and `icon_png.py`. `test-aws-ppt-skills.sh` builds a deck with pictograms on agenda rows, cards and tiles on both masters and reads where each picture sits. Each new check was seen to fail on a change that breaks it (57 changes on a scratch copy).
+
+### Changed
+- `aws-diagram`: `scripts/build_bundle.py` is rewritten as a tool that only adds. `--official [DIR]` adds the service and resource icons of an AWS Architecture Icons release that the bundle lacks (by default the release in `skills/aws-diagram-design/assets/aws-icons`), `--kit DIR` writes the four pictogram and concept sets from a kit folder, and `--bundle` and `--out` name other files. It stops without writing when an icon of the bundle would change or disappear, when a source SVG holds a script, an event handler, an embedded image or an external reference, and when the light and dark pictogram names differ.
+- `aws-diagram`: the description says 318 service icons and names the pictograms and concept icons.
+
+### Fixed
+- `aws-diagram`: `build_bundle.py` read icon folders that are not in the repository, so a run replaced `assets/icons.json` with a bundle that holds no icon. Without an option it now lists the sets and writes nothing.
+
 ## [1.21.0] - 2026-12-07
 
 ### Added
@@ -356,6 +372,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+### Added
+- `aws-diagram`: 아이콘 번들에 픽토그램과 주제별 아이콘을 넣고 쓰는 규칙을 추가(2026-12-08 사용자 요청). AWS 서비스는 공식 아이콘으로, 서비스가 아닌 것(사람, 기기, 데이터, 보안, 비용, 산업)은 픽토그램이나 주제별 아이콘으로 그림. `assets/icons.json`에 세트 넷 추가: `pictogram`과 `pictogram-dark`(이름 227개씩), `concept`과 `concept-dark`(11개 주제의 이름 159개씩, `<주제>-<이름>`). `-dark` 세트에는 어두운 배경에 쓰는 흰색 아이콘이 같은 이름으로 들어 있음. 번들에 없던 07312026 릴리스의 서비스 아이콘 11개(Amazon Bedrock AgentCore, Amazon Quick, Amazon WorkSpaces, AWS DevOps Agent, AWS Security Agent, AWS FinOps Agent, AWS Elemental Inference, AWS Interconnect, AWS Partner Central, AWS RTB Fabric, AWS Sustainability)와 리소스 아이콘 419개도 추가. 서비스 아이콘은 307개에서 318개, 리소스 아이콘은 47개에서 466개, 번들 전체는 417개에서 1,619개, 1.9 MB에서 4.6 MB가 됨. 번들에 있던 아이콘은 바꾸거나 지우지 않음. `find_icon.py --set <세트>[,<세트>...]`는 지정한 세트에서만 찾고, 옵션 없는 검색은 공식 아이콘을 먼저 보여 주고 `-dark` 세트를 빼며 보여 주지 않은 결과의 수를 알림. `embed.py --bold N`(1~4)은 픽토그램과 주제별 아이콘의 선 굵기를 곱하고 공식 아이콘은 그대로 내장. SKILL.md와 `references/diagram_guide.md`에 규칙, 세트, 찾는 법, 크기(72~96px), 어두운 배경의 `-dark` 세트를 적음. 결정은 [ADR-014](docs/decisions/ADR-014-one-icon-bundle-holds-every-set.md)에 기록
+- `aws-infographic`: 인포그래픽과 두 가지 PowerPoint 결과물에서 픽토그램과 주제별 아이콘을 쓰도록 추가. `infokit.icon_source()`가 다크 테마에서 같은 이름의 흰색 아이콘을 주므로 장에는 두 테마 모두 `pictogram/...`, `concept/...`로 한 번만 적음. `Doc.icon()`은 `bold`(1~4)를 받고, 주지 않으면 그리는 크기에서 선이 1.5px쯤 되게 정함(`infokit.line_bold()`). `pptkit.py`는 그 배수를 기록해 아이콘과 배수마다 그림 하나를 만들고, `icon_png.py --bold N`은 선을 굵게 해서 내보냄. SKILL.md 6단계, `references/ppt-deck.md`, `references/detailed-architecture.md`에 규칙과 크기(그림에서 56~72px, 슬라이드에서 0.50~0.80)를 적음
+- `aws-ppt-skills`: 슬라이드에 픽토그램과 주제별 아이콘을 놓는 방법 추가. 헬퍼 `addIconTiles()`는 아이콘 아래에 이름과 한 줄 설명을 둔 작은 카드를 한 줄에 여섯 개까지 격자로 그림. `addFourCardGrid()`는 카드의 `icon`(오른쪽 위), `addAgendaSlide()`는 행의 `icon`(오른쪽 끝)을 받고, 텍스트 상자는 아이콘 앞에서 끝남. SKILL.md에 "Pictograms and concept icons" 섹션(찾는 법, `--bold 2` 내보내기, 자리와 크기 표), `references/diagrams.md`에 규칙을 적음
+- `aws-diagram-design`: `references/primitive-aws-icons.md`에 "Pictograms and concept icons (what is not an AWS service)" 섹션 추가. 규칙, 세트, 찾는 법, `bundle:` 참조로 놓은 뒤 검사 전에 aws-diagram의 `embed.py`로 내장하는 방법을 적음. 이런 아이콘 둘을 넣은 AWS 스킨 페이지가 `aws_check.py`를 통과함
+- `aws-blog-skills`: `references/diagrams.md`에 AWS 서비스가 아닌 대상에 쓰는 픽토그램과 주제별 아이콘 세트, 찾는 명령과 내장 명령을 안내
+- `third_party/THIRD_PARTY_LICENSES-aws-diagrams.md`와 `NOTICE.md`: 픽토그램과 주제별 아이콘 항목 추가. 저작권은 Amazon Web Services에 있고 라이선스 파일이 없으며 MIT 라이선스 대상이 아님. 픽토그램 8개에는 다른 회사의 상표가 있음
+- Tests: 새 `test-aws-diagram.sh`가 번들(세트 크기, 밝은 세트와 어두운 세트의 같은 이름, 단순한 SVG만 있는지, 새 서비스 11개)을 읽고, 임시 폴더에 만든 번들과 원본으로 `build_bundle.py`(옵션 없이는 쓰지 않음, 없는 이름만 추가, 키트 세트 넷, 잘못된 원본 10가지를 거부하고 쓰지 않음), `find_icon.py`, `embed.py --bold`를 실행하고, 다섯 skill의 문서에서 규칙을 확인. `test-aws-infographic.sh`는 다크 테마의 흰색 아이콘과 `infokit.py`, `pptkit.py`, `icon_png.py`의 선 굵기 배수를 검사. `test-aws-ppt-skills.sh`는 목차 행, 카드, 타일에 픽토그램을 넣은 덱을 두 마스터로 빌드해 그림의 자리를 읽음. 새 검사마다 그 검사를 깨는 변경에서 실패하는 것을 확인(임시 사본에서 변경 57가지)
+
+### Changed
+- `aws-diagram`: `scripts/build_bundle.py`를 더하기만 하는 도구로 다시 작성. `--official [DIR]`은 번들에 없는 AWS Architecture Icons 릴리스의 서비스와 리소스 아이콘만 추가하고(기본값은 `skills/aws-diagram-design/assets/aws-icons`의 릴리스), `--kit DIR`은 키트 폴더에서 픽토그램과 주제별 아이콘 세트 넷을 새로 쓰며, `--bundle`과 `--out`으로 다른 파일을 지정함. 번들의 아이콘이 바뀌거나 사라지게 될 때, 원본 SVG에 스크립트, 이벤트 처리기, 내장 이미지, 외부 참조가 있을 때, 픽토그램의 밝은 쪽과 어두운 쪽 이름이 다를 때는 쓰지 않고 멈춤
+- `aws-diagram`: description의 서비스 아이콘 수를 318개로 고치고 픽토그램과 주제별 아이콘을 명시
+
+### Fixed
+- `aws-diagram`: `build_bundle.py`가 저장소에 없는 아이콘 폴더를 읽어, 실행하면 `assets/icons.json`을 아이콘이 없는 번들로 바꾸던 문제 수정. 옵션 없이 실행하면 세트 목록만 보여 주고 아무것도 쓰지 않음
 
 ## [1.21.0] - 2026-12-07
 

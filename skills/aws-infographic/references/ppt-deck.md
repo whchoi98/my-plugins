@@ -14,6 +14,7 @@
 - 구조도와 흐름도는 `my-plugins:aws-diagram`, `my-plugins:aws-diagram-design`의 SVG로 넣지 않는다. aws-ppt-skills의 `references/diagrams.md`에 있는 도형 helper(`addNode()`, `addService()`, `addGroup()`, `addArrow()`)로 그린다. 이 규칙은 aws-ppt-skills로 만드는 모든 덱에 같이 적용된다.
 - 사용자가 준 화면 캡처를 넣는 `addPhoto()`는 이 덱에서 쓰지 않는다. `check_editable.py`가 아이콘이 아닌 그림을 모두 ERROR로 알린다.
 - 그림은 AWS 아이콘만 쓴다. 아이콘도 SVG가 아니라 `icon_png.py`가 만든 PNG를 `addIcon()`으로 하나씩 놓는다.
+- AWS 서비스는 공식 아이콘으로, 서비스가 아닌 것(사람, 기기, 데이터, 보안, 비용, 산업)은 픽토그램이나 주제별 아이콘으로 놓는다. 인포그래픽에서 쓴 이름을 그대로 쓴다.
 - 글자를 그림으로 굽지 않는다. 도형 안의 글자는 그 도형 위에 놓은 텍스트 상자다.
 - 슬라이드의 모든 요소는 아래 표의 PowerPoint 기본 개체로 만든다.
 
@@ -24,7 +25,7 @@
 | 선, 화살표, 점선 | `s.addShape("line", { line: { endArrowType: "triangle", dashType: "dash" } })` | 끝 모양, 굵기, 방향 |
 | 표 | `addGrid()` (PowerPoint 표) | 셀 문구, 행과 열 추가와 삭제 |
 | 수치 그래프 | `addNativeChart()` (Excel 데이터 포함) | 데이터 편집 |
-| AWS 아이콘 | `addIcon()`, `addIconRow()` (PNG 그림 한 개씩) | 위치, 크기, 교체 |
+| AWS 아이콘, 픽토그램, 주제별 아이콘 | `addIcon()`, `addIconRow()` (PNG 그림 한 개씩) | 위치, 크기, 교체 |
 
 ## 3. 덱 구성
 
@@ -84,6 +85,14 @@ uv run --no-project --with playwright==1.64.1 --with pillow python -B "${CLAUDE_
 - `--theme dark`는 블랙 템플릿, `--theme light`는 화이트 템플릿에 쓴다. 다크는 인포그래픽과 같이 어두운 글리프를 밝게 바꾼다.
 - 이름은 인포그래픽에서 쓴 `set/name` 그대로다. 파일은 `<set>-<name>.png`로 생긴다.
 - 아이콘 한 변은 design 단위 0.30~0.60으로 둔다. 슬라이드에서 1.2 in보다 큰 아이콘은 검사에서 걸린다.
+- 픽토그램(`pictogram/`)과 주제별 아이콘(`concept/`)은 따로 내보내면서 `--bold 2`를 붙인다. 선 굵기가 두 배가 되고, 같이 넘긴 공식 아이콘은 바뀌지 않는다. `--theme dark`면 같은 이름의 흰색 아이콘이 나오고 파일 이름은 `pictogram-<이름>.png` 그대로다.
+
+```bash
+uv run --no-project --with playwright==1.64.1 --with pillow python -B "${CLAUDE_SKILL_DIR}/scripts/icon_png.py" \
+  "$W/deck/icons" --theme dark --bold 2 pictogram/cost-optimization concept/migration-cost-savings
+```
+
+- 픽토그램과 주제별 아이콘은 그림 둘레에 여백이 있어 한 변을 design 단위 0.50~0.80으로 둔다. `addIconRow()`에는 `{ png, ref, name, desc }`를 공식 아이콘과 같은 모양으로 넘긴다.
 
 ## 7. 추가 helper
 

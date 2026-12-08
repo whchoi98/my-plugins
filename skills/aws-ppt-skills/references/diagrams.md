@@ -10,6 +10,7 @@ A diagram on a slide is made of PowerPoint objects: shapes with their text insid
 - No text is baked into a picture. A label is the text of its shape or a text box.
 - The only pictures in a deck are AWS icons placed with `addIcon()` (one PNG per icon, named `icon:<set/name>`) and a screenshot or photo the user supplied, placed with `addPhoto()`. `check_deck.py` reports every other picture as an error.
 - An AWS service is shown with its official icon. Never draw an icon from shapes.
+- A subject that is not an AWS service (a person, a device, data, security, cost, an industry) takes a pictogram or a concept icon from the same bundle, placed with `addIcon()` like any icon (§4). Never show a service with a pictogram.
 
 ## 2. Routing
 
@@ -74,9 +75,12 @@ uv run --no-project --with playwright==1.64.1 --with pillow python -B "$SKILL_DI
 | AWS Cloud badge | `group/AWS-Cloud_32_Dark` | `group/AWS-Cloud_32` |
 | AgentCore | `agentcore-light/*` (white strokes) | `agentcore-dark/*` (black strokes) |
 | `resource/*` (glyph only) | exported with `--theme dark` | exported with `--theme light` |
+| `pictogram/*`, `concept/*` (what is not a service) | exported with `--theme dark --bold 2`: the white icon of the same name | exported with `--theme light --bold 2` |
 | Service, Region, VPC and subnet icons | the same in both themes | the same in both themes |
 
 The AgentCore set names describe the icon color, not the background: `agentcore-dark` icons are black and disappear on a dark slide.
+
+Pictograms and concept icons are found with `find_icon.py --set pictogram,concept <keyword>`. Write the reference as `pictogram/<name>` or `concept/<theme>-<name>` on both themes: `--theme dark` picks the white twin (`pictogram-dark`, `concept-dark`) and keeps the file name. `--bold 2` doubles their line width and leaves official icons as they are. They are placed at 0.50 to 0.80 design units, larger than a service icon, because the drawing has a margin inside its box. In a diagram, `addNode(s, { ..., icon: icon("pictogram/user-desktop") })` shows a user or a device next to the services.
 
 ## 5. Diagram helpers
 

@@ -14,6 +14,7 @@
 - aws-diagram이나 aws-diagram-design으로 그릴 때도 색은 아래 토큰을 쓴다. 특히 오렌지는 과금과 손익분기점에만 쓰고, 같은 비교 대상의 색은 그림 사이에서 고정한다
 - 다이어그램 텍스트에는 아래 기하 규칙의 구분자 규칙(슬래시 구분자, 가운뎃점 금지)과 style.md 용어 표기를 그대로 적용한다
 - 어느 도구로 만들었든 렌더 로그의 `fonts: True`와 `overflow: []`를 확인하고 PNG를 눈으로 본다
+- 아이콘은 대상에 따라 고른다. AWS 서비스는 공식 아이콘을 쓰고, 서비스가 아닌 것(사용자, 단말, 사내 시스템, 문서, 절차, 개념)은 aws-diagram 번들의 픽토그램(`pictogram`)이나 주제별 아이콘(`concept`)을 쓴다. 찾는 법과 크기, 선 굵기는 aws-diagram의 SKILL.md와 `references/diagram_guide.md`를 따른다
 
 ## 토큰
 
@@ -83,6 +84,8 @@ uv run --no-project --with playwright==1.64.1 python "${CLAUDE_SKILL_DIR}/script
 ## 아이콘
 
 aws-diagram-design skill `assets/aws-icons/` 아래 공식 아이콘을 base64 data URI로 노드에 삽입한다(`diagram_lib.ICONS`에 경로 등록). 자주 쓰는 것: Direct Connect, Direct Connect Gateway, VPC, Customer Gateway, Servers(온프레미스 라우터). 브랜드 캐릭터나 비공식 아이콘은 쓰지 않는다.
+
+AWS 서비스가 아닌 대상에는 서비스 아이콘을 빌려 쓰지 않는다. aws-diagram skill의 `scripts/find_icon.py --set pictogram,concept user cost`처럼 영어 키워드로 픽토그램이나 주제별 아이콘을 찾아 `bundle:pictogram/<이름>` 형태로 넣고 `embed.py --bold 2`로 내장한다. 블로그 프로필은 흰 배경이므로 `-dark`가 붙은 세트(어두운 배경용 흰색 아이콘)는 쓰지 않는다.
 
 ## 수정 요청 처리
 

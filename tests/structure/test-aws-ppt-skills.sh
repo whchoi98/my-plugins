@@ -729,6 +729,107 @@ else
     skip "aws-ppt-skills diagram example build" "node with pptxgenjs, python-pptx or lxml not reachable; run my-plugins:setup install"
 fi
 
+# --- Pictograms and concept icons on a deck (the fixture pictogram-deck.js behind the SKILL.md helper block): the
+# icon of an agenda row, of a card and of a tile is one icon picture each, placed clear of the text ---
+for pp_t in "function addIconTiles(s, tiles, opts = {})" "rows = [{ num, title, meta, icon? }]" "cards = [{ label, title, body, icon? }]" \
+            "tiles = [{ png, ref, name, desc }]"; do
+    assert_contains "helper block: '$pp_t'" "$PP_BLOCK" "$pp_t"
+done
+if [ -n "$PP_NODE_PATH" ] && "${PP_PY[@]}" -c "import pptx, lxml" >/dev/null 2>&1; then
+    mkdir -p "$PP_W/pg/icons"
+    PP_OUT=$("${PP_PYI[@]}" - "$PP_DIR/SKILL.md" "$PP_FIX/pictogram-deck.js" "$PP_W/pg" <<'PY' 2>&1
+import re, struct, sys, zlib
+skill, content, out = sys.argv[1:]
+hit = [b for b in re.findall(r"```javascript\n(.*?)```", open(skill, encoding="utf-8").read(), flags=re.S) if "function newSlide(" in b]
+if len(hit) != 1:
+    sys.exit("SKILL.md: %d helper blocks, expected 1" % len(hit))
+content = open(content, encoding="utf-8").read()
+def chunk(kind, data):
+    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff)
+raw = b"".join(b"\x00" + b"\xff\x99\x00\xff" * 8 for _ in range(8))
+png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 8, 8, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+refs = sorted(set(re.findall(r'icon\("([\w-]+/[\w-]+)"\)', content)))
+for ref in refs:
+    open("%s/icons/%s.png" % (out, ref.replace("/", "-")), "wb").write(png)
+for theme in ("black", "white"):
+    src = hit[0].replace('const THEME    = "black";', 'const THEME    = "%s";' % theme)
+    if ('const THEME    = "%s";' % theme) not in src:
+        sys.exit("helper block: the THEME line was not found")
+    open("%s/build_%s.js" % (out, theme), "w", encoding="utf-8").write(
+        src + "\n" + content.replace("pictogram_raw.pptx", "pictogram_%s_raw.pptx" % theme))
+print("icons %d" % len(refs))
+PY
+)
+    assert_eq "pictogram deck: an icon file for every icon it names" "icons 9" "$PP_OUT"
+    for pp_th in black white; do
+        PP_OUT=$( (cd "$PP_W/pg" && NODE_PATH="$PP_NODE_PATH" node "build_$pp_th.js" 2>&1 \
+            && "${PP_PY[@]}" "$PP_REPO/$PP_DIR/scripts/apply_template.py" "pictogram_${pp_th}_raw.pptx" --out "pictogram_$pp_th.pptx" 2>&1) ); PP_RC=$?
+        assert_eq "pictogram deck ($pp_th): builds and takes the template (exit 0)" "0" "$PP_RC"
+        [ "$PP_RC" -eq 0 ] || echo "    $PP_OUT" | head -5
+        PP_OUT=$("${PP_PY[@]}" "$PP_DIR/scripts/check_deck.py" "$PP_W/pg/pictogram_$pp_th.pptx" 2>&1)
+        assert_contains "pictogram deck ($pp_th): check_deck.py has no errors and no warnings" "$PP_OUT" "6 slides, 0 error(s), 0 warning(s)"
+        PP_OUT=$("${PP_PYI[@]}" skills/aws-infographic/scripts/check_editable.py "$PP_W/pg/pictogram_$pp_th.pptx" 2>&1); PP_RC=$?
+        assert_eq "pictogram deck ($pp_th): check_editable.py passes (exit 0)" "0" "$PP_RC"
+        PP_OUT=$("${PP_PY[@]}" - "$PP_W/pg/pictogram_$pp_th.pptx" <<'PY' 2>&1
+import sys
+from collections import Counter
+from pptx import Presentation
+from pptx.util import Emu
+U = 914400 * 4 / 3          # one design unit of the helper block (10 x 5.625 grid on a 13.333 x 7.5 in slide)
+slides = list(Presentation(sys.argv[1]).slides)
+def box(sh):
+    return (sh.left / U, sh.top / U, (sh.left + sh.width) / U, (sh.top + sh.height) / U)
+def parts(slide):
+    pics = [sh for sh in slide.shapes if sh.shape_type == 13]
+    texts = [sh for sh in slide.shapes if sh.has_text_frame and sh.text_frame.text.strip()]
+    cards = [sh for sh in slide.shapes if sh.shape_type == 1 and not (sh.has_text_frame and sh.text_frame.text.strip())
+             and sh.width / U > 0.9 and sh.height / U > 0.9]
+    return pics, texts, cards
+def clear(pics, texts):
+    def hit(a, b):
+        return a[0] < b[2] - 1e-6 and b[0] < a[2] - 1e-6 and a[1] < b[3] - 1e-6 and b[1] < a[3] - 1e-6
+    return not any(hit(box(p), box(t)) for p in pics for t in texts)
+def inside(pics, cards):
+    def holds(c, p):
+        return c[0] - 1e-6 <= p[0] and p[2] <= c[2] + 1e-6 and c[1] - 1e-6 <= p[1] and p[3] <= c[3] + 1e-6
+    return all(sum(holds(box(c), box(p)) for c in cards) == 1 for p in pics)
+def sizes(pics):
+    return sorted({"%.2f" % (p.width / U) for p in pics} | {"%.2f" % (p.height / U) for p in pics})
+for label, slide in (("agenda", slides[1]), ("cards", slides[2]), ("tiles", slides[3]), ("wrap", slides[4])):
+    pics, texts, cards = parts(slide)
+    facts = ["pictures %d" % len(pics), "size %s" % ",".join(sizes(pics)),
+             "names %s" % ("icon" if all(p.name.startswith("icon:") for p in pics) else "other"),
+             "clear-of-text %s" % clear(pics, texts)]
+    if label == "agenda":
+        facts.append("right-edge %s" % ",".join(sorted({"%.2f" % box(p)[2] for p in pics})))
+    else:
+        facts.append("one-card-each %s" % inside(pics, cards))
+    if label == "cards":
+        mine = [next(c for c in cards if box(c)[0] <= box(p)[0] and box(p)[2] <= box(c)[2] + 1e-6) for p in pics]
+        facts.append("corner %s" % ",".join(sorted({"%.2f/%.2f" % (box(c)[2] - box(p)[2], box(p)[1] - box(c)[1]) for p, c in zip(pics, mine)})))
+    if label in ("tiles", "wrap"):
+        rows = Counter("%.2f" % box(p)[1] for p in pics)
+        mine = [next(c for c in cards if box(c)[0] <= box(p)[0] and box(p)[2] <= box(c)[2] + 1e-6 and box(c)[1] <= box(p)[1] <= box(c)[3]) for p in pics]
+        centered = all(abs((box(p)[0] + box(p)[2]) - (box(c)[0] + box(c)[2])) < 0.01 for p, c in zip(pics, mine))   # EMU rounding
+        kinds = Counter(p.name.split(":", 1)[1].split("/")[0] for p in pics)
+        facts += ["rows %s" % ",".join(str(rows[k]) for k in sorted(rows)), "centered %s" % centered,
+                  "kinds %s" % ",".join("%s:%d" % kv for kv in sorted(kinds.items()))]
+    print(label + ": " + "; ".join(facts))
+PY
+)
+        assert_contains "pictogram deck ($pp_th): an agenda row carries its icon at the right end, clear of the title and the meta text" "$PP_OUT" \
+            "agenda: pictures 3; size 0.38; names icon; clear-of-text True; right-edge 9.44"
+        assert_contains "pictogram deck ($pp_th): a card carries its icon in the top right corner, clear of label, title and body" "$PP_OUT" \
+            "cards: pictures 3; size 0.50; names icon; clear-of-text True; one-card-each True; corner 0.14/0.14"
+        assert_contains "pictogram deck ($pp_th): a tile carries its icon centered above the name; six across, then three" "$PP_OUT" \
+            "tiles: pictures 9; size 0.60; names icon; clear-of-text True; one-card-each True; rows 6,3; centered True; kinds concept:3,pictogram:5,service:1"
+        assert_contains "pictogram deck ($pp_th): eight tiles in one call wrap after the sixth, each icon still in a card of its own" "$PP_OUT" \
+            "wrap: pictures 8; size 0.60; names icon; clear-of-text True; one-card-each True; rows 6,2; centered True; kinds concept:2,pictogram:5,service:1"
+    done
+else
+    skip "aws-ppt-skills pictogram deck build" "node with pptxgenjs, python-pptx or lxml not reachable; run my-plugins:setup install"
+fi
+
 # --- In a browser: every slide is shown, the keys work, the presenter window follows (offline: cached Playwright only) ---
 if [ -f "$PP_HTML" ] && command -v uv >/dev/null 2>&1 \
    && (cd "$TEST_TMP" && UV_OFFLINE=1 uv run --quiet --no-project --with playwright==1.64.1 python -c 'import playwright') >/dev/null 2>&1; then

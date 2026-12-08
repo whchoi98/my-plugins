@@ -21,7 +21,7 @@ description: "기술 개념(LLM 추론, GPU, API, 서빙, 아키텍처 원리)�
 | `scripts/pptkit.py` | 장 모듈의 그리기 호출을 기록해서 같은 배치의 PowerPoint로 옮긴다 (도형, 선, 텍스트 상자, 아이콘) |
 | `assets/page_template.py` | 장 모듈 템플릿. 복사해서 `T`와 섹션 본문을 바꾼다 |
 | `assets/detail_arch_template.py` | 상세 아키텍처 그림의 장 모듈 템플릿. 복사해서 `T_KO`, `T_EN`과 배치를 바꾼다 |
-| `scripts/icon_png.py` | 덱에 넣을 AWS 아이콘을 PNG로 내보낸다 |
+| `scripts/icon_png.py` | 덱에 넣을 아이콘(공식 아이콘, 픽토그램, 주제별 아이콘)을 PNG로 내보낸다 |
 | `scripts/check_editable.py` | 덱이 편집 가능한 개체로만 되어 있는지 검사한다 |
 | [references/ppt-deck.md](references/ppt-deck.md) | 인포그래픽 내용을 덱으로 옮기는 규칙, 추가 helper, 예시 |
 | [references/detailed-architecture.md](references/detailed-architecture.md) | 요청에 "상세 아키텍처"라는 말이 있을 때 읽는다. 그림에 들어가는 요소, 값의 출처, 배치, 점검 목록 |
@@ -93,6 +93,9 @@ description: "기술 개념(LLM 추론, GPU, API, 서빙, 아키텍처 원리)�
 - 같은 플러그인의 aws-diagram skill 번들(`assets/icons.json`)만 쓴다. 이름은 반드시 `python3 "${CLAUDE_SKILL_DIR}/../aws-diagram/scripts/find_icon.py" "bedrock" "eks"`로 조회한다. 아이콘을 손으로 그리지 않는다.
 - 확인된 ref: `service/Amazon-Bedrock`, `service/Amazon-CloudWatch`, `service/Amazon-SageMaker-AI`, `service/Amazon-Elastic-Kubernetes-Service`, `service/Amazon-EC2`, `service/AWS-Neuron`(Trainium, Inferentia용, 전용 아이콘 없음), `service/Amazon-API-Gateway`, `service/Elastic-Load-Balancing`.
 - 36~40px 아이콘 + 굵은 이름 + 1~2줄 설명. `Doc.icon()`이 data URI로 바로 내장하고 `xlink:href`를 병기한다 (PowerPoint, Illustrator 호환). 다크 테마는 squid-ink 글리프를 밝게 바꾼다.
+- AWS 서비스는 공식 아이콘으로 그린다(`service/`, 서비스 안의 리소스는 `resource/`). 서비스가 아닌 것(사람, 기기, 데이터, 보안, 비용, 산업)은 픽토그램(`pictogram/<이름>`)이나 주제별 아이콘(`concept/<주제>-<이름>`)으로 그린다. 이름은 `python3 "${CLAUDE_SKILL_DIR}/../aws-diagram/scripts/find_icon.py" --set pictogram,concept "user" "cost"`로 찾는다. 서비스를 픽토그램으로 그리지 않고, 서비스가 아닌 것에 비슷해 보이는 서비스 아이콘을 쓰지 않는다.
+- 픽토그램과 주제별 아이콘은 여백이 있는 가는 선 그림이어서 서비스 아이콘보다 크게, 한 변 56~72px로 둔다. 선 굵기는 `Doc.icon()`이 그리는 크기에 맞춰 캔버스에서 1.5px쯤 되도록 정한다. 직접 정하려면 `d.icon("pictogram/cost-optimization", x, y, 64, bold=2)`처럼 `bold`(1~4)를 준다. 공식 아이콘은 `bold`를 줘도 바뀌지 않는다.
+- 다크 테마에서는 같은 이름의 흰색 아이콘(`pictogram-dark`, `concept-dark`)이 자동으로 쓰인다. 장 모듈에는 두 테마 모두 `pictogram/...`, `concept/...`로 적는다.
 
 ## 7. 환경 준비
 
@@ -157,7 +160,7 @@ done
 8단계의 PowerPoint는 그림과 같은 배치이고, 이 덱은 발표 순서에 맞춰 다시 짠 것이다. 인포그래픽 QA가 끝나면 같은 내용을 PowerPoint 덱으로 만든다. Skill 도구로 `my-plugins:aws-ppt-skills`를 부르고 [references/ppt-deck.md](references/ppt-deck.md)를 읽은 뒤 진행한다. 덱의 템플릿, 색, 글자 크기, 발표자 노트는 aws-ppt-skills의 규칙을 따른다.
 
 - 인포그래픽 SVG, PNG를 슬라이드에 넣지 않는다. 텍스트 상자, 도형, 표, 차트로 다시 만들어 PowerPoint에서 요소를 하나씩 고칠 수 있게 한다.
-- 그림은 AWS 아이콘만 쓴다. `icon_png.py`로 PNG를 만들어 `addIcon()`으로 하나씩 놓고, 아이콘도 SVG로는 넣지 않는다.
+- 그림은 AWS 아이콘만 쓴다. `icon_png.py`로 PNG를 만들어 `addIcon()`으로 하나씩 놓고, 아이콘도 SVG로는 넣지 않는다. 인포그래픽에서 쓴 픽토그램과 주제별 아이콘도 같은 이름으로 내보내며, 선이 가늘어 `--bold 2`를 붙인다.
 - 문구와 수치는 장 모듈의 `T` dict에서 가져온다. 섹션 하나가 내용 슬라이드 한 장이고, 인포그래픽에 없는 수치, 주장, 서비스를 덱에서 새로 만들지 않는다.
 - 빌드, 템플릿 적용, `check_deck.py`, 렌더 확인은 aws-ppt-skills의 절차로 하고, 마지막에 `check_editable.py`가 ERROR 0인지 확인한다.
 
@@ -165,6 +168,8 @@ done
 mkdir -p "$W/deck/icons"
 uv run --no-project --with playwright==1.64.1 --with pillow python -B "${CLAUDE_SKILL_DIR}/scripts/icon_png.py" \
   "$W/deck/icons" --theme dark service/Amazon-Bedrock        # 화이트 템플릿이면 --theme light
+uv run --no-project --with playwright==1.64.1 --with pillow python -B "${CLAUDE_SKILL_DIR}/scripts/icon_png.py" \
+  "$W/deck/icons" --theme dark --bold 2 pictogram/cost-optimization   # 픽토그램, 주제별 아이콘
 python3 "${CLAUDE_SKILL_DIR}/scripts/check_editable.py" "$W/deck/<DeckName>.pptx"
 ```
 

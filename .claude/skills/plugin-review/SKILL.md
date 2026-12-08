@@ -113,6 +113,18 @@ Everything in the repo root ships to users (`marketplace.json` has `"source": ".
 - `node` build steps set `NODE_PATH="$(npm root -g)"` first; templates in `assets/templates/` are never edited
 - `install_fonts.sh` keeps its path; `skills/setup/scripts/setup.sh` calls it
 
+**aws-diagram and the icon bundle**
+- `skills/aws-diagram/assets/icons.json` is the one icon bundle (ADR-014) and is written only by
+  `scripts/build_bundle.py`, which reads it first: an icon outside the sets `pictogram`, `pictogram-dark`, `concept`
+  and `concept-dark` is never changed or removed, and no kit file is added to the repository
+- The rule "an AWS service takes its official icon, what is not a service takes a pictogram or a concept icon" reads
+  the same in aws-diagram, aws-infographic, aws-ppt-skills, `primitive-aws-icons.md` of aws-diagram-design and
+  `references/diagrams.md` of aws-blog-skills; no document draws a service with a pictogram
+- A `-dark` set holds white icons under the names of its light set; a page or a deck writes `pictogram/...` and
+  `concept/...` for both themes, and the set counts in the documents equal the bundle
+- The line width of a pictogram changes in the output only (`embed.py --bold`, `icon_png.py --bold`,
+  `infokit.line_bold()`); an official AWS icon is never redrawn or recolored
+
 **aws-diagram-design and commands**
 - `commands/*.md` follow `references/export.md`, `import-drawio.md`, `import-mermaid.md` and `output-spec.md`;
   an argument change lands in both the reference and the command's `argument-hint`

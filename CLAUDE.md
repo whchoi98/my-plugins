@@ -245,6 +245,20 @@ a plugin component there. Everything under `.claude/` is only active when this r
     text, `my-plugins:ui-deslop` for a changed screen); code fences and `ai-prompt` blocks that were run stay as they
     are. The example course and the three writing templates are text the checker accepts, with titles written
     `# 00. 제목`.
+  - aws-diagram: `assets/icons.json` is the one icon bundle of the plugin
+    ([ADR-014](docs/decisions/ADR-014-one-icon-bundle-holds-every-set.md)): the official AWS and AgentCore icons, and
+    the sets `pictogram`, `pictogram-dark`, `concept` and `concept-dark` for what is not an AWS service (user request
+    of 2026-12-08). The rule "a service takes its official icon, what is not a service takes a pictogram or a concept
+    icon" is one statement in five skills that change together: aws-diagram (SKILL.md, `references/diagram_guide.md`),
+    aws-infographic (SKILL.md section 6, `references/ppt-deck.md`, `references/detailed-architecture.md`),
+    aws-ppt-skills (SKILL.md "Pictograms and concept icons", `references/diagrams.md`), aws-diagram-design
+    (`references/primitive-aws-icons.md`) and aws-blog-skills (`references/diagrams.md`). The bundle is written only
+    by `scripts/build_bundle.py`, which reads it first and never changes or removes an icon outside the four kit
+    sets; the kit folder is not in the repository. A `-dark` set holds white icons for a dark background and the
+    names of a pair of sets are equal, so `infokit.icon_source()` picks the twin on the dark theme and a page or a
+    deck writes one reference for both themes. Line width is set in the output (`embed.py --bold`,
+    `icon_png.py --bold`, `infokit.line_bold()`), never in the bundle, and an official icon is never redrawn. The
+    icons keep their own terms (`third_party/THIRD_PARTY_LICENSES-aws-diagrams.md`).
   - aws-diagram-design: the AWS edition of cathrynlavery/diagram-design (MIT), `"mode": "derived"` in
     `scripts/upstream-skills.json`. `sync_upstream_skills.py update` rebuilds it from the source by
     `scripts/upstream/aws-diagram-design/recipe.json`: literal replacements (AWS colors, Amazon Ember, plugin names),
@@ -312,6 +326,7 @@ After exiting Plan mode (`/plan`), before starting implementation:
 - Changed `skills/aws-ppt-skills/references/diagrams.md` (helper block, group table, example) or the picture rules of `check_deck.py` -> Run `bash tests/run-all.sh aws-ppt-skills` and `bash tests/run-all.sh aws-infographic` with the deck tools installed (the example of `diagrams.md` is built on both themes)
 - Changed `skills/aws-ppt-skills/assets/templates/`, `TEMPLATE`, `THEMES` or `LAYOUTS` of `apply_template.py`, a palette `bg` or the cover, divider or closing helper -> Run `bash tests/run-all.sh aws-ppt-skills` and `bash tests/run-all.sh aws-infographic` with the deck tools installed (the template's masters, layouts and background are read and the fixture deck is built on both masters there), then render a deck of each theme and look at the cover, divider and closing slides
 - Changed `skills/hands-on-workshop/assets/workshop-template/` or `scripts/create_workshop.py` -> Run `bash tests/run-all.sh hands-on-workshop` with Node 24 and the reader's packages in the npm cache (the example course is built and packaged there; without them that part is skipped)
+- Changed `skills/aws-diagram/assets/icons.json` or `scripts/build_bundle.py` -> Write the bundle only with `build_bundle.py` (`--official`, or `--kit <folder>` with the kit), keep the set counts equal in aws-diagram SKILL.md, `references/diagram_guide.md`, `primitive-aws-icons.md`, the aws-ppt-skills SKILL.md, ADR-014 and the third-party notice, then run `bash tests/run-all.sh aws-diagram`, `aws-infographic` and `aws-ppt-skills`
 - Vendored skill (`skills/ui-deslop`, `skills/eng-deslop`) -> Change it only with `scripts/sync_upstream_skills.py` (`update`, or `render` for the description), read the source's diff first, run `bash tests/run-all.sh upstream-skills` (`docs/runbooks/sync-upstream-skills.md`)
 - aws-diagram-design -> Never edit a file of the source or `commands/*.md` by hand. Change `scripts/upstream/aws-diagram-design/recipe.json` or a block, run `python3 scripts/sync_upstream_skills.py update --skill aws-diagram-design --pinned`, then `bash tests/run-all.sh upstream` and `bash tests/run-all.sh 'aws-diagram-design$'`. An edition file (`local` in the recipe) is edited directly (`docs/runbooks/sync-upstream-skills.md`)
 - New vendored skill -> Manifest entry, NOTICE.md row, the lists of a new skill above, and the expected names in `tests/structure/test-upstream-skills.sh`

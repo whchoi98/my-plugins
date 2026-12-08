@@ -30,7 +30,7 @@ Output goes to the user's current directory, never into the plugin cache.
 | Skill / command | Source | Role |
 |---|---|---|
 | `aws-blog-skills` | aws-blog-skills 1.2.2 | AWS Korea Tech Blog draft from source to zip, steps 0-8 (a scored pre-check before packaging, HTML for WordPress in the bundle), references per step |
-| `aws-diagram` | aws-diagrams 1.0.0 | AWS architecture SVG with the official AWS and Bedrock AgentCore icon bundle |
+| `aws-diagram` | aws-diagrams 1.0.0 | AWS architecture SVG with the icon bundle: official AWS and Bedrock AgentCore icons, and pictograms and concept icons for what is not a service |
 | `aws-diagram-design` | cathrynlavery/diagram-design (MIT), AWS edition rebuilt by a recipe | Structure diagrams and charts in the source's visual types as HTML/SVG/PNG, with draw.io, Mermaid, Excalidraw and PlantUML import; holds the shared `assets/` |
 | `kor-deslop` | kor-writing 1.0.0 | Korean AI-tell removal in one pass from an 81-pattern rulebook, content unchanged |
 | `aws-ppt-skills` | aws-deck 1.0.0 | Seminar decks on the bundled 2027 AWS template (black or white theme, the two slide masters of one file) with pptxgenjs, delivered as PowerPoint, as one HTML file presented in a browser, or both; diagrams are drawn from editable shapes and AWS icons |
@@ -49,7 +49,7 @@ Output goes to the user's current directory, never into the plugin cache.
 ### Processing Layer: bundled scripts
 - aws-blog-skills — `lint_prose.py`, `check_structure.py`, `check_urls.py`, `diagram_lib.py` +
   `example_diagrams.py`, `render_diagrams.py` (Playwright), `package_blog.sh`
-- aws-diagram — `find_icon.py`, `embed.py` (inline icons as base64), `build_bundle.py` (maintainer)
+- aws-diagram — `find_icon.py` (`--set` for chosen sets), `embed.py` (inline icons as base64, `--bold` for the line of pictograms and concept icons), `build_bundle.py` (maintainer: adds icons to the bundle, never changes one)
 - aws-diagram-design — from the source, copied byte for byte: `self_check.py`, `verify_geometry.py`, `drawio_extract.py`,
   `mermaid_extract.py`, `excalidraw_extract.py`, `plantuml_extract.py`, `export_svg.py`, `export_png.py`; the edition's own:
   `aws_check.py`, `build_aws_icons.py` (maintainer)
@@ -151,6 +151,7 @@ flowchart LR
     HOW -->|Skill tool| DD
     HOW -->|Skill tool| SETUP
     INFO -->|"../aws-diagram/assets/icons.json"| DIAG
+    DD -->|"../aws-diagram/scripts/find_icon.py, embed.py"| DIAG
     PPT -->|"../aws-infographic/scripts/icon_png.py, check_editable.py"| INFO
     CMDS -->|follow references/| DD
     BLOG --- LIB
@@ -208,9 +209,9 @@ flowchart LR
 | `.github/workflows/` | yes | no | Weekly check of the vendored skills; it runs on GitHub, never on an installer's machine |
 | `docs/`, `docs/diagrams/`, `scripts/`, `tests/`, `CLAUDE.md` | yes | no | Inert for installers |
 
-The installed copy is about 39 MB, mostly the aws-ppt-skills templates and fonts (about 22 MB, of which the two
+The installed copy is about 42 MB, mostly the aws-ppt-skills templates and fonts (about 22 MB, of which the two
 template files of 2026 that are kept and no longer read are about 10 MB) and the aws-diagram-design and aws-diagram
-icons and fonts (about 11 MB).
+icons and fonts (about 14 MB).
 
 ## Key Design Decisions
 - **One plugin, one namespace** — four plugins merged so cross-skill calls resolve inside one install
@@ -241,6 +242,12 @@ icons and fonts (about 11 MB).
   `references/diagrams.md`. No diagram is placed as a PNG or SVG picture, the diagram skills give icon names and the
   choice of form only, and `check_deck.py` reports any picture that is not an icon or a user-supplied photo
   ([ADR-012](decisions/ADR-012-deck-diagrams-drawn-from-shapes.md)).
+- **One icon bundle for every drawing skill** — `skills/aws-diagram/assets/icons.json` holds the official AWS and
+  AgentCore icons and, for what is not an AWS service, pictograms and concept icons with a set of white icons for
+  dark backgrounds. aws-diagram, aws-diagram-design, aws-infographic and aws-ppt-skills read the same file through
+  `find_icon.py`, `embed.py`, `infokit.py` and `icon_png.py`. `build_bundle.py` only adds, and the line width of a
+  pictogram is set in the output, never in the bundle
+  ([ADR-014](decisions/ADR-014-one-icon-bundle-holds-every-set.md)).
 - **HTML deck converted from the finished deck** — aws-ppt-skills asks for the output format first (PPT, HTML or
   both). The HTML deck is never authored: `deck_to_html.py` reads the final `.pptx` and writes one self-contained
   page with the slide content as HTML and SVG, the template chrome as pictures rendered by LibreOffice, subset
@@ -295,7 +302,7 @@ icons and fonts (about 11 MB).
 | skill / command | 출처 | 역할 |
 |---|---|---|
 | `aws-blog-skills` | aws-blog-skills 1.2.2 | 소재부터 zip까지 AWS Korea Tech Blog 원고. 0~8단계(패키징 전 사전 점검 채점, 번들에 WordPress용 HTML 포함), 단계별 참조 파일 |
-| `aws-diagram` | aws-diagrams 1.0.0 | 공식 AWS 아이콘과 Bedrock AgentCore 아이콘 묶음으로 그리는 AWS 아키텍처 SVG |
+| `aws-diagram` | aws-diagrams 1.0.0 | 아이콘 번들로 그리는 AWS 아키텍처 SVG. 번들에는 공식 AWS 아이콘과 Bedrock AgentCore 아이콘, 서비스가 아닌 것을 그리는 픽토그램과 주제별 아이콘이 있음 |
 | `aws-diagram-design` | cathrynlavery/diagram-design(MIT)의 AWS 판, 변환 규칙으로 다시 만듦 | 원본의 시각 유형으로 그리는 구조 다이어그램과 차트 HTML/SVG/PNG. draw.io, Mermaid, Excalidraw, PlantUML 가져오기. 공용 `assets/`를 가짐 |
 | `kor-deslop` | kor-writing 1.0.0 | 패턴 81개 규칙집으로 한국어 AI 티를 한 번에 제거. 내용은 그대로 |
 | `aws-ppt-skills` | aws-deck 1.0.0 | 포함된 2027 AWS 템플릿(블랙, 화이트 테마가 한 파일의 두 슬라이드 마스터) 위에 pptxgenjs로 만드는 세미나 덱. PowerPoint, 브라우저에서 발표하는 HTML 한 파일, 또는 둘 다로 전달. 다이어그램은 편집 가능한 도형과 AWS 아이콘으로 그림 |
@@ -313,7 +320,7 @@ icons and fonts (about 11 MB).
 
 ### Processing Layer: 함께 배포되는 스크립트
 - aws-blog-skills — `lint_prose.py`, `check_structure.py`, `check_urls.py`, `diagram_lib.py` + `example_diagrams.py`, `render_diagrams.py`(Playwright), `package_blog.sh`
-- aws-diagram — `find_icon.py`, `embed.py`(아이콘을 base64로 내장), `build_bundle.py`(관리자용)
+- aws-diagram — `find_icon.py`(`--set`으로 세트 지정), `embed.py`(아이콘을 base64로 내장, `--bold`로 픽토그램과 주제별 아이콘의 선 굵기 조정), `build_bundle.py`(관리자용: 번들에 아이콘을 더하고 있는 아이콘은 바꾸지 않음)
 - aws-diagram-design — 원본에서 바이트 그대로 복사한 것: `self_check.py`, `verify_geometry.py`, `drawio_extract.py`, `mermaid_extract.py`, `excalidraw_extract.py`, `plantuml_extract.py`, `export_svg.py`, `export_png.py`. AWS 판의 것: `aws_check.py`, `build_aws_icons.py`(관리자용)
 - aws-ppt-skills — `apply_template.py`, `check_deck.py`, `svg_to_png.py`, `install_fonts.sh`, `deck_to_html.py`, `preview_html_deck.py`
 - consulting-ppt-white-ppt — `lib/consult_helpers.js`, `tools/extract_brand_color.py`, `fix_pptx.py`, `fix_notes.py`
@@ -395,6 +402,7 @@ flowchart LR
     HOW -->|Skill tool| DD
     HOW -->|Skill tool| SETUP
     INFO -->|"../aws-diagram/assets/icons.json"| DIAG
+    DD -->|"../aws-diagram/scripts/find_icon.py, embed.py"| DIAG
     PPT -->|"../aws-infographic/scripts/icon_png.py, check_editable.py"| INFO
     CMDS -->|follow references/| DD
     BLOG --- LIB
@@ -444,7 +452,7 @@ flowchart LR
 | `.github/workflows/` | 예 | 아니요 | 가져온 skill의 주간 점검. GitHub에서만 실행되고 설치자의 머신에서는 실행되지 않음 |
 | `docs/`, `docs/diagrams/`, `scripts/`, `tests/`, `CLAUDE.md` | 예 | 아니요 | 설치자에게는 동작하지 않음 |
 
-설치본은 약 39 MB입니다. 대부분 aws-ppt-skills의 템플릿과 폰트(약 22 MB, 이 가운데 남겨 두고 더는 읽지 않는 2026 템플릿 파일 둘이 약 10 MB), aws-diagram-design과 aws-diagram의 아이콘과 폰트(약 11 MB)입니다.
+설치본은 약 42 MB입니다. 대부분 aws-ppt-skills의 템플릿과 폰트(약 22 MB, 이 가운데 남겨 두고 더는 읽지 않는 2026 템플릿 파일 둘이 약 10 MB), aws-diagram-design과 aws-diagram의 아이콘과 폰트(약 14 MB)입니다.
 
 ## 주요 설계 결정
 - **플러그인 하나, 이름 공간 하나** — 네 플러그인을 합쳐 skill 사이의 호출이 설치본 하나 안에서 풀리게 했습니다([ADR-002](decisions/ADR-002-merge-four-plugins-into-one.md)).
@@ -454,6 +462,7 @@ flowchart LR
 - **인포그래픽 내용을 편집 가능한 덱으로 다시 만들기** — aws-infographic은 내용을 aws-ppt-skills에 넘겨 섹션마다 텍스트 상자, 도형, 표, 차트, 아이콘 PNG로 다시 만듭니다. 인포그래픽 그림은 슬라이드에 넣지 않고, 그림이 들어간 덱은 `check_editable.py`가 거부합니다([ADR-006](decisions/ADR-006-infographic-editable-deck.md)).
 - **인포그래픽을 같은 배치의 PowerPoint로** — `pptkit.py`는 그리기 호출을 기록하는 `Doc`으로 장 모듈을 한 번 더 실행하고, 호출 하나를 같은 자리의 PowerPoint 개체 하나로 씁니다. 장 하나가 슬라이드 한 장입니다. SVG를 변환하거나 그림을 붙이지 않으며, 장이 그리기 메서드 밖에서 넣은 SVG는 목록으로 알리고 종료 코드 3을 냅니다([ADR-013](decisions/ADR-013-infographic-same-layout-powerpoint.md)).
 - **덱의 다이어그램은 도형으로 그리기** — aws-ppt-skills 덱의 다이어그램은 그룹 사각형, 글자를 품은 노드 도형, 화살표 구간마다 선 하나, AWS 아이콘마다 PNG 한 개로 만듭니다. `references/diagrams.md`의 helper를 씁니다. 다이어그램을 PNG나 SVG 그림으로 넣지 않고, 다이어그램 skill에서는 아이콘 이름과 형태 선택만 가져옵니다. 아이콘도 사용자가 준 사진도 아닌 그림은 `check_deck.py`가 ERROR로 알립니다([ADR-012](decisions/ADR-012-deck-diagrams-drawn-from-shapes.md)).
+- **그리는 skill이 함께 쓰는 아이콘 번들 하나** — `skills/aws-diagram/assets/icons.json`에 공식 AWS 아이콘과 AgentCore 아이콘, 그리고 AWS 서비스가 아닌 것을 그리는 픽토그램과 주제별 아이콘이 어두운 배경용 흰색 세트와 함께 들어 있습니다. aws-diagram, aws-diagram-design, aws-infographic, aws-ppt-skills가 `find_icon.py`, `embed.py`, `infokit.py`, `icon_png.py`로 같은 파일을 읽습니다. `build_bundle.py`는 더하기만 하고, 픽토그램의 선 굵기는 번들이 아니라 결과물에서 정합니다([ADR-014](decisions/ADR-014-one-icon-bundle-holds-every-set.md)).
 - **완성한 덱을 변환해 만드는 HTML 덱** — aws-ppt-skills는 출력 형식(PPT, HTML, 둘 다)을 먼저 묻습니다. HTML 덱은 따로 작성하지 않습니다. `deck_to_html.py`가 최종 `.pptx`를 읽어 한 파일짜리 페이지를 만듭니다. 슬라이드 내용은 HTML과 SVG로, 템플릿의 배경과 로고는 LibreOffice가 그린 그림으로 들어가고, 글꼴은 쓰인 글자만 포함하며, 노트는 발표자 보기에 나옵니다([ADR-007](decisions/ADR-007-html-deck-converted-from-pptx.md)).
 - **가져온 skill은 pull request로 동기화** — `ui-deslop`과 `eng-deslop`은 heydamir/unslop과 blader/humanizer를 고정한 커밋에서 복사한 것입니다. `scripts/upstream-skills.json`이 원본, 커밋, 파일별 해시를 기록하고, `sync_upstream_skills.py`가 폴더를 쓰면서 `name`과 `description`만 바꿉니다. 주간 워크플로는 원본이 바뀌면 pull request를 열 뿐 병합하거나 릴리스하지 않습니다([ADR-008](decisions/ADR-008-vendored-skills-synced-by-pull-request.md)).
 - **aws-diagram-design은 변환 규칙으로 원본에서 다시 만듦** — 이 skill은 cathrynlavery/diagram-design의 AWS 판입니다. `scripts/upstream/aws-diagram-design/recipe.json`이 AWS 판에서 바꾸는 내용(토큰 치환, 원본 문장을 기준으로 한 편집, AWS 판의 파일)을 적고, `sync_upstream_skills.py`가 이 규칙으로 skill과 command 5개를 원본에서 다시 만듭니다. 변환 규칙이 다루지 않는 변경은 쓰기 전에 거부합니다. 두 번째 워크플로가 2주에 한 번 실행되어 pull request나 issue를 엽니다([ADR-009](decisions/ADR-009-derived-skill-rebuilt-by-recipe.md)).

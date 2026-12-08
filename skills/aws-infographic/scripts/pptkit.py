@@ -237,9 +237,10 @@ class RecDoc(_BASE):
         self.ops.append(("text", dict(x=x, y=y, segs=segs, width=width, anchor=anchor, code=False, opacity=None)))
         self._draw("runs", x, y, runs, anchor, box)
 
-    def icon(self, ref, x, y, size):
-        self.ops.append(("icon", dict(ref=ref, x=x, y=y, size=size)))
-        self._draw("icon", ref, x, y, size)
+    def icon(self, ref, x, y, size, bold=None):
+        bold = infokit.line_bold(ref, size) if bold is None else bold   # the factor the SVG is drawn with
+        self.ops.append(("icon", dict(ref=ref, x=x, y=y, size=size, bold=bold)))
+        self._draw("icon", ref, x, y, size, bold)
 
 
 def use_recorder():
@@ -435,7 +436,8 @@ def render(prs, doc, icons):
                     draw_text(sl, o)
                     counts["text"] += 1
             elif kind == "icon":
-                pic = sl.shapes.add_picture(io.BytesIO(icons[o["ref"]]), _emu(o["x"]), _emu(o["y"]), _emu(o["size"]), _emu(o["size"]))
+                pic = sl.shapes.add_picture(io.BytesIO(icons[(o["ref"], o["bold"])]), _emu(o["x"]), _emu(o["y"]),
+                                            _emu(o["size"]), _emu(o["size"]))
                 pic.name = "icon:" + o["ref"]
                 counts["icon"] += 1
         except ValueError as exc:
@@ -444,10 +446,11 @@ def render(prs, doc, icons):
 
 
 def icon_pngs(sizes, theme):
-    """{ref: PNG bytes} for sizes = {ref: largest size on the canvas in px}. SVG icons are drawn with Playwright."""
+    """{(ref, bold): PNG bytes} for sizes = {(ref, bold): largest size on the canvas in px}. bold is the line factor
+    of a pictogram or concept icon. SVG icons are drawn with Playwright."""
     out, svgs = {}, []
     for ref in sorted(sizes):
-        mime, raw = infokit.icon_source(ref, theme)
+        mime, raw = infokit.icon_source(ref[0], theme, ref[1])
         if mime == "image/png":
             out[ref] = raw
         else:
@@ -497,7 +500,8 @@ def build(out_dir, specs, name=None, sizes=DEFAULT_SIZES, themes=THEME_NAMES):
             for d in docs:
                 for kind, o in d.ops:
                     if kind == "icon":
-                        sizes_px[o["ref"]] = max(sizes_px.get(o["ref"], 0), o["size"])
+                        key = (o["ref"], o["bold"])
+                        sizes_px[key] = max(sizes_px.get(key, 0), o["size"])
             icons = icon_pngs(sizes_px, theme)
             prs = Presentation()
             prs.slide_width, prs.slide_height = _emu(w), _emu(h)

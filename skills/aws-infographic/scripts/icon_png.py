@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Export AWS icons from the aws-diagram bundle as PNG files for an editable deck (aws-ppt-skills addIcon()).
+"""Export icons from the aws-diagram bundle as PNG files for an editable deck (aws-ppt-skills addIcon()).
 
 Usage
-  python -B icon_png.py <out_dir> [--theme dark|light] [--size 256] <set/name> [<set/name> ...]
+  python -B icon_png.py <out_dir> [--theme dark|light] [--size 256] [--bold 2] <set/name> [<set/name> ...]
   uv run --no-project --with playwright==1.64.1 --with pillow python -B icon_png.py deck/icons --theme dark service/Amazon-Bedrock
+  uv run --no-project --with playwright==1.64.1 --with pillow python -B icon_png.py deck/icons --theme dark --bold 2 pictogram/cost-optimization
 
---theme dark   for the black deck template: squid-ink glyphs are lightened, as in the dark infographic
+--theme dark   for the black deck template: squid-ink glyphs are lightened, as in the dark infographic, and
+               pictogram/<name> and concept/<name> give the white icon of the same name
 --theme light  for the white deck template (default)
 --size         pixel size of the square PNG (default 256; a 0.4 in icon stays sharp when enlarged)
+--bold         line width factor of pictograms and concept icons, 1 to 4 (default 1; 2 for an icon under 1 in on a
+               slide). An official AWS icon is exported as it is
 
 Prints one line per icon: <set/name> TAB <png path>. The file is <set>-<name>.png. Icons the bundle holds as SVG
 are drawn with Playwright Chromium on a transparent background; icons it holds as PNG are written as they are.
@@ -47,12 +51,15 @@ def main():
     ap.add_argument("refs", nargs="+", metavar="set/name")
     ap.add_argument("--theme", choices=("dark", "light"), default="light")
     ap.add_argument("--size", type=int, default=256)
+    ap.add_argument("--bold", type=float, default=1.0)
     args = ap.parse_args()
+    if not 1.0 <= args.bold <= infokit.BOLD_MAX:
+        ap.error(f"--bold takes a value from 1 to {infokit.BOLD_MAX:g}")
 
     sources, missing = [], []
     for ref in args.refs:
         try:
-            sources.append((ref,) + infokit.icon_source(ref, args.theme))
+            sources.append((ref,) + infokit.icon_source(ref, args.theme, args.bold))
         except KeyError:
             missing.append(ref)
     if missing:

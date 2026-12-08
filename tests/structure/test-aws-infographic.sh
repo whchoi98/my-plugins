@@ -131,6 +131,162 @@ assert_contains "infokit.icon_source: the AWS Cloud badge for light slides keeps
 assert_contains "infokit.icon_source: the AWS logo badge keeps its colors" "$IG_OUT" "group/AWS-Cloud-logo_32_Dark same ink=True"
 assert_contains "infokit.icon_source: a service icon is the same in both themes" "$IG_OUT" "service/Amazon-Bedrock same ink=False"
 
+# --- infokit: pictograms and concept icons (the white icon of the same name on a dark theme, the line width) ---
+IG_OUT=$(env -u AWS_ICON_BUNDLE HOME="$IG_W/home" "${IG_PYI[@]}" - "$IG_REPO/$IG_DIR/scripts" <<'PY' 2>&1
+import base64, re, sys
+sys.path.insert(0, sys.argv[1])
+import infokit, pptkit
+B = infokit.BUNDLE
+def widths(data):
+    return [float(x) for x in re.findall(r'stroke-width\s*[:=]\s*"?\s*(\d*\.?\d+)', data)]
+def times(a, b, k):
+    return bool(a) and len(a) == len(b) and all(abs(y - k * x) < 1e-9 for x, y in zip(a, b))
+for ref in ("pictogram/user-desktop", "concept/storage-s3-bucket"):
+    s, n = ref.split("/")
+    light, dark = (infokit.icon_source(ref, th)[1].decode() for th in ("light", "dark"))
+    print(ref, "light=" + ("own" if light == B[s][n]["data"] else "other"),
+          "dark=" + ("twin" if dark == B[s + "-dark"][n]["data"] else "other"),
+          "bold2=" + ("doubled" if times(widths(dark), widths(infokit.icon_source(ref, "dark", 2)[1].decode()), 2) else "other"))
+print("named-dark-set", "kept" if infokit.icon_source("pictogram-dark/user-desktop", "light")[1].decode()
+      == B["pictogram-dark"]["user-desktop"]["data"] else "other")
+print("service-bold", "same" if infokit.icon_source("service/Amazon-Bedrock", "light", 3)
+      == infokit.icon_source("service/Amazon-Bedrock", "light") else "changed")
+for bad in (0.5, 4.5):
+    try:
+        infokit.icon_source("pictogram/user-desktop", "light", bad)
+        print("bold", bad, "accepted")
+    except ValueError:
+        print("bold", bad, "refused")
+print("line_bold", " ".join("%s@%d=%g" % (r, s, infokit.line_bold(r, s)) for r, s in (
+    ("pictogram/bar-graph", 40), ("pictogram/bar-graph", 64), ("pictogram/bar-graph", 200), ("pictogram/bar-graph", 10),
+    ("pictogram-dark/bar-graph", 40), ("concept/storage-s3-bucket", 40), ("service/Amazon-Bedrock", 40),
+    ("pictogram/no-such-icon", 40))))
+def drawn(doc):
+    return base64.b64decode(re.search(r'href="data:image/svg\+xml;base64,([^"]+)"', doc.out[-1]).group(1)).decode()
+d = infokit.Doc(200, 200, "dark")
+d.icon("pictogram/bar-graph", 0, 0, 40)
+twin = B["pictogram-dark"]["bar-graph"]["data"]
+print("Doc.icon", "auto=" + ("3.75" if times(widths(twin), widths(drawn(d)), 3.75) else "other"), end=" ")
+d.icon("pictogram/bar-graph", 0, 0, 40, bold=1)
+print("bold1=" + ("as-is" if drawn(d) == twin else "other"))
+r = pptkit.RecDoc(200, 200, "dark")
+r.icon("pictogram/bar-graph", 0, 0, 40)
+r.icon("pictogram/bar-graph", 0, 0, 40, bold=2)
+r.icon("service/Amazon-Bedrock", 0, 0, 40)
+plain = infokit.Doc(200, 200, "dark")
+plain.icon("pictogram/bar-graph", 0, 0, 40)
+plain.icon("pictogram/bar-graph", 0, 0, 40, bold=2)
+plain.icon("service/Amazon-Bedrock", 0, 0, 40)
+print("RecDoc.icon", " ".join("%g" % o["bold"] for name, o in r.ops if name == "icon"),
+      "svg=" + ("same" if r.out == plain.out and len(set(r.out)) == 3 else "differs"))
+PY
+)
+for ig_r in pictogram/user-desktop concept/storage-s3-bucket; do
+    assert_contains "infokit.icon_source: $ig_r is its own drawing on a light theme, the white icon of the same name on a dark theme, bold 2 doubles its line" \
+        "$IG_OUT" "$ig_r light=own dark=twin bold2=doubled"
+done
+assert_contains "infokit.icon_source: a reference to a -dark set is taken as written" "$IG_OUT" "named-dark-set kept"
+assert_contains "infokit.icon_source: bold leaves an official icon as it is" "$IG_OUT" "service-bold same"
+assert_contains "infokit.icon_source: bold below 1 is refused" "$IG_OUT" "bold 0.5 refused"
+assert_contains "infokit.icon_source: bold above 4 is refused" "$IG_OUT" "bold 4.5 refused"
+assert_contains "infokit.line_bold: about 1.5 px at the drawn size, between 1 and 4, 1 for an official or unknown icon" "$IG_OUT" \
+    "line_bold pictogram/bar-graph@40=3.75 pictogram/bar-graph@64=2.34 pictogram/bar-graph@200=1 pictogram/bar-graph@10=4 pictogram-dark/bar-graph@40=3.75 concept/storage-s3-bucket@40=2.25 service/Amazon-Bedrock@40=1 pictogram/no-such-icon@40=1"
+assert_contains "infokit.Doc.icon: the line width follows the size, bold=1 draws the icon as it is" "$IG_OUT" "Doc.icon auto=3.75 bold1=as-is"
+assert_contains "pptkit.RecDoc.icon: the factor of the SVG is recorded, and the SVG is the one Doc draws" "$IG_OUT" "RecDoc.icon 3.75 2 1 svg=same"
+
+# --- icon_png.py --bold and --theme on pictograms: what the browser is given (a stand-in for Playwright keeps the SVG) ---
+mkdir -p "$IG_W/stub-browser/playwright" "$IG_W/bold-icons"
+: > "$IG_W/stub-browser/playwright/__init__.py"
+cat > "$IG_W/stub-browser/playwright/sync_api.py" <<'PY'
+import base64, re
+
+
+class _Page:
+    def set_content(self, html, wait_until=None):
+        self.svg = base64.b64decode(re.search(r"base64,([^']+)'", html).group(1))
+
+    def wait_for_timeout(self, ms):
+        pass
+
+    def set_viewport_size(self, size):
+        pass
+
+    def screenshot(self, path=None, **kw):   # the SVG the browser was given, in place of its picture
+        if path is None:
+            return self.svg
+        open(path, "wb").write(self.svg)
+
+
+class _Browser:
+    def new_page(self, **kw):
+        return _Page()
+
+    def close(self):
+        pass
+
+
+class _Chromium:
+    def launch(self):
+        return _Browser()
+
+
+class _Playwright:
+    chromium = _Chromium()
+
+
+class sync_playwright:
+    def __enter__(self):
+        return _Playwright()
+
+    def __exit__(self, *exc):
+        return False
+PY
+IG_OUT=$(PYTHONPATH="$IG_W/stub-browser" env -u AWS_ICON_BUNDLE "${IG_PY[@]}" "$IG_DIR/scripts/icon_png.py" "$IG_W/bold-icons" \
+    --theme dark --bold 2 pictogram/user-desktop concept/storage-s3-bucket service/Amazon-Bedrock 2>&1); IG_RC=$?
+assert_eq "icon_png --theme dark --bold 2: exit 0" "0" "$IG_RC"
+assert_contains "icon_png --theme dark: the file keeps the name of the reference" "$IG_OUT" "pictogram/user-desktop	$IG_W/bold-icons/pictogram-user-desktop.png"
+IG_OUT=$(env -u AWS_ICON_BUNDLE HOME="$IG_W/home" "${IG_PYI[@]}" - "$IG_REPO/$IG_DIR/scripts" "$IG_W/bold-icons" <<'PY' 2>&1
+import re, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import infokit
+out = Path(sys.argv[2])
+WIDTH = r'stroke-width\s*[:=]\s*"?\s*(\d*\.?\d+)'
+for ref in ("pictogram/user-desktop", "concept/storage-s3-bucket"):
+    s, n = ref.split("/")
+    twin, got = infokit.BUNDLE[s + "-dark"][n]["data"], (out / (ref.replace("/", "-") + ".png")).read_text(encoding="utf-8")
+    a, b = ([float(x) for x in re.findall(WIDTH, data)] for data in (twin, got))
+    print(ref, "white-twin" if re.sub(WIDTH, "", twin) == re.sub(WIDTH, "", got) else "other",
+          "doubled" if a and len(a) == len(b) and all(abs(y - 2 * x) < 1e-9 for x, y in zip(a, b)) else "other")
+print("service", "as-is" if (out / "service-Amazon-Bedrock.png").read_bytes()
+      == infokit.icon_source("service/Amazon-Bedrock", "dark")[1] else "changed")
+PY
+)
+assert_contains "icon_png --theme dark --bold 2: a pictogram is the white icon with a doubled line" "$IG_OUT" "pictogram/user-desktop white-twin doubled"
+assert_contains "icon_png --theme dark --bold 2: a concept icon is the white icon with a doubled line" "$IG_OUT" "concept/storage-s3-bucket white-twin doubled"
+assert_contains "icon_png --bold: an official icon is exported as without it" "$IG_OUT" "service as-is"
+for ig_b in 0.5 5; do
+    IG_OUT=$(PYTHONPATH="$IG_W/stub-browser" "${IG_PY[@]}" "$IG_DIR/scripts/icon_png.py" "$IG_W/bold-refused" --bold "$ig_b" pictogram/user-desktop 2>&1); IG_RC=$?
+    assert_eq "icon_png --bold $ig_b: exits 2" "2" "$IG_RC"
+    assert_contains "icon_png --bold $ig_b: names the range" "$IG_OUT" "--bold takes a value from 1 to 4"
+done
+assert_eq "icon_png --bold out of range: nothing written" "" "$(ls "$IG_W/bold-refused" 2>/dev/null | tr '\n' ' ')"
+
+# --- pptkit.icon_pngs: one picture per icon and line factor, so one icon at two sizes keeps both lines ---
+IG_OUT=$(PYTHONPATH="$IG_W/stub-browser" env -u AWS_ICON_BUNDLE "${IG_PY[@]}" - "$IG_REPO/$IG_DIR/scripts" <<'PY' 2>&1
+import re, sys
+sys.dont_write_bytecode = True
+sys.path.insert(0, sys.argv[1])
+import infokit, pptkit
+got = pptkit.icon_pngs({("pictogram/bar-graph", 1.0): 200, ("pictogram/bar-graph", 3.75): 40, ("service/Amazon-Bedrock", 1.0): 40}, "dark")
+w = lambda raw: [float(x) for x in re.findall(r'stroke-width\s*[:=]\s*"?\s*(\d*\.?\d+)', raw.decode())]
+a, b = w(got[("pictogram/bar-graph", 1.0)]), w(got[("pictogram/bar-graph", 3.75)])
+print("keys=%d" % len(got), "thin=" + ("twin" if got[("pictogram/bar-graph", 1.0)].decode() == infokit.BUNDLE["pictogram-dark"]["bar-graph"]["data"] else "other"),
+      "bold=" + ("3.75" if a and all(abs(y - 3.75 * x) < 1e-9 for x, y in zip(a, b)) else "other"))
+PY
+)
+assert_contains "pptkit.icon_pngs: an icon drawn with two line factors gives two pictures, each with its line" "$IG_OUT" "keys=3 thin=twin bold=3.75"
+
 # --- infokit.py: font lookup by file name (INFOKIT_FONTS first, any folder layout) ---
 mkdir -p "$IG_W/fonts/nanumsquare-otf" "$IG_W/fonts/d2coding"
 : > "$IG_W/fonts/nanumsquare-otf/NanumSquareB.otf"; : > "$IG_W/fonts/nanumsquare-otf/NanumSquareEB.otf"

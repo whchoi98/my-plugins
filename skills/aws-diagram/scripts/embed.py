@@ -8,10 +8,15 @@ In your draft SVG, reference icons from the bundle with the `bundle:` scheme:
     <image href="bundle:agentcore-dark/Runtime" x="80" y="80" width="52" height="52"/>
 
 Then:  python scripts/embed.py draft.svg final.svg
+       python scripts/embed.py draft.svg final.svg --bold 2
 
 Each bundle: ref is replaced with a data: URI pulled from assets/icons.json,
 so the final SVG renders anywhere with no external files. Refs that don't
 resolve are reported and left as-is.
+
+--bold N (1 to 4, default 1) multiplies the line width of pictograms and
+concept icons, which are thin line drawings made for a slide. An official AWS
+icon is embedded as it is.
 """
 import base64
 import json
@@ -24,23 +29,39 @@ BUNDLE = json.loads((ROOT / "assets" / "icons.json").read_text(encoding="utf-8")
 SETS = BUNDLE["sets"]
 
 REF_RE = re.compile(r'(?:xlink:)?href\s*=\s*"bundle:([^"]+)"')
+LINE_SETS = ("pictogram", "pictogram-dark", "concept", "concept-dark")   # line drawings: --bold thickens them
+STROKE_WIDTH = re.compile(r'(stroke-width\s*[:=]\s*"?\s*)(\d*\.?\d+)')
+BOLD_MAX = 4.0
 
 
-def data_uri(setname: str, name: str):
+def data_uri(setname: str, name: str, bold: float = 1.0):
     entry = SETS.get(setname, {}).get(name)
     if entry is None:
         return None
     if entry["type"] == "svg":
-        b64 = base64.b64encode(entry["data"].encode("utf-8")).decode("ascii")
+        data = entry["data"]
+        if bold != 1 and setname in LINE_SETS:
+            data = STROKE_WIDTH.sub(lambda m: m.group(1) + f"{float(m.group(2)) * bold:g}", data)
+        b64 = base64.b64encode(data.encode("utf-8")).decode("ascii")
         return f"data:image/svg+xml;base64,{b64}"
     return f"data:image/png;base64,{entry['data']}"
 
 
 def main():
-    if len(sys.argv) != 3:
+    args, bold = sys.argv[1:], 1.0
+    if "--bold" in args:
+        i = args.index("--bold")
+        try:
+            bold = float(args[i + 1])
+        except (IndexError, ValueError):
+            bold = 0.0
+        if not 1.0 <= bold <= BOLD_MAX:
+            sys.exit(f"--bold takes a value from 1 to {BOLD_MAX:g}")
+        del args[i:i + 2]
+    if len(args) != 2:
         print(__doc__)
         sys.exit(1)
-    src, dst = Path(sys.argv[1]), Path(sys.argv[2])
+    src, dst = Path(args[0]), Path(args[1])
     svg = src.read_text(encoding="utf-8")
     missing, embedded = [], 0
 
@@ -48,7 +69,7 @@ def main():
         nonlocal embedded
         ref = m.group(1)
         setname, _, name = ref.partition("/")
-        uri = data_uri(setname, name)
+        uri = data_uri(setname, name, bold)
         if uri is None:
             missing.append(ref)
             return m.group(0)

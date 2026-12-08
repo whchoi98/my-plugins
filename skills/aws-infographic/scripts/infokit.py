@@ -146,15 +146,47 @@ THEMES = {
 
 _ICON_INK = re.compile(r"#2[34]2F3[DE]")
 _ICON_WHITE = re.compile(r'#fff(?:fff)?\b|fill="white"', re.I)
+# Pictograms and concept icons are line drawings, not official AWS Architecture Icons. Each has a white twin of the
+# same name for a dark background, and only these sets take a heavier line (bold).
+DARK_TWIN = {"pictogram": "pictogram-dark", "concept": "concept-dark"}
+LINE_SETS = ("pictogram", "pictogram-dark", "concept", "concept-dark")
+BOLD_MAX = 4.0
+LINE_PX = 1.5   # line width such an icon gets on the canvas when Doc.icon() is called without bold
+_STROKE_WIDTH = re.compile(r'(stroke-width\s*[:=]\s*"?\s*)(\d*\.?\d+)')
+_VIEWBOX_W = re.compile(r'viewBox\s*=\s*"\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)')
 
 
-def icon_source(ref, theme="light"):
+def line_bold(ref, size):
+    """Line factor that draws a pictogram or concept icon size px wide with a line of about LINE_PX px.
+
+    1.0 for an official icon, for a name the bundle does not hold and for an icon large enough as it is. A pictogram
+    is drawn for a slide (a 2 px line on a 200 px canvas), so at 40 px its line would be 0.4 px.
+    """
+    setname, _, name = ref.partition("/")
+    e = BUNDLE.get(setname, {}).get(name) if setname in LINE_SETS else None
+    if not e or size <= 0:
+        return 1.0
+    widths = [float(w) for _, w in _STROKE_WIDTH.findall(e["data"])]
+    box = _VIEWBOX_W.search(e["data"])
+    if not widths or not box:
+        return 1.0
+    drawn = min(widths) * size / float(box.group(1))
+    return round(min(BOLD_MAX, max(1.0, LINE_PX / drawn)), 2)
+
+
+def icon_source(ref, theme="light", bold=1.0):
     """(mime type, bytes) of a bundle icon such as 'service/Amazon-Bedrock'. Dark themes lighten squid-ink glyphs.
 
     An icon that also draws white keeps its own colors. The AWS Cloud badges are a tile and a glyph in those two
     colors, so the tint would leave the glyph almost as light as the tile.
+    'pictogram/<name>' and 'concept/<name>' give the white icon of the same name on a dark theme. bold multiplies the
+    line width of those two kinds (1 to 4); an official icon is never redrawn.
     """
     setname, _, name = ref.partition("/")
+    if not 1.0 <= bold <= BOLD_MAX:
+        raise ValueError(f"bold는 1에서 {BOLD_MAX:g} 사이여야 합니다 ({bold!r})")
+    if theme == "dark" and name in BUNDLE.get(DARK_TWIN.get(setname), {}):
+        setname = DARK_TWIN[setname]
     try:
         e = BUNDLE[setname][name]
     except KeyError:
@@ -162,9 +194,13 @@ def icon_source(ref, theme="light"):
                        if BUNDLE else NO_BUNDLE) from None
     if e["type"] == "svg":
         data = e["data"]
-        tint = THEMES[theme].get("icon")
-        if tint and not _ICON_WHITE.search(data):
-            data = _ICON_INK.sub(tint, data)
+        if setname in LINE_SETS:
+            if bold != 1:
+                data = _STROKE_WIDTH.sub(lambda m: m.group(1) + f"{float(m.group(2)) * bold:g}", data)
+        else:
+            tint = THEMES[theme].get("icon")
+            if tint and not _ICON_WHITE.search(data):
+                data = _ICON_INK.sub(tint, data)
         return "image/svg+xml", data.encode()
     return "image/png", base64.b64decode(e["data"])
 
@@ -381,9 +417,11 @@ class Doc:
             a += f' data-box="{box[0]:.0f},{box[1]:.0f},{box[2]:.0f},{box[3]:.0f}"'
         self.add(a + ">" + "".join(parts) + "</text>")
 
-    def icon(self, ref, x, y, size):
-        """Official AWS icon from the aws-diagram bundle, e.g. 'service/Amazon-Bedrock' (find_icon.py)."""
-        mime, raw = icon_source(ref, self.theme)
+    def icon(self, ref, x, y, size, bold=None):
+        """Icon from the aws-diagram bundle (find_icon.py): the official icon of a service, 'service/Amazon-Bedrock',
+        or a pictogram or concept icon for what is not a service, 'pictogram/cost-optimization'. bold is the line
+        width factor of a pictogram or concept icon (1 to 4); without it the line is about LINE_PX px at this size."""
+        mime, raw = icon_source(ref, self.theme, line_bold(ref, size) if bold is None else bold)
         uri = f"data:{mime};base64," + base64.b64encode(raw).decode()
         self.add(f'<image href="{uri}" xlink:href="{uri}" x="{x:.1f}" y="{y:.1f}" width="{size:.1f}" '
                  f'height="{size:.1f}"/>')

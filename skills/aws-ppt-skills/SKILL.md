@@ -235,6 +235,7 @@ const SZ = AUDIENCE === "large" ? { emph: 16, body: 14 } : { emph: 13, body: 11 
 - **Header**: "Agenda" 26pt bold `ink` at `(0.42", 0.28")` + deck subtitle 14pt `subtitleOrange` `charSpacing 1` at `(0.42", 0.92")`
 - **Rows** (one per chapter, max 7): full-width 9.16" `bgCard` roundRect, h 0.46", pitch 0.50", starting `y=1.38"`; each row has the `subtitleOrange` left bar (0.06"), number 16pt `subtitleOrange` at x 0.62", title 12pt `ink` at `(1.20", y+0.02")`, meta 9pt `slate` at `(1.20", y+0.24")`, title and meta w 8.20"
 - **No time on the Agenda**: rows carry number, title and meta only - no time budget, duration or clock column
+- **Optional pictogram**: a row with `icon: { png, ref }` shows a pictogram or a concept icon for the subject of the chapter at its right end (0.38", vertically centered); title and meta end 0.10" before it. Give every row one or none, never a mix that leaves some rows bare
 - 7 rows auto-shrink the pitch; for 8+ chapters group into max 7 parts or split into two agenda slides
 
 ---
@@ -361,7 +362,8 @@ function addCoverSlide(s, o) {
     .forEach(([t, sz, cc, y]) => s.addText(t, { x: 1.22, y: y, w: 7.30, h: 0.26, fontFace: FONT, fontSize: sz, color: cc, valign: "middle", lineSpacingMultiple: 1.2 }));
 }
 
-// ── Type E agenda; rows = [{ num, title, meta }], max 7 rows. No time budget column ──
+// ── Type E agenda; rows = [{ num, title, meta, icon? }], max 7 rows. No time budget column ──
+//    icon = { png, ref }: a pictogram or concept icon at the right end of the row (what the chapter is about)
 function addAgendaSlide(s, subtitle, rows) {
   s.addText("Agenda", { x: 0.42, y: 0.28, w: 9.16, h: 0.62, fontFace: FONT, fontSize: 26, bold: true, color: C.ink, valign: "middle", lineSpacingMultiple: 1.2 });
   s.addText(subtitle, { x: 0.42, y: 0.92, w: 9.16, h: 0.38, fontFace: FONT, fontSize: 14, color: C.subtitleOrange, charSpacing: 1, valign: "middle", lineSpacingMultiple: 1.2 });
@@ -372,8 +374,11 @@ function addAgendaSlide(s, subtitle, rows) {
     s.addShape("roundRect", { x: 0.42, y: y, w: 9.16, h: h, fill: { color: C.bgCard }, line: { color: C.hairline, width: 0.75 }, rectRadius: 0.06 });
     s.addShape("rect", { x: 0.42, y: y, w: 0.06, h: h, fill: { color: C.subtitleOrange }, line: { color: C.subtitleOrange, width: 0 } });
     s.addText(r.num, { x: 0.62, y: y, w: 0.55, h: h, fontFace: FONT, fontSize: 16, color: C.subtitleOrange, valign: "middle", lineSpacingMultiple: 1.2 });
-    s.addText(r.title, { x: 1.20, y: y + 0.02, w: 8.20, h: 0.24, fontFace: FONT, fontSize: 12, color: C.ink, valign: "middle", lineSpacingMultiple: 1.2 });
-    s.addText(r.meta, { x: 1.20, y: y + 0.24, w: 8.20, h: h - 0.26, fontFace: FONT, fontSize: 9, color: C.slate, valign: "middle", lineSpacingMultiple: 1.2 });
+    const ic = r.icon ? Math.min(0.38, h - 0.08) : 0;   // the title and meta boxes end before the icon
+    const tw = 8.20 - (ic ? ic + 0.10 : 0);
+    s.addText(r.title, { x: 1.20, y: y + 0.02, w: tw, h: 0.24, fontFace: FONT, fontSize: 12, color: C.ink, valign: "middle", lineSpacingMultiple: 1.2 });
+    s.addText(r.meta, { x: 1.20, y: y + 0.24, w: tw, h: h - 0.26, fontFace: FONT, fontSize: 9, color: C.slate, valign: "middle", lineSpacingMultiple: 1.2 });
+    if (r.icon) addIcon(s, { png: r.icon.png, ref: r.icon.ref, x: 9.58 - 0.14 - ic, y: y + (h - ic) / 2, size: ic, alt: r.title });
   });
 }
 
@@ -440,7 +445,8 @@ function addDefBox(s, label, body, y, opts = {}) {
   return h;
 }
 
-// ── 4-card horizontal grid ──
+// ── 4-card horizontal grid; cards = [{ label, title, body, icon? }] ──
+//    icon = { png, ref }: a pictogram or concept icon in the top right corner; label and title leave it free
 function addFourCardGrid(s, cards, opts = {}) {
   const bodyY  = opts.y || 2.70;
   const bodyH  = opts.h || 1.80;
@@ -457,13 +463,16 @@ function addFourCardGrid(s, cards, opts = {}) {
       line: { color: C.hairline, width: 0.75 },
       rectRadius: 0.06,
     });
+    const ic = card.icon ? 0.50 : 0;
+    const headW = cardW - 0.28 - (ic ? ic + 0.08 : 0);
+    if (card.icon) addIcon(s, { png: card.icon.png, ref: card.icon.ref, x: x + cardW - 0.14 - ic, y: bodyY + 0.14, size: ic, alt: card.title });
     s.addText(card.label, {
-      x: x + 0.14, y: bodyY + 0.06, w: cardW - 0.28, h: 0.22,
+      x: x + 0.14, y: bodyY + 0.06, w: headW, h: 0.22,
       fontFace: FONT, fontSize: SZ_BODY, color: C.subtitleOrange,
       charSpacing: 1.5, valign: "middle", lineSpacingMultiple: 1.5,
     });
     s.addText(card.title, {
-      x: x + 0.14, y: bodyY + 0.28, w: cardW - 0.28, h: 0.62,
+      x: x + 0.14, y: bodyY + 0.28, w: headW, h: 0.62,
       fontFace: FONT, fontSize: SZ_EMPH, color: C.ink,
       valign: "middle", lineSpacingMultiple: 1.5,
     });
@@ -754,10 +763,28 @@ function addPhoto(s, p) {
   s.addImage({ path: p.path, ...box, altText: p.alt || "", objectName: "photo:" + p.path.split("/").pop() });
 }
 
+// ── Icon tiles: small cards in a grid, one icon above a name and a line of text ──
+// tiles = [{ png, ref, name, desc }], opts = { y: 1.50, h: 1.50, cols: tiles.length (max 6), size: 0.60 }
+// For subjects, roles or use cases side by side: a pictogram or a concept icon for what is not an AWS service
+// (icon_png.py --bold 2), the official icon for a service. More tiles than cols wrap into the next row.
+function addIconTiles(s, tiles, opts = {}) {
+  const cols = Math.min(opts.cols || tiles.length, 6), gap = 0.10;
+  const y0 = opts.y ?? 1.50, h = opts.h ?? 1.50, ic = opts.size ?? 0.60;
+  const w = (9.16 - gap * (cols - 1)) / cols;
+  tiles.forEach((t, i) => {
+    const x = 0.42 + (i % cols) * (w + gap), y = y0 + Math.floor(i / cols) * (h + gap);
+    s.addShape("roundRect", { x: x, y: y, w: w, h: h, fill: { color: C.bgCard }, line: { color: C.hairline, width: 0.75 }, rectRadius: 0.06 });
+    addIcon(s, { png: t.png, ref: t.ref, x: x + (w - ic) / 2, y: y + 0.12, size: ic, alt: t.name });
+    s.addText(t.name, { x: x + 0.08, y: y + 0.16 + ic, w: w - 0.16, h: 0.28, fontFace: FONT, fontSize: SZ.emph, color: C.ink, align: "center", valign: "middle", lineSpacingMultiple: 1.2 });
+    if (t.desc) s.addText(t.desc, { x: x + 0.08, y: y + 0.46 + ic, w: w - 0.16, h: h - ic - 0.54, fontFace: FONT, fontSize: SZ.body, color: C.slate, align: "center", valign: "middle", lineSpacingMultiple: 1.2 });
+  });
+}
+
 // ── AWS icon: one small PNG picture (no SVG), beside a label or inside a diagram ──
 // i = { png: "icons/service-Amazon-Bedrock.png", ref: "service/Amazon-Bedrock", x, y, size: 0.40, alt }
 // PNG from ../aws-infographic/scripts/icon_png.py. The picture is named "icon:<ref>": check_deck.py passes a
 // picture with that name up to 1.2 in. Charts, diagrams and figures never go here: they are drawn, not pasted.
+// The same call places a pictogram or a concept icon ("pictogram/cost-optimization"), exported with --bold 2.
 function addIcon(s, i) {
   const size = i.size ?? 0.40;
   s.addImage({ path: i.png, x: i.x, y: i.y, w: size, h: size, altText: i.alt || i.ref, objectName: "icon:" + i.ref });
@@ -801,13 +828,42 @@ pres.writeFile({ fileName: "<DeckName>_raw.pptx" });
 | Structure of a slide's content: flowchart, sequence, timeline, swimlane, quadrant, funnel/pyramid, Venn, loop, tree, org chart, layer stack, ER, state | `addNode()`, `addArrow()`, plain shapes | One shape per node with its text inside, lines with arrowheads, text boxes for labels |
 | Simple 2-4 element structures | `addSplitCompare()`, `addBudgetBars()`, 4-layer and step-flow patterns | Native shapes |
 | AWS service icon beside a label | `addIcon()` | One PNG picture per icon, named `icon:<set/name>`, 0.30-0.60 design. PNG from `../aws-infographic/scripts/icon_png.py` |
+| A subject that is not an AWS service (a person, a device, data, security, cost, an industry) | `addIcon()`, `addIconTiles()`, the `icon` field of a card or an agenda row | One PNG picture per pictogram (`pictogram/<name>`) or concept icon (`concept/<theme>-<name>`), named `icon:<set/name>`, 0.50-0.80 design. PNG from the same script with `--bold 2` |
 | Screenshot or photo the user supplied | `addPhoto()` | One picture named `photo:<file>`. Never used for a diagram, a graph or text |
 
 - Read `references/diagrams.md` before the first diagram of a deck. It holds the diagram helpers (a second block pasted after the helper block above), the icon export, the group colors and an example. The four helpers return the geometry of what they drew, so an arrow runs from one node's side to the next (`addArrow(s, { from: a.r, to: b.l })`).
 - `/my-plugins:aws-diagram` and `/my-plugins:aws-diagram-design` give knowledge here, not pictures: icon names from `../aws-diagram/scripts/find_icon.py`, and the form of a structure diagram from §3 of `../aws-diagram-design/SKILL.md` with its `references/type-<type>.md`. Nothing they render is placed on a slide.
 - Graphs are always native: when that selection points to a bar, line, scatter, Gantt or radar type, keep its type choice and emphasis and build the chart with `addNativeChart()` from the same data.
 - Every AWS service is shown with its official icon; none is drawn from shapes. On the black theme use the `agentcore-light` icons (white strokes) and the `group/AWS-Cloud_32_Dark` badge; `agentcore-dark` icons are black and disappear on dark slides.
+- A subject that is not an AWS service takes a pictogram or a concept icon, never a service icon that only looks similar; a service is never drawn with a pictogram. See "Pictograms and concept icons" below.
 - `check_deck.py` enforces the rule: a picture is an `icon:` picture up to 1.2 in or a `photo:` picture, and an SVG inside a picture, a picture with any other name or a larger `icon:` picture is an error. When `/my-plugins:aws-infographic` builds the deck, it also runs `python3 "$SKILL_DIR/../aws-infographic/scripts/check_editable.py" <DeckName>.pptx` (0 errors, no `photo:` picture either); its content mapping and the helpers `addGrid()`, `addSteps()`, `addIconRow()` and `addLanes()` are in `../aws-infographic/references/ppt-deck.md`.
+
+### Pictograms and concept icons
+
+The icon bundle of `/my-plugins:aws-diagram` also holds 227 pictograms (people, devices, data, security, cost) and 159 concept icons in 11 themes. They are for what is not an AWS service; a service keeps its official icon.
+
+```bash
+# names: only these two sets
+python3 "$SKILL_DIR/../aws-diagram/scripts/find_icon.py" --set pictogram,concept user cost security
+# PNG files: --bold 2 doubles the line width, which a pictogram under 1 in needs on a slide
+uv run --no-project --with playwright==1.64.1 --with pillow python -B "$SKILL_DIR/../aws-infographic/scripts/icon_png.py" \
+  icons --theme dark --bold 2 pictogram/user-desktop pictogram/cost-optimization concept/migration-cost-savings
+```
+
+- `--theme dark` writes the white icon of the same name for the black theme, `--theme light` the dark-line icon for the white theme. The file and the reference keep the name: `icons/pictogram-user-desktop.png`, `icon:pictogram/user-desktop`.
+- `--bold` changes only pictograms and concept icons. Export official icons in a call without it, or in the same call: they come out as they are.
+- A pictogram is a line drawing with a margin inside its box, so it is placed larger than a service icon: 0.50 to 0.80 design. The 1.2 in limit of `check_deck.py` holds for it as for any `icon:` picture.
+
+| Place | How | Size (design) |
+|---|---|---|
+| Card | `addFourCardGrid()` with `icon: { png, ref }` on a card: top right corner, label and title end before it | 0.50 |
+| Tile | `addIconTiles(s, tiles, opts)`: a grid of small cards, the icon above a name and one line of text; up to 6 across, more tiles wrap into the next row | 0.60 (`opts.size`) |
+| Agenda row | `addAgendaSlide()` with `icon: { png, ref }` on a row: right end of the row | 0.38 |
+| Anywhere else | `addIcon()` beside a label or inside a diagram (`addNode()` takes `icon` as well) | 0.50 to 0.80 |
+
+- A tile name is one line: about 6 Korean characters or 10 Latin letters at 6 columns. Use fewer columns (`opts.cols`) for a longer name.
+- One kind of icon per group: the cards of one grid, the tiles of one row and the rows of one agenda all carry pictograms or none. A tile row may mix a service icon with pictograms when the row lists both services and what stands around them.
+- Pictograms carry no accent color. Do not tint them and do not place them on an accent fill.
 
 ---
 
@@ -835,7 +891,8 @@ Common content patterns (use these names when sketching the deck outline):
 
 - **Agenda list**: `addAgendaSlide()` - full-width `bgCard` rows x (orange left bar / number / title / meta), max 7 rows (see Type E)
 - **2-column comparison**: Bad pattern (gray, `✗`) vs Good pattern (orange-accent, `✓`)
-- **4-card grid**: `addFourCardGrid()` - label / title (2 lines) / hairline / body
+- **4-card grid**: `addFourCardGrid()` - label / title (2 lines) / hairline / body; an optional pictogram in the top right corner of a card
+- **Icon tiles**: `addIconTiles()` - small cards with one icon above a name and a line of text, up to 6 across; pictograms and concept icons for subjects that are not AWS services
 - **5x2 or 6x1 entity grid**: Smaller cards, fewer text lines per card
 - **Architecture 4-layer**: Edge → Compute → AI → Data with chevron `›` separators (real AWS architecture → `addGroup()`, `addService()`, `addArrow()`)
 - **6-row table**: Stack/Resources/Value columns for IaC breakdowns
@@ -868,6 +925,9 @@ bash "$SKILL_DIR/scripts/install_fonts.sh"
 # 1. AWS icons only: one PNG per icon into icons/ (names from ../aws-diagram/scripts/find_icon.py)
 uv run --no-project --with playwright==1.64.1 --with pillow python -B "$SKILL_DIR/../aws-infographic/scripts/icon_png.py" \
   icons --theme dark service/Amazon-Bedrock group/AWS-Cloud_32_Dark   # --theme light on the white theme
+#    pictograms and concept icons (what is not an AWS service): names with --set pictogram,concept, export with --bold 2
+uv run --no-project --with playwright==1.64.1 --with pillow python -B "$SKILL_DIR/../aws-infographic/scripts/icon_png.py" \
+  icons --theme dark --bold 2 pictogram/user-desktop pictogram/cost-optimization
 
 # 2. Build on the 13.333 x 7.5 canvas (THEME / AUDIENCE set in the helper block)
 #    pptxgenjs is installed globally (npm install -g), which require() does not search by default
@@ -959,6 +1019,7 @@ Run `check_deck.py` (0 errors, warnings resolved), then visually inspect every s
 - ❌ Chart images (PNG/SVG/screenshots of graphs) - graphs are native `addNativeChart()` charts
 - ❌ A diagram placed as a picture (PNG, SVG, a screenshot of a figure, an export of `/my-plugins:aws-diagram` or `/my-plugins:aws-diagram-design`) - diagrams are shapes, lines and AWS icons that stay editable
 - ❌ An AWS icon drawn from shapes, or a figure placed under an `icon:` or `photo:` name
+- ❌ An AWS service shown with a pictogram or a concept icon, or a service icon standing in for a person, a device or another subject that is not that service
 - ❌ Top-accent bars on cards (`AI tell`)
 - ❌ Header divider lines under titles (`AI tell`)
 - ❌ Decorative full-width colored bars
