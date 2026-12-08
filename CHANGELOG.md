@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.23.0] - 2026-12-08
+
 ### Added
 - `aws-ppt-skills`: a deck carries none of three design tells (user rule of 2026-12-08): an accent bar along the left, right or top edge of a card, a row or a box or beside a title (side accent bar), a card with a thick colored border on one side only (side-tab card), and a label in a capsule (pill badge). SKILL.md states the two rules, QA item 23 and three lines of the forbidden list. `scripts/check_deck.py` reports each as an ERROR (`design_tells()`): a thin colored bar or a thick solid line without an arrowhead on an edge of a box or beside a text box, and a rounded box up to 0.50 in high whose corner radius is 40% or more of its shorter side and that holds a label or has one drawn over it. A shape named `data:<label>`, a number in a circle, an arrow and a dashed line are left alone.
 - `consulting-ppt-white-ppt`: HARD RULE 9 states the same rule.
@@ -353,7 +355,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The aws-diagram-design references named the export and import commands `/aws-diagram-design:...`, which never existed; they are now `/my-plugins:...`
 - aws-ppt-skills called `/aws-diagram` and `/aws-diagram-design` without a plugin namespace
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.22.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.23.0...HEAD
+[1.23.0]: https://github.com/whchoi98/my-plugins/compare/v1.22.0...v1.23.0
 [1.22.0]: https://github.com/whchoi98/my-plugins/compare/v1.21.0...v1.22.0
 [1.21.0]: https://github.com/whchoi98/my-plugins/compare/v1.20.0...v1.21.0
 [1.20.0]: https://github.com/whchoi98/my-plugins/compare/v1.19.0...v1.20.0
@@ -396,6 +399,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+## [1.23.0] - 2026-12-08
 
 ### Added
 - `aws-ppt-skills`: 덱에 넣지 않는 디자인 세 가지 추가(2026-12-08 사용자 규칙). 카드, 줄, 상자의 왼쪽이나 오른쪽이나 위쪽 변 또는 제목 옆에 붙인 색 막대(side accent bar), 한쪽 변만 굵은 색 테두리인 카드(side-tab card), 캡슐 모양 상자에 담은 이름표(pill badge). SKILL.md에 규칙 두 줄, QA 23번, 금지 목록 세 줄 추가. `scripts/check_deck.py`가 셋을 ERROR로 알림(`design_tells()`): 상자의 변이나 글자 상자 옆에 놓인 가는 색 막대와 화살촉 없는 굵은 실선, 높이 0.50인치 이하이고 모서리 반경이 짧은 변의 40% 이상이며 이름표를 담았거나 위에 이름표가 놓인 둥근 상자. `data:<label>` 이름의 도형, 원 안의 숫자, 화살표, 점선은 대상에서 제외.
@@ -735,7 +740,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - aws-diagram-design references가 내보내기와 가져오기 command를 존재한 적 없는 `/aws-diagram-design:...`으로 적던 것을 `/my-plugins:...`로 수정
 - aws-ppt-skills가 `/aws-diagram`, `/aws-diagram-design`을 플러그인 이름 공간 없이 부르던 것을 수정
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.22.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.23.0...HEAD
+[1.23.0]: https://github.com/whchoi98/my-plugins/compare/v1.22.0...v1.23.0
 [1.22.0]: https://github.com/whchoi98/my-plugins/compare/v1.21.0...v1.22.0
 [1.21.0]: https://github.com/whchoi98/my-plugins/compare/v1.20.0...v1.21.0
 [1.20.0]: https://github.com/whchoi98/my-plugins/compare/v1.19.0...v1.20.0
