@@ -15,6 +15,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.24.0] - 2026-12-08
+
+### Added
+- `kor-deslop`: a second batch of the author's word rules (user rule of 2026-12-08). Row D-10 gains eight figurative verbs put on things: 뜨다 and 띄우다 said of a node or a Pod (동작하다, 만들다), 깨지다 said of a setup (이슈가 발생하다), 닿다 said of traffic (되다), 잡히다 said of a situation (찾아내다), 담다 said of a resource that holds a number of things (차지하다), 지키다 said of a subnet or a state (유지하다) and 그린 것 said of a figure (표현한 것). Row D-9 gains four words: 한 벌 (한 세트), 넣다 said of a value or a setting (설정하다), ~라야 (~여야, ~로 동작해야) and ~하는 편이 좋습니다 (~하는 것을 권고합니다). Each names what it leaves alone (눈에 띄다, 띄어쓰기, a glyph or a screen that is garbled, a schedule that is set, a document that holds content, a rule that is kept, an item put into a table, 달라야). The words are not content anchors, and the D-9 row says how it differs from X-16 of the word list.
+- `kor-deslop`: row K-10 (user rule of 2026-12-08). A paragraph of five sentences or more is split where the content changes, so a paragraph holds four sentences at most; a split removes, merges and reorders nothing. E-3 carries the same bound. `references/patterns.md` now holds 98 patterns.
+- `aws-blog-skills`: the twelve words as twelve rows of `references/style.md`, as HARD findings of `scripts/lint_prose.py` (the hints end with `(2026-12-08 확정, 둘째 묶음)`) and as a paragraph of SKILL.md. The paragraph rule is a bullet of 문장 원칙 and a soft finding of `lint_prose.py` (`PARA_MAX`; the exit code does not change, and list items, quotations and table rows are not counted). `references/humanize-checklist.md` names the second batch in its D-10 row and the bound in E-3.
+- `techblogs`: the twelve words as WARN of `scripts/check_post.py` (`WORDING`, the patterns of `lint_prose.py`), in the text rules of `references/design-spec.md` and in SKILL.md step 3. The paragraph rule is a WARN on a new post (`PARA_MAX`; captions, the lede, tables and quotations are not counted and a republished post is not read) and is stated in `references/writing-rules.md`, `references/design-spec.md` and SKILL.md step 2. The summary paragraph (`thesis`) is one element of the template and is not split.
+- `aws-infographic`: a box (a card, a panel, a callout) carries no side accent bar (user request of 2026-12-08). SKILL.md states the rule in step 5 and the issue with its fix in step 8, and `scripts/buildkit.py` reports a thin filled bar at the left or the right side inside a box as a `side-bar` issue of its lint (`side_bars()`). A box is set apart by its border and a faint fill; a piece of a stacked bar is data and is left alone.
+- Tests: the twelve words in `lint_prose.py` and `check_post.py` with the look-alikes each leaves alone, the two modules compared pattern by pattern, the rows and sentences of the rule in its six places, the paragraph rule in both checkers, K-10 and the count of 98, the side bar in `buildkit.lint()`, and a scan of the author's skills for the twelve words.
+
+### Changed
+- The skills' own text follows the second batch. Sentences that used one of the twelve words are reworded in `techblogs` (SKILL.md, `references/publish.md`, `references/design-spec.md`, two messages of `scripts/review_post.py`), `aws-blog-skills` (SKILL.md, `references/collaboration.md`, `references/verification.md`), `aws-infographic` (SKILL.md, `assets/detail_arch_template.py`, `references/ppt-deck.md`), `aws-reports` (`assets/examples/benchmark/example.md`, `references/poc-verdict-rules.md`), `html-report` (`scripts/check_html.py`) and `pptx-template-fill` (SKILL.md, `references/recipes.md`).
+- README, `docs/architecture.md`, `docs/reference/` and the CLAUDE.md files carry the count of 98 patterns, the second batch, the paragraph rule and the side bar rule of infographics.
+
 ## [1.23.0] - 2026-12-08
 
 ### Added
@@ -355,7 +369,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The aws-diagram-design references named the export and import commands `/aws-diagram-design:...`, which never existed; they are now `/my-plugins:...`
 - aws-ppt-skills called `/aws-diagram` and `/aws-diagram-design` without a plugin namespace
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.23.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.24.0...HEAD
+[1.24.0]: https://github.com/whchoi98/my-plugins/compare/v1.23.0...v1.24.0
 [1.23.0]: https://github.com/whchoi98/my-plugins/compare/v1.22.0...v1.23.0
 [1.22.0]: https://github.com/whchoi98/my-plugins/compare/v1.21.0...v1.22.0
 [1.21.0]: https://github.com/whchoi98/my-plugins/compare/v1.20.0...v1.21.0
@@ -399,6 +414,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+## [1.24.0] - 2026-12-08
+
+### Added
+- `kor-deslop`: 작성자 낱말 규칙의 둘째 묶음 추가(2026-12-08 사용자 규칙). D-10 행에 사물에 붙인 비유 동사 여덟 가지 추가: 노드나 Pod를 두고 쓴 뜨다와 띄우다(동작하다, 만들다), 구성을 두고 쓴 깨지다(이슈가 발생하다), 통신을 두고 쓴 닿다(되다), 상황을 두고 쓴 잡히다(찾아내다), 자원이 수량을 가진다는 뜻의 담다(차지하다), 서브넷이나 상태를 두고 쓴 지키다(유지하다), 그림을 두고 쓴 그린 것(표현한 것). D-9 행에 낱말 네 가지 추가: 한 벌(한 세트), 값이나 설정을 두고 쓴 넣다(설정하다), ~라야(~여야, ~로 동작해야), ~하는 편이 좋습니다(~하는 것을 권고합니다). 낱말마다 제외 대상을 적음(눈에 띄다, 띄어쓰기, 글자나 화면이 깨지는 표시 문제, 일정이 잡히는 것, 내용을 담은 문서, 규칙을 지키는 것, 표에 항목을 넣는 것, 달라야). 내용 앵커로 잡지 않으며, D-9 행에 어휘 점검 목록 X-16과 다른 점을 적음.
+- `kor-deslop`: K-10 행 추가(2026-12-08 사용자 규칙). 한 문단에 문장이 다섯 개 이상이면 내용이 바뀌는 자리에서 나누고 한 문단은 문장 네 개까지로 함. 나눌 때 문장을 지우거나 합치지 않고 순서도 유지. E-3에 같은 상한 추가. `references/patterns.md`의 패턴은 98개.
+- `aws-blog-skills`: 같은 열두 낱말을 `references/style.md`의 표 열두 행, `scripts/lint_prose.py`의 HARD 항목(힌트 끝에 `(2026-12-08 확정, 둘째 묶음)`), SKILL.md의 문단으로 추가. 문단 규칙은 문장 원칙의 항목과 `lint_prose.py`의 경고(`PARA_MAX`, 종료 코드는 그대로, 목록 항목과 인용과 표의 줄은 제외)로 추가. `references/humanize-checklist.md`의 D-10 행에 둘째 묶음, E-3 행에 상한 추가.
+- `techblogs`: 같은 열두 낱말을 `scripts/check_post.py`의 WARN(`WORDING`, `lint_prose.py`와 같은 정규식), `references/design-spec.md`의 글자 규칙, SKILL.md 3단계에 추가. 문단 규칙은 새 글의 WARN(`PARA_MAX`, 캡션과 한 줄 요지와 표와 인용은 제외, 옮겨 싣는 글은 검사하지 않음)으로 추가하고 `references/writing-rules.md`, `references/design-spec.md`, SKILL.md 2단계에 적음. 요약 문단(`thesis`)은 템플릿에서 한 요소이므로 나누지 않음.
+- `aws-infographic`: 상자(카드, 패널, callout) 안에 옆 강조 막대를 넣지 않는 규칙 추가(2026-12-08 사용자 요청). SKILL.md 5단계에 규칙, 8단계에 이슈와 고치는 법을 적고, `scripts/buildkit.py`가 상자 안쪽 왼쪽이나 오른쪽 옆의 가는 색 막대를 `side-bar` 이슈로 보고(`side_bars()`). 상자는 테두리와 옅은 채움으로 구분하며, 누적 막대의 조각은 값이므로 대상에서 제외.
+- 테스트: `lint_prose.py`와 `check_post.py`의 열두 낱말과 낱말마다 제외하는 비슷한 말, 두 모듈의 정규식 비교, 규칙을 적은 여섯 곳의 행과 문장, 두 검사기의 문단 규칙, K-10과 패턴 수 98, `buildkit.lint()`의 옆 강조 막대, 작성자 skill 전체의 열두 낱말 검사.
+
+### Changed
+- skill 자체의 글에 둘째 묶음 적용. 열두 낱말을 쓴 문장을 다시 씀: `techblogs`(SKILL.md, `references/publish.md`, `references/design-spec.md`, `scripts/review_post.py`의 안내 문구 두 개), `aws-blog-skills`(SKILL.md, `references/collaboration.md`, `references/verification.md`), `aws-infographic`(SKILL.md, `assets/detail_arch_template.py`, `references/ppt-deck.md`), `aws-reports`(`assets/examples/benchmark/example.md`, `references/poc-verdict-rules.md`), `html-report`(`scripts/check_html.py`), `pptx-template-fill`(SKILL.md, `references/recipes.md`).
+- README, `docs/architecture.md`, `docs/reference/`, CLAUDE.md 파일들에 패턴 수 98, 둘째 묶음, 문단 규칙, 인포그래픽의 옆 강조 막대 규칙 반영.
 
 ## [1.23.0] - 2026-12-08
 
@@ -740,7 +769,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - aws-diagram-design references가 내보내기와 가져오기 command를 존재한 적 없는 `/aws-diagram-design:...`으로 적던 것을 `/my-plugins:...`로 수정
 - aws-ppt-skills가 `/aws-diagram`, `/aws-diagram-design`을 플러그인 이름 공간 없이 부르던 것을 수정
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.23.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.24.0...HEAD
+[1.24.0]: https://github.com/whchoi98/my-plugins/compare/v1.23.0...v1.24.0
 [1.23.0]: https://github.com/whchoi98/my-plugins/compare/v1.22.0...v1.23.0
 [1.22.0]: https://github.com/whchoi98/my-plugins/compare/v1.21.0...v1.22.0
 [1.21.0]: https://github.com/whchoi98/my-plugins/compare/v1.20.0...v1.21.0
