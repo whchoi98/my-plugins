@@ -87,7 +87,7 @@ The template is a read-only source of truth: never edit it and never ship it as 
 
   Both masters hold the same 34 layouts; the dark master carries the names PowerPoint in Korean gives a built-in layout. `apply_template.py` takes the master by its color map (dark or light background), not by its position in the file, and accepts either name of a layout.
 - **What the layouts already contain** (code must not duplicate it, and nothing drawn may cover it; design units):
-  - Cover: the AWS logo box in the top-left corner (0.94 square), the art in the bottom-right corner (from x = 8.59, y = 4.21) and copyright at y = 5.21. `addCoverSlide()` draws the eyebrow badge itself, above the title and right of the logo box.
+  - Cover: the AWS logo box in the top-left corner (0.94 square), the art in the bottom-right corner (from x = 8.59, y = 4.21) and copyright at y = 5.21. `addCoverSlide()` writes the eyebrow itself, as plain text above the title and right of the logo box.
   - Agenda: the small AWS logo and copyright along the bottom edge (from y = 5.17).
   - Divider: the AWS logo box in the top-left corner, the art in the bottom-right corner (from x = 8.11, y = 4.68) and copyright.
   - Content: the small AWS logo and copyright along the bottom edge (from y = 5.17).
@@ -104,8 +104,9 @@ The template is a read-only source of truth: never edit it and never ship it as 
 - **Body font**: `NanumSquareOTF Bold` only (나눔스퀘어OTF Bold). The template's own text ("Thank you!", copyright) stays in the Ember Modern typefaces it embeds; the template does not embed NanumSquareOTF Bold, so a deck shows it only on a machine where the font is installed (`install_fonts.sh` installs it for the render QA). The `D2Coding` font is used ONLY for actual code block citations (SPARQL queries, JSON, code snippets). Plain mentions of keywords/identifiers/product names in body text use the body font.
 - **Background**: always the template's (black theme `#000000`, white theme `#F5F3EF`). Never set a slide background.
 - **Hairlines inside cards**: `C.hairlineSoft` - white `#FFFFFF` on the black theme, light gray `#C9CED6` on the white theme (white disappears on white cards).
-- **Top accent bars**: Never use on cards (left-side accent bars are fine; the cover eyebrow badge is a standalone chip, not a card bar).
-- **Left-accent box text**: In boxes with a side accent bar (definition/key-point/rule callouts), write ONE phrase per line - pass an array; the helper `\n`-joins it. When 2+ lines exceed the box, the box height auto-expands to fit every line (use `addDefBox()`, which computes and returns the height). Text must never overflow the box.
+- **Accent bars on an edge**: Never. No colored bar along the left, right or top edge of a card, a row or a callout box (side accent bar), and no card with a thick colored border on one side only (side-tab card). A box is set apart by its fill and one hairline border all around; the emphasis goes into the label (`subtitleOrange`). A data bar of `addBudgetBars()` is not an accent bar: the helper names its shape `data:<label>`.
+- **Pill badges**: Never. No label in a capsule (a rounded box whose corner radius is 40% or more of its shorter side) for a status, a tag, a category, a count or an eyebrow above a title. A label is plain text in the label color. Where a container is needed, it is a rectangle with `rectRadius` 0.04" to 0.06". A number in a circle (a step marker) is not a badge.
+- **Definition box text**: In a definition, key-point or rule callout (`addDefBox()`), write ONE phrase per line - pass an array; the helper `\n`-joins it. When 2+ lines exceed the box, the box height auto-expands to fit every line (use `addDefBox()`, which computes and returns the height). Text must never overflow the box.
 - **Vertical alignment**: All text boxes must use `valign: "middle"`. Top alignment is forbidden (code boxes excepted).
 - **Line spacing**: `lineSpacingMultiple: 1.5` for content body text. Display text on cover/Agenda/divider slides uses 1.0-1.2.
 - **Speaker scripts**: EVERY slide must include a detailed Korean script via `s.addNotes([...])`, one sentence per array item. `apply_template.py` writes each sentence as its own paragraph.
@@ -128,7 +129,6 @@ The helper block defines `THEMES.black` and `THEMES.white`; use `C = THEMES[THEM
 | `steel` | `7B8198` | `7D8998` | muted captions |
 | `subtitleOrange` | `FF9900` | `E06A00` | the single accent: subtitle, labels, stat values, highlights |
 | `onAccent` | `161D26` | `161D26` | text on accent fills |
-| `badgeRed` | `AE002C` | `AE002C` | cover eyebrow badge |
 | `awsBlue` / `awsCyan` / `awsPurple` / `awsPink` / `awsYellow` | `41B3FF` / `41B1E8` / `AD5CFF` / `FF5C85` / `FBD332` | `0972D3` / `0E7C99` / `8C4FFF` / `D6336C` / `A87C00` | multi-color accents (100명 이상 only) |
 | `chartNeutral` / `chartGrays` / `chartGrid` | `7B8198` / `A6ABBE, 7B8198, D4D7E0, 5E6478` / `2A3140` | `B8BEC8` / `8D96A3, B8BEC8, 5F6B7A, D5D9E0` / `DDDBD6` | native charts |
 
@@ -197,7 +197,7 @@ const SZ = AUDIENCE === "large" ? { emph: 16, body: 14 } : { emph: 13, body: 11 
 
 - **From the template**: background, the AWS logo box in the top-left corner (0.94" square), the art in the bottom-right corner, copyright.
 - **Text column**: everything sits at x 1.22" (the template's own cover text column), right of the logo box, w 7.30" so that it ends left of the art.
-- **Eyebrow badge (above the title, REQUIRED)**: crimson `badgeRed (#AE002C)` chip at `(1.30", 1.02")`, h 0.24", w `0.30 + 0.11 * charCount` (max 5.3"). Text 7.5pt bold WHITE, ALL CAPS, `charSpacing 1.5` at `(1.35", 1.04")`; short series/session label on ONE line. Never in the top-left corner: the logo box is there.
+- **Eyebrow (above the title, REQUIRED)**: plain text, no chip and no fill behind it: 10pt bold `subtitleOrange`, ALL CAPS, `charSpacing 1.5` at `(1.22", 1.02")`, w 7.30", h 0.24"; short series/session label on ONE line. Never in the top-left corner: the logo box is there.
 - **Title**: 32pt bold `ink` at `(1.22", 1.45")`, w 7.30", h 0.55"
 - **Subtitle**: 22pt `subtitleOrange` at `(1.22", 2.10")`, h 0.50"
 - **Tagline**: 13pt `charcoal` at `(1.22", 2.75")`; **Tagline 2 (optional)**: 11pt `slate` at `(1.22", 3.17")`
@@ -208,7 +208,7 @@ const SZ = AUDIENCE === "large" ? { emph: 16, body: 14 } : { emph: 13, body: 11 
 - **From the template**: background, the small AWS logo and copyright along the bottom edge.
 - **Title**: 32pt `ink` at `(0.42", 0.28")`, height 0.62"
 - **Subtitle**: 18pt `subtitleOrange` at `(0.42", 0.92")`, height 0.40"
-- **Definition box** (optional): `addDefBox()` - rounded rect with left-side accent bar (0.06"), `bgCard` fill, label in orange + body in charcoal, one phrase per line, auto height (min 0.78") returned for stacking
+- **Definition box** (optional): `addDefBox()` - rounded rect with `bgCard` fill and a hairline border, no accent bar, label in orange + body in charcoal, one phrase per line, auto height (min 0.78") returned for stacking
 - **Body zone**: `y=1.50"` to `y=4.50"` - fill densely with cards, grids, charts or diagrams
 - **Stat band** (optional): `addStatBand()` - 4-column stats at `y=4.62"` with a `hairlineSoft` rule at `y=4.55"`. Include ONLY when the four values are a genuine key-number takeaway; otherwise omit it and grow the cards/table to fill the bottom (see "Diagram & stat-band density")
 
@@ -233,7 +233,7 @@ const SZ = AUDIENCE === "large" ? { emph: 16, body: 14 } : { emph: 13, body: 11 
 
 - **From the template**: background, the small AWS logo and copyright along the bottom edge.
 - **Header**: "Agenda" 26pt bold `ink` at `(0.42", 0.28")` + deck subtitle 14pt `subtitleOrange` `charSpacing 1` at `(0.42", 0.92")`
-- **Rows** (one per chapter, max 7): full-width 9.16" `bgCard` roundRect, h 0.46", pitch 0.50", starting `y=1.38"`; each row has the `subtitleOrange` left bar (0.06"), number 16pt `subtitleOrange` at x 0.62", title 12pt `ink` at `(1.20", y+0.02")`, meta 9pt `slate` at `(1.20", y+0.24")`, title and meta w 8.20"
+- **Rows** (one per chapter, max 7): full-width 9.16" `bgCard` roundRect, h 0.46", pitch 0.50", starting `y=1.38"`; each row has its number 16pt `subtitleOrange` at x 0.62", title 12pt `ink` at `(1.20", y+0.02")`, meta 9pt `slate` at `(1.20", y+0.24")`, title and meta w 8.20"
 - **No time on the Agenda**: rows carry number, title and meta only - no time budget, duration or clock column
 - **Optional pictogram**: a row with `icon: { png, ref }` shows a pictogram or a concept icon for the subject of the chapter at its right end (0.38", vertically centered); title and meta end 0.10" before it. Give every row one or none, never a mix that leaves some rows bare
 - 7 rows auto-shrink the pitch; for 8+ chapters group into max 7 parts or split into two agenda slides
@@ -309,7 +309,7 @@ const THEMES = {
     ink: "FFFFFF", charcoal: "E2E4EC", slate: "A6ABBE", steel: "7B8198", muted: "5E6478", lightGray: "F3F3F7",
     subtitleOrange: "FF9900",  // single accent
     onAccent: "161D26",        // text on accent fills
-    badgeRed: "AE002C", awsRed: "B6002E", awsInk: "232F3E",
+    awsRed: "B6002E", awsInk: "232F3E",
     awsBlue: "41B3FF", awsCyan: "41B1E8", awsPurple: "AD5CFF", awsPink: "FF5C85", awsYellow: "FBD332",
     chartNeutral: "7B8198", chartGrays: ["A6ABBE", "7B8198", "D4D7E0", "5E6478"], chartGrid: "2A3140",
   },
@@ -321,7 +321,7 @@ const THEMES = {
     ink: "161D26", charcoal: "232F3E", slate: "545B64", steel: "7D8998", muted: "A6ABBE", lightGray: "F3F3F7",
     subtitleOrange: "E06A00",  // AWS orange tuned for the light theme (3.0:1 on the background, 3.4:1 on cards)
     onAccent: "161D26",
-    badgeRed: "AE002C", awsRed: "B6002E", awsInk: "232F3E",
+    awsRed: "B6002E", awsInk: "232F3E",
     awsBlue: "0972D3", awsCyan: "0E7C99", awsPurple: "8C4FFF", awsPink: "D6336C", awsYellow: "A87C00",
     chartNeutral: "B8BEC8", chartGrays: ["8D96A3", "B8BEC8", "5F6B7A", "D5D9E0"], chartGrid: "DDDBD6",
   },
@@ -347,12 +347,10 @@ const PRESENTER = {
 // ── Type A cover; o = { eyebrow, title, subtitle, tagline, tagline2, presenter? } ──
 // Template supplies background, the AWS logo box in the top-left corner (0.94" square), the art in the
 // bottom-right corner (from x 8.59") and copyright. The cover text sits on the template's own text column
-// (x 1.22"), right of the logo box and left of the art; the eyebrow badge is drawn above the title.
+// (x 1.22"), right of the logo box and left of the art; the eyebrow is plain text above the title (no chip).
 function addCoverSlide(s, o) {
   const eyebrow = (o.eyebrow || "").toUpperCase();
-  const badgeW = Math.min(5.3, 0.30 + eyebrow.length * 0.11);
-  s.addShape("roundRect", { x: 1.30, y: 1.02, w: badgeW, h: 0.24, fill: { color: C.badgeRed }, line: { color: C.badgeRed, width: 0 }, rectRadius: 0.04 });
-  s.addText(eyebrow, { x: 1.35, y: 1.04, w: badgeW, h: 0.20, fontFace: FONT, fontSize: 7.5, bold: true, color: "FFFFFF", charSpacing: 1.5, valign: "middle", lineSpacingMultiple: 1.0 });
+  s.addText(eyebrow, { x: 1.22, y: 1.02, w: 7.30, h: 0.24, fontFace: FONT, fontSize: 10, bold: true, color: C.subtitleOrange, charSpacing: 1.5, valign: "middle", lineSpacingMultiple: 1.0 });
   s.addText(o.title, { x: 1.22, y: 1.45, w: 7.30, h: 0.55, fontFace: FONT, fontSize: 32, bold: true, color: C.ink, valign: "middle", lineSpacingMultiple: 1.2 });
   s.addText(o.subtitle, { x: 1.22, y: 2.10, w: 7.30, h: 0.50, fontFace: FONT, fontSize: 22, color: C.subtitleOrange, valign: "middle", lineSpacingMultiple: 1.2 });
   if (o.tagline)  s.addText(o.tagline,  { x: 1.22, y: 2.75, w: 7.30, h: 0.40, fontFace: FONT, fontSize: 13, color: C.charcoal, valign: "middle", lineSpacingMultiple: 1.2 });
@@ -372,7 +370,6 @@ function addAgendaSlide(s, subtitle, rows) {
   rows.forEach((r, i) => {
     const y = 1.38 + i * pitch;
     s.addShape("roundRect", { x: 0.42, y: y, w: 9.16, h: h, fill: { color: C.bgCard }, line: { color: C.hairline, width: 0.75 }, rectRadius: 0.06 });
-    s.addShape("rect", { x: 0.42, y: y, w: 0.06, h: h, fill: { color: C.subtitleOrange }, line: { color: C.subtitleOrange, width: 0 } });
     s.addText(r.num, { x: 0.62, y: y, w: 0.55, h: h, fontFace: FONT, fontSize: 16, color: C.subtitleOrange, valign: "middle", lineSpacingMultiple: 1.2 });
     const ic = r.icon ? Math.min(0.38, h - 0.08) : 0;   // the title and meta boxes end before the icon
     const tw = 8.20 - (ic ? ic + 0.10 : 0);
@@ -396,7 +393,7 @@ function addContentHeader(s, title, subtitle) {
   });
 }
 
-// ── Definition/callout box (left orange accent) - ONE sentence per line, auto-height ──
+// ── Definition/callout box (fill and hairline, no accent bar) - ONE sentence per line, auto-height ──
 // body: array of sentences, or a string (auto-split on sentence boundaries).
 // opts: { size, minH: 0.78, x: 0.42, w: 9.16 } - or a number (legacy min height).
 // Returns the final box height so callers can stack elements below it.
@@ -426,11 +423,6 @@ function addDefBox(s, label, body, y, opts = {}) {
     fill: { color: C.bgCard },
     line: { color: C.hairline, width: 0.75 },
     rectRadius: 0.06,
-  });
-  s.addShape("rect", {
-    x: x, y: y, w: 0.06, h: h,
-    fill: { color: C.subtitleOrange },
-    line: { color: C.subtitleOrange, width: 0 },
   });
   s.addText(label, {
     x: x + 0.20, y: y + 0.08, w: 3.0, h: 0.22,
@@ -649,7 +641,8 @@ function addBudgetBars(s, rows, opts = {}) {
       x: trackX, y: y, w: trackW, h: barH,
       fill: { color: C.bgCard }, line: { color: C.hairline, width: 0.75 },
     });
-    s.addShape("rect", { x: trackX, y: y, w: fw, h: barH, fill: { color: C.subtitleOrange } });
+    // named "data:<label>": check_deck.py takes a thin bar on the edge of a box for an accent bar otherwise
+    s.addShape("rect", { x: trackX, y: y, w: fw, h: barH, fill: { color: C.subtitleOrange }, objectName: "data:" + r.label });
     if (r.fillText) s.addText(r.fillText, {
       x: wide ? trackX + 0.06 : trackX + fw + 0.06, y: y,
       w: wide ? fw - 0.1 : 0.9, h: barH,
@@ -889,7 +882,7 @@ Style:
 
 Common content patterns (use these names when sketching the deck outline):
 
-- **Agenda list**: `addAgendaSlide()` - full-width `bgCard` rows x (orange left bar / number / title / meta), max 7 rows (see Type E)
+- **Agenda list**: `addAgendaSlide()` - full-width `bgCard` rows x (number / title / meta), max 7 rows (see Type E)
 - **2-column comparison**: Bad pattern (gray, `✗`) vs Good pattern (orange-accent, `✓`)
 - **4-card grid**: `addFourCardGrid()` - label / title (2 lines) / hairline / body; an optional pictogram in the top right corner of a card
 - **Icon tiles**: `addIconTiles()` - small cards with one icon above a name and a line of text, up to 6 across; pictograms and concept icons for subjects that are not AWS services
@@ -993,10 +986,10 @@ Run `check_deck.py` (0 errors, warnings resolved), then visually inspect every s
 7. Sparse boxes are enlarged (no large empty bands inside `add2Col` / `addTable` cards) and bullets have the same color as their text.
 8. Emphasis colors follow the audience policy: `C.subtitleOrange` only (50명 미만) or the theme's multi-color accents (100명 이상).
 9. Body text is `C.charcoal` or `C.slate`; nothing light on the white theme or dark on the black theme.
-10. Slide copy uses noun phrases (no `~합니다`/`~입니다` endings), one phrase per line in left-accent boxes.
+10. Slide copy uses noun phrases (no `~합니다`/`~입니다` endings), one phrase per line in definition boxes.
 11. No `·` middle dots and no `—` em-dashes anywhere (text or notes).
 12. All code/CLI/config content sits inside `addCodeBox()` terminal boxes (traffic lights + title bar visible); code arrays <= 12 lines; last code line clears the box bottom border.
-13. Cover: eyebrow on ONE line inside the crimson badge above the title, clear of the logo box; presenter block is 4 lines.
+13. Cover: eyebrow on ONE line as plain text above the title (no chip behind it), clear of the logo box; presenter block is 4 lines.
 14. Dividers: 56pt bold orange chapter number with NO underline accent; template logo box, corner art and copyright visible.
 15. Closing has the template "Thank you!" + GitHub link + Presenter line + Email/LinkedIn line.
 16. Charts are native (`addNativeChart`): data editable in PowerPoint, highlight or palette per policy, labels legible, no chart images.
@@ -1004,8 +997,9 @@ Run `check_deck.py` (0 errors, warnings resolved), then visually inspect every s
 18. Speaker notes present on EVERY slide, 4+ sentences, one sentence per line.
 19. All text boxes use `valign: "middle"`; body text `lineSpacingMultiple: 1.5` (code boxes: `valign: "top"`, 1.25; cover/Agenda/divider display text: 1.0-1.2).
 20. Diagram helpers (`addBudgetBars` / `addSplitCompare`): only the highlighted element is orange, neutrals are grayscale with hairlines, text on orange fills is `C.onAccent`, no label overflows.
-21. Left-accent boxes (`addDefBox`): each phrase sits on its own line, and the box height fits every line (auto-expanded) - no overflow, no clipped last line.
+21. Definition boxes (`addDefBox`): each phrase sits on its own line, and the box height fits every line (auto-expanded) - no overflow, no clipped last line.
 22. No presentation time anywhere: Agenda rows have no time column, and no script mentions time budgets, durations or pacing.
+23. No accent bar on an edge of a card, a row or a box, no side-tab card and no pill badge: `check_deck.py` reports each as an ERROR.
 
 ---
 
@@ -1020,7 +1014,9 @@ Run `check_deck.py` (0 errors, warnings resolved), then visually inspect every s
 - ❌ A diagram placed as a picture (PNG, SVG, a screenshot of a figure, an export of `/my-plugins:aws-diagram` or `/my-plugins:aws-diagram-design`) - diagrams are shapes, lines and AWS icons that stay editable
 - ❌ An AWS icon drawn from shapes, or a figure placed under an `icon:` or `photo:` name
 - ❌ An AWS service shown with a pictogram or a concept icon, or a service icon standing in for a person, a device or another subject that is not that service
-- ❌ Top-accent bars on cards (`AI tell`)
+- ❌ Accent bars on an edge of a card, a row or a box: left or right (side accent bar) and top (`AI tell`)
+- ❌ Side-tab cards: a card with a thick colored border on one side only (`AI tell`)
+- ❌ Pill badges: a status, a tag, a count or an eyebrow in a capsule (`AI tell`)
 - ❌ Header divider lines under titles (`AI tell`)
 - ❌ Decorative full-width colored bars
 - ❌ Empty bottom thirds (fill by growing content height; add a stat band only when it carries key numbers)

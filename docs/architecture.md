@@ -32,7 +32,7 @@ Output goes to the user's current directory, never into the plugin cache.
 | `aws-blog-skills` | aws-blog-skills 1.2.2 | AWS Korea Tech Blog draft from source to zip, steps 0-8 (a scored pre-check before packaging, HTML for WordPress in the bundle), references per step |
 | `aws-diagram` | aws-diagrams 1.0.0 | AWS architecture SVG with the icon bundle: official AWS and Bedrock AgentCore icons, and pictograms and concept icons for what is not a service |
 | `aws-diagram-design` | cathrynlavery/diagram-design (MIT), AWS edition rebuilt by a recipe | Structure diagrams and charts in the source's visual types as HTML/SVG/PNG, with draw.io, Mermaid, Excalidraw and PlantUML import; holds the shared `assets/` |
-| `kor-deslop` | kor-writing 1.0.0 | Korean AI-tell removal in one pass from an 81-pattern rulebook, content unchanged |
+| `kor-deslop` | kor-writing 1.0.0 | Korean AI-tell removal in one pass from a 97-pattern rulebook and a 115-word checklist, content unchanged |
 | `aws-ppt-skills` | aws-deck 1.0.0 | Seminar decks on the bundled 2027 AWS template (black or white theme, the two slide masters of one file) with pptxgenjs, delivered as PowerPoint, as one HTML file presented in a browser, or both; diagrams are drawn from editable shapes and AWS icons |
 | `consulting-ppt-white-ppt` | aws-deck 1.0.0 | Dense, light consulting-report decks with a customer brand accent |
 | `pptx-template-fill` | aws-deck 1.0.0 | Fills a user-supplied .pptx in place with python-pptx |
@@ -263,6 +263,13 @@ icons and fonts (about 14 MB).
   the five commands from the source with it. A change the recipe does not cover is refused before anything is
   written. A second workflow runs every second week and opens a pull request or an issue
   ([ADR-009](decisions/ADR-009-derived-skill-rebuilt-by-recipe.md)).
+- **A skill is updated together with the sources it follows by hand** — kor-deslop (humanize-korean), the pre-check
+  of aws-blog-skills (blog-precheck-plugin) and the design tells the decks and pages avoid (the slop catalog of
+  impeccable.style) follow a source that no sync copies. `scripts/reference-sources.json` records the commit or the
+  date each was last read, `scripts/check_reference_sources.py` tells when one moved (`git ls-remote` only), and a
+  change to such a skill starts with reading what moved (user rule of 2026-12-08;
+  [runbook, section 8](runbooks/sync-upstream-skills.md)). A rule of the author stays where it differs from the
+  source, and the difference is written down.
 - **The blog pre-check is part of aws-blog-skills and its gate is a script** — the six criteria, minimums and report
   layout follow comeddy/blog-precheck-plugin (MIT), measured with the skill's own check scripts.
   `check_gate.py` recomputes the verdict, `md_to_wordpress.py` writes the WordPress form, and `package_blog.sh`
@@ -304,7 +311,7 @@ icons and fonts (about 14 MB).
 | `aws-blog-skills` | aws-blog-skills 1.2.2 | 소재부터 zip까지 AWS Korea Tech Blog 원고. 0~8단계(패키징 전 사전 점검 채점, 번들에 WordPress용 HTML 포함), 단계별 참조 파일 |
 | `aws-diagram` | aws-diagrams 1.0.0 | 아이콘 번들로 그리는 AWS 아키텍처 SVG. 번들에는 공식 AWS 아이콘과 Bedrock AgentCore 아이콘, 서비스가 아닌 것을 그리는 픽토그램과 주제별 아이콘이 있음 |
 | `aws-diagram-design` | cathrynlavery/diagram-design(MIT)의 AWS 판, 변환 규칙으로 다시 만듦 | 원본의 시각 유형으로 그리는 구조 다이어그램과 차트 HTML/SVG/PNG. draw.io, Mermaid, Excalidraw, PlantUML 가져오기. 공용 `assets/`를 가짐 |
-| `kor-deslop` | kor-writing 1.0.0 | 패턴 81개 규칙집으로 한국어 AI 티를 한 번에 제거. 내용은 그대로 |
+| `kor-deslop` | kor-writing 1.0.0 | 패턴 97개 규칙집과 낱말 점검 목록 115개로 한국어 AI 티를 한 번에 제거. 내용은 그대로 |
 | `aws-ppt-skills` | aws-deck 1.0.0 | 포함된 2027 AWS 템플릿(블랙, 화이트 테마가 한 파일의 두 슬라이드 마스터) 위에 pptxgenjs로 만드는 세미나 덱. PowerPoint, 브라우저에서 발표하는 HTML 한 파일, 또는 둘 다로 전달. 다이어그램은 편집 가능한 도형과 AWS 아이콘으로 그림 |
 | `consulting-ppt-white-ppt` | aws-deck 1.0.0 | 고객 브랜드 색을 쓰는 밝은 고밀도 컨설팅 리포트 덱 |
 | `pptx-template-fill` | aws-deck 1.0.0 | 사용자가 준 .pptx를 python-pptx로 제자리에서 채우기 |
@@ -466,6 +473,7 @@ flowchart LR
 - **완성한 덱을 변환해 만드는 HTML 덱** — aws-ppt-skills는 출력 형식(PPT, HTML, 둘 다)을 먼저 묻습니다. HTML 덱은 따로 작성하지 않습니다. `deck_to_html.py`가 최종 `.pptx`를 읽어 한 파일짜리 페이지를 만듭니다. 슬라이드 내용은 HTML과 SVG로, 템플릿의 배경과 로고는 LibreOffice가 그린 그림으로 들어가고, 글꼴은 쓰인 글자만 포함하며, 노트는 발표자 보기에 나옵니다([ADR-007](decisions/ADR-007-html-deck-converted-from-pptx.md)).
 - **가져온 skill은 pull request로 동기화** — `ui-deslop`과 `eng-deslop`은 heydamir/unslop과 blader/humanizer를 고정한 커밋에서 복사한 것입니다. `scripts/upstream-skills.json`이 원본, 커밋, 파일별 해시를 기록하고, `sync_upstream_skills.py`가 폴더를 쓰면서 `name`과 `description`만 바꿉니다. 주간 워크플로는 원본이 바뀌면 pull request를 열 뿐 병합하거나 릴리스하지 않습니다([ADR-008](decisions/ADR-008-vendored-skills-synced-by-pull-request.md)).
 - **aws-diagram-design은 변환 규칙으로 원본에서 다시 만듦** — 이 skill은 cathrynlavery/diagram-design의 AWS 판입니다. `scripts/upstream/aws-diagram-design/recipe.json`이 AWS 판에서 바꾸는 내용(토큰 치환, 원본 문장을 기준으로 한 편집, AWS 판의 파일)을 적고, `sync_upstream_skills.py`가 이 규칙으로 skill과 command 5개를 원본에서 다시 만듭니다. 변환 규칙이 다루지 않는 변경은 쓰기 전에 거부합니다. 두 번째 워크플로가 2주에 한 번 실행되어 pull request나 issue를 엽니다([ADR-009](decisions/ADR-009-derived-skill-rebuilt-by-recipe.md)).
+- **손으로 따라가는 원본은 skill을 고칠 때 함께 확인** — kor-deslop(humanize-korean), aws-blog-skills의 사전 점검(blog-precheck-plugin), 덱과 페이지가 피하는 디자인 세 가지(impeccable.style의 슬롭 목록)는 동기화 스크립트가 복사하지 않는 원본을 따릅니다. `scripts/reference-sources.json`이 마지막으로 읽은 커밋이나 날짜를 기록하고, `scripts/check_reference_sources.py`가 원본이 바뀌었는지 알립니다(`git ls-remote`만 실행). 이런 skill을 고치는 작업은 바뀐 내용을 읽는 데서 시작합니다(2026-12-08 사용자 규칙, [런북 8번](runbooks/sync-upstream-skills.md)). 작성자가 정한 규칙이 원본과 다르면 작성자의 규칙을 유지하고 그 차이를 적어 둡니다.
 - **블로그 사전 점검은 aws-blog-skills 안에 두고 게이트는 스크립트가 판정** — 여섯 기준, 최저선, 리포트 형식은 comeddy/blog-precheck-plugin(MIT)을 따르고, 측정은 이 skill의 검사 스크립트로 합니다. `check_gate.py`가 판정을 다시 계산하고, `md_to_wordpress.py`가 WordPress 형식을 만들며, `package_blog.sh`는 통과한 게이트 리포트가 없으면 zip을 만들지 않습니다([ADR-010](decisions/ADR-010-blog-precheck-adapted-into-aws-blog-skills.md)).
 - **워크숍 skill은 가져와서 이 저장소에서 관리** — hands-on-workshop은 글쓴이의 my-workshop 플러그인에 새 이름을 붙인 것입니다. 글쓴이의 다른 skill처럼 이 저장소에서 수정합니다. 리더의 식별자는 이전 이름을 유지해서 이미 만든 교재가 계속 동작합니다([ADR-011](decisions/ADR-011-hands-on-workshop-moved-in-from-my-workshop.md)).
 - **옆 skill 기준 상대 경로** — 다른 skill의 파일은 `../<skill>/...`로 찾고, 플러그인 캐시 glob은 대비책으로만 씁니다([ADR-002](decisions/ADR-002-merge-four-plugins-into-one.md)).

@@ -33,7 +33,7 @@ as `my-plugins@my-plugins` and call `/my-plugins:<skill>`.
      markup `references/publishing.md` shows, escapes raw HTML and uploads nothing; `check_urls.py` keeps the
      final-URL comparison; the step 0 source-material rule is intact; the `find_assets()` order and the
      `.aws-diagram-assets` pointer step in SKILL.md stay in step.
-   - kor-deslop: the pattern count (81) is the same in SKILL.md, its rulebook under `references/` and the README.
+   - kor-deslop: the pattern count (97) is the same in SKILL.md, its rulebook under `references/` and the README.
    - ui-deslop, eng-deslop: vendored copies, never edited by hand; `python3 scripts/sync_upstream_skills.py verify` passes
      and a description change is made in `scripts/upstream-skills.json`, then `render`.
    - html-report: a design value in `references/design-spec.md`, `assets/template.html` and `scripts/check_html.py`

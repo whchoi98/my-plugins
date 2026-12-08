@@ -55,7 +55,7 @@ CSS_RULES = [
     (r"\.sec,\.sources,\.method\{[^}]*border-top:2px solid", "챕터마다 2px 구분선"),
     (r"\.box\{[^}]*border:1px solid[^}]*border-radius:10px", "상자 1px 테두리와 둥근 모서리 10px"),
     (r"\.callout\{[^}]*background:var\(--callout\)", "강조 문단 연한 파랑 바탕"),
-    (r"\.pill\{[^}]*border-radius:999px", "상태 알약"),
+    (r"\.pill\{font-weight:700;white-space:nowrap\}", "상태 표시는 색을 입힌 굵은 글자(알약형 배지와 바탕색 없음)"),
     (r"@media \(max-width:640px\)\{", "640px 이하 모바일 규칙"),
 ]
 ORDER = {"research": r"^HS+RMX$", "general": r"^HS+R?M?X$"}

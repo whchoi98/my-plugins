@@ -142,6 +142,34 @@ assert_contains "aws-blog-skills SKILL.md: 가중치 for the published model fil
     '공개된 모델 파일을 가리키는 "가중치"는 "오픈웨이트"로 쓰고 처음 한 번은 "오픈웨이트(OpenWeight)"로 적는다'
 assert_contains "aws-blog-skills SKILL.md: the rule is read only in a text about an open-weight model" "$(cat "$SKILL_DIR/SKILL.md")" \
     '오픈웨이트 모델을 다루는 글에서만 이 낱말을 HARD로 잡으며 라우팅 가중치처럼 모델 파일이 아닌 것은 제외한다(2026-12-06 확정)'
+# Word rule of 2026-12-08 (kor-deslop D-10): a figurative verb or adverb put on a thing or an abstract idea is written
+# as the word that names what happened. Nine rows of style.md, nine patterns of lint_prose.py, one paragraph of SKILL.md
+while IFS='|' read -r ab_w ab_fix ab_keep; do
+    [ -n "$ab_w" ] || continue
+    AB_ROW=$(printf '%s\n' "$AB_STYLE" | grep -E "^\| $ab_w[ ,(]" | grep -F '(2026-12-08 확정) |' || true)
+    assert_eq "style.md: one row for $ab_w, confirmed on 2026-12-08" "1" "$(printf '%s\n' "$AB_ROW" | grep -c . || true)"
+    assert_contains "style.md: $ab_w is written '$ab_fix'" "$AB_ROW" "| $ab_fix |"
+    assert_contains "style.md: the $ab_w row says '$ab_keep'" "$AB_ROW" "$ab_keep"
+    grep -qF -- "\"$ab_fix" "$SKILL_DIR/scripts/lint_prose.py" && pass "lint_prose.py HARD_RE names '$ab_fix' for $ab_w" \
+        || fail "lint_prose.py HARD_RE names '$ab_fix' for $ab_w" "style.md has the row but lint_prose.py has no such hint"
+done <<'AB_ROWS'
+갈리다|달라지다, 나뉘다, 결정되다|엇갈리다, 헷갈리다는 제외
+가르다|결정하다, 나누다, 구분하다|가르치다는 제외
+조용히|오류나 경고 없이, 알림 없이|사람도 소리도 아닌 것에 붙인 말이다
+무너지다|성립하지 않는다, 크게 떨어진다, 동작하지 않는다|떨어진 정도는 수치로 적는다
+터지다|발생하다, 생기다, 드러나다|"클러스터지만"처럼 앞 낱말에 붙은 것은 제외
+짚다|확인하다, 설명하다, 지적하다|되짚다는 제외
+닫힌다|끝난다, 마무리한다, 정리된다|연결, 파일, 창, 포트, 이슈를 닫는 것은 제외
+점유하다|차지하다, 사용하다|점유율은 제외
+배선하다|연결하다, 설정하다|전기 배선을 가리키는 명사는 제외
+AB_ROWS
+assert_eq "lint_prose.py: nine patterns carry the date of the rule" "9" "$(grep -c '(2026-12-08 확정)"),$' "$SKILL_DIR/scripts/lint_prose.py")"
+assert_contains "style.md: the first of the nine rows states the rule and its extent" "$AB_STYLE" \
+    "사물이나 추상 개념에 붙인 비유 동사와 부사는 일어난 일을 그대로 가리키는 말로 쓴다. 이 행부터 배선하다까지 아홉 행이 같은 규칙이다."
+assert_contains "aws-blog-skills SKILL.md: the nine words and what replaces each" "$AB_BODY" \
+    '"갈린다"와 "가르는"은 "달라진다", "결정하는"으로, "조용히"는 "오류나 경고 없이"로, "무너지다"는 "성립하지 않는다"나 떨어진 수치로, "터지다"는 "발생하다"로, "짚다"는 "확인하다", "설명하다"로, 글이나 논의가 "닫힌다"는 "끝난다", "마무리한다"로, "점유한다"는 "차지한다", "사용한다"로, "배선한다"는 "연결한다"로 쓴다.'
+assert_contains "aws-blog-skills SKILL.md: the linter reports them as HARD, with the exclusions" "$AB_BODY" \
+    '`lint_prose.py`가 아홉 낱말을 HARD로 잡으며 엇갈리다, 헷갈리다, 되짚다, 점유율, 연결이나 파일을 닫는 것, "클러스터지만"처럼 앞 낱말에 붙은 것은 제외한다(2026-12-08 확정'
 # AI-slop rules of 2026-11-29: style.md states each rule and lint_prose.py reports it
 AB_SLOP=$(awk '/^## AI 슬롭/{on=1; next} on && /^## /{on=0} on' "$SKILL_DIR/references/style.md")
 [ -n "$AB_SLOP" ] && pass "style.md: section 'AI 슬롭' present" || fail "style.md: section 'AI 슬롭' present" "no '## AI 슬롭' heading"

@@ -830,6 +830,138 @@ else
     skip "aws-ppt-skills pictogram deck build" "node with pptxgenjs, python-pptx or lxml not reachable; run my-plugins:setup install"
 fi
 
+# --- Design tells (user rule of 2026-12-08): no side accent bar, no side-tab card, no pill badge. The statements of
+# SKILL.md, the helpers that used to draw one, and design_tells() of check_deck.py on a deck with one tell per slide ---
+PP_RULES=$(printf '%s\n' "$PP_SKILL" | grep -E '^- \*\*(Accent bars on an edge|Pill badges)\*\*: Never\.')
+assert_eq "SKILL.md rules: one line on accent bars and one on pill badges, both 'Never'" "2" "$(printf '%s\n' "$PP_RULES" | grep -c .)"
+for pp_t in "No colored bar along the left, right or top edge of a card, a row or a callout box (side accent bar)" \
+            "no card with a thick colored border on one side only (side-tab card)" \
+            "A box is set apart by its fill and one hairline border all around" \
+            'the helper names its shape `data:<label>`' \
+            "a rounded box whose corner radius is 40% or more of its shorter side" \
+            "A label is plain text in the label color" \
+            'it is a rectangle with `rectRadius` 0.04" to 0.06"' \
+            "A number in a circle (a step marker) is not a badge"; do
+    assert_contains "SKILL.md rules: '$pp_t'" "$PP_RULES" "$pp_t"
+done
+assert_contains "SKILL.md QA checklist: item 23 names the three tells and the checker" "$PP_SKILL" \
+    '23. No accent bar on an edge of a card, a row or a box, no side-tab card and no pill badge: `check_deck.py` reports each as an ERROR.'
+assert_contains "SKILL.md QA checklist: the cover eyebrow is plain text" "$PP_SKILL" "eyebrow on ONE line as plain text above the title (no chip behind it)"
+for pp_t in "Accent bars on an edge of a card, a row or a box: left or right (side accent bar) and top" \
+            "Side-tab cards: a card with a thick colored border on one side only" \
+            "Pill badges: a status, a tag, a count or an eyebrow in a capsule"; do
+    assert_contains "SKILL.md forbidden list: '$pp_t'" "$PP_FORBID" "- ❌ $pp_t"
+done
+PP_OUT=$("${PP_PYI[@]}" - "$PP_DIR/SKILL.md" "$PP_DIR/scripts/check_deck.py" <<'PY' 2>&1
+import re, sys
+md = open(sys.argv[1], encoding="utf-8").read()
+chk = open(sys.argv[2], encoding="utf-8").read()
+hit = [b for b in re.findall(r"```javascript\n(.*?)```", md, flags=re.S) if "function newSlide(" in b]
+block = hit[0] if len(hit) == 1 else ""
+fn = {m.group(1): m.group(0) for m in re.finditer(r"^function (\w+)\(.*?^}\n", block, flags=re.S | re.M)}
+def shapes(name):
+    return len(re.findall(r"\baddShape\(", fn.get(name, "")))
+print("cover: shapes %d" % shapes("addCoverSlide"))
+print("agenda: shapes %d" % shapes("addAgendaSlide"))
+print("defbox: shapes %d" % shapes("addDefBox"))
+print("budget: data-name %d" % fn.get("addBudgetBars", "").count('objectName: "data:" + r.label'))
+radii = sorted({float(v) for v in re.findall(r"rectRadius:\s*([\d.]+)", block)})
+print("radii: %s" % ",".join("%.2f" % v for v in radii))
+def num(name):
+    m = re.search(r"^%s = ([\d.]+)" % name, chk, flags=re.M)
+    return m.group(1) if m else "?"
+print("checker: pill at %s/100000 of the shorter side, up to %s in high" % (num("PILL_ADJ"), num("PILL_MAX_H")))
+print("checker: data bars %s" % ("left alone" if 'name.startswith("data:")' in chk else "not told apart"))
+PY
+)
+assert_contains "helper block: the cover draws no shape (the eyebrow is text, no chip)" "$PP_OUT" "cover: shapes 0"
+assert_contains "helper block: an agenda row is one box, no bar on it" "$PP_OUT" "agenda: shapes 1"
+assert_contains "helper block: a definition box is one box, no bar on it" "$PP_OUT" "defbox: shapes 1"
+assert_contains "helper block: addBudgetBars() names its fill 'data:<label>'" "$PP_OUT" "budget: data-name 1"
+assert_contains "helper block: every corner radius is 0.05 or 0.06 in (no capsule)" "$PP_OUT" "radii: 0.05,0.06"
+assert_contains "check_deck.py: a pill is the 40% of SKILL.md, on a small box" "$PP_OUT" "checker: pill at 40000/100000 of the shorter side, up to 0.50 in high"
+assert_contains "check_deck.py: a shape named data: is a data bar" "$PP_OUT" "checker: data bars left alone"
+
+if [ -n "$PP_NODE_PATH" ] && "${PP_PY[@]}" -c "import pptx, lxml" >/dev/null 2>&1; then
+    mkdir -p "$PP_W/dt"
+    PP_OUT=$("${PP_PYI[@]}" - "$PP_DIR/SKILL.md" "$PP_FIX/design-tells.js" "$PP_W/dt" <<'PY' 2>&1
+import re, sys
+skill, content, out = sys.argv[1:]
+hit = [b for b in re.findall(r"```javascript\n(.*?)```", open(skill, encoding="utf-8").read(), flags=re.S) if "function newSlide(" in b]
+if len(hit) != 1:
+    sys.exit("SKILL.md: %d helper blocks, expected 1" % len(hit))
+content = open(content, encoding="utf-8").read()
+for theme in ("black", "white"):
+    src = hit[0].replace('const THEME    = "black";', 'const THEME    = "%s";' % theme)
+    if ('const THEME    = "%s";' % theme) not in src:
+        sys.exit("helper block: the THEME line was not found")
+    open("%s/build_%s.js" % (out, theme), "w", encoding="utf-8").write(
+        src + "\n" + content.replace("tells_raw.pptx", "tells_%s_raw.pptx" % theme))
+print("written")
+PY
+)
+    assert_eq "design-tell deck: build scripts written for both themes" "written" "$PP_OUT"
+    for pp_th in black white; do
+        PP_OUT=$( (cd "$PP_W/dt" && NODE_PATH="$PP_NODE_PATH" node "build_$pp_th.js" 2>&1 \
+            && "${PP_PY[@]}" "$PP_REPO/$PP_DIR/scripts/apply_template.py" "tells_${pp_th}_raw.pptx" --out "tells_$pp_th.pptx" 2>&1) ); PP_RC=$?
+        assert_eq "design-tell deck ($pp_th): builds and takes the template (exit 0)" "0" "$PP_RC"
+        [ "$PP_RC" -eq 0 ] || echo "    $PP_OUT" | head -5
+        PP_OUT=$("${PP_PY[@]}" "$PP_DIR/scripts/check_deck.py" "$PP_W/dt/tells_$pp_th.pptx" 2>&1); PP_RC=$?
+        assert_eq "design-tell deck ($pp_th): check_deck.py fails (exit 1)" "1" "$PP_RC"
+        assert_contains "design-tell deck ($pp_th): eight errors, one per tell, and no warning" "$PP_OUT" "12 slides, 8 error(s), 0 warning(s)"
+        # the cover with its eyebrow, the agenda rows, the definition box, a thin data bar, a number in a circle, a
+        # label in a box with a small radius, a thick arrow and a thick dashed line: none of them is a tell
+        assert_eq "design-tell deck ($pp_th): the helpers' own slides and the closing slide raise nothing" "" \
+            "$(printf '%s\n' "$PP_OUT" | grep -E '^(ERROR|WARN) slide (1|2|3|12):' | head -3)"
+        assert_eq "design-tell deck ($pp_th): one error on each of the slides 4 to 11" "4 5 6 7 8 9 10 11" \
+            "$(printf '%s\n' "$PP_OUT" | sed -n 's/^ERROR slide \([0-9]*\):.*/\1/p' | tr '\n' ' ' | sed 's/ $//')"
+        assert_contains "design-tell deck ($pp_th): a bar on the left edge of a card" "$PP_OUT" \
+            "ERROR slide 4: accent bar on the left edge of a box at (1.00, 1.60) in - a card, a row or a callout is set apart by its fill and a hairline border only (side accent bar, side-tab card)"
+        assert_contains "design-tell deck ($pp_th): a bar on the right edge of a card" "$PP_OUT" "ERROR slide 5: accent bar on the right edge of a box at (3.94, 1.60) in"
+        assert_contains "design-tell deck ($pp_th): a bar on the top edge of a card" "$PP_OUT" "ERROR slide 6: accent bar on the top edge of a box at (1.00, 1.60) in"
+        assert_contains "design-tell deck ($pp_th): a thick line on one edge of a card (side-tab card)" "$PP_OUT" "ERROR slide 7: accent bar on the left edge of a box at"
+        assert_contains "design-tell deck ($pp_th): a bar beside a title" "$PP_OUT" \
+            "ERROR slide 8: accent bar beside the text '막대 옆의 제목' at (0.42, 1.60) in - a title or a text block carries no colored bar at its side"
+        assert_contains "design-tell deck ($pp_th): a capsule that holds its label" "$PP_OUT" \
+            "ERROR slide 9: pill badge 'NEW' (0.90 x 0.26 in, corner radius 49% of the shorter side) - write the label as plain text, or use a rectRadius of 0.04 to 0.06 in"
+        assert_contains "design-tell deck ($pp_th): a capsule with a text box over it" "$PP_OUT" "ERROR slide 10: pill badge 'STATUS' (1.10 x 0.28 in, corner radius 50% of the shorter side)"
+        assert_contains "design-tell deck ($pp_th): a capsule under a wider text box that starts inside it" "$PP_OUT" "ERROR slide 11: pill badge 'EYEBROW' (1.30 x 0.28 in, corner radius 50% of the shorter side)"
+    done
+else
+    skip "aws-ppt-skills design-tell deck build" "node with pptxgenjs, python-pptx or lxml not reachable; run my-plugins:setup install"
+fi
+
+# --- The same rule in the other deck skill, in the deck of an infographic and in the page of the HTML deck ---
+PP_CONS=$(cat skills/consulting-ppt-white-ppt/SKILL.md 2>/dev/null)
+assert_contains "consulting-ppt-white-ppt: HARD RULE 9 names the three tells" "$PP_CONS" "9. **No accent bar on an edge, no side-tab card, no pill badge.**"
+assert_contains "consulting-ppt-white-ppt: the rule gives the measure of a pill" "$(printf '%s\n' "$PP_CONS" | tr '\n' ' ' | tr -s ' ')" \
+    "never in a capsule whose corner radius is 40% or more of its shorter side (pill badge)"
+assert_contains "consulting-ppt-white-ppt: header() is described without the bar" "$PP_CONS" '`header()` (title and top-right chapter tag, no accent bar beside the title)'
+assert_not_contains "consulting-ppt-white-ppt: no accent bar beside each title in the description" "$PP_CONS" "a short accent bar beside each title"
+PP_OUT=$("${PP_PYI[@]}" - skills/consulting-ppt-white-ppt/lib/consult_helpers.js <<'PY' 2>&1
+import re, sys
+js = open(sys.argv[1], encoding="utf-8").read()
+m = re.search(r"^  function header\(.*?^  }\n", js, flags=re.S | re.M)
+body = m.group(0) if m else ""
+before_tag = body.split("if (chNum)")[0]
+print("header: shapes before the chapter tag %d" % len(re.findall(r"\baddShape\(", before_tag)))
+print("header: title starts at the left edge %s" % ("s.addText(title, { x: IX," in before_tag))
+print("header: found %s" % bool(m))
+PY
+)
+assert_contains "consult_helpers.js: header() is read" "$PP_OUT" "header: found True"
+assert_contains "consult_helpers.js: header() draws no shape beside the title" "$PP_OUT" "header: shapes before the chapter tag 0"
+assert_contains "consult_helpers.js: the title starts at the left edge of the content" "$PP_OUT" "header: title starts at the left edge True"
+PP_OUT=$(grep '^| 칩, 태그, 알약 |' skills/aws-infographic/references/ppt-deck.md)
+assert_contains "ppt-deck.md: a chip of an infographic becomes plain text on a deck" "$PP_OUT" "글자만 쓰는 텍스트 상자"
+assert_contains "ppt-deck.md: no pill badge and no bar on one edge of a box" "$PP_OUT" "알약 모양 배지(모서리 반경이 짧은 변의 40% 이상인 상자에 든 이름표)를 넣지 않고, 상자 한쪽 변의 색 막대도 넣지 않는다"
+assert_not_contains "ppt-deck.md: no radius of half the height any more" "$PP_OUT" "높이의 절반"
+# a label of the page (the number on a thumbnail) is no capsule; the bar and its buttons are controls and keep their shape
+assert_contains "deck.css: the number on a thumbnail sits in a box with a small radius" "$(printf '%s\n' "$PP_CSS" | grep '^\.thumb \.no ')" "border-radius: 4px;"
+assert_contains "deck.css: a button of the control bar keeps its capsule" "$(printf '%s\n' "$PP_CSS" | grep '^#bar button {')" "border-radius: 999px;"
+assert_eq "deck.css: the control bar and its buttons are the only capsules" "2" "$(printf '%s\n' "$PP_CSS" | grep -c 'border-radius: 999px')"
+assert_eq "deck.css: no rule draws a border on one side only" "0" "$(printf '%s\n' "$PP_CSS" | grep -cE 'border-(left|right|top)(-width)?:')"
+
 # --- In a browser: every slide is shown, the keys work, the presenter window follows (offline: cached Playwright only) ---
 if [ -f "$PP_HTML" ] && command -v uv >/dev/null 2>&1 \
    && (cd "$TEST_TMP" && UV_OFFLINE=1 uv run --quiet --no-project --with playwright==1.64.1 python -c 'import playwright') >/dev/null 2>&1; then

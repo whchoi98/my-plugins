@@ -56,7 +56,7 @@
 | dot list | `addSteps()` (번호 배지와 문구). 두 목록을 나란히 비교하면 `add2Col()` |
 | 줌인 패널 | 패널마다 `roundRect`, 줌인 선은 점선 `line` 두 개 |
 | 계층 사다리 | 층마다 `roundRect`와 텍스트 상자, 층 사이는 `line` |
-| 칩, 태그, 알약 | `roundRect`(`rectRadius`는 높이의 절반)와 텍스트 상자 |
+| 칩, 태그, 알약 | 글자만 쓰는 텍스트 상자(이름표의 색, 굵게). 상자가 꼭 필요하면 `rectRadius` 0.04~0.06의 `roundRect`와 텍스트 상자. 덱에는 알약 모양 배지(모서리 반경이 짧은 변의 40% 이상인 상자에 든 이름표)를 넣지 않고, 상자 한쪽 변의 색 막대도 넣지 않는다. `check_deck.py`가 둘 다 ERROR로 알린다 |
 | 이름표와 한 줄 내용이 반복되는 행 | `addGrid(s, null, rows)` (머리글 없는 표) |
 | 상자와 화살표로 그린 흐름, 갈림 | `addNode()`와 `addArrow()`. aws-ppt-skills `references/diagrams.md` 5번의 helper 블록을 이 문서의 helper 블록 앞에 붙인다 |
 | AWS 서비스 구성(Cloud, VPC, 서브넷 안의 서비스와 경로) | `addGroup()`, `addService()`, `addArrow()` (같은 블록) |

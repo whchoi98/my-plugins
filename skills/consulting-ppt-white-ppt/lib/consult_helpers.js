@@ -73,10 +73,9 @@ function makeHelpers(pres, opts = {}) {
     });
   }
 
-  // title with short accent bar + top-right chapter tag
+  // title + top-right chapter tag (no accent bar beside the title)
   function header(s, title, chNum, chName) {
-    s.addShape(pres.shapes.RECTANGLE, { x: IX, y: TITLE_Y + 0.02, w: 0.09, h: 0.42, fill: { color: C.accent }, line: { type: "none" } });
-    s.addText(title, { x: IX + 0.18, y: TITLE_Y - 0.02, w: 7.7, h: 0.54, fontFace: FONT, fontSize: 24, bold: true, color: C.ink, valign: "middle", margin: 0 });
+    s.addText(title, { x: IX, y: TITLE_Y - 0.02, w: 7.88, h: 0.54, fontFace: FONT, fontSize: 24, bold: true, color: C.ink, valign: "middle", margin: 0 });
     if (chNum) {
       s.addShape(pres.shapes.RECTANGLE, { x: 8.30, y: TITLE_Y + 0.06, w: 0.30, h: 0.30, fill: { color: C.accent }, line: { type: "none" } });
       s.addText(String(chNum), { x: 8.30, y: TITLE_Y + 0.06, w: 0.30, h: 0.30, fontFace: FONT, fontSize: 12, bold: true, color: C.onAccent, align: "center", valign: "middle", margin: 0 });

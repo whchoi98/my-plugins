@@ -10,6 +10,10 @@ Checks
          an AWS icon ("icon:<set/name>", addIcon()) nor a user-supplied screenshot or photo ("photo:<file>",
          addPhoto()), or an icon picture wider or taller than 1.2 in. Diagrams are drawn from shapes, lines
          and icon pictures (references/diagrams.md), graphs with addNativeChart()
+  ERROR  an accent bar on an edge of a box: a thin colored bar along the left, right or top edge of a card, a row
+         or a callout (side accent bar, side-tab card), or a thin colored bar beside one text box. A shape
+         named "data:<label>" is a data bar (addBudgetBars()) and is left alone
+  ERROR  a pill badge: a label in a rounded box whose corner radius is 40% or more of its shorter side
   WARN   presentation time on the Agenda or in speaker notes (10분, 30분 동안, 시간 관계상),
          slide text ending in a predicate (~합니다, ~입니다 ...) instead of a noun phrase,
          fonts other than NanumSquareOTF Bold / D2Coding, top-anchored text outside code boxes,
@@ -39,6 +43,129 @@ PREDICATE_END = re.compile(r"(습니다|합니다|입니다|됩니다|있습니�
 MINUTES = r"\d+\s*분(?![기의할산석류야포리배])|\d+\s*(?:min|mins|minutes)\b"
 TIME_TALK = re.compile(MINUTES + r"|시간\s*배분|시간\s*관계상|남은\s*시간", re.I)
 AGENDA_TIME = re.compile(MINUTES, re.I)
+# Design tells (SKILL.md "Accent bars on an edge", "Pill badges"). Lengths are inches on the 10 in wide slide the
+# helpers draw on; main() scales them to the width of the deck.
+BAR_MIN, BAR_MAX = 0.02, 0.14      # thickness of a bar; a hairline is thinner, a header band thicker
+LINE_BAR_MIN = 0.03                # a line this thick (about 2.2 pt) and solid, without an arrowhead, is a bar
+BAR_LEN = 0.25                     # shortest bar
+BOX_MIN_W, BOX_MIN_H = 0.60, 0.25  # smallest box that can carry a bar
+EDGE_TOL = 0.03                    # how far a bar may sit from the edge it follows
+TEXT_GAP = 0.25                    # a bar this close to the left of one text box belongs to it
+PILL_ADJ = 40000                   # corner radius / shorter side, in 1/100000 (50000 is a full capsule)
+PILL_MAX_H = 0.50                  # a badge is small; a tall rounded panel is not one
+COLORED = 48                       # max - min of the RGB channels; grays and white are hairlines, not accents
+
+
+def _box(el):
+    """(x, y, w, h) of a shape in EMU, or None when it has no size or is rotated."""
+    xfrm = el.find(f"{P}spPr/{A}xfrm")
+    if xfrm is None or xfrm.get("rot", "0") not in ("0", ""):
+        return None
+    off, ext = xfrm.find(f"{A}off"), xfrm.find(f"{A}ext")
+    if off is None or ext is None:
+        return None
+    return int(off.get("x", "0")), int(off.get("y", "0")), int(ext.get("cx", "0")), int(ext.get("cy", "0"))
+
+
+def _plain_line(ln):
+    """True for a solid line without an arrowhead: an arrow or a dashed line of a diagram is not a bar."""
+    for end in ("headEnd", "tailEnd"):
+        e = ln.find(f"{A}{end}")
+        if e is not None and e.get("type", "none") != "none":
+            return False
+    dash = ln.find(f"{A}prstDash")
+    return dash is None or dash.get("val", "solid") == "solid"
+
+
+def _colored(fill):
+    """True for a solid fill that is not a gray, white or black (a theme color counts as colored)."""
+    if fill is None:
+        return False
+    rgb = fill.find(f"{A}srgbClr")
+    if rgb is None:
+        return True
+    v = rgb.get("val", "000000")
+    ch = [int(v[i:i + 2], 16) for i in (0, 2, 4)]
+    return max(ch) - min(ch) >= COLORED
+
+
+def design_tells(sp_tree, scale):
+    """Accent bars on an edge of a box or beside a text box, and pill badges. Returns error texts."""
+    emu = 914400 * scale   # EMU per inch of the 10 in wide design slide
+    bars, boxes, labels, pills, found = [], [], [], [], []
+    for el in sp_tree.iter(f"{P}sp", f"{P}cxnSp"):
+        if el.find(f"{P}nvSpPr/{P}nvPr/{P}ph") is not None:
+            continue
+        box = _box(el)
+        if box is None:
+            continue
+        x, y, w, h = (v / emu for v in box)
+        sp_pr = el.find(f"{P}spPr")
+        geom = sp_pr.find(f"{A}prstGeom")
+        prst = geom.get("prst", "") if geom is not None else ""
+        fill, ln = sp_pr.find(f"{A}solidFill"), sp_pr.find(f"{A}ln")
+        stroke = ln.find(f"{A}solidFill") if ln is not None else None
+        nv = el.find(f"{P}nvSpPr/{P}cNvPr")
+        if nv is None:
+            nv = el.find(f"{P}nvCxnSpPr/{P}cNvPr")
+        name = nv.get("name", "") if nv is not None else ""
+        text = "".join(t.text or "" for t in el.iter(f"{A}t")).strip()
+        if text:
+            labels.append((x, y, w, h, text))
+        if name.startswith("data:"):
+            continue
+        if el.tag == f"{P}cxnSp" or prst == "line":   # a thick colored line is a bar as well (pptxgenjs writes p:sp)
+            thick = int(ln.get("w", "0")) / 12700 / 72 if ln is not None else 0.0
+            if _colored(stroke) and _plain_line(ln) and thick >= LINE_BAR_MIN and min(w, h) < 0.005 and max(w, h) >= BAR_LEN:
+                bars.append((x - thick / 2, y, thick, h) if w < h else (x, y - thick / 2, w, thick))
+            continue
+        thin, long_ = min(w, h), max(w, h)
+        if prst in ("rect", "roundRect") and not text and _colored(fill) \
+                and BAR_MIN <= thin <= BAR_MAX and long_ >= BAR_LEN and long_ >= 3 * thin:
+            bars.append((x, y, w, h))
+            continue
+        if "ect" in prst and (fill is not None or stroke is not None) and w >= BOX_MIN_W and h >= BOX_MIN_H:
+            boxes.append((x, y, w, h))
+        if prst == "roundRect" and (fill is not None or stroke is not None) and h <= PILL_MAX_H and w >= 1.4 * h:
+            gd = geom.find(f"{A}avLst/{A}gd[@name='adj']")
+            adj = int(gd.get("fmla", "val 16667").split()[-1]) if gd is not None else 16667
+            if adj >= PILL_ADJ:
+                pills.append((x, y, w, h, adj, text))
+
+    for bx, by, bw, bh in bars:
+        side = None
+        for x, y, w, h in boxes:
+            if bw < bh:   # a vertical bar: the left or the right edge
+                inside = by >= y - EDGE_TOL and by + bh <= y + h + EDGE_TOL and bh >= 0.6 * h
+                if inside and (abs(bx - x) <= EDGE_TOL or abs(bx + bw - x) <= EDGE_TOL):
+                    side = "left"
+                elif inside and (abs(bx + bw - (x + w)) <= EDGE_TOL or abs(bx - (x + w)) <= EDGE_TOL):
+                    side = "right"
+            else:         # a horizontal bar: the top edge
+                inside = bx >= x - EDGE_TOL and bx + bw <= x + w + EDGE_TOL and bw >= 0.6 * w
+                if inside and (abs(by - y) <= EDGE_TOL or abs(by + bh - y) <= EDGE_TOL):
+                    side = "top"
+            if side:
+                break
+        if side:
+            found.append(f"accent bar on the {side} edge of a box at ({bx:.2f}, {by:.2f}) in - a card, a row or a "
+                         "callout is set apart by its fill and a hairline border only (side accent bar, side-tab card)")
+            continue
+        if bw < bh:   # no box: a bar that stands beside one text box, such as a title
+            for x, y, w, h, text in labels:
+                overlap = min(by + bh, y + h) - max(by, y)
+                if 0 <= x - (bx + bw) <= TEXT_GAP and overlap >= 0.6 * bh and bh <= 1.5 * h:
+                    found.append(f"accent bar beside the text '{text[:16]}' at ({bx:.2f}, {by:.2f}) in - "
+                                 "a title or a text block carries no colored bar at its side")
+                    break
+    for x, y, w, h, adj, text in pills:
+        if not text:   # the label may sit in a text box drawn over the shape: centered on it, or starting inside it
+            text = next((t for lx, ly, lw, lh, t in labels
+                         if y <= ly + lh / 2 <= y + h and (x <= lx + lw / 2 <= x + w or x <= lx <= x + w / 2)), "")
+        if text:
+            found.append(f"pill badge '{text[:16]}' ({w:.2f} x {h:.2f} in, corner radius {adj // 1000}% of the "
+                         "shorter side) - write the label as plain text, or use a rectRadius of 0.04 to 0.06 in")
+    return found
 
 
 def main() -> int:
@@ -109,6 +236,7 @@ def main() -> int:
                 warns.append(f"{tag}: picture '{name}' ({size}) - only a screenshot or photo the user supplied; name it in the report")
             else:
                 errors.append(f"{tag}: picture '{name}' ({size}) is neither an AWS icon (addIcon) nor a user-supplied photo (addPhoto) - {REDRAW}")
+        errors.extend(f"{tag}: {msg}" for msg in design_tells(sp_tree, w / 10.0))
         for gf in slide.shapes:
             if getattr(gf, "has_chart", False) and gf.has_chart:
                 part = gf.chart.part

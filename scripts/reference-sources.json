@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "about": "Sources that a skill follows by hand: nothing copies them, so a person reads what changed and brings over what applies. The vendored and derived skills (ui-deslop, eng-deslop, aws-diagram-design) are in upstream-skills.json and are checked by sync_upstream_skills.py. check_reference_sources.py reads this file.",
+  "sources": [
+    {
+      "skill": "kor-deslop",
+      "name": "humanize-korean",
+      "repo": "epoko77-ai/im-not-ai",
+      "ref": "HEAD",
+      "reviewed": "382d899021b4fa0d46b84d184292519a2969eeec",
+      "reviewed_on": "2026-12-08",
+      "read": [
+        "skills/humanize-korean/references/ai-tell-taxonomy.md",
+        "skills/humanize-korean/references/lexicon.json"
+      ],
+      "into": [
+        "skills/kor-deslop/references/patterns.md",
+        "skills/kor-deslop/references/lexicon.md",
+        "skills/kor-deslop/SKILL.md",
+        "skills/aws-blog-skills/references/humanize-checklist.md",
+        "third_party/NOTICE-kor-deslop.md"
+      ],
+      "note": "Patterns and the word list are condensed by hand. D-8, D-9, D-10 and K are the author's own rows; the source's D-8 to D-14 are D-11 to D-17 here. A-1 and A-10 keep the author's rule where the source now says to leave the phrase."
+    },
+    {
+      "skill": "aws-blog-skills",
+      "name": "blog-precheck-plugin",
+      "repo": "comeddy/blog-precheck-plugin",
+      "ref": "HEAD",
+      "reviewed": "9f28df8ec40a336f475bfaac85dd90082d9ac3b2",
+      "reviewed_on": "2026-12-08",
+      "read": [
+        "plugins/blog-precheck"
+      ],
+      "into": [
+        "skills/aws-blog-skills/references/precheck.md",
+        "skills/aws-blog-skills/references/publishing.md",
+        "skills/aws-blog-skills/scripts/check_gate.py",
+        "skills/aws-blog-skills/scripts/redundancy_metrics.py"
+      ],
+      "note": "The pre-check was adapted at c3a09c9 (ADR-010). The four commits up to 9f28df8 change only the READMEs and plugin.json, so nothing was brought over."
+    },
+    {
+      "skill": "aws-ppt-skills, consulting-ppt-white-ppt, html-report, techblogs, hands-on-workshop",
+      "name": "Impeccable slop catalog",
+      "page": "https://impeccable.style",
+      "reviewed_on": "2026-12-08",
+      "into": [
+        "skills/aws-ppt-skills/SKILL.md",
+        "skills/aws-ppt-skills/scripts/check_deck.py",
+        "skills/consulting-ppt-white-ppt/SKILL.md",
+        "skills/html-report/references/design-spec.md",
+        "skills/techblogs/references/design-spec.md",
+        "skills/hands-on-workshop/references/reader.md"
+      ],
+      "note": "The names of the three design tells the decks and pages avoid (side accent bar, side-tab card, pill badge) come from this catalog. It is a page, not a repository: read it by hand when a design rule changes. ui-deslop holds its own signs from heydamir/unslop."
+    }
+  ]
+}

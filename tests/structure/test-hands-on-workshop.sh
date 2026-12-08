@@ -201,6 +201,27 @@ for hw_k in id title subtitle brand brandSubtitle eyebrow intro terminalLabel la
 done
 assert_eq "references/reader.md: every manifest field it documents is read by build.mjs" "" "${HW_FIELDS# }"
 
+# --- Design tells (user rule of 2026-12-08): the reader shows a quotation and the no-script note in a box with a
+# hairline border all around, and marks the current chapter without a bar on its edge ---
+HW_CSS=$(cat "$HW_TPL/assets/reader.css" 2>/dev/null)
+assert_contains "reader.css: a quotation has a hairline border all around" "$HW_CSS" \
+    ".prose blockquote { margin: 27px 0; padding: 19px 23px; border: 1px solid var(--line); border-radius: 7px; background: var(--interactive-soft);"
+assert_contains "reader.css: the no-script note has a hairline border all around" "$HW_CSS" \
+    ".noscript-note { max-width: 900px; margin: 0 auto 24px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 7px; background: var(--warning-soft);"
+assert_not_contains "reader.css: the current chapter carries no bar on its edge" "$HW_CSS" ".chapter-link[aria-current]::before"
+assert_contains "reader.css: the current chapter is marked by its border, fill and weight" "$HW_CSS" \
+    ".chapter-link[aria-current], .reference-link[aria-current] { border-color: var(--line-strong); background: var(--surface); color: var(--strong); font-weight: 700; }"
+assert_eq "reader.css: no border on one side that is thicker than a hairline" "" \
+    "$(printf '%s\n' "$HW_CSS" | grep -nE 'border-(left|right|top|bottom)(-width)?: *([2-9]|[1-9][0-9])px' | head -3)"
+assert_eq "reader.css: no capsule" "0" "$(printf '%s\n' "$HW_CSS" | grep -cE 'border-radius: *(999|[1-9][0-9]{2,})px')"
+HW_READER_ONE=$(tr '\n' ' ' < "$HW_DIR/references/reader.md" | tr -s ' ')
+for hw_t in "상자, 인용문, 목차 항목의 한쪽 변에만 색 막대를 붙이지 않고(옆 강조 막대)" \
+            "한쪽 변만 굵은 색 테두리인 카드를 만들지 않는다 (옆 탭 카드)" \
+            "상자는 사방의 가는 테두리와 옅은 바탕으로 구분한다" \
+            "상태나 분류를 알약 모양 배지에 담지 않고 글자로 쓴다"; do
+    assert_contains "references/reader.md: $hw_t" "$HW_READER_ONE" "$hw_t"
+done
+
 # --- Packages are pinned and equal the lock; one Node range in every place that states it ---
 HW_PKG=$("${HW_PY[@]}" - "$HW_TPL" <<'PY'
 import json, pathlib, re, sys

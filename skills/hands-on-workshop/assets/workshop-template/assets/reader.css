@@ -171,7 +171,6 @@ button:disabled { cursor: wait; }
 .chapter-link, .reference-link { position: relative; display: flex; align-items: center; gap: 10px; min-height: 43px; padding: 9px 11px; border: 1px solid transparent; border-radius: 7px; text-decoration: none; font-size: 12.5px; line-height: 1.5; }
 .chapter-link:hover, .reference-link:hover, .overview-link:hover { background: var(--interactive-soft); }
 .chapter-link[aria-current], .reference-link[aria-current] { border-color: var(--line-strong); background: var(--surface); color: var(--strong); font-weight: 700; }
-.chapter-link[aria-current]::before { content: ""; position: absolute; top: 9px; bottom: 9px; left: -1px; width: 3px; background: var(--brand-orange); border-radius: 2px; }
 .nav-number { flex: 0 0 21px; color: var(--muted); font: 11px/1.5 var(--mono); }
 .chapter-link[aria-current] .nav-number { color: var(--interactive-text); }
 .nav-title { flex: 1; min-width: 0; word-break: keep-all; }
@@ -313,7 +312,7 @@ main:focus { outline: none; }
 .prose .contains-task-list { list-style: none; padding-left: 0; }
 .prose .task-list-item { display: block; padding-left: 0; }
 .prose .task-list-item > input { margin: 0 9px 0 0; accent-color: var(--interactive); vertical-align: middle; width: 14px; height: 14px; }
-.prose blockquote { margin: 27px 0; padding: 19px 23px; border-left: 3px solid var(--interactive); border-radius: 0 7px 7px 0; background: var(--interactive-soft); color: var(--text); font-size: 14px; line-height: 1.95; }
+.prose blockquote { margin: 27px 0; padding: 19px 23px; border: 1px solid var(--line); border-radius: 7px; background: var(--interactive-soft); color: var(--text); font-size: 14px; line-height: 1.95; }
 .prose blockquote > :last-child { margin-bottom: 0; }
 .prose blockquote > :first-child { margin-top: 0; }
 .prose hr { height: 1px; margin: 39px 0; border: 0; background: var(--line); }
@@ -407,7 +406,7 @@ main:focus { outline: none; }
 .site-footer > a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .reader-status { position: fixed; z-index: 80; bottom: 22px; left: calc(50% + var(--rail-width) / 2); transform: translate(-50%, 10px); max-width: min(550px, calc(100vw - 36px)); margin: 0; padding: 12px 19px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); box-shadow: var(--shadow); color: var(--strong); font-size: 12px; line-height: 1.7; opacity: 0; pointer-events: none; transition: opacity .15s ease, transform .15s ease; }
 .reader-status.is-visible { opacity: 1; transform: translate(-50%, 0); }
-.noscript-note { max-width: 900px; margin: 0 auto 24px; padding: 14px 18px; border-left: 3px solid var(--warning); background: var(--warning-soft); color: var(--warning); font-size: 13px; }
+.noscript-note { max-width: 900px; margin: 0 auto 24px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 7px; background: var(--warning-soft); color: var(--warning); font-size: 13px; }
 
 @media (min-width: 1660px) {
   :root { --rail-width: 306px; }

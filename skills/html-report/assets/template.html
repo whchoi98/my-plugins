@@ -10,9 +10,9 @@
 </script>
 <style>
 /* html-report design tokens. Do not edit per report; references/design-spec.md and scripts/check_html.py hold the same values. */
-:root{--bg:#f3f5f8;--ink:#15202b;--muted:#5a6774;--accent:#1d5bb8;--surface:#ffffff;--fig:#ffffff;--line:#d9dfe6;--rule:#c9d1db;--callout:#e8f0fc;--code:#f6f8fa;--ok-bg:#e2f3e8;--ok:#17703c;--warn-bg:#fdf1d2;--warn:#8a5a00;--bad-bg:#fbe4e2;--bad:#b42318;--info-bg:#e8f0fc;--info:#1d5bb8;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1319;--ink:#e4e9ef;--muted:#9ba7b4;--accent:#86abff;--surface:#151c25;--fig:#ffffff;--line:#2a3441;--rule:#3a4655;--callout:#17243a;--code:#121922;--ok-bg:#11301e;--ok:#7fd6a1;--warn-bg:#382d0e;--warn:#f0c860;--bad-bg:#3c1a1a;--bad:#ff9d94;--info-bg:#17243a;--info:#86abff;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0e1319;--ink:#e4e9ef;--muted:#9ba7b4;--accent:#86abff;--surface:#151c25;--fig:#ffffff;--line:#2a3441;--rule:#3a4655;--callout:#17243a;--code:#121922;--ok-bg:#11301e;--ok:#7fd6a1;--warn-bg:#382d0e;--warn:#f0c860;--bad-bg:#3c1a1a;--bad:#ff9d94;--info-bg:#17243a;--info:#86abff;color-scheme:dark}
+:root{--bg:#f3f5f8;--ink:#15202b;--muted:#5a6774;--accent:#1d5bb8;--surface:#ffffff;--fig:#ffffff;--line:#d9dfe6;--rule:#c9d1db;--callout:#e8f0fc;--code:#f6f8fa;--ok:#17703c;--warn:#8a5a00;--bad:#b42318;--info:#1d5bb8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1319;--ink:#e4e9ef;--muted:#9ba7b4;--accent:#86abff;--surface:#151c25;--fig:#ffffff;--line:#2a3441;--rule:#3a4655;--callout:#17243a;--code:#121922;--ok:#7fd6a1;--warn:#f0c860;--bad:#ff9d94;--info:#86abff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1319;--ink:#e4e9ef;--muted:#9ba7b4;--accent:#86abff;--surface:#151c25;--fig:#ffffff;--line:#2a3441;--rule:#3a4655;--callout:#17243a;--code:#121922;--ok:#7fd6a1;--warn:#f0c860;--bad:#ff9d94;--info:#86abff;color-scheme:dark}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'NanumSquareOTF_ac','NanumSquareOTF','NanumSquare_ac','NanumSquare','Apple SD Gothic Neo','Malgun Gothic','맑은 고딕',sans-serif;font-size:15px;line-height:1.75;word-break:keep-all;overflow-wrap:break-word}
@@ -58,11 +58,11 @@ code{font-family:'D2Coding',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace
 pre code{font-size:inherit}
 sup.cite{font-size:.72em;line-height:0;margin-left:1px}
 sup.cite a{text-decoration:none}
-.pill{display:inline-block;font-size:12.5px;font-weight:700;line-height:1.6;padding:1px 10px;border-radius:999px;white-space:nowrap}
-.pill.ok{background:var(--ok-bg);color:var(--ok)}
-.pill.warn{background:var(--warn-bg);color:var(--warn)}
-.pill.bad{background:var(--bad-bg);color:var(--bad)}
-.pill.info{background:var(--info-bg);color:var(--info)}
+.pill{font-weight:700;white-space:nowrap}
+.pill.ok{color:var(--ok)}
+.pill.warn{color:var(--warn)}
+.pill.bad{color:var(--bad)}
+.pill.info{color:var(--info)}
 .sources td:first-child{width:3.5em;color:var(--muted)}
 .sources td:last-child{white-space:nowrap}
 .share{border-top:1px solid var(--line);margin:48px 0 0;padding-block:16px 48px;color:var(--muted);font-size:13px}
@@ -125,8 +125,8 @@ th,td{padding:8px 10px}
     <p lang="ko">챕터의 첫 문단은 이 챕터의 결론을 먼저 적습니다. 문서에서 확인한 사실에는 출처 번호를 붙입니다.<sup class="cite"><a href="#src-1">1</a></sup> 같은 사실을 두 문서가 함께 말하면 번호를 나란히 붙입니다.<sup class="cite"><a href="#src-1">1</a>,<a href="#src-2">2</a></sup></p>
     <p lang="en">The first paragraph of a section states its conclusion first. Attach a source number to every fact taken from a document.<sup class="cite"><a href="#src-1">1</a></sup> When two documents state the same fact, attach both numbers.<sup class="cite"><a href="#src-1">1</a>,<a href="#src-2">2</a></sup></p>
     <h3><span lang="ko">소제목</span><span lang="en">Subheading</span></h3>
-    <p lang="ko">상태는 둥근 알약으로 표시합니다. <span class="pill ok">확인됨</span> <span class="pill warn">조건부</span> <span class="pill bad">지원 안 됨</span></p>
-    <p lang="en">Show a status as a rounded pill. <span class="pill ok">Confirmed</span> <span class="pill warn">Conditional</span> <span class="pill bad">Not supported</span></p>
+    <p lang="ko">상태는 색을 입힌 굵은 글자로 표시합니다. <span class="pill ok">확인됨</span> <span class="pill warn">조건부</span> <span class="pill bad">지원 안 됨</span></p>
+    <p lang="en">Show a status as bold text in its color. <span class="pill ok">Confirmed</span> <span class="pill warn">Conditional</span> <span class="pill bad">Not supported</span></p>
     <div class="callout">
       <p lang="ko">강조 문단입니다. 독자가 꼭 가져가야 할 판단 하나만 적습니다. 운영 환경에 적용하기 전에 같은 조건으로 한 번 더 확인하는 것을 권고합니다.</p>
       <p lang="en">This is a highlighted paragraph. Keep it to the one judgment the reader must take away. We recommend checking once more under the same conditions before applying it in production.</p>

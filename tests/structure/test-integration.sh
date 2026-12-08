@@ -219,3 +219,52 @@ IT_OUT=$(printf '%s\n' "$IT_WORD_FILES" | xargs grep -nP '(?<![가-힣])대가�
 assert_eq "word rule: no 대가가 있다 in the writing skills" "" "$IT_OUT"
 [ "$(printf '%s\n' "$IT_WORD_FILES" | grep -c .)" -ge 20 ] && pass "word rule: the five skills' documents and scripts were read" \
     || fail "word rule: the five skills' documents and scripts were read" "found only $(printf '%s\n' "$IT_WORD_FILES" | grep -c .) files"
+
+# --- Word rule of 2026-12-08 (kor-deslop D-10): no skill of the author uses one of the nine figurative verbs and
+# adverbs in its own text. The patterns are the ones lint_prose.py reports, read from the script. Read: the documents
+# and Python scripts of every skill except the two vendored ones and aws-diagram-design (their text is the source's).
+# Left out: lines that state the rule (they quote one of the nine words), the nine rows of style.md, the three rows of
+# lexicon.md whose headword is one of the words, regex definitions, and lint_prose.py itself ---
+IT_OUT=$(python3 -I -X pycache_prefix="$TEST_TMP/it-pycache" - <<'PY' 2>&1
+import os, re, sys
+sys.path.insert(0, "skills/aws-blog-skills/scripts")
+import lint_prose
+pats = [re.compile(p) for p, hint in lint_prose.HARD_RE if hint.endswith("(2026-12-08 확정)")]
+quoted = ['"갈린다"', '"가르는"', '"조용히"', '"무너지다"', '"터지다"', '"짚다"', '"닫힌다"', '"점유한다"', '"배선한다"']
+style_row = re.compile(r"^\| (갈리다|가르다|조용히|무너지다|터지다|짚다|닫힌다|점유하다|배선하다)[ ,(]")
+lexicon_row = re.compile(r"^\| (L-12|INJ-03|L-04) \|")
+def stated(path, line):
+    if "re.compile(" in line or any(q in line for q in quoted):
+        return True
+    if path.endswith("aws-blog-skills/references/style.md") and style_row.match(line):
+        return True
+    return path.endswith("kor-deslop/references/lexicon.md") and bool(lexicon_row.match(line))
+# self-test of the scanner on made-up lines: a use is found, a statement of the rule and a look-alike are not
+probe = [("x.md", "결과가 여기서 갈린다.", 1), ("x.md", '"갈린다"는 "달라진다"로 쓴다.', 0), ("x.md", "의견이 엇갈린다. 점유율을 본다.", 0),
+         ("x.md", "작업이 조용히 실패하고 가정이 무너진다.", 1), ("skills/kor-deslop/references/lexicon.md", "| L-12 | ~을 가르는 것은 | 바꾼다 |", 0),
+         ("skills/kor-deslop/references/lexicon.md", "| L-13 | 성패를 가르는 것은 | 바꾼다 |", 1)]
+ok = all(int(any(rx.search(line) for rx in pats) and not stated(path, line)) == want for path, line, want in probe)
+print("self-test %s" % ("ok" if ok else "FAILED"))
+files, found = 0, []
+for skill in sorted(os.listdir("skills")):
+    if skill in ("ui-deslop", "eng-deslop", "aws-diagram-design") or not os.path.isdir(os.path.join("skills", skill)):
+        continue
+    for folder, dirs, names in os.walk(os.path.join("skills", skill)):
+        dirs[:] = [d for d in dirs if d not in ("node_modules", "__pycache__")]
+        for name in sorted(names):
+            if not name.endswith((".md", ".py")) or name == "lint_prose.py":
+                continue
+            path = os.path.join(folder, name)
+            files += 1
+            for no, line in enumerate(open(path, encoding="utf-8", errors="replace"), 1):
+                if not stated(path, line):
+                    found += ["%s:%d:%s" % (path, no, m.group(0)) for rx in pats for m in rx.finditer(line)]
+print("patterns %d" % len(pats))
+print("files %s" % ("many" if files >= 60 else "few: %d" % files))
+print("found: %s" % (" ".join(found[:8]) or "none"))
+PY
+)
+assert_contains "word rule of 2026-12-08: the scanner finds a use and leaves a rule statement and a look-alike alone (self-test)" "$IT_OUT" "self-test ok"
+assert_contains "word rule of 2026-12-08: the nine patterns of lint_prose.py were read" "$IT_OUT" "patterns 9"
+assert_contains "word rule of 2026-12-08: the documents and scripts of the author's skills were read" "$IT_OUT" "files many"
+assert_contains "word rule of 2026-12-08: none of the nine words in the text of the author's skills" "$IT_OUT" "found: none"

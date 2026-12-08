@@ -141,6 +141,31 @@ assert_eq "lint_prose: 대가가 있다 exits 1" "1" "$SCR_RC"
 assert_contains "lint_prose: flags every form of 대가가 있다 and names 트레이드 오프가 있다" "$SCR_OUT" "×3 → 트레이드 오프가 있다 (2026-11-22 확정)"
 scr_lint_line '이 방식에는 트레이드 오프가 있습니다. 멈춰도 되는 시간대가 있고 기대가 있습니다.'
 assert_contains "lint_prose: 트레이드 오프가 있다, 시간대가 있고 and 기대가 있습니다 are not flagged" "$SCR_OUT" "hard_findings=0"
+# Word rule of 2026-12-08 (kor-deslop D-10). Nine figurative verbs and adverbs put on things and abstract ideas are
+# HARD findings; the look-alikes and the literal uses the rule names are left alone
+while IFS='|' read -r scr_w scr_bad scr_n scr_hint scr_ok; do
+    [ -n "$scr_w" ] || continue
+    scr_lint_line "$scr_bad"
+    assert_eq "lint_prose: $scr_w exits 1" "1" "$SCR_RC"
+    assert_contains "lint_prose: flags $scr_w ($scr_n forms) and names the plain word" "$SCR_OUT" "×$scr_n → $scr_hint (2026-12-08 확정)"
+    assert_contains "lint_prose: $scr_w is the only finding of that sentence" "$SCR_OUT" "hard_findings=1"
+    scr_lint_line "$scr_ok"
+    assert_contains "lint_prose: left alone next to $scr_w: $scr_ok" "$SCR_OUT" "hard_findings=0"
+done <<'SCR_D10'
+갈리다|여기서 결과가 갈립니다. 승부가 갈린다고 봅니다. 평가가 갈리는 지점이고 의견이 갈렸습니다.|4|달라지다, 나뉘다, 결정되다|의견이 엇갈립니다. 설정이 헷갈립니다. 일정이 엇갈린 뒤에도 헷갈리는 부분이 남습니다.
+가르다|성패를 가르는 것은 속도입니다. 이 값이 선택을 가릅니다. 결과를 갈랐습니다.|3|결정하다, 나누다, 구분하다|신입에게 설정을 가르치는 문서입니다. 방법을 가르쳐 줍니다.
+조용히|작업이 조용히 실패합니다. 조용한 실패가 쌓입니다.|2|오류나 경고 없이, 알림 없이. 뜻이 더해지지 않으면 삭제|작업이 오류나 경고 없이 실패합니다. 조용하게 말합니다.
+무너지다|가정이 무너집니다. 성능이 무너졌고 구조를 무너뜨립니다.|3|성립하지 않는다, 크게 떨어진다, 동작하지 않는다|가정이 성립하지 않습니다. 처리량이 40% 떨어졌습니다.
+터지다|문제가 터집니다. 장애가 터졌고 불만을 터뜨립니다.|3|발생하다, 생기다, 드러나다|단일 클러스터지만 충분합니다. 필터지만 통과합니다. 컨테이너가 재시작됩니다.
+짚다|짚어야 할 것은 비용입니다. 한 가지를 짚고 넘어갑니다. 원인을 짚어 봅니다.|3|확인하다, 설명하다, 지적하다. 도입구면 삭제|과정을 되짚어 봅니다. 되짚은 결과입니다.
+닫힌다|이 글은 질문 하나로 닫힙니다. 글을 닫는 문장입니다. 논의를 닫았습니다.|3|끝난다, 마무리한다, 정리된다|연결을 닫습니다. 파일을 닫고 창을 닫는다. 이슈를 닫았습니다. 포트가 닫힙니다.
+점유하다|프로세스가 메모리를 점유합니다. 포트를 점유한 상태입니다. 자원이 점유됩니다.|3|차지하다, 사용하다|시장 점유율이 높습니다. 점유율은 30%입니다.
+배선하다|도구를 배선합니다. 훅을 배선한 뒤 실행합니다.|2|연결하다, 설정하다|전기 배선을 점검합니다. 배선 작업은 끝났습니다.
+SCR_D10
+# "문서가 짚는" has had its own rule since before: it is reported once, by that rule
+scr_lint_line '문서가 짚는 내용을 봅니다.'
+assert_contains "lint_prose: 문서가 짚는 is reported by its own rule" "$SCR_OUT" "[HARD] '문서가 짚는' ×1 → 직접 서술"
+assert_contains "lint_prose: 문서가 짚는 is not reported a second time as 짚다" "$SCR_OUT" "hard_findings=1"
 # The rules that named 절 follow the new word: a heading guide sentence and a numbered reference with 챕터
 scr_lint_line '이 챕터에서는 설정을 다룹니다.'
 assert_contains "lint_prose: '이 챕터에서는' counts as a heading guide sentence (C-6)" "$SCR_OUT" "[!] 이 (섹션|절|장|챕터)에서는 ×1"

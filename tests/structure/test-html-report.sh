@@ -65,6 +65,31 @@ assert_contains "html-report SKILL.md step 8: the AI-slop result is part of the 
     "$(awk '/^## 8\. /{on=1; next} on && /^## /{on=0} on' "$HR_DIR/SKILL.md")" 'AI 슬롭 점검 결과: `lint_prose.py`의 `hard_findings`'
 assert_eq "html-report: no __pycache__ in the skill" "" "$(find "$HR_DIR" -name __pycache__ | tr '\n' ' ')"
 
+# --- Design tells (user rule of 2026-12-08): a status is bold text in its color, with no capsule and no fill, and
+# no box carries a bar or a thick border on one side. design-spec.md, the template and check_html.py say so together ---
+HR_TPL_TEXT=$(cat "$HR_TPL" 2>/dev/null)
+HR_SPEC=$(cat "$HR_DIR/references/design-spec.md" 2>/dev/null)
+assert_contains "template: a status is bold text, no capsule and no fill" "$HR_TPL_TEXT" ".pill{font-weight:700;white-space:nowrap}"
+for hr_k in ok warn bad info; do
+    assert_contains "template: .pill.$hr_k sets the color only" "$HR_TPL_TEXT" ".pill.$hr_k{color:var(--$hr_k)}"
+done
+assert_eq "template: no fill token of a status is left" "0" "$(grep -cE -- '--(ok|warn|bad|info)-bg' "$HR_TPL")"
+assert_eq "design-spec.md: no fill token of a status is left" "0" "$(grep -cE -- '--(ok|warn|bad|info)-bg' "$HR_DIR/references/design-spec.md")"
+assert_contains "template: the language and theme switch is a control and keeps its capsule" "$(grep '^\.seg{' "$HR_TPL")" "border-radius:999px"
+assert_eq "template: that switch is the only capsule" "1" "$(grep -c 'border-radius:999px' "$HR_TPL")"
+assert_eq "template: no border on the left or the right side of a box" "0" "$(grep -cE 'border-(left|right)(-width)?:' "$HR_TPL")"
+assert_contains "template: the sample sentence shows the status as text" "$HR_TPL_TEXT" '<p lang="ko">상태는 색을 입힌 굵은 글자로 표시합니다.'
+assert_contains "check_html.py: the status rule is pinned in CSS_RULES" "$(cat "$HR_CHECK")" \
+    '(r"\.pill\{font-weight:700;white-space:nowrap\}", "상태 표시는 색을 입힌 굵은 글자(알약형 배지와 바탕색 없음)"),'
+assert_contains "design-spec.md: a status is bold text and the class name stays" "$HR_SPEC" \
+    '상태는 색을 입힌 굵은 글자로 쓴다. 알약 모양 배지를 쓰지 않으므로 바탕색과 둥근 테두리가 없다. 클래스 이름은 이미 만든 보고서의 마크업과 맞추려고 `pill` 그대로 둔다.'
+assert_contains "design-spec.md: no bar and no thick border on one side" "$HR_SPEC" \
+    '상자, 카드, 문단의 한쪽 변에만 색 막대나 굵은 색 테두리를 넣는 디자인(옆 강조 막대, 옆 탭 카드)은 이 페이지에 없다.'
+assert_contains "design-spec.md: a status drawn as a capsule is among the ERRORs" "$HR_SPEC" '알약 모양으로 그린 상태 표시(`.pill`의 CSS가 템플릿과 다름)'
+assert_contains "html-report description: the status is named as colored bold text" "$HR_DESC" "색을 입힌 굵은 글자의 상태 표시"
+assert_contains "html-report SKILL.md: a status is no pill badge" "$HR_SKILL" "색을 입힌 굵은 글자이고 알약 모양 배지가 아니다"
+assert_not_contains "html-report SKILL.md: no rounded pill any more" "$HR_SKILL" "둥근 상태 알약"
+
 # --- design-spec.md token colors are the template's ---
 HR_TOKENS=$(sed -n '/^## 토큰/,/^## 페이지 순서/p' "$HR_DIR/references/design-spec.md" | grep -oiE '#[0-9a-f]{6}' | sort -u)
 HR_MISSING=""
@@ -132,6 +157,9 @@ then
         && hr_expect "template sample sentence left in a method item" "$HR_W/m-sample-li.html" '(예시 문장): 검색한 기간과 검색어를 적습니다.' 1
     hr_edit "$HR_F" "$HR_W/m-bar.html" '.callout>*{margin:0}' '.callout>*{margin:0}.callout{border-left:4px solid #1d5bb8}' \
         && hr_expect "left bar on the callout" "$HR_W/m-bar.html" 'border-left' 1
+    hr_edit "$HR_F" "$HR_W/m-pill.html" '.pill{font-weight:700;white-space:nowrap}' \
+            '.pill{font-weight:700;white-space:nowrap;padding:1px 10px;border-radius:999px;background:#e2f3e8}' \
+        && hr_expect "a status drawn as a capsule" "$HR_W/m-pill.html" 'CSS 규칙이 바뀌었거나 없다: 상태 표시는 색을 입힌 굵은 글자(알약형 배지와 바탕색 없음)' 1
     hr_edit "$HR_F" "$HR_W/m-css.html" '</style>' '.wrap{max-width:900px}</style>' \
         && hr_expect "CSS appended to the template's style" "$HR_W/m-css.html" '<style>이 템플릿과 다르다' 1
     hr_edit "$HR_F" "$HR_W/m-inline.html" '<div class="callout">' '<div class="callout" style="border-left:4px solid red">' \

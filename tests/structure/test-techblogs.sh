@@ -266,6 +266,22 @@ done
 assert_contains "techblogs template: fits the title on one line (fitTitle)" "$TB_TPL_TEXT" "function fitTitle()"
 assert_contains "techblogs template: a fitted title does not wrap (h1.one)" "$TB_TPL_TEXT" "h1.one{white-space:nowrap}"
 assert_contains "techblogs design-spec.md: describes the title fit" "$(cat "$TB_SPEC" 2>/dev/null)" "fitTitle"
+# Design tells (user rule of 2026-12-08): a status is bold text in its color, with no capsule and no fill, and a
+# quotation has a soft fill and no bar on its left. The menu links are controls and keep their shape
+assert_contains "techblogs template: a status is bold text, no capsule and no fill" "$TB_TPL_TEXT" ".pill{font-weight:700;white-space:nowrap}"
+for tb_t in "good{color:var(--good)}" "warn{color:var(--warn)}" "bad{color:var(--bad)}" "info{color:var(--muted)}"; do
+    assert_contains "techblogs template: .pill.$tb_t" "$TB_TPL_TEXT" ".pill.$tb_t"
+done
+assert_eq "techblogs template: no fill token of a status is left" "0" "$(grep -cE -- '--(good|warn|bad)-bg' "$TB_TPL")"
+assert_contains "techblogs template: a quotation has a soft fill and no border on one side" "$TB_TPL_TEXT" \
+    ".prose blockquote{background:var(--soft);border-radius:10px;padding:14px 18px}"
+assert_eq "techblogs template: no border on the left side of a box" "0" "$(grep -cE 'border-left(-width)?:' "$TB_TPL")"
+assert_contains "techblogs template: a menu link is a control and keeps its capsule" "$(grep '^nav\.toc a{' "$TB_TPL")" "border-radius:999px"
+assert_eq "techblogs template: the menu link is the only capsule" "1" "$(grep -c 'border-radius:999px' "$TB_TPL")"
+assert_contains "techblogs design-spec.md: a quotation has no bar, and no box has a bar or a thick border on one side" "$(cat "$TB_SPEC" 2>/dev/null)" \
+    '옅은 바탕만 있고 왼쪽 막대가 없다. 상자, 카드, 문단의 한쪽 변에만 색 막대나 굵은 색 테두리를 넣는 디자인(옆 강조 막대, 옆 탭 카드)은 템플릿에 없다.'
+assert_contains "techblogs design-spec.md: a status is bold text and the class name stays" "$(cat "$TB_SPEC" 2>/dev/null)" \
+    '색을 입힌 굵은 글자이고 알약 모양 배지가 아니다(바탕색과 둥근 테두리 없음). 클래스 이름은 이미 게시한 글의 마크업과 맞추려고 `pill` 그대로 둔다.'
 # "Changelog" is written in English: SKILL.md step 3 and the text rules of design-spec.md both say so
 TB_STEP3=$(sed -n '/^## 3\. 문장 규칙/,/^## 4\. /p' "$TB_DIR/SKILL.md" 2>/dev/null)
 assert_contains "techblogs SKILL.md step 3: Changelog stays in English" "$TB_STEP3" '"변경 기록"으로 옮기지 않고 "Changelog"'
@@ -294,6 +310,40 @@ for tb_c in 'r"오픈\s?웨이트|open[- ]?weights?|Hugging Face|허깅\s?페이
     assert_contains "check_post.py: the 오픈웨이트 rule has $tb_c" "$(cat "$TB_DIR/scripts/check_post.py")" "$tb_c"
     assert_contains "lint_prose.py: the 오픈웨이트 rule has $tb_c" "$(cat skills/aws-blog-skills/scripts/lint_prose.py)" "$tb_c"
 done
+# Word rule of 2026-12-08 (kor-deslop D-10): nine figurative verbs and adverbs put on things and abstract ideas
+assert_contains "techblogs SKILL.md step 3: the nine words and what replaces each" "$TB_STEP3" \
+    '"갈린다"와 "가르는"은 "달라진다", "결정하는"으로, "조용히"는 "오류나 경고 없이"로, "무너지다"는 "성립하지 않는다"나 떨어진 수치로, "터지다"는 "발생하다"로, "짚다"는 "확인하다", "설명하다"로, 글이나 논의가 "닫힌다"는 "끝난다"로, "점유한다"는 "차지한다", "사용한다"로, "배선한다"는 "연결한다"로 쓴다.'
+assert_contains "techblogs SKILL.md step 3: the rule is dated and names what is left alone" "$TB_STEP3" \
+    "일어난 일을 그대로 가리키는 말로 쓴다 (2026-12-08 확정)."
+assert_contains "techblogs SKILL.md step 3: the look-alikes stay" "$TB_STEP3" "엇갈리다, 헷갈리다, 점유율, 연결이나 파일을 닫는 것은 그대로 둔다."
+assert_contains "techblogs design-spec.md: the text rules name the check of the nine words" "$TB_SPEC_TEXT" \
+    '사물이나 추상 개념에 붙인 비유 동사와 부사는 일어난 일을 그대로 가리키는 말로 쓴다(WARN). "갈린다", "가르는", "조용히", "무너지다", "터지다", "짚다", 글이나 논의가 "닫힌다", "점유한다", "배선한다"의 활용형을 본다.'
+assert_contains "techblogs design-spec.md: the text rules name what the check leaves alone" "$TB_SPEC_TEXT" \
+    '엇갈리다, 헷갈리다, 되짚다, 점유율, 연결이나 파일을 닫는 것, "클러스터지만"처럼 앞 낱말에 붙은 것은 보지 않는다.'
+# check_post.py and lint_prose.py read the nine words with the same patterns; 짚다 differs by one exclusion only
+TB_D10=$("${TB_PY[@]}" - "$TB_DIR/scripts" skills/aws-blog-skills/scripts <<'PY' 2>&1 || true
+import sys
+sys.path[:0] = sys.argv[1:3]
+import check_post, lint_prose
+words = ["갈리다", "가르다", "조용히", "무너지다", "터지다", "짚다", "닫힌다", "점유하다", "배선하다"]
+post = {w: rx.pattern for rx, w, _ in check_post.WORDING if w in words}
+lint = [pat for pat, hint in lint_prose.HARD_RE if hint.endswith("(2026-12-08 확정)")]
+print("check_post %d, lint_prose %d" % (len(post), len(lint)))
+same, other = [], []
+for w, pat in zip(words, lint):
+    if post.get(w) == pat:
+        same.append(w)
+    elif post.get(w) == pat.replace("(?<!문서가 )", "") and "(?<!문서가 )" in pat:
+        other.append(w + " (lint_prose leaves 문서가 짚는 to its own rule)")
+    else:
+        other.append(w + " DIFFERS")
+print("same: %s" % " ".join(same))
+print("other: %s" % "; ".join(other))
+PY
+)
+assert_contains "check_post.py and lint_prose.py: nine patterns each for the rule of 2026-12-08" "$TB_D10" "check_post 9, lint_prose 9"
+assert_contains "check_post.py and lint_prose.py: eight of the nine patterns are equal" "$TB_D10" "same: 갈리다 가르다 조용히 무너지다 터지다 닫힌다 점유하다 배선하다"
+assert_contains "check_post.py and lint_prose.py: 짚다 differs only by the 문서가 exclusion" "$TB_D10" "other: 짚다 (lint_prose leaves 문서가 짚는 to its own rule)"
 TB_SPEC_HOOKS=$(sed -n '/^## 블로그 레이아웃과 맞물리는 부분/,/^## meta.json/p' "$TB_SPEC" 2>/dev/null)
 for tb_t in 'div.wrap.page' 'nav.top.theme-bar' 'techblogs-theme' 'techblogs-lang'; do
     assert_contains "techblogs design-spec.md: blog layout hook $tb_t" "$TB_SPEC_HOOKS" "$tb_t"
@@ -590,6 +640,24 @@ if [ "$TB_RC" -eq 0 ] && [ -f "$TB_OUT/$TB_SLUG-report.html" ]; then
         && tb_check "가중치 in a post that is not about an open-weight model is not flagged" '결과: ERROR 0 / WARN 0' 0
     tb_case wordowok && tb_edit "$TB_R" '웹 문서' '오픈웨이트 모델과 라우팅 가중치, 가중치 기반 라우팅' \
         && tb_check "오픈웨이트 and a routing weight are not flagged" '결과: ERROR 0 / WARN 0' 0
+    # Word rule of 2026-12-08: each of the nine words warns and names the plain word; look-alikes are left alone
+    while IFS='|' read -r tb_n tb_bad tb_msg; do
+        [ -n "$tb_n" ] || continue
+        tb_case "d10$tb_n" && tb_edit "$TB_R" '웹 문서' "$tb_bad" \
+            && tb_check "'$tb_bad' warns" "$tb_msg" 0
+    done <<'TB_D10_CASES'
+1|결과가 갈리는 지점|'갈리다'는 달라지다, 나뉘다로 씁니다
+2|성패를 가르는 값|'가르다'는 결정하다, 나누다로 씁니다
+3|조용히 실패하는 작업|'조용히'는 오류나 경고 없이로 씁니다
+4|가정이 무너지는 경우|'무너지다'는 성립하지 않는다, 크게 떨어진다로 씁니다
+5|문제가 터지는 시점|'터지다'는 발생하다, 생기다로 씁니다
+6|짚어야 할 조건|'짚다'는 확인하다, 설명하다로 씁니다
+7|질문 하나로 닫히는 글|'닫힌다'는 끝난다, 마무리한다로 씁니다
+8|메모리를 점유하는 프로세스|'점유하다'는 차지하다, 사용하다로 씁니다
+9|도구를 배선하는 단계|'배선하다'는 연결하다로 씁니다
+TB_D10_CASES
+    tb_case d10ok && tb_edit "$TB_R" '웹 문서' '엇갈리고 헷갈리는 설정, 되짚은 과정, 점유율, 전기 배선, 연결을 닫는 단계, 단일 클러스터지만 충분한 구성' \
+        && tb_check "엇갈리다, 헷갈리다, 되짚다, 점유율, 배선, a closed connection and 클러스터지만 are not flagged" '결과: ERROR 0 / WARN 0' 0
     # Background paragraph (2026-11-22): the first section opens with a paragraph of one or two sentences
     tb_case lead3 && tb_edit "$TB_R" '실행된다고 가정합니다.</p>' '실행된다고 가정합니다. 읽기 단계가 가장 깁니다.</p>' \
         && tb_check "a first paragraph of three sentences warns" 'ko 첫 챕터의 첫 문단이 3문장입니다. 배경 문단은 한두 문장으로 씁니다' 0

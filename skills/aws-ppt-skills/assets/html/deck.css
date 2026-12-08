@@ -64,7 +64,7 @@ body.grid #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax
 .thumb:hover, .thumb:focus-visible { outline: 2px solid #fff; }
 .thumb.current { outline: 3px solid #ff9900; }
 .thumb .slide { display: block; left: 0; top: 0; margin: 0; transform-origin: 0 0; transform: scale(var(--ts, .2)); pointer-events: none; }
-.thumb .no { position: absolute; right: 6px; bottom: 5px; z-index: 2; padding: 1px 7px; border-radius: 999px; background: rgba(0, 0, 0, .72); color: #fff; font-size: 12px; }
+.thumb .no { position: absolute; right: 6px; bottom: 5px; z-index: 2; padding: 1px 7px; border-radius: 4px; background: rgba(0, 0, 0, .72); color: #fff; font-size: 12px; }
 
 /* ---- key help (?) ---- */
 #help { position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center; background: rgba(8, 10, 14, .84); }

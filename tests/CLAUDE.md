@@ -4,7 +4,7 @@
 Harness tests for the dev hooks, for invariants of the shipped my-plugins plugin (fifteen skills, five
 commands, manifests, licenses, docs), and for the behavior of the scripts it ships. Bash + `jq` + Python 3;
 no model calls. Network: only local HTTP servers on 127.0.0.1, for the URL checker and for the review screen of
-techblogs. Optional tools
+techblogs; the reference-source checker is pointed at git repositories made in `$TEST_TMP` (`file://`). Optional tools
 (`node`, `claude`) are skipped when absent. Run with `bash tests/run-all.sh [filter]`.
 
 ## Key Files
@@ -59,6 +59,12 @@ techblogs. Optional tools
   sentence in `structure.md` and `blog-template.md` has no "여러분", the 서법 보존 guard and SKILL.md step 3 allow
   a recommendation to become the plain present only on the user's request with every changed sentence reported,
   and `voice.md` gives way to a confirmed form of `style.md` (the forms it names are in `style.md`).
+  The word rule of 2026-12-08 (kor-deslop D-10: a figurative verb or adverb put on a thing or an abstract idea):
+  one row per word in the table of `style.md` (갈리다, 가르다, 조용히, 무너지다, 터지다, 짚다, 닫힌다, 점유하다,
+  배선하다), each with the plain words to write, what the row leaves alone and the same hint in `lint_prose.py`;
+  nine patterns of `HARD_RE` that carry the date of the rule; the sentence of the first row that states the rule
+  for all nine; and the two sentences of SKILL.md (the words with their replacements, the linter with what it
+  leaves alone).
 - `structure/test-aws-blog-skills-scripts.sh` — runs the aws-blog-skills scripts on fixture drafts in
   `$TEST_TMP`: `lint_prose.py` and `check_structure.py` exit codes, the `실측` and `축` rules (the axis
   metaphor flagged, chart axes and compounds such as `x축`, `압축` not), the `변경 기록` rule (both spellings
@@ -95,6 +101,10 @@ techblogs. Optional tools
   not emoji), while arrows in a sentence, commas right after a connective ending (also before a line break; not after a noun that ends in
   고), hype words, stock openings and closings and `~라고 할 수 있다` are counted without a HARD finding, and the
   clean draft has no count over its threshold.
+  The word rule of 2026-12-08: for each of the nine words a sentence with several of its forms (exit 1, the count
+  and the hint, no other finding) and a sentence with its look-alikes and literal uses, which is left alone
+  (엇갈리다, 헷갈리다, 가르치다, 되짚다, 점유율, 배선 as a noun, a connection or a file that is closed,
+  `클러스터지만`); `문서가 짚는` is reported once, by the rule it already had.
 - `structure/test-kor-deslop.sh` — kor-deslop: pattern table integrity (A-J severities, K without,
   unique IDs, A-17 reserved, category placement, cited IDs exist), one pattern count (A-J + K rows of
   `patterns.md`) in README (both languages), `skills/CLAUDE.md`, CLAUDE.md, SKILL.md and the
@@ -105,6 +115,15 @@ techblogs. Optional tools
   강력한 and 완벽한, K-1 the stock openings and closings, and the E-5, F-5 and C-8 prescriptions follow
   humanize-korean v2.4.8 (`humanize-checklist.md` quotes the same E-5 and F-5; SKILL.md and the notice name the
   version).
+  The update of 2026-12-08, read from the source up to the commit `scripts/reference-sources.json` records: the
+  fifteen rows brought over from the source (S2), the sentences of the header and of the D section, 23 rows by the
+  phrase each must hold, the G-3, H-1 and H-4 prescriptions, the D-10 row (S1, the nine words, the plain word for
+  each, what it leaves alone) and the content-anchor line of SKILL.md that names the same nine words;
+  `references/lexicon.md` (115 rows with 115 different IDs, both tables holding the number of rows their headings
+  give, no empty cell, no arrow, dash, middle dot, slash or plus sign); the count of 115 in SKILL.md, the README in
+  both languages, `skills/CLAUDE.md` and CLAUDE.md; the source note and the notice with the commit that was read;
+  and `humanize-checklist.md`, every row of which is a row of `patterns.md` with the same severity, twelve of them
+  compared by their text, the D-10 row among them.
 - `structure/test-aws-reports.sh` — aws-reports: description triggers for both report types, the source-material
   guard, `style_terms.json` (valid patterns, `실측`, `축` and `레버` flagged but chart axes and
   compounds not, known profiles, no stale `고객 권고` outside the rule rows), no
@@ -127,6 +146,11 @@ techblogs. Optional tools
   SKILL.md step 5 (AI slop removed before the page is bundled: the rules, `check_html.py --dump-ko` on the page,
   kor-deslop check-only as a step and not an option, eng-deslop for the English side, no ui-deslop), the pointers
   in steps 6 and 8, and `--dump-ko` writing the Korean text of a page whose pictures are not embedded yet (exit 1).
+  The design rule of 2026-12-08 (no side accent bar, side-tab card or pill badge): a status of the template is bold
+  text in its color (`.pill` with no padding, radius or fill, no `-bg` token left), the language and theme switch
+  is the only capsule, no rule draws a border on the left or the right only, `CSS_RULES` of `check_html.py` pins the
+  status rule, `design-spec.md` and SKILL.md state it, and a page whose status is drawn as a capsule again is an
+  ERROR that names the rule (exit 1).
 - `structure/test-techblogs.sh` — techblogs: skill files, description routing, sections and the commit and push rule,
   every path, script and skill named in SKILL.md and references, the template names the blog layout and `preview.py`
   depend on, the title fit (`fitTitle`, `h1.one`) named in both the template and design-spec.md, the `Changelog`
@@ -235,6 +259,13 @@ techblogs. Optional tools
   two titles with a number next to a numbered chapter (not counted), no notice, another sentence, the sentence in
   the body only (ERRORs); on a republished post: the notice (ERROR), no numbers and a numbered first chapter (no
   warning), numbers out of order (ERROR). `new_post.py`: 1, 2, 3 in the titles after the first in both bodies.
+  The design rule of 2026-12-08 in the template: a status is bold text in its color (no fill, no `-bg` token), a
+  quotation has a soft fill and no border on one side, the menu links are the only capsule, and `design-spec.md`
+  says both. The word rule of 2026-12-08: the statements in SKILL.md step 3 and in the text rules of
+  `design-spec.md` (the nine words, what is left alone), `WORDING` of `check_post.py` against `HARD_RE` of
+  `lint_prose.py`, both modules imported (nine patterns each, eight equal, `짚다` differing only by the `문서가`
+  exclusion that `lint_prose.py` needs for its older rule), and `check_post.py` on copies of the built fixture: one
+  WARN per word with its hint, and a paragraph of look-alikes and literal uses that raises none.
 - `structure/test-aws-infographic.sh` — aws-infographic: skill files, description routing, sections, the script
   calls in SKILL.md and no claude.ai-only paths, the PPT step (deck through `my-plugins:aws-ppt-skills`, no picture of
   the infographic, `addIcon()`, `check_editable.py`) and the same rule in `references/ppt-deck.md`, whose code blocks
@@ -303,6 +334,10 @@ techblogs. Optional tools
   `check_workshop()` of `setup.sh`, cut out of the script and run with a `node` that reports a given version: three
   versions inside the range, five outside (a note, never a `[miss]`), and no node. The rows in `skills/CLAUDE.md`, the
   README in both languages and `docs/reference/agent-llm.md`. The skill folder is the same before and after.
+  The design rule of 2026-12-08 in the reader: a quotation and the no-script note are boxes with one hairline border
+  all around, the current chapter has no bar on its edge (no `::before` on the link; border, fill and weight mark
+  it), no rule of `reader.css` draws a one-sided border thicker than a hairline or a capsule, and
+  `references/reader.md` states the rule.
 - `structure/test-aws-ppt-skills.sh` — aws-ppt-skills: the output format asked first in the Workflow (five items, the
   three answers, the question, the aws-infographic default), the HTML Deck section (commands, never edited by hand,
   `--no-notes`), the bundled-assets rows, `references/html-deck.md` (every key of the page's own help listed, tools,
@@ -350,6 +385,18 @@ techblogs. Optional tools
   Playwright 1.64.1 (offline): `preview_html_deck.py` on the page (a picture per slide, the list, the presenter view
   following the audience window) and on a copy whose `go()` does nothing (exit 1 with WARN lines, no traceback).
   Skipped parts say why.
+  The design tells of 2026-12-08 (no side accent bar, side-tab card or pill badge): the two rule lines, QA item 23
+  and the forbidden list of SKILL.md; the helper block read by Python (the cover draws no shape, an agenda row and a
+  definition box are one box each, a data bar is named `data:<label>`, the corner radii the helpers use, the limits
+  `design_tells()` states); with node, pptxgenjs, python-pptx and lxml the deck of
+  `fixtures/aws-ppt-skills/design-tells.js` built on both masters: exit 1 with eight errors and no warning, the
+  four slides drawn by the helpers alone or with allowed shapes clean (a data bar, a number in a circle, a label
+  box with small corners, a thick arrow and a thick dashed line beside a label), and the exact message for each of
+  slides 4 to 11 (a bar on the left, right and top edge of a card, a thick line on a card edge, a bar beside a
+  title, a capsule that holds its label, one with the label in a text box over it, one under a wider text box).
+  The same rule in consulting-ppt-white-ppt (HARD RULE 9, `header()` draws no shape before the chapter number), in
+  the chip row of the infographic's `ppt-deck.md` and in `deck.css` (the number on a thumbnail sits in a box with a
+  small radius, the control bar and its buttons are the only capsules, no one-sided border).
 - `structure/test-upstream-skills.sh` — the vendored skills (ui-deslop from heydamir/unslop, eng-deslop from
   blader/humanizer): `sync_upstream_skills.py verify` on the repository, the manifest's sources, licenses and pinned
   commits, the frontmatter of each copy (our name and description, the source's license field, the three metadata
@@ -414,6 +461,19 @@ techblogs. Optional tools
   width embedded as it is, values outside 1 to 4 refused without a file. The rule and the lookup command in the
   documents of the five skills that draw, the set counts of SKILL.md, ADR-014, the third-party notice and the
   NOTICE.md row. The shipped bundle has the same hash at the end. Needs python3 only.
+- `structure/test-reference-sources.sh` — the sources a skill follows by hand (user rule of 2026-12-08: a skill is
+  updated together with its sources). `scripts/reference-sources.json` loaded by the checker's own `load()`: three
+  sources, every `into` path and every skill exists, `read` is a list, no source is also in
+  `upstream-skills.json`, dates and full commits; the commit read for kor-deslop equal in its SKILL.md, its notice,
+  NOTICE.md and CLAUDE.md. `check_reference_sources.py` read as text (one `subprocess.run`, `git ls-remote --`, no
+  clone, fetch, shell or HTTP library, no prompt, no askpass helper, a time limit, exit 10) and run against a
+  repository made in `$TEST_TMP` through `REFERENCE_SOURCES_BASE`: a source at the reviewed commit, a short
+  commit, a moved source (exit 10 with the compare address and the `read` and `into` lines), the review recorded
+  again, a page entry listed and never fetched, `--skill`, a remote that cannot be read (exit 2, never CURRENT),
+  eleven registries that are refused with their reason (among them a `repo` that is an address or starts with a
+  dash and a `ref` that git would read as an option) and a missing file; nothing is written next to the
+  registries. Section 8 of the sync runbook in both languages and the statements in CLAUDE.md and
+  `skills/CLAUDE.md`. Needs python3 and git; no network.
 - `structure/test-integration.sh` — behavior of the merge fixes, each run with `HOME` on a scratch folder:
   `diagram_lib.py` asset lookup order (sibling skill, `AWS_DIAGRAM_ASSETS`, `.aws-diagram-assets`, plugin
   caches in numeric version order), `skills/setup/scripts/setup.sh` check mode and usage exit codes, sudo
@@ -423,13 +483,20 @@ techblogs. Optional tools
   and no `대가가 있다` in the
   documents and scripts of aws-blog-skills, techblogs, html-report, kor-deslop and hands-on-workshop (rule statements, the E-5
   rows, regex definitions and `lint_prose.py` are left out; the templates are not read).
+  The word rule of 2026-12-08, with the patterns read from `HARD_RE` of `lint_prose.py`: none of the nine words in
+  the documents and Python scripts of any skill of the author (the two vendored skills and aws-diagram-design are
+  not read; lines that state the rule, the nine rows of `style.md`, the three rows of `lexicon.md` whose headword is
+  one of the words, regex definitions and `lint_prose.py` are left out), with a self-test of the scanner on
+  made-up lines.
 - `fixtures/secret-samples.txt` — TAB-separated `name / prefix / body`; joined at runtime so no full
   token is stored. `fixtures/false-positives.txt` — one non-secret per line.
 - `fixtures/aws-ppt-skills/` — `pictogram-deck.js` (an agenda, a card grid, two rows of icon tiles and a list of eight tiles that wraps, with pictograms and
   concept icons; the test puts the SKILL.md helper block in front of it), `html-deck.js` (deck content with one slide per kind of element the HTML deck carries,
   among them a diagram drawn from shapes; the test puts the SKILL.md helper block and the diagram helpers of
   `references/diagrams.md` in front of it) and `arch.svg` (a three-box diagram for the one picture named `svg:`, the
-  way a deck built before the drawing rule carries a diagram). Invented text only.
+  way a deck built before the drawing rule carries a diagram) and `design-tells.js` (twelve slides behind the SKILL.md
+  helper block: the helpers' own cover, agenda and closing slides, one slide of shapes the design rule allows and
+  eight slides with one design tell each). Invented text only.
 - `fixtures/aws-infographic/` — `pptkit_page.py` (a page that makes every drawing call of `infokit.Doc` once, with a
   PNG icon of the bundle so that no browser is needed), `pptkit_raw.py` (the same page with SVG added through
   `Doc.add()` and path data that cannot be read) and `pptkit_probe.py` (prints facts about `parse_path()`, the
@@ -446,7 +513,7 @@ techblogs. Optional tools
   non-zero (`|| true`, or capture `$?`). Run `cd` only in a subshell.
 - Sourcing shares the runner's scope. Never assign `TOTAL`, `PASSED`, `FAILED`, `SKIPPED`, `FAILURES`,
   `FILTER`, `TEST_TMP`, `PROJECT_ROOT` or `SCRIPT_DIR`; a structure test rejects it. Prefix test-local
-  names per file (`PS_`, `AB_`, `SCR_`, `KD_`, `IT_`, `HK_`, `SP_`, `AR_`, `HR_`, `TB_`, `IG_`, `PP_`, `US_`, `UD_`, `AD_`, `DG_`). Never export or assign `HOME`; pass it
+  names per file (`PS_`, `AB_`, `SCR_`, `KD_`, `IT_`, `HK_`, `SP_`, `AR_`, `HR_`, `TB_`, `IG_`, `PP_`, `US_`, `UD_`, `AD_`, `DG_`, `HW_`, `RS_`). Never export or assign `HOME`; pass it
   per command (`env HOME="$TEST_TMP/..." ...`).
 - Never write a complete secret literal anywhere; split it into prefix and body.
 - Use `$TEST_TMP` for scratch files and repos; it is removed on exit. Never write into `skills/`

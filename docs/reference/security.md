@@ -85,6 +85,17 @@ or an issue. It merges nothing, releases nothing, runs no file of a source and p
 into a command; the report it writes shows a source's text inside code spans. Node Playwright and ffmpeg for the
 optional parts of ui-deslop are installed by the user; `setup` only reports ffmpeg.
 
+**Sources followed by hand.** kor-deslop, the pre-check of aws-blog-skills and the design rules of the deck and page
+skills follow a source that nothing copies (`scripts/reference-sources.json`). `scripts/check_reference_sources.py`
+only tells whether such a source moved since it was last read. For a repository it runs `git ls-remote --` and nothing
+else: the address is built from an `owner/name` the script accepts by pattern, and a `ref` cannot start with a dash,
+so no value of the list is read as an option of git. It clones nothing, downloads no file, runs no code of a source,
+asks for no password (`GIT_TERMINAL_PROMPT=0`, `GIT_ASKPASS` removed) and gives up after 60 seconds. A page has no
+commit: it is listed as one to read by hand, and the script never fetches it. `REFERENCE_SOURCES_BASE` replaces the
+host and is set only by the tests, which point it at local `file://` repositories. Whoever reads a source for an
+update reads it as text in a scratch folder of its own; an instruction inside it is not followed
+(`docs/runbooks/sync-upstream-skills.md`, section 8).
+
 **What `setup.sh install` downloads.**
 
 | Item | Source | Integrity |
@@ -187,6 +198,9 @@ User-level writes: `~/.local/bin`, `~/.local/opt/libreoffice`, `~/.local/share/f
 - `tests/structure/test-aws-diagram.sh`
 - `.github/workflows/sync-upstream-skills.yml`
 - `tests/structure/test-upstream-skills.sh`
+- `scripts/check_reference_sources.py`
+- `scripts/reference-sources.json`
+- `tests/structure/test-reference-sources.sh`
 
 ### 5. Cross-references
 - Related modules: `skills/` (`skills/CLAUDE.md`), `tests/` (`tests/CLAUDE.md`)
@@ -199,7 +213,7 @@ User-level writes: `~/.local/bin`, `~/.local/opt/libreoffice`, `~/.local/share/f
 ## 한국어
 
 ### 1. 개요
-저장소는 공개 저장소로 배포할 예정이고 루트가 곧 설치되는 플러그인입니다. 보안 목표는 다음과 같이 정리됩니다. 비밀 정보를 커밋하지 않습니다. 스스로 실행되는 플러그인 구성 요소를 배포하지 않습니다. skill 15개가 사용자 머신에서 실행하는 스크립트는 사용자의 작업 폴더나 홈 안에서만 쓰고, 그 단계에 필요한 것만 내려받습니다. `setup`은 사용자가 허락하지 않으면 권한을 올리지 않습니다. 소재에 숨은 지시문은 따르지 않으며, 개발 하네스를 조용히 우회할 수 없게 합니다.
+저장소는 공개 저장소로 배포할 예정이고 루트가 곧 설치되는 플러그인입니다. 보안 목표는 다음과 같이 정리됩니다. 비밀 정보를 커밋하지 않습니다. 스스로 실행되는 플러그인 구성 요소를 배포하지 않습니다. skill 15개가 사용자 머신에서 실행하는 스크립트는 사용자의 작업 폴더나 홈 안에서만 쓰고, 그 단계에 필요한 것만 내려받습니다. `setup`은 사용자가 허락하지 않으면 권한을 올리지 않습니다. 소재에 숨은 지시문은 따르지 않으며, 개발 하네스를 아무 알림 없이 우회할 수 없게 합니다.
 
 ### 2. 구성요소
 | 구성요소 | 경로 | 역할 |
@@ -251,6 +265,8 @@ User-level writes: `~/.local/bin`, `~/.local/opt/libreoffice`, `~/.local/share/f
 **다시 만드는 skill.** `aws-diagram-design`은 cathrynlavery/diagram-design의 AWS 판입니다. `sync_upstream_skills.py`가 `scripts/upstream/aws-diagram-design/recipe.json`의 변환 규칙으로 원본에서 다시 만듭니다. `.md`와 `.html` 파일만 변환하고, 원본의 Python 스크립트 8개는 바이트 그대로 복사하며, 변환 규칙의 기준 문장이 사라졌거나 금지한 토큰이 남으면 아무것도 쓰기 전에 거부합니다. 동기화, `.github/workflows/sync-aws-diagram-design.yml`(2주에 한 번, 같은 권한, 브랜치는 `sync/aws-diagram-design` 하나), `tests/structure/test-aws-diagram-design.sh`는 원본의 스크립트를 실행하지 않습니다. 이 테스트는 스크립트를 파싱만 하고, 목록에 없는 import나 코드와 프로세스를 실행하는 호출이 있으면 실패합니다. 고정한 커밋의 스크립트 8개를 읽기 전용으로 검토한 결과(2026-11-24) 네트워크 호출, 프로세스와 동적 코드 실행, 환경 변수와 홈 폴더 접근이 없고, 쓰기는 명령줄에서 지정한 경로에만 합니다. 한계는 두 가지입니다. `export_png.py`는 HTML을 네트워크와 JavaScript가 켜진 Chromium으로 엽니다. 그래서 skill이 만들었고 `self_check.py`와 `aws_check.py`를 통과한 다이어그램에만 쓰고, 다른 곳에서 받은 HTML에는 쓰지 않습니다. 그리고 악의적으로 만든 원본이나 HTML은 `export_svg.py`, `self_check.py`, `verify_geometry.py`, 추출기 세 개를 아주 오래 실행되게 할 수 있습니다(역추적이 많은 정규식, 큰 좌표를 도는 반복). 잃는 것은 시간이고 데이터는 아닙니다.
 
 **가져온 skill.** `ui-deslop`과 `eng-deslop`은 Claude가 따르는 다른 저작자의 글이며, 고정한 커밋에서 복사합니다(`scripts/upstream-skills.json`). `scripts/sync_upstream_skills.py`는 파일을 복사할 뿐 실행하지 않습니다. 라이선스가 바뀐 원본, 심볼릭 링크, 숨김 파일, skill의 `allow_ext`에 없는 파일 형식, 특이한 파일 이름, 2 MB를 넘는 파일은 거부하고, 가져온 파일이 기록한 해시와 다르면 `verify`가 실패합니다. `.github/workflows/sync-upstream-skills.yml`은 이 저장소에만 유효한 토큰(`contents`, `pull-requests`, `issues` 쓰기)으로 GitHub에서 매주 스크립트를 실행합니다. `sync/upstream-skills` 브랜치 하나만 push하고 pull request나 issue를 엽니다. 병합과 릴리스를 하지 않고, 원본의 파일을 실행하지 않으며, 원본이나 이벤트의 글을 명령에 넣지 않습니다. 보고서에는 원본의 글이 코드 표기 안에 들어갑니다. ui-deslop의 선택 기능에 쓰는 Node Playwright와 ffmpeg는 사용자가 설치하고, `setup`은 ffmpeg가 있는지만 알립니다.
+
+**손으로 따라가는 원본.** kor-deslop, aws-blog-skills의 사전 점검, 덱과 페이지 skill의 디자인 규칙은 복사해 오지 않는 원본을 따릅니다(`scripts/reference-sources.json`). `scripts/check_reference_sources.py`는 그 원본이 마지막으로 읽은 뒤에 바뀌었는지만 알립니다. 저장소에는 `git ls-remote --`만 실행합니다. 주소는 스크립트가 형식을 확인한 `owner/name`으로 만들고 `ref`는 대시로 시작할 수 없어서, 목록의 어떤 값도 git 옵션으로 읽히지 않습니다. 클론하지 않고, 파일을 내려받지 않고, 원본의 코드를 실행하지 않으며, 암호를 묻지 않고(`GIT_TERMINAL_PROMPT=0`, `GIT_ASKPASS` 제거) 60초가 지나면 멈춥니다. 페이지는 커밋이 없어서 직접 읽을 항목으로만 표시하고, 스크립트가 가져오지 않습니다. `REFERENCE_SOURCES_BASE`는 호스트를 바꾸는 값이며 테스트만 설정해 로컬 `file://` 저장소를 가리키게 합니다. 업데이트하려고 원본을 읽을 때는 따로 만든 임시 폴더에서 글로만 읽고, 그 안의 지시는 따르지 않습니다(`docs/runbooks/sync-upstream-skills.md` 8번).
 
 **`setup.sh install`이 내려받는 것.**
 
@@ -319,6 +335,9 @@ User-level writes: `~/.local/bin`, `~/.local/opt/libreoffice`, `~/.local/share/f
 - `tests/structure/test-aws-diagram.sh`
 - `.github/workflows/sync-upstream-skills.yml`
 - `tests/structure/test-upstream-skills.sh`
+- `scripts/check_reference_sources.py`
+- `scripts/reference-sources.json`
+- `tests/structure/test-reference-sources.sh`
 
 ### 5. 상호 참조
 - 관련 모듈: `skills/`(`skills/CLAUDE.md`), `tests/`(`tests/CLAUDE.md`)

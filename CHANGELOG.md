@@ -15,6 +15,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `aws-ppt-skills`: a deck carries none of three design tells (user rule of 2026-12-08): an accent bar along the left, right or top edge of a card, a row or a box or beside a title (side accent bar), a card with a thick colored border on one side only (side-tab card), and a label in a capsule (pill badge). SKILL.md states the two rules, QA item 23 and three lines of the forbidden list. `scripts/check_deck.py` reports each as an ERROR (`design_tells()`): a thin colored bar or a thick solid line without an arrowhead on an edge of a box or beside a text box, and a rounded box up to 0.50 in high whose corner radius is 40% or more of its shorter side and that holds a label or has one drawn over it. A shape named `data:<label>`, a number in a circle, an arrow and a dashed line are left alone.
+- `consulting-ppt-white-ppt`: HARD RULE 9 states the same rule.
+- `kor-deslop`: `references/lexicon.md`, a checklist of 115 words in two tables (fixed at the first use, or only under a condition), condensed from the word list 1.3 of humanize-korean. SKILL.md reads it once per run, after the patterns, and only for words the text holds.
+- `kor-deslop`: fifteen patterns brought over from the source's main (`382d899`, read on 2026-12-08): A-20 to A-24, C-13, F-7, I-7 and the source's D-8 to D-14 as D-11 to D-17. `references/patterns.md` now holds 97 patterns.
+- `kor-deslop`: row D-10 (S1, user rule of 2026-12-08): figurative verbs and adverbs put on things and abstract ideas are written as the word that names what happened. The row covers 갈린다, 가르는, 조용히, 무너지다, 터지다, 짚다, 닫힌다 said of a text or a discussion, 점유한다 and 배선한다, with the replacement for each and what is left alone (엇갈리다, 헷갈리다, 되짚다, 점유율, a closed connection or file). The words are not content anchors.
+- `aws-blog-skills`: the same nine words as nine rows of the table "금지어와 대체 표현" in `references/style.md`, as HARD findings of `scripts/lint_prose.py` and as a paragraph of SKILL.md. `references/humanize-checklist.md` gains twelve rows (A-20, A-21, A-22, A-24, C-13, D-10 to D-14, D-17, F-7).
+- `techblogs`: the same nine words as WARN in `scripts/check_post.py` (`WORDING`, the patterns of `lint_prose.py`), in the text rules of `references/design-spec.md` and in SKILL.md step 3.
+- `scripts/check_reference_sources.py` and `scripts/reference-sources.json`: the sources a skill follows by hand (kor-deslop: epoko77-ai/im-not-ai; the pre-check of aws-blog-skills: comeddy/blog-precheck-plugin; the design tells: the slop catalog of impeccable.style). The script asks each repository for its head with `git ls-remote` and exits 10 when one moved since it was last read. A skill is updated together with its sources (user rule of 2026-12-08): `docs/runbooks/sync-upstream-skills.md` section 8, CLAUDE.md and `skills/CLAUDE.md`.
+- Tests: the new `test-reference-sources.sh` (the registry, the checker against repositories made in the scratch folder, eleven registries it refuses, the statements of the rule); a fixture deck with one design tell per slide built on both themes; the nine words in `lint_prose.py` and `check_post.py`, each with the look-alikes it leaves alone; the pattern rows, the word list and the source note of kor-deslop; the status and quotation styles of the three page templates; and a scan of the author's skills for the nine words.
+
+### Changed
+- `aws-ppt-skills`: the helpers draw none of the three tells. `addCoverSlide()` writes the eyebrow as plain text in `subtitleOrange` (no chip, and `badgeRed` is gone from both palettes), `addAgendaSlide()` and `addDefBox()` draw their box without the bar on its left edge, and `addBudgetBars()` names its fill `data:<label>`. The number on a thumbnail of the HTML deck sits in a box with a 4px radius (`assets/html/deck.css`); the control bar keeps its shape.
+- `consulting-ppt-white-ppt`: `header()` draws the title without the accent bar beside it.
+- `html-report`: a status (`.pill`) is bold text in its color, with no capsule and no fill; the tokens `--ok-bg`, `--warn-bg`, `--bad-bg` and `--info-bg` are gone. `scripts/check_html.py` pins the rule, so a page that draws a status as a capsule is an ERROR. The class name stays for pages already written.
+- `techblogs`: a status (`.pill`) is bold text in its color and the tokens `--good-bg`, `--warn-bg` and `--bad-bg` are gone from `assets/template.html`. A post that is built again takes the new style.
+- `hands-on-workshop`: the reader shows a quotation and the no-script note in a box with a hairline border all around, and marks the current chapter by its border, fill and weight, without a bar on its edge (`assets/reader.css`, `references/reader.md`).
+- `aws-infographic`: `references/ppt-deck.md` turns a chip, a tag or a pill of an infographic into plain text on a deck.
+- `kor-deslop`: twelve prescriptions follow the source's corrections (A-10, A-11, A-16, C-10, C-11, E-2, G-1, G-2, G-3, H-1, H-3, H-4): a row that names a count or a place is fixed only under that condition, G-3 is S3, and a fix never writes a new tell or adds a source, a date or a causal path the text does not hold. Three differences from the source are kept and written in the source note: D-8, D-9, D-10 and K are the author's rows, A-1 and A-10 keep the author's rule, and A-17 is not carried over.
+- `aws-blog-skills`, `techblogs`, `aws-reports`, `kor-deslop`: sentences of the skills' own text that used one of the nine words are reworded.
+
 ## [1.22.0] - 2026-12-08
 
 ### Added
@@ -375,6 +396,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+### Added
+- `aws-ppt-skills`: 덱에 넣지 않는 디자인 세 가지 추가(2026-12-08 사용자 규칙). 카드, 줄, 상자의 왼쪽이나 오른쪽이나 위쪽 변 또는 제목 옆에 붙인 색 막대(side accent bar), 한쪽 변만 굵은 색 테두리인 카드(side-tab card), 캡슐 모양 상자에 담은 이름표(pill badge). SKILL.md에 규칙 두 줄, QA 23번, 금지 목록 세 줄 추가. `scripts/check_deck.py`가 셋을 ERROR로 알림(`design_tells()`): 상자의 변이나 글자 상자 옆에 놓인 가는 색 막대와 화살촉 없는 굵은 실선, 높이 0.50인치 이하이고 모서리 반경이 짧은 변의 40% 이상이며 이름표를 담았거나 위에 이름표가 놓인 둥근 상자. `data:<label>` 이름의 도형, 원 안의 숫자, 화살표, 점선은 대상에서 제외.
+- `consulting-ppt-white-ppt`: HARD RULE 9에 같은 규칙 추가.
+- `kor-deslop`: 낱말 115개의 점검 목록 `references/lexicon.md` 추가. humanize-korean의 어휘 사전 1.3을 표 두 개(한 번부터 고치는 낱말, 조건이 맞을 때만 고치는 낱말)로 압축. SKILL.md는 작업마다 패턴 다음에 한 번 읽고 원문에 있는 낱말만 확인.
+- `kor-deslop`: 원본의 main(`382d899`, 2026-12-08에 읽음)에서 패턴 15개 추가. A-20부터 A-24, C-13, F-7, I-7과 원본의 D-8부터 D-14(여기서는 D-11부터 D-17). `references/patterns.md`의 패턴은 97개.
+- `kor-deslop`: D-10 행 추가(S1, 2026-12-08 사용자 규칙). 사물이나 추상 개념에 붙인 비유 동사와 부사를 일어난 일을 그대로 가리키는 말로 고침. 대상은 갈린다, 가르는, 조용히, 무너지다, 터지다, 짚다, 글이나 논의를 두고 쓴 닫힌다, 점유한다, 배선한다이고, 낱말마다 대체 표현과 제외 대상(엇갈리다, 헷갈리다, 되짚다, 점유율, 연결이나 파일을 닫는 것)을 적음. 내용 앵커로 잡지 않음.
+- `aws-blog-skills`: 같은 아홉 낱말을 `references/style.md`의 "금지어와 대체 표현" 표 아홉 행, `scripts/lint_prose.py`의 HARD 항목, SKILL.md의 문단으로 추가. `references/humanize-checklist.md`에 열두 행 추가(A-20, A-21, A-22, A-24, C-13, D-10부터 D-14, D-17, F-7).
+- `techblogs`: 같은 아홉 낱말을 `scripts/check_post.py`의 WARN(`WORDING`, `lint_prose.py`와 같은 정규식), `references/design-spec.md`의 글자 규칙, SKILL.md 3단계에 추가.
+- `scripts/check_reference_sources.py`와 `scripts/reference-sources.json` 추가: skill이 손으로 따라가는 원본 목록(kor-deslop은 epoko77-ai/im-not-ai, aws-blog-skills의 사전 점검은 comeddy/blog-precheck-plugin, 디자인 규칙은 impeccable.style의 슬롭 목록). 스크립트는 `git ls-remote`로 저장소마다 최신 커밋을 묻고, 마지막으로 읽은 뒤 바뀐 원본이 있으면 10으로 끝남. skill을 고칠 때는 원본을 함께 확인(2026-12-08 사용자 규칙): `docs/runbooks/sync-upstream-skills.md` 8번, CLAUDE.md, `skills/CLAUDE.md`.
+- 테스트: 새 `test-reference-sources.sh`(목록, 임시 폴더에 만든 저장소로 확인한 스크립트 동작, 거부하는 목록 11가지, 규칙 문장), 슬라이드마다 디자인 한 가지를 넣어 두 테마로 빌드하는 시험용 덱, `lint_prose.py`와 `check_post.py`의 아홉 낱말과 낱말마다 제외하는 비슷한 말, kor-deslop의 패턴 행과 낱말 목록과 출처 문단, 세 화면 템플릿의 상태 표시와 인용문 스타일, 작성자 skill 전체의 아홉 낱말 검사.
+
+### Changed
+- `aws-ppt-skills`: 헬퍼가 세 가지 디자인을 그리지 않도록 변경. `addCoverSlide()`는 eyebrow를 `subtitleOrange` 글자로만 쓰고(칩 없음, 두 팔레트에서 `badgeRed` 삭제), `addAgendaSlide()`와 `addDefBox()`는 상자 왼쪽 변의 막대 없이 그리며, `addBudgetBars()`는 채움 막대에 `data:<label>` 이름을 붙임. HTML 덱의 슬라이드 목록 번호는 반경 4px 상자로 변경(`assets/html/deck.css`), 조작 막대의 모양은 유지.
+- `consulting-ppt-white-ppt`: `header()`가 제목 옆 강조 막대 없이 제목을 그리도록 변경.
+- `html-report`: 상태 표시(`.pill`)를 색을 입힌 굵은 글자로 변경. 캡슐 모양과 바탕색을 없애고 토큰 `--ok-bg`, `--warn-bg`, `--bad-bg`, `--info-bg` 삭제. `scripts/check_html.py`가 이 규칙을 검사하므로 상태를 캡슐로 그린 페이지는 ERROR. 이미 만든 페이지와 맞추려고 클래스 이름은 유지.
+- `techblogs`: 상태 표시(`.pill`)를 색을 입힌 굵은 글자로 변경하고 `assets/template.html`에서 토큰 `--good-bg`, `--warn-bg`, `--bad-bg` 삭제. 다시 빌드하는 글에 새 스타일 적용.
+- `hands-on-workshop`: 리더가 인용문과 JavaScript 안내를 사방에 가는 테두리를 두른 상자로 보여 주고, 현재 과정을 변의 막대 없이 테두리, 바탕, 글자 굵기로 표시하도록 변경(`assets/reader.css`, `references/reader.md`).
+- `aws-infographic`: `references/ppt-deck.md`에서 인포그래픽의 칩, 태그, 알약을 덱에서는 글자로 옮기도록 변경.
+- `kor-deslop`: 처방 열두 개를 원본의 정정에 맞춤(A-10, A-11, A-16, C-10, C-11, E-2, G-1, G-2, G-3, H-1, H-3, H-4). 횟수나 자리를 적은 행은 그 조건에서만 고치고, G-3은 S3이며, 고치면서 새 AI 티를 만들거나 원문에 없는 출처, 시점, 인과 경로를 넣지 않음. 원본과 다른 세 가지는 그대로 두고 출처 문단에 기록: D-8, D-9, D-10과 K는 작성자의 행, A-1과 A-10은 작성자의 규칙 유지, A-17은 옮기지 않음.
+- `aws-blog-skills`, `techblogs`, `aws-reports`, `kor-deslop`: skill 문서에서 아홉 낱말을 쓴 문장을 고쳐 씀.
 
 ## [1.22.0] - 2026-12-08
 

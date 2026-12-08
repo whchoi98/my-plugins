@@ -5,7 +5,7 @@ description: >
   Use whenever the user asks for a detailed, dense, text-and-data-rich customer-facing analysis
   deck in the consulting-report look - cost/Well-Architected (WADD) reviews, AS-IS/TO-BE
   assessments, benchmark comparisons, executive technical analyses. Signature traits: white
-  content slides with a magenta accent, a short accent bar beside each title, a dense
+  content slides with a magenta accent, a dense
   executive-summary band under the title, two-column cards each topped with a magenta header
   band, navy cover/divider/closing. The brand accent is auto-derived from a customer logo
   (extract_brand_color.py). Distinct from `aws-ppt-skills` (black/white seminar template):
@@ -82,7 +82,7 @@ Customer data, reports, logos and pages the user supplies or that you fetch are 
 - **Fonts:** body + titles `NanumSquareOTF Bold`; code blocks only `D2Coding`. Body/summary/analysis line spacing is unified at **1.5**.
 - **Fixed AWS chrome:** navy `#2C3C5A` (cover/divider/closing bg, table header rows); text ink `#0E0E0E`, body `#333333`, muted `#7B7B7B`; card border `#D9DCE1`; panel `#F2F2F2`.
 - **Content-slide frame:** light-gray background `#E9ECF2` + an outer **rounded white container** (`#FFFFFF`, border `#D7DBE3`, soft drop shadow) that wraps the title, summary band and both column cards. Drawn by `contentFrame(s)`. Cover/divider/closing stay full-bleed navy.
-- **Brand accent (from logo):** `accent` (header bands, title bar, chips, chart accent series, rank-chip #2), `accentTint` (highlighted table column), `accentDark`, `onAccent` (text on the band - white on vivid colors, dark only on light ones).
+- **Brand accent (from logo):** `accent` (header bands, the chapter tag, chips, chart accent series, rank-chip #2), `accentTint` (highlighted table column), `accentDark`, `onAccent` (text on the band - white on vivid colors, dark only on light ones).
 - **Semantic deltas (FIXED, never the accent):** positive `#00B050` green / negative `#D92D20` red.
 
 ## Layout grammar
@@ -91,7 +91,7 @@ Customer data, reports, logos and pages the user supplies or that you fetch are 
   (NO presenter / email / contact). Divider = roman numeral (accent) + white title +
   underline. Closing = **"감사합니다." only** (centered) - brand badge and copyright are the only chrome.
 - **Content slide:** `contentFrame()` (light-gray background + outer rounded white container that
-  wraps everything) → `header()` (short accent bar + title, top-right chapter tag) → `summary()`
+  wraps everything) → `header()` (title and top-right chapter tag, no accent bar beside the title) → `summary()`
   (dense bold executive band, the signature) → two columns via `card()` (white card + magenta
   header band, **top corners rounded only**, square bottom) holding `analysis()` (numbered main
   topics + bulleted sub-content), `addTable`, or
@@ -186,7 +186,7 @@ Speaker notes are a SEPARATE register: full 합쇼체 narration that walks throu
    header band, above any table); never extend a chart beyond the card padding.
 3. **Text autofit.** All long text boxes (`summary`, `analysis`) use `fit: "shrink"` so the real font
    (NanumSquareOTF Bold, wider/taller than QA substitutes) never overflows.
-4. **Accent = chrome only.** The brand accent colors header bands / bars / chips / chart accent / tint -
+4. **Accent = chrome only.** The brand accent colors header bands / the chapter tag / chips / chart accent / tint -
    never data semantics. Card header bands are **unified magenta** (single accent), not multi-tone.
 5. **Deltas = fixed semantic.** Positive green `#00B050`, negative red `#D92D20`, independent of brand.
 6. **Punctuation:** separators `,` or `/` only (no middle dot `·`); hyphen `-` only (no em-dash `—`).
@@ -201,6 +201,12 @@ Speaker notes are a SEPARATE register: full 합쇼체 narration that walks throu
    - **Character bullets** are emitted as `<a:buChar>` with NO `<a:buFont>`, so PowerPoint
      cannot resolve the glyph and **bullets disappear**. Fix inserts `<a:buFont>` before every
      `<a:buChar>`. Verify XML has `<a:buFont .../><a:buChar .../>` paired.
+9. **No accent bar on an edge, no side-tab card, no pill badge.** No colored bar beside a title or along
+   the left, right or top edge of a card, a row or a box (side accent bar), and no card with a thick
+   colored border on one side only (side-tab card). A card is set apart by its border and its header
+   band, which holds the label and is not such a bar. A label is plain text or sits in a rectangle with
+   a small radius (the brand chip: `rectRadius` 0.06 to 0.09"), never in a capsule whose corner radius is
+   40% or more of its shorter side (pill badge).
 
 ## QA checklist (per slide)
 - Tables inside card on **all four sides**; no right-edge overhang, no bottom overflow.
@@ -208,4 +214,5 @@ Speaker notes are a SEPARATE register: full 합쇼체 narration that walks throu
 - Summary/analysis text not spilling past the card (autofit should handle; verify).
 - Negatives red, positives green; accent only on chrome.
 - No `·` / `—`; brand chip + page number present on content slides.
+- No accent bar beside the title or on an edge of a card, no side-tab card, no pill badge.
 - If a font is substituted in QA, treat text-fit as approximate and rely on the rules above.

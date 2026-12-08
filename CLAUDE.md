@@ -30,7 +30,8 @@ Public repo `github.com/whchoi98/my-plugins`, MIT (bundled third-party files kee
 - **Render QA tools** — LibreOffice `soffice`, Poppler `pdftoppm`/`pdftotext`, `rsvg-convert` or cairosvg
 - **Packaging** — Claude Code plugin manifests (`.claude-plugin/plugin.json`, `marketplace.json`), JSON
 - **Harness** — Bash 5 hooks and tests, `jq` 1.7, Python 3; `scripts/sync_upstream_skills.py` and two GitHub Actions
-  workflows keep the vendored skills (weekly) and aws-diagram-design (every second week) in step with their sources
+  workflows keep the vendored skills (weekly) and aws-diagram-design (every second week) in step with their sources;
+  `scripts/check_reference_sources.py` tells when a source that a skill follows by hand has moved
 - **Tooling** — Claude Code CLI (`claude plugin validate|details|marketplace|update`), git, GitHub
 
 ## Project Structure
@@ -50,7 +51,8 @@ LICENSE, NOTICE.md, README.md, CHANGELOG.md                                     
 .claude/          - Dev harness: settings, hooks, project skills, commands, agents       [ships, inert]
 docs/             - architecture, onboarding, ADRs, runbooks, reference/; docs/diagrams/ [ships, inert]
 scripts/          - setup.sh, install-hooks.sh, sync_upstream_skills.py + upstream-skills.json (vendored and derived
-                    skills); scripts/upstream/aws-diagram-design/ (recipe.json and blocks/ of the AWS edition);
+                    skills); check_reference_sources.py + reference-sources.json (sources followed by hand);
+                    scripts/upstream/aws-diagram-design/ (recipe.json and blocks/ of the AWS edition);
                     scripts/diagrams/ (diagram repo gates, fixtures)
 tests/            - run-all.sh, hooks/, structure/, fixtures/; module doc tests/CLAUDE.md
 ```
@@ -104,11 +106,21 @@ a plugin component there. Everything under `.claude/` is only active when this r
     being asked (user rule of 2026-11-25; SKILL.md steps 6 and 7 and `precheck.md` say so together). The markup `scripts/md_to_wordpress.py` writes is the one `references/publishing.md` shows; the converter
     uploads nothing and escapes raw HTML. The criteria, the report layout and the measures follow
     comeddy/blog-precheck-plugin (MIT, `third_party/LICENSE-blog-precheck`), so keep the report's names and verdict words.
-  - kor-deslop: the pattern count (81) comes from `references/patterns.md` and is the same in `skills/CLAUDE.md`, this file
-    and the README in both languages. A word rule of the author goes into row D-9 and into `style.md` of
-    aws-blog-skills together. The patterns are a hand-made digest of humanize-korean v2.3.2 that no sync checks; the
-    C-8, E-5 and F-5 prescriptions follow v2.4.8 (SKILL.md and `third_party/NOTICE-kor-deslop.md` say so, and
-    `humanize-checklist.md` quotes the same rows), and the word list v2.4.0 added upstream is not carried over.
+  - kor-deslop: the pattern count (97) comes from `references/patterns.md` and is the same in `skills/CLAUDE.md`, this file
+    and the README in both languages. The patterns and `references/lexicon.md` (115 words in two tables: fixed at the
+    first use, or only under a condition) are a hand-made digest of humanize-korean (epoko77-ai/im-not-ai) that no
+    sync copies: `scripts/reference-sources.json` records the commit that was last read (main `382d899`, 2026-12-08;
+    the last release is v2.4.8), and SKILL.md, `third_party/NOTICE-kor-deslop.md` and `humanize-checklist.md`, which
+    quotes some rows, change with a row. Three differences from the source are kept on purpose and written in the
+    source note of SKILL.md: D-8, D-9, D-10 and K are the author's own rows, so the source's D-8 to D-14 are D-11 to
+    D-17 here; A-1 and A-10 keep the author's rule where the source now leaves the phrase; A-17 is not carried over.
+    A word rule of the author is one statement in six places that change together: a row of D-8, D-9 or D-10 with the
+    content-anchor line of SKILL.md, the table "금지어와 대체 표현" of aws-blog-skills `style.md` and its SKILL.md,
+    `HARD` or `HARD_RE` of `lint_prose.py`, and for techblogs `WORDING` of `check_post.py` (the same regular
+    expression), `design-spec.md` and SKILL.md step 3. The skills' own text follows the rule
+    (`tests/structure/test-integration.sh`). D-10 (user rule of 2026-12-08) is the figurative verbs and adverbs put on
+    things and abstract ideas: 갈린다, 가르는, 조용히, 무너지다, 터지다, 짚다, 닫힌다 said of a text or a discussion,
+    점유한다, 배선한다.
   - aws-ppt-skills: slides keep the template's background, logo and footer; no `·` or `—`. The template is one file,
     `assets/templates/AWS-PPT-Template-2027.pptx`, whose dark and light slide masters are the black and the white
     theme (user request of 2026-12-07). `apply_template.py` takes the master by its color map (`THEMES`) and a layout
@@ -126,6 +138,15 @@ a plugin component there. Everything under `.claude/` is only active when this r
     Diagrams"), `references/diagrams.md` (the helper block and the group table must agree) and
     `scripts/check_deck.py` together; `addPhoto()` is only for a picture the user supplied; `svg_to_png.py` and the
     `svg:` step of `apply_template.py` stay until a major version and are not used by a new deck.
+    A deck and a page carry none of three design tells (user rule of 2026-12-08): an accent bar along an edge of a
+    card, a row or a box or beside a title (side accent bar), a card with a thick colored border on one side only
+    (side-tab card), and a label in a capsule (pill badge). For a deck the rule is SKILL.md (the rules, the cover
+    eyebrow as plain text, `addAgendaSlide()` and `addDefBox()` without a bar, the QA checklist and the forbidden
+    list) and `design_tells()` of `scripts/check_deck.py` together, which reports each as an ERROR; a data bar is
+    named `data:<label>` and a number in a circle is not a badge. `consulting-ppt-white-ppt` states the same rule
+    (HARD RULE 9, `header()` without the bar beside the title) and `../aws-infographic/references/ppt-deck.md` its
+    row on chips. Controls of a page (the bar and buttons of the HTML deck, a language or theme switch, the menu of a
+    post) are not badges and keep their shape; the figure helpers of aws-infographic are not covered.
   - aws-reports: a wording correction goes into `references/style-rules.md` and `scripts/style_terms.json`
     together (`"profiles": ["poc"]` for PoC-only terms); a layout rule goes into `report.mjs` `tableLayout()`
     and `check_report.py` together; example numbers come from each example's `make_charts.py`. `report.mjs`
@@ -139,7 +160,10 @@ a plugin component there. Everything under `.claude/` is only active when this r
     are element pairs (`lang="ko"`, then the same tag with `lang="en"`). AI slop is removed from the text in
     SKILL.md step 5, before the page is bundled (user rule of 2026-11-29): `check_html.py --dump-ko` on the page,
     `lint_prose.py` with `hard_findings=0`, `my-plugins:kor-deslop` check-only and `my-plugins:eng-deslop` for the
-    English side; `my-plugins:ui-deslop` is not used, because the template fixes the screen.
+    English side; `my-plugins:ui-deslop` is not used, because the template fixes the screen. A status is bold text
+    in its color (`.pill`, the class name kept for pages already written), with no capsule and no fill, and a callout
+    or a card has one hairline border all around, never a bar or a thick border on one side (user rule of
+    2026-12-08; `design-spec.md`, the template and `CSS_RULES` of `check_html.py` together).
   - techblogs: a design rule goes into `references/design-spec.md`, `assets/template.html` and
     `scripts/check_post.py` together; a report keeps the template's `<style>` and `<script>`; the page body is
     built from the fragment files in the work folder (`meta.json`, `ko.body.html`, `en.body.html`). A new post
@@ -213,6 +237,9 @@ a plugin component there. Everything under `.claude/` is only active when this r
     with the storyline of this one) together. `check_post.py --recent <blog>` prints the three most recent posts before
     a storyline is chosen. The storyline keys are one list in `build_post.py` (`STORYLINES`), `storylines.md`,
     `design-spec.md` and SKILL.md.
+    A status in a table is bold text in its color (`.pill`, no capsule and no fill) and a quotation has a soft fill
+    and no bar on its left (user rule of 2026-12-08: no side accent bar, side-tab card or pill badge);
+    `design-spec.md` and the template say so together, and the checker keeps a post on the template's `<style>`.
   - aws-infographic: the code lives in `scripts/` and is copied into the work folder, never pasted into SKILL.md;
     the icon bundle lookup in `infokit.py` and the `.aws-icon-bundle` step in SKILL.md change together; the deck
     of an infographic holds text boxes, shapes, tables, charts and `icon:` PNG pictures only, so a rule about it
@@ -244,7 +271,9 @@ a plugin component there. Everything under `.claude/` is only active when this r
     document and card (`hard_findings=0`), then `my-plugins:kor-deslop` check-only (`my-plugins:eng-deslop` for English
     text, `my-plugins:ui-deslop` for a changed screen); code fences and `ai-prompt` blocks that were run stay as they
     are. The example course and the three writing templates are text the checker accepts, with titles written
-    `# 00. 제목`.
+    `# 00. 제목`. The reader shows a quotation and the no-script note in a box with a hairline border all around and
+    marks the current chapter without a bar on its edge (user rule of 2026-12-08, `assets/reader.css` and
+    `references/reader.md`).
   - aws-diagram: `assets/icons.json` is the one icon bundle of the plugin
     ([ADR-014](docs/decisions/ADR-014-one-icon-bundle-holds-every-set.md)): the official AWS and AgentCore icons, and
     the sets `pictogram`, `pictogram-dark`, `concept` and `concept-dark` for what is not an AWS service (user request
@@ -285,6 +314,7 @@ a plugin component there. Everything under `.claude/` is only active when this r
 bash scripts/setup.sh                     # dev: check tools, chmod hooks and scripts, install git hooks
 bash skills/setup/scripts/setup.sh        # user deps: check; add "install" or "install --sudo"
 python3 scripts/sync_upstream_skills.py check   # vendored and derived skills against their sources (exit 10: update); update [--pinned], render, verify
+python3 scripts/check_reference_sources.py      # sources a skill follows by hand (scripts/reference-sources.json; exit 10: a source moved)
 bash tests/run-all.sh                     # all harness tests
 bash tests/run-all.sh structure           # structure and shipped-script tests
 claude plugin validate .                  # manifest + skill validation (ICON_MISSING warning is expected)
@@ -327,6 +357,8 @@ After exiting Plan mode (`/plan`), before starting implementation:
 - Changed `skills/aws-ppt-skills/assets/templates/`, `TEMPLATE`, `THEMES` or `LAYOUTS` of `apply_template.py`, a palette `bg` or the cover, divider or closing helper -> Run `bash tests/run-all.sh aws-ppt-skills` and `bash tests/run-all.sh aws-infographic` with the deck tools installed (the template's masters, layouts and background are read and the fixture deck is built on both masters there), then render a deck of each theme and look at the cover, divider and closing slides
 - Changed `skills/hands-on-workshop/assets/workshop-template/` or `scripts/create_workshop.py` -> Run `bash tests/run-all.sh hands-on-workshop` with Node 24 and the reader's packages in the npm cache (the example course is built and packaged there; without them that part is skipped)
 - Changed `skills/aws-diagram/assets/icons.json` or `scripts/build_bundle.py` -> Write the bundle only with `build_bundle.py` (`--official`, or `--kit <folder>` with the kit), keep the set counts equal in aws-diagram SKILL.md, `references/diagram_guide.md`, `primitive-aws-icons.md`, the aws-ppt-skills SKILL.md, ADR-014 and the third-party notice, then run `bash tests/run-all.sh aws-diagram`, `aws-infographic` and `aws-ppt-skills`
+- A skill that has a source is changed (any rule, pattern, word or design rule) -> First run `python3 scripts/sync_upstream_skills.py check` and `python3 scripts/check_reference_sources.py`, read what moved in the source of that skill, bring over what applies in the same change and set `reviewed` and `reviewed_on` in `scripts/reference-sources.json` (user rule of 2026-12-08; `docs/runbooks/sync-upstream-skills.md`, section 8). A rule of the author stays where it differs from the source, and the difference is written down
+- New word rule of the author -> kor-deslop row D-8, D-9 or D-10 and the content-anchor line of its SKILL.md, `style.md` and SKILL.md of aws-blog-skills, `lint_prose.py`, techblogs `check_post.py` (`WORDING`), `design-spec.md` and SKILL.md step 3, then fix the skills' own text and run `bash tests/run-all.sh scripts`, `kor-deslop`, `techblogs` and `integration`
 - Vendored skill (`skills/ui-deslop`, `skills/eng-deslop`) -> Change it only with `scripts/sync_upstream_skills.py` (`update`, or `render` for the description), read the source's diff first, run `bash tests/run-all.sh upstream-skills` (`docs/runbooks/sync-upstream-skills.md`)
 - aws-diagram-design -> Never edit a file of the source or `commands/*.md` by hand. Change `scripts/upstream/aws-diagram-design/recipe.json` or a block, run `python3 scripts/sync_upstream_skills.py update --skill aws-diagram-design --pinned`, then `bash tests/run-all.sh upstream` and `bash tests/run-all.sh 'aws-diagram-design$'`. An edition file (`local` in the recipe) is edited directly (`docs/runbooks/sync-upstream-skills.md`)
 - New vendored skill -> Manifest entry, NOTICE.md row, the lists of a new skill above, and the expected names in `tests/structure/test-upstream-skills.sh`

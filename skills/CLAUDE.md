@@ -8,7 +8,7 @@ Shipped skills. Each directory is one skill, invoked as `/my-plugins:<name>`. Th
 | `aws-blog-skills/` | aws-blog-skills 1.2.2; the pre-check follows comeddy/blog-precheck-plugin (MIT) | SKILL.md (steps 0 to 8), `references/` (rule files per step; `precheck.md` for the gate, `publishing.md` for WordPress and the notice text), `scripts/` (lint, structure, URL, diagram lib, render; redundancy_metrics, check_gate, md_to_wordpress; package), `assets/templates/` |
 | `aws-diagram/` | aws-diagrams 1.0.0 | SKILL.md (a service takes its official icon, what is not a service a pictogram or a concept icon), `scripts/find_icon.py` (`--set` for chosen sets), `embed.py` (`--bold` for the line of pictograms and concept icons), `build_bundle.py` (a maintainer's tool: adds icons, never changes one), `assets/icons.json` (the icon bundle every drawing skill reads: official AWS and AgentCore icons, `pictogram` and `concept` with their `-dark` sets of white icons) |
 | `aws-diagram-design/` | cathrynlavery/diagram-design (MIT), AWS edition rebuilt by a recipe (first from aws-diagrams 1.0.0) | SKILL.md (§0 and the AWS edition rules are the edition's blocks), `references/` (the edition's `style-guide.md` and `primitive-aws-icons.md`; the source's types, profiles, onboarding, export, import), `scripts/` (the source's self_check, verify_geometry, four extractors, export_svg, export_png; the edition's aws_check, build_aws_icons), `assets/` (templates in the AWS skin, the source's examples, `aws-icons/`, `fonts/`). Files of the source are never edited by hand |
-| `kor-deslop/` | kor-writing 1.0.0 | SKILL.md, `references/patterns.md` (A~K, 81 patterns) |
+| `kor-deslop/` | kor-writing 1.0.0; the patterns and the word list are a hand-made digest of epoko77-ai/im-not-ai (MIT) | SKILL.md, `references/patterns.md` (A~K, 97 patterns), `references/lexicon.md` (115 words: fixed at the first use, or only under a condition) |
 | `aws-ppt-skills/` | aws-deck 1.0.0 | SKILL.md (output format asked first: PPT, HTML or both; a diagram is drawn from shapes, lines and AWS icons, never placed as a picture), `scripts/` (apply_template, check_deck, install_fonts.sh; deck_to_html and preview_html_deck for the HTML deck; svg_to_png for build scripts from before the drawing rule), `assets/templates/` (`AWS-PPT-Template-2027.pptx`: one file, the dark slide master is the black theme and the light one the white theme), `assets/fonts/`, `assets/html/` (deck.css, deck.js: the page's stage, controls and presenter view), `references/` (diagrams, html-deck) |
 | `consulting-ppt-white-ppt/` | aws-deck 1.0.0 | SKILL.md, `lib/consult_helpers.js`, `tools/` (fix_pptx, fix_notes, extract_brand_color), `examples/` |
 | `pptx-template-fill/` | aws-deck 1.0.0 | SKILL.md, `scripts/` (tfill, inventory, qa_check, swap_font) |
@@ -76,5 +76,12 @@ Shipped skills. Each directory is one skill, invoked as `/my-plugins:<name>`. Th
   `my-workshop-reader`, the default brand "My Workshop"): handbooks built before the rename and their reading records
   depend on them. SKILL.md lists them and `tests/structure/test-hands-on-workshop.sh` fails when the earlier name
   appears in any other file. No `agents/` folder, Codex manifest, `node_modules/`, `site/` or `.local/` ships in the skill.
+- A skill is changed together with its sources (user rule of 2026-12-08): run `scripts/sync_upstream_skills.py check` and
+  `scripts/check_reference_sources.py` first, read what moved, bring over what applies and record the commit that was read in
+  `scripts/reference-sources.json` (`docs/runbooks/sync-upstream-skills.md`, section 8). kor-deslop follows
+  epoko77-ai/im-not-ai by hand, the pre-check of aws-blog-skills follows comeddy/blog-precheck-plugin.
+- No deck and no page carries a side accent bar, a side-tab card or a pill badge (user rule of 2026-12-08): aws-ppt-skills
+  (`check_deck.py` reports each as an ERROR), consulting-ppt-white-ppt, html-report, techblogs and the reader of
+  hands-on-workshop. A control of a page is not a badge.
 - A user who also installs the sources (`unslop@heydamir`, `humanizer@humanizer`) or another humanizer skill gets two
   skills for the same request; the README says so.
