@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.22.0] - 2026-12-08
+
 ### Added
 - `aws-diagram`: pictograms and concept icons in the icon bundle, and the rule for their use (user request of 2026-12-08): an AWS service takes its official icon, and what is not a service (a person, a device, data, security, cost, an industry) takes a pictogram or a concept icon. `assets/icons.json` gains four sets: `pictogram` and `pictogram-dark` (227 names each), `concept` and `concept-dark` (159 names each in 11 themes, named `<theme>-<name>`). A `-dark` set holds the white icon for a dark background under the same name. The bundle also gains the service and resource icons of release 07312026 that it lacked: 11 services (Amazon Bedrock AgentCore, Amazon Quick, Amazon WorkSpaces, AWS DevOps Agent, AWS Security Agent, AWS FinOps Agent, AWS Elemental Inference, AWS Interconnect, AWS Partner Central, AWS RTB Fabric, AWS Sustainability) and 419 resources. Service icons go from 307 to 318, resource icons from 47 to 466, the bundle from 417 to 1,619 icons and from 1.9 MB to 4.6 MB. No icon that was in the bundle is changed or removed. `find_icon.py --set <set>[,<set>...]` searches the sets it names; a search without it lists official icons first, leaves the `-dark` sets out and counts the matches it does not show. `embed.py --bold N` (1 to 4) multiplies the line width of pictograms and concept icons and embeds an official icon as it is. SKILL.md and `references/diagram_guide.md` carry the rule, the sets, the lookup, the size (72 to 96 px) and the `-dark` sets for dark backgrounds. The decision is [ADR-014](docs/decisions/ADR-014-one-icon-bundle-holds-every-set.md).
 - `aws-infographic`: pictograms and concept icons in an infographic and in both PowerPoint outputs. `infokit.icon_source()` gives the white icon of the same name on the dark theme, so a page writes `pictogram/...` or `concept/...` once for both themes. `Doc.icon()` takes `bold` (1 to 4) and without it sets the line to about 1.5 px at the drawn size (`infokit.line_bold()`); `pptkit.py` records that factor and draws one picture per icon and factor; `icon_png.py --bold N` exports an icon with a heavier line. Section 6 of SKILL.md, `references/ppt-deck.md` and `references/detailed-architecture.md` carry the rule and the sizes (56 to 72 px on a figure, 0.50 to 0.80 on a slide).
@@ -330,7 +332,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The aws-diagram-design references named the export and import commands `/aws-diagram-design:...`, which never existed; they are now `/my-plugins:...`
 - aws-ppt-skills called `/aws-diagram` and `/aws-diagram-design` without a plugin namespace
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.21.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.22.0...HEAD
+[1.22.0]: https://github.com/whchoi98/my-plugins/compare/v1.21.0...v1.22.0
 [1.21.0]: https://github.com/whchoi98/my-plugins/compare/v1.20.0...v1.21.0
 [1.20.0]: https://github.com/whchoi98/my-plugins/compare/v1.19.0...v1.20.0
 [1.19.0]: https://github.com/whchoi98/my-plugins/compare/v1.18.1...v1.19.0
@@ -372,6 +375,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+## [1.22.0] - 2026-12-08
 
 ### Added
 - `aws-diagram`: 아이콘 번들에 픽토그램과 주제별 아이콘을 넣고 쓰는 규칙을 추가(2026-12-08 사용자 요청). AWS 서비스는 공식 아이콘으로, 서비스가 아닌 것(사람, 기기, 데이터, 보안, 비용, 산업)은 픽토그램이나 주제별 아이콘으로 그림. `assets/icons.json`에 세트 넷 추가: `pictogram`과 `pictogram-dark`(이름 227개씩), `concept`과 `concept-dark`(11개 주제의 이름 159개씩, `<주제>-<이름>`). `-dark` 세트에는 어두운 배경에 쓰는 흰색 아이콘이 같은 이름으로 들어 있음. 번들에 없던 07312026 릴리스의 서비스 아이콘 11개(Amazon Bedrock AgentCore, Amazon Quick, Amazon WorkSpaces, AWS DevOps Agent, AWS Security Agent, AWS FinOps Agent, AWS Elemental Inference, AWS Interconnect, AWS Partner Central, AWS RTB Fabric, AWS Sustainability)와 리소스 아이콘 419개도 추가. 서비스 아이콘은 307개에서 318개, 리소스 아이콘은 47개에서 466개, 번들 전체는 417개에서 1,619개, 1.9 MB에서 4.6 MB가 됨. 번들에 있던 아이콘은 바꾸거나 지우지 않음. `find_icon.py --set <세트>[,<세트>...]`는 지정한 세트에서만 찾고, 옵션 없는 검색은 공식 아이콘을 먼저 보여 주고 `-dark` 세트를 빼며 보여 주지 않은 결과의 수를 알림. `embed.py --bold N`(1~4)은 픽토그램과 주제별 아이콘의 선 굵기를 곱하고 공식 아이콘은 그대로 내장. SKILL.md와 `references/diagram_guide.md`에 규칙, 세트, 찾는 법, 크기(72~96px), 어두운 배경의 `-dark` 세트를 적음. 결정은 [ADR-014](docs/decisions/ADR-014-one-icon-bundle-holds-every-set.md)에 기록
@@ -688,7 +693,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - aws-diagram-design references가 내보내기와 가져오기 command를 존재한 적 없는 `/aws-diagram-design:...`으로 적던 것을 `/my-plugins:...`로 수정
 - aws-ppt-skills가 `/aws-diagram`, `/aws-diagram-design`을 플러그인 이름 공간 없이 부르던 것을 수정
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.21.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.22.0...HEAD
+[1.22.0]: https://github.com/whchoi98/my-plugins/compare/v1.21.0...v1.22.0
 [1.21.0]: https://github.com/whchoi98/my-plugins/compare/v1.20.0...v1.21.0
 [1.20.0]: https://github.com/whchoi98/my-plugins/compare/v1.19.0...v1.20.0
 [1.19.0]: https://github.com/whchoi98/my-plugins/compare/v1.18.1...v1.19.0
