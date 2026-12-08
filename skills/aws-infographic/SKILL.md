@@ -86,6 +86,7 @@ description: "기술 개념(LLM 추론, GPU, API, 서빙, 아키텍처 원리)�
 - 팔레트: dark(블랙) 배경 #161D26, light(화이트) 배경 #FFFFFF. orange #FF9900, blue #41B3FF, purple #AD5CFF, pink #FF5C85, yellow #FBD332, green #8CC63F, gray #E2E4EC / #A6ABBE / #7B8198 / #F3F3F7.
 - 색 의미는 장 전체에서 고정한다: blue 연산, yellow 메모리/캐시, orange 지연, 핵심 지표, 강조, purple 모델, 엔진, 라우팅, pink 경고, 오류, 병목, green 조치, 정상, 절감.
 - 채움 위 글자: blue, purple 진한 채움 → `badgetext`, orange, yellow, green 진한 채움 → `onwarm`. 반투명 채움(fo 0.5~0.6) 위에는 `text`. 새 색을 추가하면 두 테마 모두에 `X`와 `XF`를 함께 넣는다 (누락 시 검정 반투명으로 칠해진다).
+- 상자(카드, 패널, callout) 안에 옆 강조 막대를 넣지 않는다 (2026-12-08 확정). 상자의 왼쪽이나 오른쪽 변에 붙인 가는 색 막대와 상자 안쪽 옆에 세운 색 막대가 모두 해당한다. 상자는 테두리와 옅은 채움으로 구분하고 강조는 제목 색, `tag`, 테두리 색으로 한다. `buildkit.py`가 `side-bar` 이슈로 보고한다. 누적 막대의 조각처럼 값을 나타내는 막대는 대상이 아니다.
 - 4:5 세로형을 만들 때는 가로형을 늘린 것이 아니라 재배치한다: 섹션을 위아래로 쌓고, 표와 목록은 넓어진 폭에서 1줄로, 가로형의 오른쪽 열(예: AWS 열)은 정보 행 아래 별도 줄로 옮긴다.
 
 ## 6. AWS 아이콘
@@ -125,8 +126,8 @@ cd "$W"
 uv run --no-project --with playwright==1.64.1 --with pillow python buildkit.py build part0:00-overview part1:01-api-call
 ```
 
-- 장마다 16:9 다크, 라이트 2종 SVG, 2x PNG, 검수용 `@1x` PNG와 이슈 리포트(넘침, 겹침, 캔버스 이탈, 금지 문자, 종결 어미, 질문형 제목)가 `build/`에 생긴다. 4:5를 요청받았으면 `--sizes 16x9,4x5`를 붙인다. uv가 없으면 Pillow와 Playwright를 설치한 Python으로 `python3 buildkit.py …`를 실행한다.
-- 이슈 0건이 될 때까지 고친다: 문구 줄이기, 균형 줄바꿈(`para`, `cell`), 섹션 높이 재배분, `k` 조정. `ending` 경고는 명사 끝 "다"(예: 바다)일 수 있으니 확인 후 판단한다. `question` 경고는 질문형 문구이므로 함축형 명사구로 고친다.
+- 장마다 16:9 다크, 라이트 2종 SVG, 2x PNG, 검수용 `@1x` PNG와 이슈 리포트(넘침, 겹침, 캔버스 이탈, 금지 문자, 종결 어미, 질문형 제목, 옆 강조 막대)가 `build/`에 생긴다. 4:5를 요청받았으면 `--sizes 16x9,4x5`를 붙인다. uv가 없으면 Pillow와 Playwright를 설치한 Python으로 `python3 buildkit.py …`를 실행한다.
+- 이슈 0건이 될 때까지 고친다: 문구 줄이기, 균형 줄바꿈(`para`, `cell`), 섹션 높이 재배분, `k` 조정. `ending` 경고는 명사 끝 "다"(예: 바다)일 수 있으니 확인 후 판단한다. `question` 경고는 질문형 문구이므로 함축형 명사구로 고친다. `side-bar` 경고는 상자 안 옆 강조 막대이므로 막대를 지우고 제목 색이나 테두리 색으로 강조를 옮긴다.
 - QA가 못 잡는 것은 눈으로 본다: 선, 가이드, 화살표가 글자를 관통하는지, 차트 점이 라벨을 덮는지, 2줄 셀의 세로 정렬, 카드 속 큰 빈 공간, 라이트 테마 대비.
   `contact_sheet("build", "*_16x9_*@1x.png", "sheet.png")`로 전체를 한 번에 보고, 의심 구간은 2x PNG를 잘라 확대해서 본다.
 

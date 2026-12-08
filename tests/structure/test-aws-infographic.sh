@@ -308,6 +308,22 @@ for fn, box in (("landscape", "0 0 1920 1080"), ("portrait", "0 0 1536 1920")):
         print(fn, theme, "viewBox=%s" % (('viewBox="%s"' % box) in svg), "icon=%s" % ("<image href=\"data:image/" in svg),
               "boxes=%d" % svg.count("data-box="), "lint=%d" % len(issues), issues[:3])
 print("bad", [a for a, _ in buildkit.lint('<svg><text>A · B</text><text>지연이 줄어듭니다</text><text>서비스 지연은 어디서 생기나</text><text>요청 경로별 지연 구조</text></svg>')])
+# A box carries no side accent bar (user rule of 2026-12-08): a thin filled bar at the left or right side inside a box
+CARD = '<rect x="100.0" y="100.0" width="400.0" height="120.0" rx="14.0" fill="#FFFFFF" stroke="#D5D9E2" stroke-width="1.2"/>'
+def kinds(*rects):
+    return [a for a, _ in buildkit.lint("<svg>" + CARD + "".join(rects) + "</svg>")]
+print("bar-left", kinds('<rect x="100.0" y="100.0" width="6.0" height="120.0" fill="#FF9900"/>'))
+print("bar-inset", kinds('<rect x="112.0" y="112.0" width="4.0" height="96.0" rx="2.0" fill="#41B3FF"/>'))
+print("bar-right", kinds('<rect x="494.0" y="100.0" width="6.0" height="120.0" fill="#FF5C85"/>'))
+print("bar-none", kinds(
+    '<rect x="300.0" y="110.0" width="8.0" height="100.0" fill="#41B3FF"/>',           # a chart column away from the sides
+    '<rect x="95.0" y="110.0" width="10.0" height="100.0" rx="5.0" fill="#7B8198"/>',  # an element that straddles the edge
+    '<rect x="104.0" y="150.0" width="4.0" height="16.0" fill="#FF9900"/>',            # a short tick
+    '<rect x="104.0" y="104.0" width="6.0" height="112.0" fill="none" stroke="#FF9900" stroke-width="1"/>'))  # an outline
+print("bar-data", [a for a, _ in buildkit.lint(
+    '<svg><rect x="72.0" y="456.0" width="1050.0" height="60.0" rx="6.0" fill="#F3F3F7"/>'
+    '<rect x="72.0" y="456.0" width="1040.0" height="60.0" fill="#5FA82A"/>'
+    '<rect x="1112.0" y="456.0" width="10.0" height="60.0" fill="#FF5C85"/></svg>')])   # the last piece of a stacked bar
 PY
     ) )
     for ig_c in "landscape dark viewBox=True icon=True" "landscape light viewBox=True icon=True" \
@@ -318,6 +334,18 @@ PY
     assert_not_contains "page template: every text carries its box for the overflow QA" "$IG_OUT" "boxes=0"
     assert_contains "buildkit.lint: middle dot, predicate ending and question title, noun phrase left alone" "$IG_OUT" \
         "bad ['banned-char', 'ending', 'question']"
+    for ig_c in "bar-left ['side-bar']" "bar-inset ['side-bar']" "bar-right ['side-bar']"; do
+        assert_contains "buildkit.lint: a thin filled bar at a side inside a box is a side accent bar ($ig_c)" "$IG_OUT" "$ig_c"
+    done
+    assert_contains "buildkit.lint: a chart column, an element across the edge, a tick and an outline are not side bars" "$IG_OUT" "bar-none []"
+    assert_contains "buildkit.lint: the last piece of a stacked bar is not a side bar" "$IG_OUT" "bar-data []"
+fi
+# --- The rule is in SKILL.md: the design system, the issue list of the build step and how to fix the issue ---
+for ig_c in "상자(카드, 패널, callout) 안에 옆 강조 막대를 넣지 않는다 (2026-12-08 확정)" "\`buildkit.py\`가 \`side-bar\` 이슈로 보고한다" \
+            "질문형 제목, 옆 강조 막대)" "\`side-bar\` 경고는 상자 안 옆 강조 막대이므로 막대를 지우고"; do
+    assert_contains "aws-infographic SKILL.md: no side accent bar in a box ($ig_c)" "$(cat "$IG_DIR/SKILL.md")" "$ig_c"
+done
+if "${IG_PY[@]}" -c "import PIL" >/dev/null 2>&1; then
 
     # --- icon_png.py: unknown name, PNG icons without a browser ---
     IG_OUT=$("${IG_PY[@]}" "$IG_DIR/scripts/icon_png.py" "$IG_W/icons" service/No-Such-Service 2>&1); IG_RC=$?

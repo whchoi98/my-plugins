@@ -53,8 +53,52 @@ PLAIN_END = re.compile(r"다[.!?]?$")
 QUESTION = re.compile(r"(\?|[는은인린한된할을]가|[가-힣]나)$")  # titles must be condensed noun phrases
 
 
+# A box carries no side accent bar (user rule of 2026-12-08): a thin filled bar at the left or the right side inside
+# a card, a panel or a callout. A box is set apart by its border and a faint fill; emphasis is the title color, a tag
+# or the border color. Sizes are px of the canvas.
+BAR_MAX_W, BAR_MIN_H = 10.0, 24.0      # a bar is at most this wide and at least this tall (and 3 times its width)
+BOX_MIN_W, BOX_MIN_H = 60.0, 48.0      # a box that can carry a bar; a thinner strip is a track of a data bar
+BAR_EDGE, BAR_SPAN = 16.0, 0.6         # the bar starts within this distance of the side and spans this share of the height
+_RECT = re.compile(r"<rect\b([^>]*?)/?>")
+
+
+def _rects(svg):
+    out = []
+    for m in _RECT.finditer(svg):
+        a = m.group(1)
+        v = {k: re.search(r'\b%s="([^"]*)"' % k, a) for k in ("x", "y", "width", "height", "fill", "stroke")}
+        try:
+            x, y, w, h = (float(v[k].group(1)) if v[k] else 0.0 for k in ("x", "y", "width", "height"))
+        except ValueError:
+            continue
+        out.append((x, y, w, h, v["fill"].group(1) if v["fill"] else "none", v["stroke"] is not None))
+    return out
+
+
+def side_bars(svg):
+    """Thin filled bars at the left or right side inside a box: [(side, x, y, w, h)]. A piece of a stacked bar, which
+    touches another rectangle of the same top and height, is data and is left alone."""
+    rects, found = _rects(svg), []
+    boxes = [r for r in rects if r[2] >= BOX_MIN_W and r[3] >= BOX_MIN_H and (r[4] != "none" or r[5])]
+    for bx, by, bw, bh, fill, _ in rects:
+        if fill == "none" or not (0 < bw <= BAR_MAX_W and bh >= BAR_MIN_H and bh >= 3 * bw):
+            continue
+        if any(abs(y - by) <= 1 and abs(h - bh) <= 1 and w > BAR_MAX_W and (abs(x + w - bx) <= 1 or abs(x - (bx + bw)) <= 1)
+               for x, y, w, h, f, _ in rects if f != "none"):
+            continue
+        for x, y, w, h, _, _ in boxes:
+            if not (by >= y - 1 and by + bh <= y + h + 1 and bh >= BAR_SPAN * h):
+                continue
+            side = "left" if 0 <= bx - x <= BAR_EDGE else "right" if 0 <= (x + w) - (bx + bw) <= BAR_EDGE else None
+            if side:
+                found.append((side, bx, by, bw, bh))
+                break
+    return found
+
+
 def lint(svg):
-    """Slide-text rules: no middle dot or long dashes, noun-phrase endings, no question-style titles."""
+    """Slide-text rules: no middle dot or long dashes, noun-phrase endings, no question-style titles. Shape rule: no
+    side accent bar inside a box."""
     s = re.sub(r'href="data:[^"]+"', "", svg)
     issues = []
     for t in re.findall(r"<text[^>]*>(.*?)</text>", s, flags=re.S):
@@ -67,6 +111,8 @@ def lint(svg):
             issues.append(("question", t))
     if "bundle:" in svg:
         issues.append(("unresolved-icon", ""))
+    for side, bx, by, bw, bh in side_bars(s):
+        issues.append(("side-bar", "%s side of a box at (%.0f, %.0f), %.0f x %.0f" % (side, bx, by, bw, bh)))
     return issues
 
 
