@@ -5,7 +5,7 @@ meta: 측정일 2026년 11월 2일, 서울 리전(ap-northeast-2)
 description: c7g, m7g, c8g, m8g와 c7i, m7i, c8i, m8i 2xlarge의 Spring Boot 처리량과 가격 대비 성능 (예제, 축약본)
 ---
 
-AWS Graviton 기반 c7g, m7g, c8g, m8g와 Intel Xeon 기반 c7i, m7i, c8i, m8i의 2xlarge 인스턴스를 비교했습니다. 같은 Spring Boot 애플리케이션을 Amazon EKS 노드마다 하나씩 띄우고, 노드마다 전용 부하 발생기를 붙여 서로 영향을 주지 않게 측정했습니다.
+AWS Graviton 기반 c7g, m7g, c8g, m8g와 Intel Xeon 기반 c7i, m7i, c8i, m8i의 2xlarge 인스턴스를 비교했습니다. 같은 Spring Boot 애플리케이션을 Amazon EKS 노드마다 하나씩 실행하고, 노드마다 전용 부하 발생기를 붙여 서로 영향을 주지 않게 측정했습니다.
 
 **On-Demand 가격 기준으로 Spring Boot에서는 Intel 8세대인 c8i.2xlarge의 가격 대비 성능이 가장 좋았습니다. Graviton4 기반 c8g.2xlarge는 시간당 가격이 c8i.2xlarge의 0.85배이지만 처리량이 그보다 더 낮았습니다.**
 

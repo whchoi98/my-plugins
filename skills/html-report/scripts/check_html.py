@@ -257,7 +257,7 @@ def check(path):
         if mine[0] != theirs[0]:
             errs.append("<style>이 템플릿과 다르다. 보고서마다 CSS를 고치거나 덧붙이지 않고 템플릿의 <style>을 그대로 쓴다")
         if mine[1] != theirs[1]:
-            errs.append("<script>가 템플릿과 다르다. 언어와 테마 전환이 깨지지 않게 템플릿의 <script>를 그대로 쓴다")
+            errs.append("<script>가 템플릿과 다르다. 언어와 테마 전환이 그대로 동작하게 템플릿의 <script>를 그대로 쓴다")
     for n in nodes:
         if "style" in n.attrs and not any(x.tag == "svg" for x in (n, *n.ancestors())):
             errs.append(f'L{n.line} <{n.tag} style="{snip(n.attrs["style"] or "", 30)}">: 인라인 style을 쓰지 않는다')
@@ -451,7 +451,7 @@ def check(path):
         if s.startswith(("https://", "http://")):
             warns.append(f"L{img.line} 외부 그림은 오프라인과 사내망에서 보이지 않는다: {snip(s, 50)}")
         elif not s.startswith("data:"):
-            errs.append(f"L{img.line} 상대 경로 그림({s})은 파일을 공유하면 깨진다. embed_images.py로 파일 안에 넣는다")
+            errs.append(f"L{img.line} 상대 경로 그림({s})은 파일을 공유하면 보이지 않는다. embed_images.py로 파일 안에 넣는다")
         if not (img.attrs.get("alt") or "").strip():
             warns.append(f"L{img.line} 그림에 alt(한국어 설명)가 없다")
         elif "data-alt-en" not in img.attrs:

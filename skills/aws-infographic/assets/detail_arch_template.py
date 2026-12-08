@@ -56,7 +56,7 @@ HOSTPATH = "/mnt/k8s-disks/0/ergo"
 T_KO = dict(
     title="방법 B의 상세 아키텍처: 오픈웨이트 적재에서 API 응답까지",
     sub_en="Sync once, then every new node reads from S3",
-    sub_ko="회색 화살표는 한 번만 하는 적재, 주황 화살표는 노드가 뜰 때마다 반복되는 경로",
+    sub_ko="회색 화살표는 한 번만 하는 적재, 주황 화살표는 노드가 시작될 때마다 반복되는 경로",
     note="시간은 첫 번째 실행의 기록, 퍼블릭 서브넷의 적재는 실행하지 않은 구성, 2026-12-05, 오리건 리전(us-west-2)",
     out="인터넷",
     region="오리건 리전 (us-west-2)",
@@ -65,7 +65,7 @@ T_KO = dict(
     natgw=("NAT 게이트웨이", "GB당 0.045 USD"),
     vpce=("S3 게이트웨이 엔드포인트", "적재와 복사 모두 NAT를 거치지 않음"),
     hf=dict(title="Hugging Face", chip=REPO, lines=["MXFP4, 파일 80개, 626 GB"]),
-    again="노드가 뜰 때마다 받는 것",
+    again="노드가 시작될 때마다 받는 것",
     hub=dict(title="Docker Hub", chip=IMAGE, lines=["엔진 이미지 15.6 GB, 161.7초"]),
     gh=dict(title="GitHub Releases", lines=["s5cmd 2.3.0 바이너리"]),
     ecr=dict(title="Amazon ECR Public", lines=["초기화 컨테이너 이미지"]),
@@ -101,7 +101,7 @@ T_KO = dict(
         ("네트워크 경로와 요금", [
             "적재 노드는 퍼블릭 서브넷: 인터넷 게이트웨이로 받아 NAT 요금 없음",
             "첫 실행은 프라이빗 서브넷에서 NAT 경유: 약 650 GB, 약 28 USD(추정)",
-            "GPU 노드는 뜰 때마다 약 17.7 GB를 NAT로 받음, 약 0.8 USD",
+            "GPU 노드는 시작될 때마다 약 17.7 GB를 NAT로 받음, 약 0.8 USD",
             "S3 전송은 두 서브넷 모두 게이트웨이 엔드포인트를 지나 요금 없음",
         ]),
         ("비용과 사고를 막는 장치", [

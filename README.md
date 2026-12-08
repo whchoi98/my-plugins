@@ -33,7 +33,7 @@ step with their repositories: `ui-deslop` (heydamir/unslop) removes AI slop from
 | `/my-plugins:aws-diagram` | aws-diagrams 1.0.0 | AWS architecture diagrams with the official AWS and Bedrock AgentCore icon sets, and pictograms and concept icons for what is not an AWS service |
 | `/my-plugins:aws-diagram-design` | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) (MIT), AWS edition | AWS-branded structure diagrams and charts in the source's visual types (flowchart, sequence, timeline, ER, heatmap, Sankey, kanban and more), with draw.io, Mermaid, Excalidraw and PlantUML import |
 | `/my-plugins:export-diagram`, `/my-plugins:import-drawio`, `/my-plugins:import-excalidraw`, `/my-plugins:import-mermaid`, `/my-plugins:import-plantuml` | cathrynlavery/diagram-design (MIT), AWS edition | Export an aws-diagram-design HTML file to SVG/PNG; redraw draw.io, Excalidraw, Mermaid or PlantUML sources |
-| `/my-plugins:kor-deslop` | kor-writing 1.0.0 | Removes AI tells from Korean text in one pass (97 patterns and a 115-word checklist), content unchanged |
+| `/my-plugins:kor-deslop` | kor-writing 1.0.0 | Removes AI tells from Korean text in one pass (98 patterns and a 115-word checklist), content unchanged |
 | `/my-plugins:aws-ppt-skills` | aws-deck 1.0.0 | AWS Korea decks on the 2027 AWS template (black or white theme, the two slide masters of one file) with pptxgenjs and Korean speaker notes, as PowerPoint, as one HTML file presented in a browser (presenter view with the notes), or both; the skill asks which. Diagrams are drawn from editable shapes and AWS icons, never pasted as a picture |
 | `/my-plugins:consulting-ppt-white-ppt` | aws-deck 1.0.0 | Dense consulting-report decks with a customer brand accent |
 | `/my-plugins:pptx-template-fill` | aws-deck 1.0.0 | Fills an existing .pptx template in place, keeping its layout |
@@ -260,13 +260,13 @@ HTML)를 한 번에 설치하고, 공통 디자인의 한영 단일 HTML 보고�
 | `/my-plugins:aws-diagram` | aws-diagrams 1.0.0 | 공식 AWS 아이콘과 Bedrock AgentCore 아이콘, 서비스가 아닌 것을 그리는 픽토그램과 주제별 아이콘으로 그리는 AWS 아키텍처 구성도 |
 | `/my-plugins:aws-diagram-design` | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design)(MIT)의 AWS 판 | 원본의 시각 유형(흐름도, 시퀀스, 타임라인, ER, 히트맵, Sankey, 칸반 등)을 AWS 브랜드 스킨으로 그리는 구조 다이어그램과 차트. draw.io, Mermaid, Excalidraw, PlantUML 가져오기 지원 |
 | `/my-plugins:export-diagram`, `/my-plugins:import-drawio`, `/my-plugins:import-excalidraw`, `/my-plugins:import-mermaid`, `/my-plugins:import-plantuml` | cathrynlavery/diagram-design(MIT)의 AWS 판 | aws-diagram-design HTML을 SVG/PNG로 내보내기, draw.io, Excalidraw, Mermaid, PlantUML 다시 그리기 |
-| `/my-plugins:kor-deslop` | kor-writing 1.0.0 | 한국어 글의 AI 티를 한 번에 제거(패턴 97개, 낱말 점검 목록 115개). 내용은 그대로 둡니다 |
+| `/my-plugins:kor-deslop` | kor-writing 1.0.0 | 한국어 글의 AI 티를 한 번에 제거(패턴 98개, 낱말 점검 목록 115개). 내용은 그대로 둡니다 |
 | `/my-plugins:aws-ppt-skills` | aws-deck 1.0.0 | 2027 AWS 템플릿의 블랙, 화이트 테마 덱(한 파일의 두 슬라이드 마스터. pptxgenjs, 한국어 발표 대본). PowerPoint, 브라우저에서 발표하는 HTML 한 파일(노트가 나오는 발표자 보기 포함), 또는 둘 다로 만들며 어느 것을 만들지 skill이 물어봄. 다이어그램은 그림으로 넣지 않고 편집 가능한 도형과 AWS 아이콘으로 그림 |
 | `/my-plugins:consulting-ppt-white-ppt` | aws-deck 1.0.0 | 고객 브랜드 색을 쓰는 고밀도 컨설팅 리포트 덱 |
 | `/my-plugins:pptx-template-fill` | aws-deck 1.0.0 | 기존 .pptx 템플릿의 레이아웃을 유지하며 내용 채우기 |
 | `/my-plugins:aws-reports` | aws-reports 1.0.0 | Markdown 원고 하나로 만드는 고객 공유용 Word + 단일 HTML 보고서: 벤치마크, 성공 기준별 판정과 다음 단계를 담은 PoC 결과 |
 | `/my-plugins:html-report` | 신규 | 공통 디자인의 공유용 단일 HTML 보고서: 한국어와 영어를 한 파일에, 라이트와 다크, 1440px 한 컬럼, 조사 보고서의 출처 표와 조사 방법 |
-| `/my-plugins:techblogs` | 신규 | 글쓴이 개인 기술 블로그(whchoi98.github.io, Jekyll)에 올릴 글: 사실 검증, 한국어와 영어 본문, 고정 템플릿으로 빌드하는 2층 구조의 한영 리포트 페이지(본문에는 발견과 판단, 세부는 접는 상자), 규격 검사, 로컬 서버로 띄우는 리뷰 화면, 블로그 저장소 배치와 Jekyll 빌드 |
+| `/my-plugins:techblogs` | 신규 | 글쓴이 개인 기술 블로그(whchoi98.github.io, Jekyll)에 올릴 글: 사실 검증, 한국어와 영어 본문, 고정 템플릿으로 빌드하는 2층 구조의 한영 리포트 페이지(본문에는 발견과 판단, 세부는 접는 상자), 규격 검사, 로컬 서버에서 여는 리뷰 화면, 블로그 저장소 배치와 Jekyll 빌드 |
 | `/my-plugins:aws-infographic` | 신규 (claude.ai 동기화 skill aws-infographic을 대체) | 사실 검증한 AWS 팔레트 기술 인포그래픽: 16:9 다크와 라이트 SVG, PNG(요청하면 4:5 세로), 상자, 선, 글, 아이콘이 따로 편집되는 같은 배치의 PowerPoint, 같은 내용을 텍스트 상자, 도형, 표, 차트, 아이콘 그림으로 만든 편집 가능한 PowerPoint 덱. 요청에 "상세 아키텍처"라는 말이 있으면 상세 아키텍처 그림(영역과 서브넷, 번호 붙은 경로, 네트워크 요소와 요금)을 만듦 |
 | `/my-plugins:hands-on-workshop` | 글쓴이의 my-workshop 플러그인([whchoi98/my-workshop](https://github.com/whchoi98/my-workshop))에서 이름을 바꿔 가져옴 | 실제 저장소를 읽고 만드는 핸즈온 워크숍 교재: 한국어 Markdown 장, 프롬프트 카드, 진행자 안내를 쓰고 문장의 AI 슬롭을 뺀 뒤 정적 리더(왼쪽 목차, 터미널과 AI 프롬프트 카드, 다크 모드, 읽기 기록, 오프라인 PWA)와 읽기용 ZIP으로 빌드 |
 | `/my-plugins:ui-deslop` | [heydamir/unslop](https://github.com/heydamir/unslop)(CC BY 4.0)에서 가져옴 | UI의 AI 슬롭 제거: AI가 만든 화면의 흔적(보라색 그라데이션, 글로우, 이모지 레이블, 고르지 않은 간격)을 찾아 보여 주고, 제품에서 방향을 정한 뒤 간격, 색, 아이콘, 문구, 글꼴, 레이아웃, 세부, 그림, 모션을 수정합니다 |

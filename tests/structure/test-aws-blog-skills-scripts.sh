@@ -162,6 +162,40 @@ done <<'SCR_D10'
 점유하다|프로세스가 메모리를 점유합니다. 포트를 점유한 상태입니다. 자원이 점유됩니다.|3|차지하다, 사용하다|시장 점유율이 높습니다. 점유율은 30%입니다.
 배선하다|도구를 배선합니다. 훅을 배선한 뒤 실행합니다.|2|연결하다, 설정하다|전기 배선을 점검합니다. 배선 작업은 끝났습니다.
 SCR_D10
+# Word rule of 2026-12-08, second batch (kor-deslop D-10 and D-9): eight more figurative verbs put on things and four
+# words are HARD findings; the literal uses and the look-alikes the rule names are left alone
+while IFS='|' read -r scr_w scr_bad scr_n scr_hint scr_ok; do
+    [ -n "$scr_w" ] || continue
+    scr_lint_line "$scr_bad"
+    assert_eq "lint_prose: $scr_w exits 1" "1" "$SCR_RC"
+    assert_contains "lint_prose: flags $scr_w ($scr_n forms) and names the plain word" "$SCR_OUT" "×$scr_n → $scr_hint (2026-12-08 확정, 둘째 묶음)"
+    assert_contains "lint_prose: $scr_w is the only finding of that sentence" "$SCR_OUT" "hard_findings=1"
+    scr_lint_line "$scr_ok"
+    assert_contains "lint_prose: left alone next to $scr_w: $scr_ok" "$SCR_OUT" "hard_findings=0"
+done <<'SCR_D10B'
+뜨다|먼저 뜬 노드가 주소를 받습니다. aws-node가 뜹니다. 둘째 Pod가 뜨지 못합니다. 복사본은 Pod가 떴습니다.|4|동작하다, 실행되다, 시작하다. 화면은 표시되다|먼저 동작한 노드가 주소를 받습니다. 뜨거운 구간입니다. 뜬금없는 값입니다. 눈을 뜬 뒤 자리를 뜹니다.
+띄우다|Karpenter가 노드를 띄웁니다. 서버를 띄워 확인합니다. 미리 띄운 노드입니다.|3|만들다, 실행하다, 시작하다. 화면은 열다|눈에 띄는 차이입니다. 띄어쓰기를 고칩니다. 간격을 띄웁니다. 살짝 띄운 선입니다.
+깨지다|구성이 깨집니다. 셋째 상황은 오류 없이 깨졌습니다. 호환성을 깨뜨립니다.|3|이슈가 발생하다, 동작하지 않다, 실패하다|구성에서 이슈가 발생합니다. 글자가 깨집니다. 글리프가 깨진 화면입니다. 깨끗한 로그입니다.
+닿다|통신이 닿지 않았습니다. 요청이 닿는 범위입니다. 한도에 닿았습니다.|3|되다, 도달하다, 접근하다, 적용되다|통신이 되지 않습니다. 손이 닿는 거리입니다.
+잡히다|이 상황이 잡히지 않습니다. 검사에 잡힌 항목입니다. 로그에 잡혔습니다.|3|찾아내다, 발견되다, 확인되다. 자원은 할당되다|이 상황을 찾아내기 어렵습니다. 일정이 잡혔습니다. 자리가 잡힌 뒤입니다. 사로잡힌 상태입니다.
+담다|ENI 하나가 주소 10개를 담습니다. 노드가 Pod 30개를 담는 구성입니다.|2|차지하다, 수용하다, 가지다|ENI 하나가 주소 10개를 차지합니다. 설정을 담는 템플릿입니다. 내용을 담은 파일입니다.
+지키다|서브넷을 지키지 못했습니다. 상태를 지킵니다.|2|유지하다, 보존하다|서브넷을 유지하지 못했습니다. 규칙을 지킵니다. 순서를 지켜 적용합니다.
+그리다|그림 4는 이 구성을 구성 요소 단위로 그린 것입니다. 구성도는 경로를 그립니다.|2|표현한 것, 나타낸다|그림 4는 이 구성을 표현한 것입니다. 구성도는 손으로 그리지 않습니다.
+한 벌|전역 값 한 벌을 고릅니다. 설정 두 벌이 필요합니다.|2|한 세트, 두 세트. 사본은 하나 더|전역 값 한 세트를 고릅니다. 벌금은 없습니다. 벌써 끝났습니다.
+넣다|이 값을 전역으로 넣어야 합니다. 환경 변수를 넣었습니다. 전역 높은 값만 넣은 구성입니다.|3|설정하다, 지정하다, 적용하다|이 값을 전역으로 설정해야 합니다. 제목에 측정값을 넣지 않습니다. 셀에 값을 넣습니다. 목록에 항목을 넣습니다.
+~라야|이 순서라야 한 노드에 하나만 남습니다. 이 값이라야 통과합니다.|2|~여야, ~로 동작해야|이 순서로 동작해야 한 노드에 하나만 남습니다. 값이 달라야 합니다. 하나를 골라야 합니다. 규칙을 따라야 합니다. 히말라야 원정입니다.
+~하는 편이 좋다|두 가지를 함께 적는 편이 좋습니다. 미리 예약하는 편이 좋다고 봅니다.|2|~하는 것을 권고합니다. 독자가 할 일이면 평서형 현재|두 가지를 함께 요청하는 것을 권고합니다. 이 편이 빠릅니다.
+SCR_D10B
+# Paragraph rule of 2026-12-08: a paragraph of five sentences or more is reported, not as a HARD finding; a paragraph of
+# four sentences and a list item are not reported
+scr_lint_line '첫 문장입니다. 둘째 문장입니다. 셋째 문장입니다. 넷째 문장입니다. 다섯째 문장입니다.'
+assert_contains "lint_prose: a paragraph of five sentences is reported" "$SCR_OUT" \
+    "[!] 다섯 문장 이상인 문단 1개 → 내용이 바뀌는 자리에서 나눈다 (style.md 문장 원칙, 2026-12-08 확정)"
+assert_contains "lint_prose: a long paragraph is not a HARD finding" "$SCR_OUT" "hard_findings=0"
+scr_lint_line '첫 문장입니다. 둘째 문장입니다. 셋째 문장입니다. 넷째 문장입니다.'
+assert_not_contains "lint_prose: a paragraph of four sentences is not reported" "$SCR_OUT" "다섯 문장 이상인 문단"
+scr_lint_line '- 첫 문장입니다. 둘째 문장입니다. 셋째 문장입니다. 넷째 문장입니다. 다섯째 문장입니다.'
+assert_not_contains "lint_prose: a list item of five sentences is not a paragraph" "$SCR_OUT" "다섯 문장 이상인 문단"
 # "문서가 짚는" has had its own rule since before: it is reported once, by that rule
 scr_lint_line '문서가 짚는 내용을 봅니다.'
 assert_contains "lint_prose: 문서가 짚는 is reported by its own rule" "$SCR_OUT" "[HARD] '문서가 짚는' ×1 → 직접 서술"

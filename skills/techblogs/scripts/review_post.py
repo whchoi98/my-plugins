@@ -244,11 +244,11 @@ def main():
         running = {}
     up = bool(running) and alive(int(running.get("pid", 0) or 0)) and listening(int(running.get("port", 0) or 0))
     if up:
-        print("서버가 이미 떠 있습니다. 같은 주소에서 새 화면이 열립니다.")
+        print("서버가 이미 실행 중입니다. 같은 주소에서 새 화면이 열립니다.")
         addresses(int(running["port"]), int(running["pid"]))
         return 0
     if not serve:
-        print("화면을 띄우려면 --serve를 붙여 백그라운드로 실행합니다.")
+        print("화면을 열려면 --serve를 붙여 백그라운드로 실행합니다.")
         return 0
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def __init__(self, *a, **kw):

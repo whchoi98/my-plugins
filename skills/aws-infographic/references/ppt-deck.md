@@ -241,7 +241,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/check_editable.py" <DeckName>.pptx         
 soffice --headless --convert-to pdf <DeckName>.pptx && rm -f qa-*.jpg && pdftoppm -jpeg -r 100 <DeckName>.pdf qa
 ```
 
-- `check_deck.py`의 WARN은 하나씩 읽고 고친다. 내용인 시간 값(예: "IP당 5분 300회")에 뜬 발표 시간 경고는 그대로 두고 최종 답변에 적는다. 문장을 바꿔 검사를 피하지 않는다.
+- `check_deck.py`의 WARN은 하나씩 읽고 고친다. 내용인 시간 값(예: "IP당 5분 300회")에 나온 발표 시간 경고는 그대로 두고 최종 답변에 적는다. 문장을 바꿔 검사를 피하지 않는다.
 - `check_editable.py`는 슬라이드에 연결된 SVG, 아이콘이 아닌 그림, 1.2 in보다 큰 아이콘을 ERROR로 알린다. ERROR가 있으면 그 요소를 도형, 표, 차트로 다시 만든다. `--icon-max`를 올려서 통과시키지 않는다.
 - 슬라이드마다 텍스트와 도형, 선, 표, 차트, 아이콘의 개수가 나온다. 내용 슬라이드인데 표와 차트가 0이고 도형이 서너 개뿐이면 인포그래픽의 구조가 빠진 것이므로 대응표를 다시 본다.
 - 렌더한 `qa-*.jpg`를 한 장씩 보고 글자 넘침, 줄바꿈, 겹침을 고친다. 점검 항목은 aws-ppt-skills의 Pre-Delivery QA Checklist를 따른다. 다만 15번의 GitHub 링크는 사용자가 저장소를 알려 준 경우에만 넣는다.

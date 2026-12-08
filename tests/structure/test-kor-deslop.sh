@@ -173,6 +173,37 @@ done
 assert_contains "kor-deslop: the D-10 words are not content anchors" "$KD_ANCHOR" \
     'D-10 낱말("갈린다", "가르는", "조용히", "무너지다", "터지다", "짚다", "닫힌다", "점유한다", "배선한다")도 앵커로 잡지 않고 일어난 일을 그대로 가리키는 말로 바꾼다.'
 
+# --- Second batch of 2026-12-08: eight more verbs in D-10, four words in D-9, and the paragraph rule K-10 ---
+for kd_w in '"뜨다"와 "띄우다"' '"깨지다"' '"닿다"' '"잡히다"' '"담다"' '"지키다"' '"그린 것"'; do
+    assert_contains "patterns.md D-10 names (second batch) $kd_w" "$KD_D10" "$kd_w"
+done
+for kd_w in '뜨다는 "동작하다", "실행되다"로' '띄우다는 "만들다", "실행하다"로' '깨지다는 "이슈가 발생하다", "동작하지 않다"로' \
+            '닿다는 "되다", "도달하다"로' '잡히다는 "찾아내다", "확인되다"로' '담다는 "차지하다", "수용하다"로' \
+            '지키다는 "유지하다"로' '그린 것은 "표현한 것"으로'; do
+    assert_contains "patterns.md D-10 gives the plain word (second batch): $kd_w" "$KD_D10" "$kd_w"
+done
+for kd_w in '눈에 띄다와 띄어쓰기' '글자와 화면이 깨지는 표시 문제' '일정이 잡히는 것' '내용을 담은 문서' '규칙이나 조건을 지키는 것' '사람이 그림을 그리는 것'; do
+    assert_contains "patterns.md D-10 leaves alone (second batch): $kd_w" "$KD_D10" "$kd_w"
+done
+for kd_w in '"한 벌"' '"넣다"' '"~라야"' '"~하는 편이 좋습니다"'; do
+    assert_contains "patterns.md D-9 names (second batch) $kd_w" "$KD_D9" "$kd_w"
+done
+for kd_w in '한 벌은 "한 세트"로' '넣다는 "설정하다", "지정하다"로' '~라야는 "~여야", "~로 동작해야"로' '~하는 편이 좋습니다는 "~하는 것을 권고합니다"로' \
+            '문서나 표에 항목을 넣는 것' '달라야와 골라야'; do
+    assert_contains "patterns.md D-9 (second batch): $kd_w" "$KD_D9" "$kd_w"
+done
+assert_contains "patterns.md D-9: the difference from the word list (X-16) is written down" "$KD_D9" \
+    '어휘 점검 목록 X-16은 되풀이되는 권고 말투를 "~하면 좋다"로 바꾸지만 이 행을 먼저 따름'
+assert_contains "kor-deslop: the words of the second batch are not content anchors" "$KD_ANCHOR" \
+    '둘째 묶음의 낱말("뜨다", "띄우다", "깨지다", "닿다", "잡히다", "담다", "지키다", "그린 것", "한 벌", "넣다", "~라야", "~하는 편이 좋습니다")도 같다.'
+KD_K10=$(grep -m1 -E '^\| K-10 \|' "$KD_PATTERNS" || true)
+assert_contains "patterns.md K-10: a paragraph of five sentences or more is split" "$KD_K10" \
+    "| K-10 | 한 문단에 문장이 다섯 개 이상 | 내용이 바뀌는 자리에서 문단을 나눔. 한 문단은 문장 네 개까지."
+assert_contains "patterns.md K-10: splitting removes, merges and reorders nothing" "$KD_K10" "문장을 지우거나 합치지 않고 순서도 그대로 둠."
+assert_contains "patterns.md K-10: quotations, list items and table cells are left alone" "$KD_K10" "인용문, 목록 항목, 표의 칸은 대상 아님"
+assert_contains "patterns.md E-3: the long paragraph it mixes in is bounded by K-10" "$(kd_row E-3)" "한 문장 문단과 긴 문단을 섞음. 긴 문단도 문장 네 개까지(K-10)"
+assert_eq "patterns.md: ten K principles" "10" "$KD_K"
+
 # --- The word list (references/lexicon.md): 115 rows in two tables, read once per run ---
 KD_LEX=skills/kor-deslop/references/lexicon.md
 KD_OUT=$(python3 -I - "$KD_LEX" <<'PY' 2>&1
@@ -212,7 +243,7 @@ assert_contains "lexicon.md: a word is read in its context, not replaced in bulk
 assert_contains "lexicon.md: names the word list it condenses" "$KD_LEX_TEXT" "어휘 사전 1.3(2026-11-16, 115개)"
 # One count of words wherever it is quoted
 assert_contains "count: SKILL.md says 115 words" "$KD_BODY" '낱말 115개의 점검 목록은 `references/lexicon.md`에 있다'
-assert_contains "count: README English says a 115-word checklist" "$KD_README_EN" "97 patterns and a 115-word checklist"
+assert_contains "count: README English says a 115-word checklist" "$KD_README_EN" "98 patterns and a 115-word checklist"
 assert_contains "count: README Korean says 낱말 점검 목록 115개" "$KD_README_KO" "낱말 점검 목록 115개"
 assert_contains "count: skills/CLAUDE.md says 115 words" "$(grep '^| `kor-deslop/` |' skills/CLAUDE.md)" '`references/lexicon.md` (115 words'
 assert_contains "count: CLAUDE.md says 115 words in two tables" "$(tr '\n' ' ' < CLAUDE.md | tr -s ' ')" '`references/lexicon.md` (115 words in two tables'
@@ -268,6 +299,8 @@ for kd_id in A-20 A-21 A-22 A-24 C-13 D-10 D-11 D-12 D-13 D-14 D-17 F-7; do
 done
 assert_contains "humanize-checklist.md D-10: the nine words, fixed by the table of style.md and caught as HARD" "$(grep -m1 -E '^\| D-10 \| S1 \|' "$KD_HC" || true)" \
     '사물이나 추상 개념에 붙인 "갈린다", "가르는", "조용히", "무너지다", "터지다", "짚다", "닫힌다", "점유한다", "배선한다" | style.md 금지어 표의 대체 표현으로. `lint_prose.py`가 HARD로 잡음'
+assert_contains "humanize-checklist.md D-10: the second batch follows the same table" "$(grep -m1 -E '^\| D-10 \| S1 \|' "$KD_HC" || true)" \
+    '둘째 묶음("뜨다", "띄우다", "깨지다", "닿다", "잡히다", "담다", "지키다", "그린 것")도 같음'
 
 # The change-rate one-liner in SKILL.md must actually run
 KD_SNIPPET=$(grep -m1 -oP '^\s*\Kpython3 -c ".*difflib.*" before\.txt after\.txt' "$KD_SKILL" || true)

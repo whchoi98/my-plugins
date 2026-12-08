@@ -170,6 +170,46 @@ assert_contains "aws-blog-skills SKILL.md: the nine words and what replaces each
     '"갈린다"와 "가르는"은 "달라진다", "결정하는"으로, "조용히"는 "오류나 경고 없이"로, "무너지다"는 "성립하지 않는다"나 떨어진 수치로, "터지다"는 "발생하다"로, "짚다"는 "확인하다", "설명하다"로, 글이나 논의가 "닫힌다"는 "끝난다", "마무리한다"로, "점유한다"는 "차지한다", "사용한다"로, "배선한다"는 "연결한다"로 쓴다.'
 assert_contains "aws-blog-skills SKILL.md: the linter reports them as HARD, with the exclusions" "$AB_BODY" \
     '`lint_prose.py`가 아홉 낱말을 HARD로 잡으며 엇갈리다, 헷갈리다, 되짚다, 점유율, 연결이나 파일을 닫는 것, "클러스터지만"처럼 앞 낱말에 붙은 것은 제외한다(2026-12-08 확정'
+# Word rule of 2026-12-08, second batch: eight more figurative verbs and four words. Twelve rows of style.md, twelve
+# patterns of lint_prose.py, one paragraph of SKILL.md. The nine rows of the first batch and their sentences stay as they are
+while IFS='|' read -r ab_w ab_fix ab_keep; do
+    [ -n "$ab_w" ] || continue
+    AB_ROW=$(printf '%s\n' "$AB_STYLE" | grep -E "^\| $ab_w[ ,(]" | grep -F '(2026-12-08 확정, 둘째 묶음) |' || true)
+    assert_eq "style.md: one row for $ab_w, second batch of 2026-12-08" "1" "$(printf '%s\n' "$AB_ROW" | grep -c . || true)"
+    assert_contains "style.md: $ab_w is written '$ab_fix'" "$AB_ROW" "| $ab_fix |"
+    assert_contains "style.md: the $ab_w row says '$ab_keep'" "$AB_ROW" "$ab_keep"
+    grep -qF -- "\"$ab_fix" "$SKILL_DIR/scripts/lint_prose.py" && pass "lint_prose.py HARD_RE names '$ab_fix' for $ab_w" \
+        || fail "lint_prose.py HARD_RE names '$ab_fix' for $ab_w" "style.md has the row but lint_prose.py has no such hint"
+done <<'AB_ROWS2'
+뜨다|동작하다, 실행되다, 시작하다|눈을 뜨다, 자리를 뜨다는 제외
+띄우다|만들다, 실행하다, 시작하다|눈에 띄다, 띄어쓰기, 간격을 띄우는 것은 제외
+깨지다|이슈가 발생하다, 동작하지 않다, 실패하다|글자와 화면이 깨지는 표시 문제는 제외
+닿다|되다, 도달하다, 접근하다, 적용되다|손이 닿는 것은 제외
+잡히다|찾아내다, 발견되다, 확인되다|일정, 자리, 균형이 잡히는 것은 제외
+담다|차지하다, 수용하다, 가지다|내용이나 설정을 담은 파일과 문서는 제외
+지키다|유지하다, 보존하다|규칙, 순서, 조건, 약속을 지키는 것은 제외
+그리다|표현한 것, 나타낸다|사람이 그림을 그리는 것은 제외
+한 벌|한 세트, 두 세트|사본을 뜻하면 "하나 더"로 쓴다
+값을 넣다|설정하다, 지정하다, 적용하다|문서나 표에 항목을 넣는 것은 제외
+~라야|~여야, ~로 동작해야|달라야, 골라야, 따라야는 제외
+~하는 편이 좋습니다|~하는 것을 권고합니다|독자가 할 일이면 평서형 현재로 쓴다
+AB_ROWS2
+assert_eq "lint_prose.py: twelve patterns carry the mark of the second batch" "12" "$(grep -c '(2026-12-08 확정, 둘째 묶음)"),$' "$SKILL_DIR/scripts/lint_prose.py")"
+assert_eq "lint_prose.py: the nine patterns of the first batch keep their own mark" "9" "$(grep -c '(2026-12-08 확정)"),$' "$SKILL_DIR/scripts/lint_prose.py")"
+assert_contains "style.md: the first row of the second batch states its extent" "$AB_STYLE" \
+    "이 행부터 그리다까지 여덟 행은 위 아홉 행과 같은 규칙의 둘째 묶음이다."
+assert_contains "aws-blog-skills SKILL.md: the eight verbs of the second batch and what replaces each" "$AB_BODY" \
+    '노드나 Pod가 "뜨다", "띄우다"는 "동작하다", "만들다"로, 구성이 "깨지다"는 "이슈가 발생하다"로, 통신이 "닿다"는 "되다"로, 상황이 "잡히다"는 "찾아내다"로, 자원이 주소를 "담다"는 "차지하다"로, 서브넷이나 상태를 "지키다"는 "유지하다"로, 그림이 구성을 "그린 것"은 "표현한 것"으로 쓴다.'
+assert_contains "aws-blog-skills SKILL.md: the four words of the second batch and what replaces each" "$AB_BODY" \
+    '값이나 설정의 "한 벌"은 "한 세트"로, 값이나 설정을 "넣다"는 "설정하다"로, "이 순서라야"는 "이 순서로 동작해야"로, 권고하는 "~하는 편이 좋습니다"는 "~하는 것을 권고합니다"로 쓴다.'
+assert_contains "aws-blog-skills SKILL.md: the linter reports the twelve as HARD, with the exclusions" "$AB_BODY" \
+    '`lint_prose.py`가 열두 낱말을 HARD로 잡으며 눈에 띄다, 띄어쓰기, 글자와 화면이 깨지는 표시 문제, 일정이 잡히는 것, 규칙이나 조건을 지키는 것, 문서나 표에 항목을 넣는 것, 달라야와 골라야는 제외한다(2026-12-08 확정, 둘째 묶음'
+# Paragraph rule of 2026-12-08: at most four sentences in a paragraph; lint_prose.py reports five or more
+AB_SENT=$(awk '/^## 문장 원칙/{on=1; next} on && /^## /{on=0} on' "$SKILL_DIR/references/style.md")
+assert_contains "style.md 문장 원칙: a paragraph holds at most four sentences" "$AB_SENT" \
+    "- 문단 길이: 문장이 많아지면 문단을 나눠 읽기 쉽게 한다. 한 문단은 문장 네 개까지로 하고, 다섯 개 이상이면 내용이 바뀌는 자리에서 나눈다 (2026-12-08 확정)."
+assert_contains "style.md 문장 원칙: splitting removes and merges nothing, and the linter reports it" "$AB_SENT" \
+    '문장을 지우거나 합치지 않고 나누기만 한다. 목록 항목, 표, 인용은 제외. `lint_prose.py`가 다섯 문장 이상인 문단을 경고로 알린다'
 # AI-slop rules of 2026-11-29: style.md states each rule and lint_prose.py reports it
 AB_SLOP=$(awk '/^## AI 슬롭/{on=1; next} on && /^## /{on=0} on' "$SKILL_DIR/references/style.md")
 [ -n "$AB_SLOP" ] && pass "style.md: section 'AI 슬롭' present" || fail "style.md: section 'AI 슬롭' present" "no '## AI 슬롭' heading"

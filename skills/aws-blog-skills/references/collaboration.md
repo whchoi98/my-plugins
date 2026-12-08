@@ -40,7 +40,7 @@ Quip, Word, Google Docs 같은 협업 도구로 원고를 옮긴 뒤에는 붙�
 
 ## 합친 뒤 통일 점검
 
-- 섹션을 합친 원고로 `scripts/check_structure.py`와 `scripts/lint_prose.py`를 다시 실행한다. 캡션 번호 연속성과 섹션 번호 참조는 섹션을 합칠 때 가장 자주 깨진다
+- 섹션을 합친 원고로 `scripts/check_structure.py`와 `scripts/lint_prose.py`를 다시 실행한다. 캡션 번호 연속성과 섹션 번호 참조는 섹션을 합칠 때 가장 자주 어긋난다
 - 같은 개념을 저자마다 다르게 부르는지 확인한다(예: 한쪽은 "AgentCore Runtime", 다른 쪽은 "런타임"). 다르면 style.md 기준으로 맞추고, 상대 섹션이면 코멘트로 전달한다
 - 합친 원고로 사전 점검(precheck.md)을 실행하고, WordPress 변환본은 패키징할 때 만든다(publishing.md). 상대 섹션에서 나온 감점 사유는 직접 수정하지 않고 코멘트로 전달한다 (2026-11-25 정리)
 

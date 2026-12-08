@@ -65,6 +65,10 @@ techblogs; the reference-source checker is pointed at git repositories made in `
   nine patterns of `HARD_RE` that carry the date of the rule; the sentence of the first row that states the rule
   for all nine; and the two sentences of SKILL.md (the words with their replacements, the linter with what it
   leaves alone).
+  The second batch of 2026-12-08: twelve more rows of the table, each ending with the marker of the batch
+  (`2026-12-08 확정, 둘째 묶음`) and holding the plain words and what the row leaves alone; twelve hints of
+  `HARD_RE` with that marker beside the nine of the first batch; the paragraph of SKILL.md that names the twelve;
+  and the 문장 원칙 bullet on the length of a paragraph (four sentences, split where the content changes).
 - `structure/test-aws-blog-skills-scripts.sh` — runs the aws-blog-skills scripts on fixture drafts in
   `$TEST_TMP`: `lint_prose.py` and `check_structure.py` exit codes, the `실측` and `축` rules (the axis
   metaphor flagged, chart axes and compounds such as `x축`, `압축` not), the `변경 기록` rule (both spellings
@@ -105,6 +109,12 @@ techblogs; the reference-source checker is pointed at git repositories made in `
   and the hint, no other finding) and a sentence with its look-alikes and literal uses, which is left alone
   (엇갈리다, 헷갈리다, 가르치다, 되짚다, 점유율, 배선 as a noun, a connection or a file that is closed,
   `클러스터지만`); `문서가 짚는` is reported once, by the rule it already had.
+  The second batch of 2026-12-08: for each of the twelve words a sentence with several of its forms (exit 1, the
+  count and the hint with the marker of the batch) and a sentence of look-alikes and literal uses that is left
+  alone (눈에 띄다, 띄어쓰기, 글자가 깨지다, 손이 닿다, 일정이 잡히다, 내용을 담은 파일, 규칙을 지키다, an item
+  put into a list, 달라야, 골라야, 벌써, `이 편이 빠릅니다`). The paragraph rule: a paragraph of five sentences is
+  one soft `[!]` finding with `hard_findings=0`, a paragraph of four is none, and a list item of five sentences is
+  not counted.
 - `structure/test-kor-deslop.sh` — kor-deslop: pattern table integrity (A-J severities, K without,
   unique IDs, A-17 reserved, category placement, cited IDs exist), one pattern count (A-J + K rows of
   `patterns.md`) in README (both languages), `skills/CLAUDE.md`, CLAUDE.md, SKILL.md and the
@@ -118,7 +128,11 @@ techblogs; the reference-source checker is pointed at git repositories made in `
   The update of 2026-12-08, read from the source up to the commit `scripts/reference-sources.json` records: the
   fifteen rows brought over from the source (S2), the sentences of the header and of the D section, 23 rows by the
   phrase each must hold, the G-3, H-1 and H-4 prescriptions, the D-10 row (S1, the nine words, the plain word for
-  each, what it leaves alone) and the content-anchor line of SKILL.md that names the same nine words;
+  each, what it leaves alone) and the content-anchor line of SKILL.md that names the same nine words; the second
+  batch of the same day (eight more verbs in D-10 and four words in D-9 with the plain word for each and what is
+  left alone, the sentence of the anchor line that names the twelve, the D-9 note on how it differs from X-16 of
+  the word list), the paragraph rule (row K-10, ten K principles, the bound of four sentences in E-3), the D-10
+  row of `humanize-checklist.md` naming the second batch, and the count of 98 patterns;
   `references/lexicon.md` (115 rows with 115 different IDs, both tables holding the number of rows their headings
   give, no empty cell, no arrow, dash, middle dot, slash or plus sign); the count of 115 in SKILL.md, the README in
   both languages, `skills/CLAUDE.md` and CLAUDE.md; the source note and the notice with the commit that was read;
@@ -266,6 +280,12 @@ techblogs; the reference-source checker is pointed at git repositories made in `
   `lint_prose.py`, both modules imported (nine patterns each, eight equal, `짚다` differing only by the `문서가`
   exclusion that `lint_prose.py` needs for its older rule), and `check_post.py` on copies of the built fixture: one
   WARN per word with its hint, and a paragraph of look-alikes and literal uses that raises none.
+  The second batch of 2026-12-08: the bullet of step 3 and the bullet of `design-spec.md`, twelve more patterns in
+  both modules that are equal one by one, one WARN per word on a copy of the fixture and none for its look-alikes.
+  The paragraph rule: `PARA_MAX` is 4, a paragraph of five sentences in a new post is one WARN that names how many
+  there are, a paragraph of four is none, and the rule is stated in `writing-rules.md`
+  (the paragraph after the sentence bullets and the checker table), SKILL.md step 2 (with the summary paragraph,
+  one element of the template, left alone when the linter reports it) and `design-spec.md`.
 - `structure/test-aws-infographic.sh` — aws-infographic: skill files, description routing, sections, the script
   calls in SKILL.md and no claude.ai-only paths, the PPT step (deck through `my-plugins:aws-ppt-skills`, no picture of
   the infographic, `addIcon()`, `check_editable.py`) and the same rule in `references/ppt-deck.md`, whose code blocks
@@ -311,6 +331,10 @@ techblogs; the reference-source checker is pointed at git repositories made in `
   SVG; and, with a stand-in for Playwright that keeps the SVG the browser is given, `icon_png.py --theme dark
   --bold 2` (the white icon with a doubled line under the name of the reference, an official icon as without it,
   a factor out of range refused with nothing written) and `pptkit.icon_pngs()` (one picture per icon and factor).
+  No side accent bar in a box (user request of 2026-12-08), with the standard library only: `buildkit.lint()`
+  reports a thin filled bar on the left edge, inset from it and on the right edge of a card as `side-bar`, and
+  reports none for a chart column away from the sides, an element across the edge, a short tick, an outline and
+  the last piece of a stacked bar; the rule in step 5 of SKILL.md, the issue in the list of step 8 and its fix.
   Skipped parts say why. `buildkit.py build` and the drawing of an SVG icon (both Playwright) are not run.
 - `structure/test-hands-on-workshop.sh` — hands-on-workshop: skill files, description routing, the SKILL.md statements
   (skill folder as the plugin cache, the generator call, existing handbooks, the source-material guard, build commands,
@@ -488,6 +512,10 @@ techblogs; the reference-source checker is pointed at git repositories made in `
   not read; lines that state the rule, the nine rows of `style.md`, the three rows of `lexicon.md` whose headword is
   one of the words, regex definitions and `lint_prose.py` are left out), with a self-test of the scanner on
   made-up lines.
+  The second batch of 2026-12-08, with the twelve patterns that carry the marker of the batch: none of the twelve
+  words in the same files (lines that quote one of the words to state the rule, the twelve rows of `style.md`,
+  row X-16 of `lexicon.md`, regex definitions and `lint_prose.py` are left out), again with a self-test of the
+  scanner, the number of patterns read and the number of files scanned.
 - `fixtures/secret-samples.txt` — TAB-separated `name / prefix / body`; joined at runtime so no full
   token is stored. `fixtures/false-positives.txt` — one non-secret per line.
 - `fixtures/aws-ppt-skills/` — `pictogram-deck.js` (an agenda, a card grid, two rows of icon tiles and a list of eight tiles that wraps, with pictograms and

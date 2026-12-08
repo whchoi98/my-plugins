@@ -106,7 +106,7 @@ a plugin component there. Everything under `.claude/` is only active when this r
     being asked (user rule of 2026-11-25; SKILL.md steps 6 and 7 and `precheck.md` say so together). The markup `scripts/md_to_wordpress.py` writes is the one `references/publishing.md` shows; the converter
     uploads nothing and escapes raw HTML. The criteria, the report layout and the measures follow
     comeddy/blog-precheck-plugin (MIT, `third_party/LICENSE-blog-precheck`), so keep the report's names and verdict words.
-  - kor-deslop: the pattern count (97) comes from `references/patterns.md` and is the same in `skills/CLAUDE.md`, this file
+  - kor-deslop: the pattern count (98) comes from `references/patterns.md` and is the same in `skills/CLAUDE.md`, this file
     and the README in both languages. The patterns and `references/lexicon.md` (115 words in two tables: fixed at the
     first use, or only under a condition) are a hand-made digest of humanize-korean (epoko77-ai/im-not-ai) that no
     sync copies: `scripts/reference-sources.json` records the commit that was last read (main `382d899`, 2026-12-08;
@@ -121,6 +121,16 @@ a plugin component there. Everything under `.claude/` is only active when this r
     (`tests/structure/test-integration.sh`). D-10 (user rule of 2026-12-08) is the figurative verbs and adverbs put on
     things and abstract ideas: 갈린다, 가르는, 조용히, 무너지다, 터지다, 짚다, 닫힌다 said of a text or a discussion,
     점유한다, 배선한다.
+    The second batch of the same day adds eight verbs to D-10 (뜨다, 띄우다, 깨지다, 닿다, 잡히다, 담다, 지키다, and
+    그리다 said of a figure) and four words to D-9 (한 벌, 넣다 said of a value or a setting, ~라야, ~하는 편이
+    좋습니다), each with the look-alikes it leaves alone. Its hints end with `(2026-12-08 확정, 둘째 묶음)` and the
+    sentences of the first batch stay as they are, so a later batch gets a marker of its own. Where the word list
+    differs (X-16 writes "~하면 좋다"), the row of the author is followed and says so.
+    A paragraph holds four sentences at most (user rule of 2026-12-08): K-10 and the bound in E-3 of `patterns.md`,
+    the 문장 원칙 bullet of `style.md` and a soft finding of `lint_prose.py` (`PARA_MAX`), and for techblogs
+    `PARA_MAX` of `check_post.py` (a WARN on a new post), `writing-rules.md`, `design-spec.md` and SKILL.md step 2.
+    A split removes, merges and reorders nothing; a list item, a table cell, a quotation, a caption and the summary
+    paragraph of a post (`thesis`, one element of the template) are not counted.
   - aws-ppt-skills: slides keep the template's background, logo and footer; no `·` or `—`. The template is one file,
     `assets/templates/AWS-PPT-Template-2027.pptx`, whose dark and light slide masters are the black and the white
     theme (user request of 2026-12-07). `apply_template.py` takes the master by its color map (`THEMES`) and a layout
@@ -146,7 +156,8 @@ a plugin component there. Everything under `.claude/` is only active when this r
     named `data:<label>` and a number in a circle is not a badge. `consulting-ppt-white-ppt` states the same rule
     (HARD RULE 9, `header()` without the bar beside the title) and `../aws-infographic/references/ppt-deck.md` its
     row on chips. Controls of a page (the bar and buttons of the HTML deck, a language or theme switch, the menu of a
-    post) are not badges and keep their shape; the figure helpers of aws-infographic are not covered.
+    post) are not badges and keep their shape. A box of an infographic carries no side accent bar either (user
+    request of 2026-12-08, see aws-infographic below); a tag of a figure is not covered.
   - aws-reports: a wording correction goes into `references/style-rules.md` and `scripts/style_terms.json`
     together (`"profiles": ["poc"]` for PoC-only terms); a layout rule goes into `report.mjs` `tableLayout()`
     and `check_report.py` together; example numbers come from each example's `make_charts.py`. `report.mjs`
@@ -257,6 +268,10 @@ a plugin component there. Everything under `.claude/` is only active when this r
     each), `assets/detail_arch_template.py` (stands alone on `infokit`, `T_KO` and `T_EN` with the same keys and
     list lengths, no accent bar, no environment identifier), techblogs SKILL.md step 4 with its follow-up bullet,
     and the routing line in the description and "When to use" of aws-diagram.
+    A box (a card, a panel, a callout) carries no side accent bar (user request of 2026-12-08). The rule in step 5
+    of SKILL.md, the issue and its fix in step 8, and `side_bars()` of `scripts/buildkit.py` (the `side-bar` issue
+    of `lint()`) change together. A box is set apart by its border and a faint fill, emphasis is the title color, a
+    tag or the border color, and a piece of a stacked bar is data and is left alone.
   - hands-on-workshop: the author's my-workshop plugin (whchoi98/my-workshop at `c88aad7`) under a new name, moved in
     and edited here, not vendored ([ADR-011](docs/decisions/ADR-011-hands-on-workshop-moved-in-from-my-workshop.md)). The reader's identifiers keep the earlier
     name (`my-workshop/v1` in `build.mjs` and `package_handbook.py`, the storage namespace in `theme.js`, the cache
@@ -358,7 +373,9 @@ After exiting Plan mode (`/plan`), before starting implementation:
 - Changed `skills/hands-on-workshop/assets/workshop-template/` or `scripts/create_workshop.py` -> Run `bash tests/run-all.sh hands-on-workshop` with Node 24 and the reader's packages in the npm cache (the example course is built and packaged there; without them that part is skipped)
 - Changed `skills/aws-diagram/assets/icons.json` or `scripts/build_bundle.py` -> Write the bundle only with `build_bundle.py` (`--official`, or `--kit <folder>` with the kit), keep the set counts equal in aws-diagram SKILL.md, `references/diagram_guide.md`, `primitive-aws-icons.md`, the aws-ppt-skills SKILL.md, ADR-014 and the third-party notice, then run `bash tests/run-all.sh aws-diagram`, `aws-infographic` and `aws-ppt-skills`
 - A skill that has a source is changed (any rule, pattern, word or design rule) -> First run `python3 scripts/sync_upstream_skills.py check` and `python3 scripts/check_reference_sources.py`, read what moved in the source of that skill, bring over what applies in the same change and set `reviewed` and `reviewed_on` in `scripts/reference-sources.json` (user rule of 2026-12-08; `docs/runbooks/sync-upstream-skills.md`, section 8). A rule of the author stays where it differs from the source, and the difference is written down
-- New word rule of the author -> kor-deslop row D-8, D-9 or D-10 and the content-anchor line of its SKILL.md, `style.md` and SKILL.md of aws-blog-skills, `lint_prose.py`, techblogs `check_post.py` (`WORDING`), `design-spec.md` and SKILL.md step 3, then fix the skills' own text and run `bash tests/run-all.sh scripts`, `kor-deslop`, `techblogs` and `integration`
+- New word rule of the author -> kor-deslop row D-8, D-9 or D-10 and the content-anchor line of its SKILL.md, `style.md` and SKILL.md of aws-blog-skills, `lint_prose.py`, techblogs `check_post.py` (`WORDING`), `design-spec.md` and SKILL.md step 3, then fix the skills' own text and run `bash tests/run-all.sh scripts`, `kor-deslop`, `techblogs` and `integration`. A later batch of the same day gets its own marker in the hints (as `둘째 묶음` does) and leaves the pinned sentences of the earlier batch alone
+- Changed the paragraph bound (four sentences) -> K-10 and E-3 of kor-deslop `patterns.md`, the 문장 원칙 bullet of `style.md` and `PARA_MAX` of `lint_prose.py`, `PARA_MAX` of techblogs `check_post.py`, `writing-rules.md`, `design-spec.md` and SKILL.md step 2, then run `bash tests/run-all.sh scripts`, `kor-deslop`, `aws-blog-skills` and `techblogs`
+- Changed `side_bars()` or its sizes in `skills/aws-infographic/scripts/buildkit.py` -> Keep steps 5 and 8 of SKILL.md equal, run `bash tests/run-all.sh aws-infographic`, and try the new sizes on figures already built (a stacked bar must not be reported)
 - Vendored skill (`skills/ui-deslop`, `skills/eng-deslop`) -> Change it only with `scripts/sync_upstream_skills.py` (`update`, or `render` for the description), read the source's diff first, run `bash tests/run-all.sh upstream-skills` (`docs/runbooks/sync-upstream-skills.md`)
 - aws-diagram-design -> Never edit a file of the source or `commands/*.md` by hand. Change `scripts/upstream/aws-diagram-design/recipe.json` or a block, run `python3 scripts/sync_upstream_skills.py update --skill aws-diagram-design --pinned`, then `bash tests/run-all.sh upstream` and `bash tests/run-all.sh 'aws-diagram-design$'`. An edition file (`local` in the recipe) is edited directly (`docs/runbooks/sync-upstream-skills.md`)
 - New vendored skill -> Manifest entry, NOTICE.md row, the lists of a new skill above, and the expected names in `tests/structure/test-upstream-skills.sh`

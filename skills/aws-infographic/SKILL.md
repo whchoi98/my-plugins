@@ -211,7 +211,7 @@ FIG_LANG=en uv run --no-project --with playwright==1.64.1 --with pillow python b
 - SVG `full_page` 스크린샷 타임아웃 → 고정 viewport 스크린샷 (`buildkit.render`).
 - 상대 경로 `file://` 오류 → `Path.resolve().as_uri()`.
 - 라이트 테마 주황 채움 위 흰 글자 대비 부족 → `onwarm`.
-- 차트 라벨끼리 충돌, 가이드선이 라벨 관통 → QA에 안 잡히므로 반드시 확대 확인.
+- 차트 라벨끼리 충돌, 가이드선이 라벨 관통 → QA가 찾아내지 못하므로 반드시 확대 확인.
 - 4:5 세로형에서 큰 빈 공간 → 섹션 높이 재배분, 정보와 설명을 한 줄에 나란히, `k` 확대.
 - 한 행에 칩, 태그가 많으면 폭 합계를 `rw()`로 계산해 넘치기 전에 줄이거나 다음 줄로.
 - 작업 폴더의 `infokit.py`가 아이콘을 못 찾음 → `.aws-icon-bundle`을 다시 기록하거나 `AWS_ICON_BUNDLE` 지정 (7단계).

@@ -344,6 +344,32 @@ PY
 assert_contains "check_post.py and lint_prose.py: nine patterns each for the rule of 2026-12-08" "$TB_D10" "check_post 9, lint_prose 9"
 assert_contains "check_post.py and lint_prose.py: eight of the nine patterns are equal" "$TB_D10" "same: 갈리다 가르다 조용히 무너지다 터지다 닫힌다 점유하다 배선하다"
 assert_contains "check_post.py and lint_prose.py: 짚다 differs only by the 문서가 exclusion" "$TB_D10" "other: 짚다 (lint_prose leaves 문서가 짚는 to its own rule)"
+# Word rule of 2026-12-08, second batch: eight more figurative verbs and four words. Both scripts read them with the same patterns
+assert_contains "techblogs SKILL.md step 3: the second batch is dated" "$TB_STEP3" "같은 규칙에 비유 동사 여덟 가지와 낱말 네 가지를 더했다 (2026-12-08 확정, 둘째 묶음)."
+assert_contains "techblogs SKILL.md step 3: the eight verbs of the second batch and what replaces each" "$TB_STEP3" \
+    '노드나 Pod가 "뜨다", "띄우다"는 "동작하다", "만들다"로, 구성이 "깨지다"는 "이슈가 발생하다"로, 통신이 "닿다"는 "되다"로, 상황이 "잡히다"는 "찾아내다"로, 자원이 주소를 "담다"는 "차지하다"로, 서브넷이나 상태를 "지키다"는 "유지하다"로, 그림이 구성을 "그린 것"은 "표현한 것"으로 쓴다.'
+assert_contains "techblogs SKILL.md step 3: the four words of the second batch and what replaces each" "$TB_STEP3" \
+    '값이나 설정의 "한 벌"은 "한 세트"로, 값이나 설정을 "넣다"는 "설정하다"로, "이 순서라야"는 "이 순서로 동작해야"로, 권고하는 "~하는 편이 좋습니다"는 "~하는 것을 권고합니다"로 쓴다.'
+assert_contains "techblogs SKILL.md step 3: the literal uses of the second batch stay" "$TB_STEP3" \
+    "눈에 띄다, 띄어쓰기, 글자와 화면이 깨지는 표시 문제, 일정이 잡히는 것, 규칙이나 조건을 지키는 것, 문서나 표에 항목을 넣는 것은 그대로 둔다."
+assert_contains "techblogs design-spec.md: the text rules name the check of the second batch" "$TB_SPEC_TEXT" \
+    '같은 규칙의 둘째 묶음도 본다(WARN). 노드나 Pod가 "뜨다", "띄우다", 구성이 "깨지다", 통신이 "닿다", 상황이 "잡히다", 자원이 수량을 "담다", 서브넷이나 상태를 "지키다", 그림이 구성을 "그린 것", 값이나 설정의 "한 벌", 값이나 설정을 "넣다", "이 순서라야", "~하는 편이 좋습니다"의 활용형을 본다.'
+assert_contains "techblogs design-spec.md: what the check of the second batch leaves alone" "$TB_SPEC_TEXT" \
+    "눈에 띄다, 띄어쓰기, 글자와 화면이 깨지는 표시 문제, 일정이 잡히는 것, 규칙을 지키는 것, 문서나 표에 항목을 넣는 것, 달라야와 골라야는 보지 않는다."
+TB_D10B=$("${TB_PY[@]}" - "$TB_DIR/scripts" skills/aws-blog-skills/scripts <<'PY' 2>&1 || true
+import sys
+sys.path[:0] = sys.argv[1:3]
+import check_post, lint_prose
+words = ["뜨다", "띄우다", "깨지다", "닿다", "잡히다", "담다", "지키다", "그리다", "한 벌", "넣다", "~라야", "~하는 편이 좋다"]
+post = {w: rx.pattern for rx, w, _ in check_post.WORDING if w in words}
+lint = [pat for pat, hint in lint_prose.HARD_RE if hint.endswith("(2026-12-08 확정, 둘째 묶음)")]
+print("check_post %d, lint_prose %d" % (len(post), len(lint)))
+print("same: %s" % " ".join(w for w, pat in zip(words, lint) if post.get(w) == pat))
+PY
+)
+assert_contains "check_post.py and lint_prose.py: twelve patterns each for the second batch" "$TB_D10B" "check_post 12, lint_prose 12"
+assert_contains "check_post.py and lint_prose.py: the twelve patterns of the second batch are equal" "$TB_D10B" \
+    "same: 뜨다 띄우다 깨지다 닿다 잡히다 담다 지키다 그리다 한 벌 넣다 ~라야 ~하는 편이 좋다"
 TB_SPEC_HOOKS=$(sed -n '/^## 블로그 레이아웃과 맞물리는 부분/,/^## meta.json/p' "$TB_SPEC" 2>/dev/null)
 for tb_t in 'div.wrap.page' 'nav.top.theme-bar' 'techblogs-theme' 'techblogs-lang'; do
     assert_contains "techblogs design-spec.md: blog layout hook $tb_t" "$TB_SPEC_HOOKS" "$tb_t"
@@ -658,6 +684,33 @@ if [ "$TB_RC" -eq 0 ] && [ -f "$TB_OUT/$TB_SLUG-report.html" ]; then
 TB_D10_CASES
     tb_case d10ok && tb_edit "$TB_R" '웹 문서' '엇갈리고 헷갈리는 설정, 되짚은 과정, 점유율, 전기 배선, 연결을 닫는 단계, 단일 클러스터지만 충분한 구성' \
         && tb_check "엇갈리다, 헷갈리다, 되짚다, 점유율, 배선, a closed connection and 클러스터지만 are not flagged" '결과: ERROR 0 / WARN 0' 0
+    # Word rule of 2026-12-08, second batch: each of the twelve words warns and names the plain word; the literal uses and
+    # the look-alikes are left alone
+    while IFS='|' read -r tb_n tb_bad tb_msg; do
+        [ -n "$tb_n" ] || continue
+        tb_case "d10b$tb_n" && tb_edit "$TB_R" '웹 문서' "$tb_bad" \
+            && tb_check "'$tb_bad' warns" "$tb_msg" 0
+    done <<'TB_D10B_CASES'
+1|먼저 뜬 노드 두 대|'뜨다'는 동작하다, 실행되다로 씁니다
+2|노드를 띄우는 단계|'띄우다'는 만들다, 실행하다로 씁니다
+3|오류 없이 깨지는 구성|'깨지다'는 이슈가 발생하다, 동작하지 않다로 씁니다
+4|통신이 닿지 않는 경로|'닿다'는 되다, 도달하다로 씁니다
+5|검사에 잡히지 않는 상황|'잡히다'는 찾아내다, 확인되다로 씁니다
+6|주소 10개를 담는 ENI|'담다'는 차지하다, 수용하다로 씁니다
+7|서브넷을 지키는 설정|'지키다'는 유지하다로 씁니다
+8|이 그림은 구성을 그린 것|'그리다'는 표현하다, 나타내다로 씁니다
+9|전역 값 한 벌을 고르는 방법|'한 벌'은 한 세트로 씁니다
+10|전역으로 넣는 값|'넣다'는 설정하다, 지정하다로 씁니다
+11|이 순서라야 남는 Pod|'~라야'는 ~여야, ~로 동작해야로 씁니다
+12|함께 적는 편이 좋습니다|'~하는 편이 좋다'는 ~하는 것을 권고합니다로 씁니다
+TB_D10B_CASES
+    tb_case d10bok && tb_edit "$TB_R" '웹 문서' '눈에 띄는 차이, 띄어쓰기, 글자가 깨지는 화면, 손이 닿는 거리, 일정이 잡힌 회의, 설정을 담은 파일, 규칙을 지키는 구성, 손으로 그린 구성도, 벌써 끝난 작업, 표에 값을 넣는 단계, 값이 달라야 하는 조건, 이 편이 빠른 경로' \
+        && tb_check "눈에 띄다, 띄어쓰기, a broken glyph, a set date, a kept rule, a hand-drawn figure, a value put in a table and 달라야 are not flagged" '결과: ERROR 0 / WARN 0' 0
+    # Paragraph rule of 2026-12-08: a Korean paragraph of five sentences or more warns; four sentences do not
+    tb_case para5 && tb_edit "$TB_R" '전체의 절반을 차지합니다.</p>' '전체의 절반을 차지합니다. 집계 단계가 그다음입니다. 쓰기 단계가 가장 짧습니다. 순서는 바뀌지 않습니다. 단계 사이에 대기는 없습니다.</p>' \
+        && tb_check "a Korean paragraph of five sentences warns" 'ko 문단 1개가 다섯 문장 이상입니다. 한 문단은 문장 네 개까지로 하고 내용이 바뀌는 자리에서 나눕니다' 0
+    tb_case para4 && tb_edit "$TB_R" '전체의 절반을 차지합니다.</p>' '전체의 절반을 차지합니다. 집계 단계가 그다음입니다. 쓰기 단계가 가장 짧습니다. 순서는 바뀌지 않습니다.</p>' \
+        && tb_check "a Korean paragraph of four sentences is not flagged" '결과: ERROR 0 / WARN 0' 0
     # Background paragraph (2026-11-22): the first section opens with a paragraph of one or two sentences
     tb_case lead3 && tb_edit "$TB_R" '실행된다고 가정합니다.</p>' '실행된다고 가정합니다. 읽기 단계가 가장 깁니다.</p>' \
         && tb_check "a first paragraph of three sentences warns" 'ko 첫 챕터의 첫 문단이 3문장입니다. 배경 문단은 한두 문장으로 씁니다' 0
@@ -802,6 +855,24 @@ assert_eq "writing-rules.md: twenty rules in the five groups" "20" \
     "$(sed -n '/^## 문장/,/^## 검사기가 알려 주는 것/p' "$TB_DIR/references/writing-rules.md" | sed '/^## 2층 구조/,/^## 근거/d' | grep -c '^- ')"
 assert_contains "writing-rules.md: not for republished posts, and published posts change only on request" "$TB_RULES" \
     '옮겨 싣는 글(`origin`이 있는 글)에는 적용하지 않는다. 이미 올린 글은 사용자가 요청할 때 고친다.'
+# Paragraph rule of 2026-12-08: at most four sentences in a paragraph. Stated in writing-rules.md, applied in step 2,
+# checked by check_post.py with the limit the document names. It is not one of the twenty rules of 2026-11-29
+assert_contains "writing-rules.md 문장: a paragraph holds at most four sentences" "$(sed -n '/^## 문장/,/^## 구조/p' "$TB_DIR/references/writing-rules.md")" \
+    "문단 길이(2026-12-08 확정): 문장이 많아지면 문단을 나눠 읽기 쉽게 한다. 한 문단은 문장 네 개까지로 하고, 다섯 개 이상이면 내용이 바뀌는 자리에서 나눈다."
+assert_contains "writing-rules.md 문장: splitting removes nothing and both languages split at the same place" "$TB_RULES" \
+    "문장을 지우거나 합치지 않고 나누기만 하며 영어 조각도 같은 자리에서 나눈다."
+assert_contains "writing-rules.md: the checker row names the paragraph of five sentences" "$TB_RULES" "한국어 본문의 문단이 다섯 문장 이상이다"
+TB_STEP2=$(sed -n '/^## 2\. 본문 쓰기/,/^## 3\. /p' "$TB_DIR/SKILL.md" 2>/dev/null)
+assert_contains "techblogs SKILL.md step 2: a paragraph is split at five sentences, in both languages" "$TB_STEP2" \
+    "- 문장이 많아지면 문단을 나눈다 (2026-12-08 확정). 한 문단은 문장 네 개까지로 하고 다섯 개 이상이면 내용이 바뀌는 자리에서 나눈다. 영어 조각도 같은 자리에서 나눠 두 언어의 문단 수를 맞춘다."
+assert_contains "techblogs SKILL.md step 2: the summary paragraph is one element and is left alone when the linter reports it" "$TB_STEP2" \
+    '요약 문단(`thesis`)은 템플릿에서 한 요소이므로 나누지 않는다. `lint_prose.py`가 다섯 문장 이상인 문단으로 요약 문단을 알리면 그대로 둔다.'
+assert_contains "techblogs design-spec.md: the text rules name the paragraph check" "$TB_SPEC_TEXT" \
+    '새 글의 한국어 본문에서 문단(`<p>`)이 다섯 문장 이상이면 WARN이다(2026-12-08 확정). 한 문단은 문장 네 개까지로 하고 내용이 바뀌는 자리에서 나눈다.'
+assert_contains "techblogs design-spec.md: what the paragraph check leaves alone" "$TB_SPEC_TEXT" \
+    "캡션, 한 줄 요지, 강조 문단, 목록 항목, 표의 칸은 보지 않고 옮겨 싣는 글도 보지 않는다."
+assert_eq "check_post.py: the paragraph limit is the four sentences of writing-rules.md" "4" \
+    "$("${TB_PY[@]}" -c 'import sys; sys.path.insert(0, sys.argv[1]); import check_post; print(check_post.PARA_MAX)' "$TB_DIR/scripts" 2>&1 | tail -1)"
 # Where SKILL.md applies them
 for tb_t in '[references/writing-rules.md](references/writing-rules.md) | 새 글의 범위를 정할 때(0단계) 한 번 읽고' \
             "글이 답할 질문 하나, 대상 독자 하나, 글의 유형(직접 테스트, 문서 정리)도 함께 정한다" \
@@ -1977,7 +2048,7 @@ assert_contains "new_post: the output says where the finding and the detail go" 
 
 # --- review_post.py (2026-12-05): the review screen, served on this machine; a revision next to the version before it ---
 TB_REVIEW="$TB_DIR/scripts/review_post.py"
-for tb_t in '사용자에게 리뷰를 요청하기 전에 리뷰 화면을 띄운다(2026-12-05 확정). 파일 경로나 캡처만 알려 주지 않는다.' \
+for tb_t in '사용자에게 리뷰를 요청하기 전에 리뷰 화면을 연다(2026-12-05 확정). 파일 경로나 캡처만 알려 주지 않는다.' \
             '`review_post.py "$W" --blog <블로그 저장소> --serve`를 백그라운드로 실행한다.' \
             '출력된 로컬 주소와 proxy 경로(`<code-server 주소>/proxy/<포트>/index.html`)를 사용자에게 준다.' \
             '이전에 보여 준 판이 왼쪽, 고친 판이 오른쪽에 나란히 나오고 양쪽 머리에 읽는 시간, 챕터, 본문 층의 표와 코드 상자, 접는 상자의 수가 적힌다.' \
@@ -1986,11 +2057,11 @@ for tb_t in '사용자에게 리뷰를 요청하기 전에 리뷰 화면을 띄�
             '리뷰가 끝나면 출력된 PID로 서버를 내린다. `pkill -f`로 내리지 않고 code-server를 다시 시작하지 않는다.' \
             '- 리뷰 화면의 주소(로컬 주소와 proxy 경로).' \
             '**고친 뒤의 리뷰**: 어떤 후속 요청이든 글을 고쳤으면 다시 빌드한 뒤 `review_post.py`를 다시 실행해 이전 판과 고친 판을 나란히 보여 준다(6단계).' \
-            '| 리뷰 화면 만들고 띄우기 | `python3 "${CLAUDE_SKILL_DIR}/scripts/review_post.py" "$W" --blog <블로그 저장소> --serve`'; do
+            '| 리뷰 화면 만들고 열기 | `python3 "${CLAUDE_SKILL_DIR}/scripts/review_post.py" "$W" --blog <블로그 저장소> --serve`'; do
     assert_contains "techblogs SKILL.md review: '${tb_t:0:44}'" "$TB_SKILL" "$tb_t"
 done
 for tb_t in '## 리뷰 화면' \
-            '초안을 빌드하고 검사한 뒤 사용자에게 리뷰를 요청하기 전에 리뷰 화면을 띄우고 주소를 준다(2026-12-05 확정).' \
+            '초안을 빌드하고 검사한 뒤 사용자에게 리뷰를 요청하기 전에 리뷰 화면을 열고 주소를 준다(2026-12-05 확정).' \
             'python3 "${CLAUDE_SKILL_DIR}/scripts/review_post.py" "$W" --blog <블로그 저장소> --serve' \
             '마지막으로 보존한 판이 왼쪽, 고친 판이 오른쪽에 나란히 놓이고 고친 판이 다음 번호로 보존된다. 페이지가 같으면 화면만 다시 만든다.' \
             '보존한 판이 없고 `--blog`의 저장소에 같은 slug의 글이 있으면 게시본이 왼쪽에 놓인다.' \
@@ -2016,7 +2087,7 @@ tb_review "a work folder that was not built is refused" '빌드한 페이지가 
 tb_review "the first run keeps the built page as version 01" '판 01: 지금 빌드한 페이지를 보존했습니다.' 0
 assert_contains "review_post: the first screen shows that one page and says what a later run does" "$TB_MSG" "리뷰 화면: $TB_WK/review/index.html (한 판)"
 assert_contains "review_post: the counts of the page are printed" "$TB_MSG" '새 판: 읽는 시간 3분, 챕터 2개, 표 1개, 코드 상자 1개, 접는 상자 0개'
-assert_contains "review_post: without --serve the output says how to show the screen" "$TB_MSG" '화면을 띄우려면 --serve를 붙여 백그라운드로 실행합니다.'
+assert_contains "review_post: without --serve the output says how to show the screen" "$TB_MSG" '화면을 열려면 --serve를 붙여 백그라운드로 실행합니다.'
 assert_contains "review_post: without --blog the output says that the fonts may fall back" "$TB_MSG" '글꼴: --blog가 없어 블로그의 글꼴 파일을 불러오지 못합니다.'
 assert_eq "review_post: the first screen has one frame, version 01" "versions/01/$TB_SLUG-report.html " "$(tb_frames)"
 assert_contains "review_post: the first screen is one column" "$(cat "$TB_WK/review/index.html" 2>/dev/null)" '<div class="cols one">'
@@ -2152,7 +2223,7 @@ out.append("loopback=%s" % only)
 # a second run for the same folder starts no second server
 try:
     again = subprocess.run(run + [work, "--serve", "--port", str(port)], capture_output=True, text=True, timeout=20)
-    out.append("again=%s" % ("서버가 이미 떠 있습니다. 같은 주소에서 새 화면이 열립니다." in again.stdout
+    out.append("again=%s" % ("서버가 이미 실행 중입니다. 같은 주소에서 새 화면이 열립니다." in again.stdout
                             and "로컬 주소: http://127.0.0.1:%d/index.html" % port in again.stdout and again.returncode == 0))
 except subprocess.TimeoutExpired:
     out.append("again=a second server was started")
