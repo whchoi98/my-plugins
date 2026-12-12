@@ -84,6 +84,11 @@ Shipped skills. Each directory is one skill, invoked as `/my-plugins:<name>`. Th
   (`check_deck.py` reports each as an ERROR), consulting-ppt-white-ppt, html-report, techblogs and the reader of
   hands-on-workshop. A control of a page is not a badge. A box of an infographic carries no side accent bar either
   (aws-infographic: `buildkit.py` reports it as a `side-bar` issue of its lint); a tag of a figure stays.
+- A code block of a page made from an HTML template is a macOS terminal window with a copy button (user rule of
+  2026-12-11): html-report and techblogs (`div.snippet`; `check_html.py` and `check_post.py` report a `<pre>` outside it
+  as an ERROR) and the HTML file of aws-reports (`div.br-term`, written by `report.mjs` and checked by
+  `check_report.py`; the Word file keeps its gray box). One set of values in the three skills, the same dark window
+  in both themes, no wide shadow. The reader of hands-on-workshop already has it for shell blocks and is unchanged.
 - A Korean paragraph holds four sentences at most (user rule of 2026-12-08): kor-deslop K-10, aws-blog-skills
   (`style.md`, a soft finding of `lint_prose.py`) and techblogs (`writing-rules.md`, a WARN of `check_post.py` on a
   new post). The word rules of the author gained a second batch of twelve on the same day; the list is in the

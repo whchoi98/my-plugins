@@ -106,17 +106,19 @@ h2{font-family:var(--f-display);font-weight:700;font-size:26px;line-height:1.3;m
 code{font-family:var(--f-mono);font-size:.88em;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
 pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.5}
 pre code{background:none;padding:0;font-size:13px;overflow-wrap:normal}
-/* 코드 스니펫: 언어 이름과 복사 버튼이 있는 상자 */
-.snippet{border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden;min-width:0}
-.snippet-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 6px 14px;background:var(--soft);border-bottom:1px solid var(--line)}
-.snippet-bar .lang{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
-.snippet pre{margin:0;border:0;border-radius:0;background:transparent}
-button.copy{font:inherit;font-size:12px;line-height:1.4;padding:3px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
-button.copy:hover{border-color:var(--accent);color:var(--accent)}
+/* 코드 스니펫: 맥 터미널 창 모양의 상자. 제목 줄에 창 버튼 셋, 언어 이름, 복사 버튼이 있고 두 테마에서 같은 어두운 창이다 */
+.snippet{border:1px solid #404754;border-radius:10px;background:#181d25;color:#edf1f7;overflow:hidden;min-width:0;color-scheme:dark}
+.snippet-bar{display:flex;align-items:center;gap:12px;min-height:40px;padding:6px 10px 6px 14px;background:linear-gradient(#343b46,#292f39);border-bottom:1px solid #141922}
+.snippet-bar::before{content:"";flex:0 0 auto;width:11px;height:11px;margin-right:36px;border-radius:50%;background:#ff5f57;box-shadow:18px 0 0 #febc2e,36px 0 0 #28c840}
+.snippet-bar .lang{flex:1 1 auto;min-width:0;font-family:var(--f-mono);font-size:12px;color:#aab7c8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.snippet pre{margin:0;border:0;border-radius:0;background:transparent;color:inherit}
+button.copy{flex:0 0 auto;font:inherit;font-size:12px;line-height:1.4;padding:3px 10px;border:1px solid #8d99a8;border-radius:6px;background:transparent;color:#e5e9ef;cursor:pointer}
+button.copy:hover{background:#414d5c;border-color:#e5e9ef}
+button.copy:focus-visible{outline:2px solid #e5e9ef;outline-offset:2px}
 button.copy .ok{display:none}
 button.copy.done .ok{display:inline}
 button.copy.done .i{display:none}
-button.copy.done{border-color:var(--good);color:var(--good)}
+button.copy.done{border-color:#7fd6a1;color:#7fd6a1}
 /* 접는 상자: 명령, 로그, 전체 결과처럼 따라 하거나 검증하려는 독자가 펼쳐 보는 내용 */
 details.more{border:1px solid var(--line);border-radius:10px;background:var(--surface);min-width:0}
 details.more>summary{display:flex;align-items:center;gap:10px;padding:9px 14px;font-size:13.5px;font-weight:700;color:var(--ink);cursor:pointer;list-style:none;border-radius:10px}
@@ -197,6 +199,10 @@ html[data-lang="en"] .l-ko{display:none!important}
   nav.top,nav.toc,button.copy,details.more>summary::after{display:none}
   .wrap{max-width:none;padding:0;gap:36px}
   .sec,figure.fig,.scroll,.snippet{break-inside:avoid-page}
+  .snippet{background:#ffffff;color:#15202b;border-color:#d9e0e7}
+  .snippet-bar{background:none;border-bottom-color:#d9e0e7}
+  .snippet-bar::before{display:none}
+  .snippet-bar .lang{color:#5a6774}
   details.more{break-inside:auto}
   .sec{break-inside:auto}
 }

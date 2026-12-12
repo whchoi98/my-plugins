@@ -61,6 +61,14 @@ the dev harness cannot be bypassed silently.
 `build_bundle.py` (aws-diagram) and `build_aws_icons.py` (aws-diagram-design) rebuild a skill's own `assets/`
 from an icon package. They are maintainer tools for a clone; no workflow step runs them.
 
+**Script in the pages the skills write.** A code block of an html-report page, a techblogs post and the HTML file of
+aws-reports has a copy button (user rule of 2026-12-11). The inline script of the page writes the text of that one
+code block to the clipboard when the reader clicks the button (`navigator.clipboard.writeText`, or a hidden
+`textarea` with `document.execCommand('copy')` on a page that is no secure context). It never reads the clipboard,
+loads nothing and sends nothing. html-report and techblogs keep the template's `<script>` unchanged, which their
+checkers compare; `report.mjs` writes the script only into a page that has a code block, and `check_report.py`
+reports a page whose code blocks have the button but no script.
+
 **Derived skill.** `aws-diagram-design` is the AWS edition of cathrynlavery/diagram-design. `sync_upstream_skills.py`
 rebuilds it from the source by `scripts/upstream/aws-diagram-design/recipe.json`: it rewrites `.md` and `.html` files
 only, copies the source's eight Python scripts byte for byte, and refuses before writing anything when an anchor of
@@ -261,6 +269,8 @@ User-level writes: `~/.local/bin`, `~/.local/opt/libreoffice`, `~/.local/share/f
 | setup | 자기 폴더와 옆 skill 폴더 | 사용자 홈(아래 참고). 시스템 패키지는 `--sudo`일 때만 | 아래 내려받기 |
 
 `build_bundle.py`(aws-diagram)와 `build_aws_icons.py`(aws-diagram-design)는 아이콘 패키지로 skill 자신의 `assets/`를 다시 만드는 관리자용 도구입니다. 클론에서만 쓰며, 워크플로 단계에서는 실행하지 않습니다.
+
+**skill이 만드는 페이지의 스크립트.** html-report 페이지, techblogs 글, aws-reports의 HTML 파일은 코드블록에 복사 버튼이 있습니다(2026-12-11 사용자 규칙). 읽는 사람이 버튼을 누르면 페이지의 인라인 스크립트가 그 코드블록 하나의 글을 클립보드에 씁니다(`navigator.clipboard.writeText`, 보안 컨텍스트가 아닌 페이지에서는 숨긴 `textarea`와 `document.execCommand('copy')`). 클립보드를 읽지 않고, 아무것도 불러오거나 보내지 않습니다. html-report와 techblogs는 템플릿의 `<script>`를 그대로 두며 검사기가 이를 비교합니다. `report.mjs`는 코드블록이 있는 페이지에만 스크립트를 쓰고, `check_report.py`는 코드블록에 버튼이 있는데 스크립트가 없는 페이지를 알립니다.
 
 **다시 만드는 skill.** `aws-diagram-design`은 cathrynlavery/diagram-design의 AWS 판입니다. `sync_upstream_skills.py`가 `scripts/upstream/aws-diagram-design/recipe.json`의 변환 규칙으로 원본에서 다시 만듭니다. `.md`와 `.html` 파일만 변환하고, 원본의 Python 스크립트 8개는 바이트 그대로 복사하며, 변환 규칙의 기준 문장이 사라졌거나 금지한 토큰이 남으면 아무것도 쓰기 전에 거부합니다. 동기화, `.github/workflows/sync-aws-diagram-design.yml`(2주에 한 번, 같은 권한, 브랜치는 `sync/aws-diagram-design` 하나), `tests/structure/test-aws-diagram-design.sh`는 원본의 스크립트를 실행하지 않습니다. 이 테스트는 스크립트를 파싱만 하고, 목록에 없는 import나 코드와 프로세스를 실행하는 호출이 있으면 실패합니다. 고정한 커밋의 스크립트 8개를 읽기 전용으로 검토한 결과(2026-11-24) 네트워크 호출, 프로세스와 동적 코드 실행, 환경 변수와 홈 폴더 접근이 없고, 쓰기는 명령줄에서 지정한 경로에만 합니다. 한계는 두 가지입니다. `export_png.py`는 HTML을 네트워크와 JavaScript가 켜진 Chromium으로 엽니다. 그래서 skill이 만들었고 `self_check.py`와 `aws_check.py`를 통과한 다이어그램에만 쓰고, 다른 곳에서 받은 HTML에는 쓰지 않습니다. 그리고 악의적으로 만든 원본이나 HTML은 `export_svg.py`, `self_check.py`, `verify_geometry.py`, 추출기 세 개를 아주 오래 실행되게 할 수 있습니다(역추적이 많은 정규식, 큰 좌표를 도는 반복). 잃는 것은 시간이고 데이터는 아닙니다.
 

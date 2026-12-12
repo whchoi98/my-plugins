@@ -571,7 +571,15 @@ function renderHtml(model, fm, fonts, outFile) {
     const start = b.ordered && b.start !== 1 ? ` start="${b.start}"` : '';
     return `<${tag}${start}>${b.items.map((it) => `<li>${inl(it.spans)}${it.sub ? list(it.sub) : ''}</li>`).join('')}</${tag}>`;
   };
-  const code = (b) => `<pre class="br-code${pb(b)}"><code>${esc(b.text)}</code></pre>`;
+  // A code block of the page is a macOS terminal window: the title bar holds the three window buttons (drawn by CSS),
+  // the language name and a copy button. The Word file keeps its plain box.
+  let terms = 0;
+  const code = (b) => {
+    terms++;
+    const lang = String(b.lang || '').trim().split(/\s+/)[0] || 'text';
+    return `<div class="br-term${pb(b)}"><div class="br-term-bar"><span class="br-term-lang">${esc(lang)}</span>`
+      + `<button type="button" class="br-copy">복사</button></div><pre class="br-code"><code>${esc(b.text)}</code></pre></div>`;
+  };
   const capNote = (sp) => (sp ? `<p class="br-capnote${noteOneLine(sp) ? ' one' : ''}">${inl(sp)}</p>` : '');
   const html = [];
   let open = false;
@@ -666,11 +674,34 @@ table.br-wide th,table.br-wide td,table.br-xwide th,table.br-xwide td{padding:6p
 .br-note{background:var(--note);border:1px solid var(--line);border-radius:6px;padding:16px 20px;margin:22px 0}
 .br-note-title{font-weight:700;margin:0 0 6px}
 .br-note>:last-child,.br-note li:last-child{margin-bottom:0}
-.br-code{background:var(--code);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:0 0 18px;overflow-x:auto;font-size:13.5px;line-height:1.6}
+.br-term{border:1px solid #404754;border-radius:10px;background:#181d25;color:#edf1f7;margin:0 0 18px;overflow:hidden;color-scheme:dark}
+.br-term-bar{display:flex;align-items:center;gap:12px;min-height:40px;padding:6px 10px 6px 14px;background:linear-gradient(#343b46,#292f39);border-bottom:1px solid #141922}
+.br-term-bar::before{content:"";flex:0 0 auto;width:11px;height:11px;margin-right:36px;border-radius:50%;background:#ff5f57;box-shadow:18px 0 0 #febc2e,36px 0 0 #28c840}
+.br-term-lang{flex:1 1 auto;min-width:0;font-family:'${MONO}',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.5;color:#aab7c8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.br-copy{flex:0 0 auto;font:inherit;font-size:12px;line-height:1.4;padding:3px 10px;border:1px solid #8d99a8;border-radius:6px;background:transparent;color:#e5e9ef;cursor:pointer}
+.br-copy:hover{background:#414d5c;border-color:#e5e9ef}
+.br-copy:focus-visible{outline:2px solid #e5e9ef;outline-offset:2px}
+.br-copy.done{border-color:#7fd6a1;color:#7fd6a1}
+.br-code{margin:0;padding:12px 16px;overflow-x:auto;font-size:13.5px;line-height:1.6}
 .br-code code{font-size:inherit}
 @media (max-width:640px){main{padding:28px 16px 64px}h1{font-size:24px}h2{font-size:19px;margin-top:44px}table{font-size:13px}.br-capnote.one{text-align:left}}
 @page{size:A4;margin:20mm;@top-right{content:"${headerText}";font-size:7.5pt;color:#6B7280}@bottom-center{content:counter(page) " / " counter(pages);font-size:8pt;color:#6B7280}}
-@media print{:root{--ink:#${C.ink};--muted:#${C.muted};--line:#${C.line};--head:#${C.head};--note:#${C.note};--code:#${C.code};--title:#${C.title};--bg:#FFFFFF}body{font-size:10pt}main{max-width:none;padding:0}.br-pb{break-before:page}figure,.br-note,.br-code,tr{break-inside:avoid}h2,h3{break-after:avoid}a{color:inherit}}`;
+@media print{:root{--ink:#${C.ink};--muted:#${C.muted};--line:#${C.line};--head:#${C.head};--note:#${C.note};--code:#${C.code};--title:#${C.title};--bg:#FFFFFF}body{font-size:10pt}main{max-width:none;padding:0}.br-pb{break-before:page}figure,.br-note,.br-term,tr{break-inside:avoid}h2,h3{break-after:avoid}a{color:inherit}.br-term{background:#FFFFFF;color:var(--ink);border-color:var(--line)}.br-term-bar{background:none;border-bottom-color:var(--line)}.br-term-bar::before,.br-copy{display:none}.br-term-lang{color:var(--muted)}}`;
+  // Copy button of a code block: the text of the pre next to it goes to the clipboard. Written only when the page has a code block.
+  const copyScript = terms ? `<script>
+(function(){
+  function fallbackCopy(t){var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.top='-1000px';document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy')}catch(x){}document.body.removeChild(a);return ok}
+  function copied(b,ok){b.setAttribute('data-copied',ok?'1':'0');if(!ok)return;b.classList.add('done');b.textContent='복사됨';clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove('done');b.textContent='복사'},1600)}
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('.br-copy');if(!b)return;
+    var box=b.closest('.br-term'),pre=box&&box.querySelector('pre');if(!pre)return;
+    var txt=pre.textContent.replace(/\\n$/,'');
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(txt).then(function(){copied(b,true)},function(){copied(b,fallbackCopy(txt))})}
+    else{copied(b,fallbackCopy(txt))}
+  });
+})();
+</script>
+` : '';
   const doc = `<!doctype html>
 <html lang="ko">
 <head>
@@ -686,7 +717,7 @@ ${css}
 <main class="br">
 ${html.join('\n')}
 </main>
-</body>
+${copyScript}</body>
 </html>
 `;
   fs.writeFileSync(outFile, doc);

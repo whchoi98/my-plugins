@@ -120,6 +120,39 @@ for ar_pin in $AR_PINS; do
     assert_contains "setup SKILL.md names the pinned ${ar_pin%@*} version" "$(cat skills/setup/SKILL.md)" "${ar_pin%@*} ${ar_pin#*@}"
 done
 
+# --- Code block (user rule of 2026-12-11): in the HTML file a code block is a macOS terminal window with a copy
+# button; the Word file keeps its plain box. SKILL.md, markdown-spec.md, report.mjs and check_report.py say so together ---
+AR_SPEC=$(cat "$AR_DIR/references/markdown-spec.md" 2>/dev/null)
+AR_MJS=$(cat "$AR_DIR/scripts/report.mjs" 2>/dev/null)
+AR_CHECK_TEXT=$(cat "$AR_DIR/scripts/check_report.py" 2>/dev/null)
+assert_contains "aws-reports SKILL.md step 6: a code block is a terminal window in HTML and a plain box in Word" \
+    "$(awk '/^## 6\. /{on=1; next} on && /^## /{on=0} on' "$AR_DIR/SKILL.md")" \
+    'HTML에서는 복사 버튼이 있는 맥 터미널 창으로, Word에서는 옅은 회색 상자로 나온다 (2026-12-11 확정)'
+for ar_s in 'Word에서는 옅은 회색 상자이고 HTML에서는 맥 터미널 창 모양이다 (2026-12-11 확정).' \
+            '터미널 창은 제목 줄에 창 버튼 셋(빨강, 노랑, 초록), 언어 이름, 복사 버튼이 있고 라이트와 다크 테마에서 같은 어두운 창이다.' \
+            '이름은 터미널 창의 제목 줄에 나오고, 쓰지 않으면 `text`가 된다.' \
+            '인쇄할 때 터미널 창은 흰 바탕과 어두운 글자로 바뀌고 창 버튼과 복사 버튼은 나오지 않는다.' \
+            '원고에는 코드 블록만 쓰고 HTML을 직접 쓰지 않는다.'; do
+    assert_contains "aws-reports markdown-spec.md: '${ar_s:0:28}'" "$AR_SPEC" "$ar_s"
+done
+assert_not_contains "aws-reports markdown-spec.md: the code block is no longer a gray box in both files" "$AR_SPEC" "코드 블록은 옅은 회색 상자에 D2Coding으로"
+assert_contains "report.mjs: a code block is the dark terminal window" "$(printf '%s\n' "$AR_MJS" | grep '^\.br-term{')" \
+    "border-radius:10px;background:#181d25;color:#edf1f7"
+assert_not_contains "report.mjs: the terminal window has no shadow" "$(printf '%s\n' "$AR_MJS" | grep '^\.br-term{')" "box-shadow"
+assert_contains "report.mjs: three window buttons drawn by CSS (red, yellow, green)" "$(printf '%s\n' "$AR_MJS" | grep '^\.br-term-bar::before{')" \
+    "background:#ff5f57;box-shadow:18px 0 0 #febc2e,36px 0 0 #28c840"
+assert_eq "report.mjs: nothing in the terminal window moves (no animation, no transition)" "0" \
+    "$(printf '%s\n' "$AR_MJS" | grep -E '^\.br-(term|copy)' | grep -cE 'animation|transition')"
+assert_contains "report.mjs: the window has the language name and the copy button" "$AR_MJS" \
+    '<button type="button" class="br-copy">복사</button></div><pre class="br-code"><code>'
+assert_contains "report.mjs: the copy script is written only for a page with a code block" "$AR_MJS" 'const copyScript = terms ? `<script>'
+assert_contains "report.mjs: the copy script has a fallback for a page that is no secure context" "$AR_MJS" "document.execCommand('copy')"
+assert_contains "report.mjs: print turns the window light and hides the buttons" "$AR_MJS" ".br-term-bar::before,.br-copy{display:none}"
+for ar_s in "outside a terminal window (div.br-term): no copy button" "a terminal window needs one language name (span.br-term-lang), one copy button" \
+            "terminal window is not the dark window" "terminal window has no window buttons in CSS" "code blocks have a copy button but the page has no copy script"; do
+    assert_contains "check_report.py: reports '$ar_s'" "$AR_CHECK_TEXT" "$ar_s"
+done
+
 # --- engine: only when node and the npm packages are reachable ---
 AR_ROOT=""
 if command -v node >/dev/null 2>&1; then
@@ -190,6 +223,94 @@ PY
     AR_OUT=$("${AR_PY[@]}" "$AR_DIR/scripts/check_report.py" "$TEST_TMP/ar-neg/n.html" 2>&1)
     assert_contains "aws-reports checker: html header rule" "$AR_OUT" "two-line table header is not centered"
     assert_contains "aws-reports checker: html caption note rule" "$AR_OUT" "caption note alignment class"
+
+    # Code blocks (2026-12-11): three blocks (a language, none, one inside a box), each a terminal window in the HTML file
+    mkdir -p "$TEST_TMP/ar-code"
+    cat > "$TEST_TMP/ar-code/code.md" <<'MD'
+---
+title: 코드 블록 시험
+---
+리드 문단입니다.
+
+## 측정 환경과 방법
+
+부하 명령은 다음과 같습니다.
+
+```bash
+wrk -t8 -c200 <host> & echo "done"
+```
+
+언어 이름을 쓰지 않은 블록입니다.
+
+```
+plain output
+```
+
+<!-- pagebreak -->
+
+## 종합 평가
+
+> **확인한 설정**
+>
+> ```yaml
+> replicas: 3
+> ```
+
+끝 문단입니다.
+MD
+    "${AR_NODE[@]}" "$TEST_TMP/ar-code/code.md" --out-dir "$TEST_TMP/ar-code/out" >/dev/null 2>&1
+    AR_CODE=$("${AR_PY[@]}" - "$TEST_TMP/ar-code/out/code.html" "$TEST_TMP/ar-code/out/code.docx" <<'PY' 2>&1 || true
+import re, sys, zipfile
+s = open(sys.argv[1], encoding="utf-8").read()
+body = s[s.index("<main"):]
+print("windows", len(re.findall(r'<div class="br-term[ "]', body)))
+print("langs", ",".join(re.findall(r'<span class="br-term-lang">([^<]*)</span>', body)))
+print("buttons", body.count('<button type="button" class="br-copy">복사</button>'))
+print("pres", len(re.findall(r"<pre\b", body)), body.count('</div><pre class="br-code"><code>'))
+print("scripts", s.count("<script>"), "after-main", s.index("<script>") > s.index("</main>"))
+print("escaped", 'wrk -t8 -c200 &lt;host&gt; &amp; echo &quot;done&quot;' in body)
+print("in-box", bool(re.search(r'<aside class="br-note[^>]*>.*?<div class="br-term">.*?</aside>', body, re.S)))
+doc = zipfile.ZipFile(sys.argv[2]).read("word/document.xml").decode("utf-8")
+print("word", "replicas: 3" in doc, "복사" in doc, ">bash<" in doc)
+PY
+)
+    assert_eq "aws-reports code blocks: three terminal windows with language names, copy buttons and one script; Word has the code only" \
+        "windows 3|langs bash,text,yaml|buttons 3|pres 3 3|scripts 1 after-main True|escaped True|in-box True|word True False False" \
+        "$(printf '%s' "$AR_CODE" | tr '\n' '|')"
+    AR_OUT=$("${AR_PY[@]}" "$AR_DIR/scripts/check_report.py" "$TEST_TMP/ar-code/out/code.html" 2>&1); AR_RC=$?
+    assert_eq "aws-reports code blocks: check_report exits 0 on the page" "0" "$AR_RC"
+    assert_not_contains "aws-reports code blocks: no ERROR on the page" "$AR_OUT" "ERROR"
+    assert_eq "aws-reports: a page without a code block carries no script (PoC example)" "0" "$(grep -c '<script' "$TEST_TMP/ar-poc/example.html")"
+    assert_eq "aws-reports: the benchmark example has one terminal window" "1" "$(grep -c '<div class="br-term">' "$TEST_TMP/ar-benchmark/example.html")"
+    # ar_code_neg NAME OLD NEW NEEDLE: the page with every OLD replaced must fail with NEEDLE
+    ar_code_neg() {
+        local out rc
+        "${AR_PY[@]}" - "$TEST_TMP/ar-code/out/code.html" "$TEST_TMP/ar-code/neg-$1.html" "$2" "$3" <<'PY' >/dev/null 2>&1 || { fail "aws-reports checker: $1" "fixture text not found: $2"; return; }
+import sys
+src, dst, old, new = sys.argv[1:]
+s = open(src, encoding="utf-8").read()
+if old not in s:
+    sys.exit(1)
+open(dst, "w", encoding="utf-8").write(s.replace(old, new))
+PY
+        out=$("${AR_PY[@]}" "$AR_DIR/scripts/check_report.py" "$TEST_TMP/ar-code/neg-$1.html" 2>&1); rc=$?
+        assert_contains "aws-reports checker: $1" "$out" "$4"
+        assert_eq "aws-reports checker: $1 (exit 1)" "1" "$rc"
+    }
+    ar_code_neg "a code block outside a terminal window" '<div class="br-term">' '<div class="br-box">' \
+        "3 code block(s) outside a terminal window (div.br-term): no copy button"
+    ar_code_neg "a terminal window without the copy button" '<button type="button" class="br-copy">복사</button>' '' \
+        "a terminal window needs one language name (span.br-term-lang), one copy button"
+    ar_code_neg "a copy button without type=button" '<button type="button" class="br-copy">' '<button class="br-copy">' \
+        "a terminal window needs one language name"
+    ar_code_neg "a terminal window without the language name" '<span class="br-term-lang">' '<span class="br-name">' \
+        "a terminal window needs one language name"
+    ar_code_neg "a page without the copy script" "closest('.br-copy')" "closest('.br-none')" \
+        "code blocks have a copy button but the page has no copy script"
+    ar_code_neg "a changed window button color" '36px 0 0 #28c840' '36px 0 0 #2255cc' \
+        "terminal window has no window buttons in CSS"
+    ar_code_neg "a light code box instead of the dark window" 'border-radius:10px;background:#181d25;color:#edf1f7' \
+        'border-radius:10px;background:#f7f8fa;color:#16191f' "terminal window is not the dark window"
 
     # PoC wording and structure warnings on a deliberately bad draft
     "${AR_NODE[@]}" tests/fixtures/aws-reports-poc-bad.md --out-dir "$TEST_TMP/ar-bad" >/dev/null 2>&1

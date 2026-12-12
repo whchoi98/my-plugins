@@ -44,7 +44,7 @@
       "skill": "aws-ppt-skills, consulting-ppt-white-ppt, html-report, techblogs, hands-on-workshop",
       "name": "Impeccable slop catalog",
       "page": "https://impeccable.style",
-      "reviewed_on": "2026-12-08",
+      "reviewed_on": "2026-12-11",
       "into": [
         "skills/aws-ppt-skills/SKILL.md",
         "skills/aws-ppt-skills/scripts/check_deck.py",
@@ -53,7 +53,7 @@
         "skills/techblogs/references/design-spec.md",
         "skills/hands-on-workshop/references/reader.md"
       ],
-      "note": "The names of the three design tells the decks and pages avoid (side accent bar, side-tab card, pill badge) come from this catalog. It is a page, not a repository: read it by hand when a design rule changes. ui-deslop holds its own signs from heydamir/unslop."
+      "note": "The names of the three design tells the decks and pages avoid (side accent bar, side-tab card, pill badge) come from this catalog. It is a page, not a repository: read it by hand when a design rule changes. ui-deslop holds its own signs from heydamir/unslop. Read again on 2026-12-11 for the code-block rule (a macOS terminal window with a copy button in html-report, techblogs and the HTML file of aws-reports): the catalog has no entry on code blocks, terminal windows or copy buttons, and the window is drawn without three things it does name (a hairline border with a wide shadow, a decorative blinking cursor, a pulsing status dot)."
     }
   ]
 }

@@ -15,6 +15,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `html-report`: a code block is a macOS terminal window with a copy button (user rule of 2026-12-11). `assets/template.html` draws `div.snippet` with a title bar (the three window buttons in red, yellow and green, drawn by CSS; the language name; the copy button) above `pre > code`. The window is the same dark window in the light and the dark theme and turns light when printed. The page script copies the code of the block to the clipboard, with a fallback for a page that is no secure context. `references/design-spec.md` gives the markup and the values, SKILL.md step 4 the rule.
+- `aws-reports`: in the HTML file a code block is the same terminal window with a copy button (`div.br-term`, written by `scripts/report.mjs`). The language after the opening fence is shown in the title bar (`text` when there is none), and the copy script is written only into a page that has a code block. The Word file keeps its gray box. `references/markdown-spec.md` and SKILL.md step 6 state the rule.
+- `html-report`, `aws-reports`: checks for the rule. `scripts/check_html.py` reports a `<pre>` outside the window and a window without its language name, copy button or `pre > code` as an ERROR, and pins three CSS rules. `scripts/check_report.py` reports a code block outside a window, a window without one of its parts, a window that is not dark, missing window buttons and a missing copy script.
+- Tests: the styles, the markup and the copy script of the three skills, the 13 colors of each value table against its template, the statements of the rule in the documents, and one changed copy of a page per check (ten for html-report, three for techblogs, seven for aws-reports); for aws-reports a manuscript with three code blocks built into both files.
+
+### Changed
+- `techblogs`: the code box takes the look of the terminal window (user rule of 2026-12-11). The markup of a post is unchanged, because the window buttons are drawn by the template's CSS; a post already published takes the look when it is rebuilt. A `pre` outside a code box is now an ERROR of `scripts/check_post.py` (it was a WARN). `references/design-spec.md` ("코드 상자") gives the values, SKILL.md step 2 the rule.
+- `html-report`: the plain code box (`pre.box`) and its `--code` token are removed. A page written with `<pre class="box">` fails the check until the block is rewritten as `div.snippet`. `check_html.py --dump-ko` leaves the title bar of a code block out of the Korean text.
+- The design catalog the pages follow (impeccable.style) was read again on 2026-12-11 and `scripts/reference-sources.json` records the date. It has no entry on code blocks; the window is drawn without a wide shadow, a blinking cursor or a moving dot, which it does name.
+- The CLAUDE.md files, `tests/CLAUDE.md` and `docs/reference/security.md` (the script of the pages the skills write) carry the rule.
+
 ## [1.24.0] - 2026-12-08
 
 ### Added
@@ -414,6 +426,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+### Added
+- `html-report`: 코드블록을 복사 버튼이 있는 맥 터미널 창으로 변경(2026-12-11 사용자 규칙). `assets/template.html`이 `div.snippet`을 제목 줄(CSS로 표현한 빨강, 노랑, 초록 창 버튼 셋, 언어 이름, 복사 버튼)과 그 아래의 `pre > code`로 표현. 창은 라이트와 다크 테마에서 같은 어두운 창이고 인쇄할 때는 밝은 창으로 바뀜. 페이지 스크립트가 블록의 코드를 클립보드로 복사하며, 보안 컨텍스트가 아닌 페이지를 위한 대체 경로가 있음. 마크업과 값은 `references/design-spec.md`에, 규칙은 SKILL.md 4단계에 적음.
+- `aws-reports`: HTML 파일의 코드 블록을 같은 터미널 창과 복사 버튼으로 변경(`div.br-term`, `scripts/report.mjs`가 작성). 여는 줄의 언어 이름이 제목 줄에 나오고 없으면 `text`가 되며, 복사 스크립트는 코드 블록이 있는 페이지에만 씀. Word 파일은 회색 상자 그대로. 규칙은 `references/markdown-spec.md`와 SKILL.md 6단계에 적음.
+- `html-report`, `aws-reports`: 규칙의 검사 추가. `scripts/check_html.py`는 터미널 창 밖의 `<pre>`와 언어 이름, 복사 버튼, `pre > code` 가운데 하나가 없는 창을 ERROR로 알리고 CSS 규칙 세 개를 고정. `scripts/check_report.py`는 창 밖의 코드 블록, 구성 요소가 빠진 창, 어둡지 않은 창, 없는 창 버튼, 없는 복사 스크립트를 알림.
+- 테스트: 세 skill의 스타일, 마크업, 복사 스크립트, 값 표의 색 13개와 템플릿의 비교, 문서의 규칙 문장, 검사마다 페이지를 하나씩 고친 사본(html-report 열 개, techblogs 세 개, aws-reports 일곱 개). aws-reports는 코드 블록 세 개를 쓴 원고를 두 파일로 빌드해 확인.
+
+### Changed
+- `techblogs`: 코드 상자를 터미널 창 모양으로 변경(2026-12-11 사용자 규칙). 창 버튼을 템플릿의 CSS로 표현하므로 글의 마크업은 그대로이고, 이미 게시한 글은 다시 빌드할 때 새 모양이 됨. 코드 상자 밖의 `pre`는 `scripts/check_post.py`의 ERROR(이전에는 WARN). 값은 `references/design-spec.md`의 "코드 상자"에, 규칙은 SKILL.md 2단계에 적음.
+- `html-report`: 이전의 코드 상자(`pre.box`)와 `--code` 토큰 삭제. `<pre class="box">`로 쓴 페이지는 블록을 `div.snippet`으로 다시 쓸 때까지 검사를 통과하지 못함. `check_html.py --dump-ko`는 코드블록의 제목 줄을 한국어 글에서 제외.
+- 페이지가 따르는 디자인 목록(impeccable.style)을 2026-12-11에 다시 읽고 `scripts/reference-sources.json`에 날짜를 기록. 코드블록 항목은 없으며, 그 목록이 이름 붙인 넓은 그림자, 깜박이는 커서, 움직이는 점은 창에 쓰지 않음.
+- CLAUDE.md 파일들, `tests/CLAUDE.md`, `docs/reference/security.md`(skill이 만드는 페이지의 스크립트)에 규칙 반영.
 
 ## [1.24.0] - 2026-12-08
 

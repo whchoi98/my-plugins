@@ -282,6 +282,38 @@ assert_contains "techblogs design-spec.md: a quotation has no bar, and no box ha
     '옅은 바탕만 있고 왼쪽 막대가 없다. 상자, 카드, 문단의 한쪽 변에만 색 막대나 굵은 색 테두리를 넣는 디자인(옆 강조 막대, 옆 탭 카드)은 템플릿에 없다.'
 assert_contains "techblogs design-spec.md: a status is bold text and the class name stays" "$(cat "$TB_SPEC" 2>/dev/null)" \
     '색을 입힌 굵은 글자이고 알약 모양 배지가 아니다(바탕색과 둥근 테두리 없음). 클래스 이름은 이미 게시한 글의 마크업과 맞추려고 `pill` 그대로 둔다.'
+# Code box (user rule of 2026-12-11): a macOS terminal window with a copy button, the same dark window in both
+# themes. The markup of a post is unchanged, because the window buttons are drawn by the template's CSS.
+assert_contains "techblogs template: a code box is the dark terminal window" "$(grep '^\.snippet{' "$TB_TPL")" "border-radius:10px;background:#181d25;color:#edf1f7"
+assert_not_contains "techblogs template: the terminal window has no shadow" "$(grep '^\.snippet{' "$TB_TPL")" "box-shadow"
+assert_contains "techblogs template: three window buttons drawn by CSS (red, yellow, green)" "$(grep '^\.snippet-bar::before{' "$TB_TPL")" \
+    "background:#ff5f57;box-shadow:18px 0 0 #febc2e,36px 0 0 #28c840"
+assert_contains "techblogs template: the pre of a code box has no box of its own" "$TB_TPL_TEXT" \
+    ".snippet pre{margin:0;border:0;border-radius:0;background:transparent;color:inherit}"
+assert_contains "techblogs template: the copy button is a control of the title bar" "$(grep '^button\.copy{' "$TB_TPL")" "cursor:pointer"
+assert_eq "techblogs template: nothing in the terminal window moves (no animation, no transition)" "0" \
+    "$(grep -E '^(\.snippet|button\.copy)' "$TB_TPL" | grep -cE 'animation|transition')"
+assert_contains "techblogs template: the copy script reads the pre of the code box" "$TB_TPL_TEXT" "b.closest('.snippet').querySelector('pre')"
+assert_contains "techblogs template: print turns the window light" "$TB_TPL_TEXT" ".snippet{background:#ffffff;color:#15202b;border-color:#d9e0e7}"
+assert_contains "techblogs template: print hides the window buttons" "$TB_TPL_TEXT" ".snippet-bar::before{display:none}"
+TB_TERM_COLORS=$(sed -n '/^### 코드 상자/,/^창은 라이트와 다크에서/p' "$TB_SPEC" | grep -oiE '#[0-9a-f]{6}' | sort -u)
+TB_TERM_MISSING=""
+for tb_c in $TB_TERM_COLORS; do grep -qiF -- "$tb_c" "$TB_TPL" || TB_TERM_MISSING+=" $tb_c"; done
+assert_eq "techblogs design-spec.md: the code box section names 13 colors" "13" "$(printf '%s\n' "$TB_TERM_COLORS" | grep -c '#')"
+assert_eq "techblogs design-spec.md: the colors of the code box all appear in template.html" "" "${TB_TERM_MISSING# }"
+for tb_s in '코드 상자는 맥 터미널 창 모양이고 복사 버튼으로 코드를 복사한다 (2026-12-11 확정).' \
+            '창 버튼은 템플릿의 CSS가 그리므로 마크업은 위 그대로다.' \
+            '`pre`를 코드 상자 밖에 두지 않는다(ERROR).' \
+            '창은 라이트와 다크에서 같은 색이다.' \
+            '터미널 창에는 넓은 그림자, 깜박이는 커서, 움직이는 점을 쓰지 않는다.'; do
+    assert_contains "techblogs design-spec.md: '${tb_s:0:24}'" "$(cat "$TB_SPEC" 2>/dev/null)" "$tb_s"
+done
+assert_contains "techblogs description: the code box is named as a terminal window" "$TB_DESC" "복사 버튼이 있는 맥 터미널 창 모양의 코드 상자"
+assert_contains "techblogs SKILL.md step 2: code goes into the terminal window, also in a republished post" \
+    "$(sed -n '/^## 2\. 본문 쓰기/,/^## 3\. /p' "$TB_DIR/SKILL.md" 2>/dev/null)" \
+    '코드와 명령은 코드 상자(`div.snippet`)에 쓴다 (2026-12-11 확정). 코드 상자는 맥 터미널 창 모양이고 제목 줄의 복사 버튼으로 코드를 복사한다.'
+assert_contains "check_post.py: a pre outside a code box is an ERROR" "$(cat "$TB_DIR/scripts/check_post.py")" \
+    'E("pre가 코드 상자(.snippet) 밖에 있습니다.'
 # "Changelog" is written in English: SKILL.md step 3 and the text rules of design-spec.md both say so
 TB_STEP3=$(sed -n '/^## 3\. 문장 규칙/,/^## 4\. /p' "$TB_DIR/SKILL.md" 2>/dev/null)
 assert_contains "techblogs SKILL.md step 3: Changelog stays in English" "$TB_STEP3" '"변경 기록"으로 옮기지 않고 "Changelog"'
@@ -631,6 +663,12 @@ if [ "$TB_RC" -eq 0 ] && [ -f "$TB_OUT/$TB_SLUG-report.html" ]; then
         && tb_check "table outside div.scroll" '표는 div.scroll 안에 둡니다' 1
     tb_case snippet && tb_edit "$TB_R" '<button type="button" class="copy"><span class="i">Copy</span><span class="ok">Copied</span></button>' '' \
         && tb_check "code box without the copy button" '코드 상자는 .snippet-bar(span.lang, button.copy)와 pre > code를 갖춥니다' 1
+    tb_case prebare && tb_edit "$TB_R" '<div class="snippet">' '<pre><code>ls</code></pre><div class="snippet">' \
+        && tb_check "a pre outside a code box (no copy button)" 'ERROR pre가 코드 상자(.snippet) 밖에 있습니다' 1
+    tb_case nolang && tb_edit "$TB_R" '<span class="lang">' '<span class="name">' \
+        && tb_check "code box without the language name" '코드 상자는 .snippet-bar(span.lang, button.copy)와 pre > code를 갖춥니다' 1
+    tb_case lights && tb_edit "$TB_R" '36px 0 0 #28c840' '36px 0 0 #2255cc' \
+        && tb_check "a changed window button color" '<style>이 템플릿과 다릅니다' 1
     tb_case dot && tb_edit "$TB_R" '<h2>문제와 측정</h2>' '<h2>문제·측정</h2>' \
         && tb_check "middle dot in the text" '가운뎃점(·)은 쓰지 않습니다' 1
     tb_case dash && tb_edit "$TB_R" '<h3>Time per stage</h3>' '<h3>Time — per stage</h3>' \

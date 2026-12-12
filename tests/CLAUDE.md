@@ -149,6 +149,15 @@ techblogs; the reference-source checker is pointed at git repositories made in `
   from the manuscript before the build: the rules, the `lint_prose.py` command given once, kor-deslop check-only,
   what stays unchanged), the pointers back to it in steps 9 and 11, and both example manuscripts passing
   `lint_prose.py`.
+  The code block of 2026-12-11 (a macOS terminal window with a copy button in the HTML file, the plain box in Word):
+  the statements of SKILL.md step 6 and `markdown-spec.md`, the styles of `report.mjs` (the dark window, the three
+  window buttons, no shadow, nothing that moves, the print rule), the copy script written only for a page with a
+  code block, and the five messages of `check_report.py`; with node and the packages, a manuscript written in
+  `$TEST_TMP` with three blocks (a language, none, one inside a box): three windows with the names `bash`, `text`
+  and `yaml`, three copy buttons, one script after `main`, escaped code, and the Word file holding the code without
+  the button label or the language name; the PoC example page carries no script; seven changed copies of the page
+  that the checker refuses (a block outside a window, no copy button, a button without `type="button"`, no language
+  name, no copy script, a changed button color, a light box).
 - `structure/test-html-report.sh` — html-report: description triggers, sections, the sharing scope asked for,
   design-spec.md token colors present in the template, the raw template failing only on its placeholders, a
   filled copy passing `check_html.py` and its `--dump-ko` text passing `lint_prose.py`, one mutation per rule
@@ -165,6 +174,14 @@ techblogs; the reference-source checker is pointed at git repositories made in `
   is the only capsule, no rule draws a border on the left or the right only, `CSS_RULES` of `check_html.py` pins the
   status rule, `design-spec.md` and SKILL.md state it, and a page whose status is drawn as a capsule again is an
   ERROR that names the rule (exit 1).
+  The code block of 2026-12-11 (a macOS terminal window with a copy button): the styles of the template (the dark
+  window, the three window buttons drawn by CSS, no shadow, nothing that moves, the print rule, no `pre.box` and no
+  `--code` token left), the sample markup, the copy script with its fallback, the 13 colors of the code block
+  section of `design-spec.md` all present in the template, the statements of `design-spec.md`, the description and
+  SKILL.md step 4, three `CSS_RULES` of `check_html.py`; ten changed copies of the filled page (a block in the
+  earlier plain box, a block that is no window, no copy button, a button without `type="button"`, no language name,
+  no `code` element, a changed button color, a light box, a changed button rule, a changed copy script), each an
+  ERROR with exit 1; and `--dump-ko` leaving the label of the copy button out of the Korean text.
 - `structure/test-techblogs.sh` — techblogs: skill files, description routing, sections and the commit and push rule,
   every path, script and skill named in SKILL.md and references, the template names the blog layout and `preview.py`
   depend on, the title fit (`fitTitle`, `h1.one`) named in both the template and design-spec.md, the `Changelog`
@@ -286,6 +303,12 @@ techblogs; the reference-source checker is pointed at git repositories made in `
   there are, a paragraph of four is none, and the rule is stated in `writing-rules.md`
   (the paragraph after the sentence bullets and the checker table), SKILL.md step 2 (with the summary paragraph,
   one element of the template, left alone when the linter reports it) and `design-spec.md`.
+  The code box of 2026-12-11 (a macOS terminal window with a copy button, markup unchanged): the styles of the
+  template (the dark window, the three window buttons drawn by CSS, the `pre` without a box of its own, no shadow,
+  nothing that moves, the print rules), the copy script, the 13 colors of the `코드 상자` section of
+  `design-spec.md` all present in the template, the statements of `design-spec.md`, the description and SKILL.md
+  step 2, and `check_post.py` on copies of the built fixture: a `pre` outside a code box (now an ERROR), a box
+  without its language name, and a changed button color (the `<style>` differs from the template).
 - `structure/test-aws-infographic.sh` — aws-infographic: skill files, description routing, sections, the script
   calls in SKILL.md and no claude.ai-only paths, the PPT step (deck through `my-plugins:aws-ppt-skills`, no picture of
   the infographic, `addIcon()`, `check_editable.py`) and the same rule in `references/ppt-deck.md`, whose code blocks

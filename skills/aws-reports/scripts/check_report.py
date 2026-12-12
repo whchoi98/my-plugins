@@ -258,6 +258,7 @@ class Walker(HTMLParser):
         self.cur = None
         self.style = ""
         self.tables, self.row, self.cell, self.capnotes, self.lead = [], None, None, [], []
+        self.pres, self.terms = [], []   # each <pre>: inside a terminal window or not; parts of each window
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -268,6 +269,18 @@ class Walker(HTMLParser):
             if tag == "br" and self.cell is not None:
                 self.cell["br"] = True
             return
+        term = self.terms[-1] if self.terms and any("br-term" in c.split() for _, c in self.stack) else None
+        if tag == "pre":
+            self.pres.append(term is not None)
+        if term is not None:
+            if tag == "pre":
+                term["pre"] += 1
+            elif tag == "button" and "br-copy" in cls.split() and a.get("type") == "button":
+                term["copy"] += 1
+            elif tag == "span" and "br-term-lang" in cls.split():
+                term["lang"] += 1
+        if "br-term" in cls.split():
+            self.terms.append({"pre": 0, "copy": 0, "lang": 0})
         self.stack.append((tag, cls))
         if tag == "table":
             self.tables.append(([], []))
@@ -319,7 +332,8 @@ class Walker(HTMLParser):
             self.lead.append(d)
         if self.cur:
             self.cur[1].append(d)
-        if not any(t in ("style", "script") for t, _ in self.stack):
+        # The title bar of a code block (language name, copy button) is page chrome, not report text.
+        if not any(t in ("style", "script") or "br-term-bar" in c.split() for t, c in self.stack):
             self.text.append(d)
 
 
@@ -342,6 +356,20 @@ def check_html(path):
         rep.warn("no dark mode tokens")
     if re.search(r"border-left:\s*[3-9]px", src):
         rep.err("left accent bar in CSS")
+    # A code block of the page is a macOS terminal window with a copy button (the Word file keeps its plain box).
+    if not all(w.pres):
+        rep.err(f"{w.pres.count(False)} code block(s) outside a terminal window (div.br-term): no copy button")
+    if any(t != {"pre": 1, "copy": 1, "lang": 1} for t in w.terms):
+        rep.err("a terminal window needs one language name (span.br-term-lang), one copy button "
+                '(<button type="button" class="br-copy">) and one <pre>')
+    if w.terms:
+        css = src.replace(" ", "")
+        if not re.search(r"\.br-term\{[^}]*background:#181d25;color:#edf1f7", css):
+            rep.err("terminal window is not the dark window (.br-term background #181d25, text #edf1f7)")
+        if not re.search(r"\.br-term-bar::before\{[^}]*background:#ff5f57;box-shadow:18px0+#febc2e,36px0+#28c840", css):
+            rep.err("terminal window has no window buttons in CSS (red #ff5f57, yellow #febc2e, green #28c840)")
+        if "navigator.clipboard" not in src or "closest('.br-copy')" not in src:
+            rep.err("code blocks have a copy button but the page has no copy script")
     figs = [c for c in w.caps if c.startswith("그림")]
     tabs = [c for c in w.caps if c.startswith("표")]
     for label, caps in (("그림", figs), ("표", tabs)):
@@ -350,7 +378,8 @@ def check_html(path):
             rep.err(f"{label} numbering is not 1..N: {got}")
     if len(w.imgs) != len(figs):
         rep.err(f"{len(w.imgs)} images but {len(figs)} figure captions")
-    rep.info.update(figures=len(figs), tables=len(tabs), sections=len(w.h2s), headings=w.h2s, note_titles=w.note_titles)
+    rep.info.update(figures=len(figs), tables=len(tabs), sections=len(w.h2s), headings=w.h2s, note_titles=w.note_titles,
+                    code_blocks=len(w.terms))
     for one, t in w.capnotes:
         if (vlen(t.strip()) <= NOTE_ONE_LINE) != one:
             rep.err(f"caption note alignment class: {'one' if one else 'none'} but {vlen(t.strip()):.0f} vlen: {t[:40]!r}")

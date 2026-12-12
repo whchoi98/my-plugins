@@ -734,7 +734,7 @@ def main():
             E("코드 상자는 .snippet-bar(span.lang, button.copy)와 pre > code를 갖춥니다.")
     for p in root.find("pre"):
         if not p.inside("div", "snippet"):
-            W("pre가 코드 상자(.snippet) 밖에 있습니다. 복사 버튼이 붙지 않습니다.")
+            E("pre가 코드 상자(.snippet) 밖에 있습니다. 코드는 터미널 창 모양의 코드 상자 안에 쓰고 복사 버튼을 붙입니다.")
 
     # 5. 글자: 금지 기호, 영어 페이지의 한글
     def prose_nodes(scope):

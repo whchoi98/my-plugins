@@ -10,9 +10,9 @@
 </script>
 <style>
 /* html-report design tokens. Do not edit per report; references/design-spec.md and scripts/check_html.py hold the same values. */
-:root{--bg:#f3f5f8;--ink:#15202b;--muted:#5a6774;--accent:#1d5bb8;--surface:#ffffff;--fig:#ffffff;--line:#d9dfe6;--rule:#c9d1db;--callout:#e8f0fc;--code:#f6f8fa;--ok:#17703c;--warn:#8a5a00;--bad:#b42318;--info:#1d5bb8;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1319;--ink:#e4e9ef;--muted:#9ba7b4;--accent:#86abff;--surface:#151c25;--fig:#ffffff;--line:#2a3441;--rule:#3a4655;--callout:#17243a;--code:#121922;--ok:#7fd6a1;--warn:#f0c860;--bad:#ff9d94;--info:#86abff;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0e1319;--ink:#e4e9ef;--muted:#9ba7b4;--accent:#86abff;--surface:#151c25;--fig:#ffffff;--line:#2a3441;--rule:#3a4655;--callout:#17243a;--code:#121922;--ok:#7fd6a1;--warn:#f0c860;--bad:#ff9d94;--info:#86abff;color-scheme:dark}
+:root{--bg:#f3f5f8;--ink:#15202b;--muted:#5a6774;--accent:#1d5bb8;--surface:#ffffff;--fig:#ffffff;--line:#d9dfe6;--rule:#c9d1db;--callout:#e8f0fc;--ok:#17703c;--warn:#8a5a00;--bad:#b42318;--info:#1d5bb8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1319;--ink:#e4e9ef;--muted:#9ba7b4;--accent:#86abff;--surface:#151c25;--fig:#ffffff;--line:#2a3441;--rule:#3a4655;--callout:#17243a;--ok:#7fd6a1;--warn:#f0c860;--bad:#ff9d94;--info:#86abff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1319;--ink:#e4e9ef;--muted:#9ba7b4;--accent:#86abff;--surface:#151c25;--fig:#ffffff;--line:#2a3441;--rule:#3a4655;--callout:#17243a;--ok:#7fd6a1;--warn:#f0c860;--bad:#ff9d94;--info:#86abff;color-scheme:dark}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'NanumSquareOTF_ac','NanumSquareOTF','NanumSquare_ac','NanumSquare','Apple SD Gothic Neo','Malgun Gothic','맑은 고딕',sans-serif;font-size:15px;line-height:1.75;word-break:keep-all;overflow-wrap:break-word}
@@ -53,7 +53,19 @@ th{font-size:13px;font-weight:700;color:var(--muted)}
 tbody tr:last-child td{border-bottom:0}
 .callout{background:var(--callout);border:0;border-radius:10px;padding:16px 20px;margin:20px 0;display:flex;flex-direction:column;gap:10px}
 .callout>*{margin:0}
-pre.box{background:var(--code);padding:14px 18px;margin:20px 0;overflow-x:auto;font-size:13.5px;line-height:1.6}
+/* Code block: a macOS terminal window. The title bar holds the three window buttons, the language name and a copy button; the window is dark in both themes. */
+.snippet{margin:20px 0;border:1px solid #404754;border-radius:10px;background:#181d25;color:#edf1f7;overflow:hidden;color-scheme:dark}
+.snippet-bar{display:flex;align-items:center;gap:12px;min-height:40px;padding:6px 10px 6px 14px;background:linear-gradient(#343b46,#292f39);border-bottom:1px solid #141922}
+.snippet-bar::before{content:"";flex:0 0 auto;width:11px;height:11px;margin-right:36px;border-radius:50%;background:#ff5f57;box-shadow:18px 0 0 #febc2e,36px 0 0 #28c840}
+.snippet-bar .lang{flex:1 1 auto;min-width:0;font-family:'D2Coding',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;color:#aab7c8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.snippet pre{margin:0;padding:14px 18px;overflow-x:auto;font-size:13.5px;line-height:1.6}
+button.copy{flex:0 0 auto;font:inherit;font-size:12px;line-height:1.4;padding:3px 10px;border:1px solid #8d99a8;border-radius:6px;background:transparent;color:#e5e9ef;cursor:pointer}
+button.copy:hover{background:#414d5c;border-color:#e5e9ef}
+button.copy:focus-visible{outline:2px solid #e5e9ef;outline-offset:2px}
+button.copy.done{border-color:#7fd6a1;color:#7fd6a1}
+button.copy.done span{display:none}
+button.copy.done::after{content:"복사됨"}
+:root[data-lang="en"] button.copy.done::after{content:"Copied"}
 code{font-family:'D2Coding',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
 pre code{font-size:inherit}
 sup.cite{font-size:.72em;line-height:0;margin-left:1px}
@@ -77,7 +89,7 @@ table{font-size:13px}
 th,td{padding:8px 10px}
 .share{margin-top:36px;padding-bottom:32px}
 }
-@media print{.topbar{display:none}.fig,.tbl,.callout,pre.box{break-inside:avoid}h2,h3{break-after:avoid}}
+@media print{.topbar{display:none}.fig,.tbl,.callout,.snippet{break-inside:avoid}h2,h3{break-after:avoid}.snippet{background:#ffffff;color:#15202b;border-color:#d9dfe6}.snippet-bar{background:none;border-bottom-color:#d9dfe6}.snippet-bar::before,button.copy{display:none}.snippet-bar .lang{color:#5a6774}}
 </style>
 </head>
 <body>
@@ -162,7 +174,7 @@ th,td{padding:8px 10px}
       </div>
       <figcaption><span lang="ko">표 1. 표가 담은 것을 한 문장으로 적습니다</span><span lang="en">Table 1. One sentence on what the table holds</span></figcaption>
     </figure>
-    <pre class="box"><code>aws s3api list-buckets --query "Buckets[].Name"</code></pre>
+    <div class="snippet"><div class="snippet-bar"><span class="lang" translate="no">bash</span><button type="button" class="copy"><span lang="ko">복사</span><span lang="en">Copy</span></button></div><pre><code>aws s3api list-buckets --query "Buckets[].Name"</code></pre></div>
   </section>
 
   <section class="sources" id="sources">
@@ -213,6 +225,16 @@ th,td{padding:8px 10px}
     if(b.dataset.setLang){r.dataset.lang=b.dataset.setLang;r.lang=b.dataset.setLang;save('lang',b.dataset.setLang)}
     else{r.dataset.theme=b.dataset.setTheme;save('theme',b.dataset.setTheme)}
     sync();
+  });
+  /* Copy button of a code block: the text of the pre next to it goes to the clipboard */
+  function fallbackCopy(t){var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.top='-1000px';document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy')}catch(x){}document.body.removeChild(a);return ok}
+  function copied(b,ok){b.setAttribute('data-copied',ok?'1':'0');if(!ok)return;b.classList.add('done');clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove('done')},1600)}
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('button.copy');if(!b)return;
+    var box=b.closest('.snippet'),pre=box&&box.querySelector('pre');if(!pre)return;
+    var txt=pre.textContent.replace(/\n$/,'');
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(txt).then(function(){copied(b,true)},function(){copied(b,fallbackCopy(txt))})}
+    else{copied(b,fallbackCopy(txt))}
   });
   if(mq&&mq.addEventListener)mq.addEventListener('change',sync);
   sync();

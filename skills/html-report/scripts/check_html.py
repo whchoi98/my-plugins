@@ -5,7 +5,8 @@ usage: python3 check_html.py report/out/page.html [more.html ...]
        python3 check_html.py report/out/page.html --dump-ko report/out/page.ko.md
 
 ERROR  breaks the design or the single-file rule: tokens, page order, language pairs, captions, source
-       numbers, relative images, leftover template placeholders. Fix the page and check again. Exit code 1.
+       numbers, relative images, leftover template placeholders, a code block that is not a terminal window
+       with a copy button. Fix the page and check again. Exit code 1.
 WARN   wording or completeness to review: a sentence not in 합쇼체, "~하세요", an uncited source, missing tags.
 OK     printed when a file has neither.
 --dump-ko writes the Korean text as plain Markdown lines so that ../aws-blog-skills/scripts/lint_prose.py
@@ -31,7 +32,7 @@ LABELS = {"목록", "All reports", "라이트", "Light", "다크", "Dark", "기�
           "출처 구성", "Sources", "참조 원문 데이터 출처", "Source data", "조사 방법", "Method", "번호", "No.", "종류",
           "Type", "제목", "Title", "게시한 곳", "Publisher", "확인한 날", "Checked", "공식 문서", "Official docs",
           "블로그", "Blog posts", "Blog post", "항목", "Item", "값", "Value", "상태", "Status", "확인됨", "Confirmed",
-          "조건부", "Conditional", "지원 안 됨", "Not supported"}
+          "조건부", "Conditional", "지원 안 됨", "Not supported", "복사", "Copy"}
 # Parts whose template text can be right as it is (tags, searched sources, source mix, sharing line): not sample-checked.
 SAMPLE_SKIP = ("topbar", "tags", "source-mix", "share")
 # Attributes whose text a reader sees (tab title, image description, accessible names).
@@ -56,6 +57,9 @@ CSS_RULES = [
     (r"\.box\{[^}]*border:1px solid[^}]*border-radius:10px", "상자 1px 테두리와 둥근 모서리 10px"),
     (r"\.callout\{[^}]*background:var\(--callout\)", "강조 문단 연한 파랑 바탕"),
     (r"\.pill\{font-weight:700;white-space:nowrap\}", "상태 표시는 색을 입힌 굵은 글자(알약형 배지와 바탕색 없음)"),
+    (r"\.snippet\{[^}]*border-radius:10px;background:#181d25;color:#edf1f7", "코드블록은 두 테마에서 같은 어두운 터미널 창"),
+    (r"\.snippet-bar::before\{[^}]*background:#ff5f57;box-shadow:18px 0 0 #febc2e,36px 0 0 #28c840", "터미널 창의 창 버튼 셋(빨강, 노랑, 초록)"),
+    (r"button\.copy\{[^}]*cursor:pointer", "코드블록의 복사 버튼"),
     (r"@media \(max-width:640px\)\{", "640px 이하 모바일 규칙"),
 ]
 ORDER = {"research": r"^HS+RMX$", "general": r"^HS+R?M?X$"}
@@ -373,8 +377,20 @@ def check(path):
             errs.append(f'L{n.line} <figure>에는 class="fig"(그림) 또는 class="tbl"(표)을 붙인다')
         if n.tag == "table" and not any(has(a, "box") for a in n.ancestors()):
             errs.append(f"L{n.line} 표는 상자(.box) 안에 넣는다")
-        if n.tag == "pre" and not has(n, "box"):
-            warns.append(f'L{n.line} 스니펫은 <pre class="box">로 쓴다')
+    # code blocks: a terminal window (div.snippet) with the title bar (language name, copy button) and pre > code
+    for n in nodes:
+        if n.tag == "pre" and not any(has(a, "snippet") for a in n.ancestors()):
+            errs.append(f'L{n.line} 코드블록은 터미널 창(<div class="snippet">) 안에 쓴다. 밖에 둔 <pre>에는 복사 버튼이 붙지 않는다')
+        if not has(n, "snippet"):
+            continue
+        bar = next((k for k in n.elements() if has(k, "snippet-bar")), None)
+        name = next((k for k in bar.elements() if k.tag == "span" and has(k, "lang")), None) if bar else None
+        btn = next((k for k in bar.elements() if k.tag == "button" and has(k, "copy")), None) if bar else None
+        pres = [k for k in n.elements() if k.tag == "pre"]
+        if (name is None or not norm(name.text()) or btn is None or btn.attrs.get("type") != "button"
+                or len(pres) != 1 or not any(k.tag == "code" for k in pres[0].elements())):
+            errs.append(f'L{n.line} 코드블록은 제목 줄 .snippet-bar(언어 이름 span.lang, 복사 버튼 <button type="button" class="copy">)와 '
+                        "pre > code 하나를 갖춘다")
     for cls_, ko_w, en_w, label in (("fig", "그림", "Figure", "그림"), ("tbl", "표", "Table", "표")):
         figs = [n for n in nodes if n.tag == "figure" and has(n, cls_)]
         for i, f in enumerate(figs, 1):
@@ -484,7 +500,7 @@ def ko_markdown(root):
         if v and norm(v):
             out += [norm(v), ""]
     for n in top_ko(root):
-        if any(has(x, "topbar") or has(x, "sources") for x in n.ancestors()) or not_prose(n.parent):
+        if any(has(x, "topbar") or has(x, "sources") or has(x, "snippet-bar") for x in n.ancestors()) or not_prose(n.parent):
             continue
         level = next((int(x.tag[1]) for x in (n, *n.ancestors()) if re.fullmatch(r"h[1-6]", x.tag)), 0)
         if n.tag in ("ul", "ol"):

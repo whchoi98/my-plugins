@@ -158,6 +158,17 @@ a plugin component there. Everything under `.claude/` is only active when this r
     row on chips. Controls of a page (the bar and buttons of the HTML deck, a language or theme switch, the menu of a
     post) are not badges and keep their shape. A box of an infographic carries no side accent bar either (user
     request of 2026-12-08, see aws-infographic below); a tag of a figure is not covered.
+    A code block of a page made from an HTML template is a macOS terminal window with a copy button (user rule of
+    2026-12-11): a title bar with the three window buttons (red, yellow, green; drawn by CSS, so the markup holds
+    none), the language name and the copy button, and the code below it. The window is the same dark window in the
+    light and the dark theme and turns light when printed. The rule holds for html-report (`div.snippet`), techblogs
+    (`div.snippet`, markup unchanged, so a post already published takes the look when it is rebuilt) and the HTML file
+    of aws-reports (`div.br-term`, written by `report.mjs`; the Word file keeps its gray box). The three skills use
+    one set of values (window `#181d25`, text `#edf1f7`, buttons `#ff5f57`, `#febc2e`, `#28c840`); the window has no
+    wide shadow, blinking cursor or moving dot. A `<pre>` outside the window is an ERROR of each checker. The reader
+    of hands-on-workshop already draws a shell block as a terminal window and gives every block a copy button, and is
+    left as it is; the HTML deck of aws-ppt-skills is converted from the `.pptx`, whose code is drawn by
+    `addCodeBox()`, and is not covered.
   - aws-reports: a wording correction goes into `references/style-rules.md` and `scripts/style_terms.json`
     together (`"profiles": ["poc"]` for PoC-only terms); a layout rule goes into `report.mjs` `tableLayout()`
     and `check_report.py` together; example numbers come from each example's `make_charts.py`. `report.mjs`
@@ -165,7 +176,9 @@ a plugin component there. Everything under `.claude/` is only active when this r
     the manuscript in SKILL.md step 7, before the build (user rule of 2026-11-29): the rules for a report,
     `../aws-blog-skills/scripts/lint_prose.py` with `hard_findings=0`, then `my-plugins:kor-deslop` check-only;
     measured values, success-criteria targets and verdict words stay as they are, and both example manuscripts are
-    text the checker accepts.
+    text the checker accepts. In the HTML file a code block is a terminal window with a copy button (user rule of
+    2026-12-11): `code()`, the styles and the copy script of `report.mjs` (the script is written only for a page
+    that has a code block), `references/markdown-spec.md` and `check_html()` of `check_report.py` together.
   - html-report: a design rule goes into `references/design-spec.md`, `assets/template.html` and
     `scripts/check_html.py` together; a report keeps the template's `<style>` and `<script>`; Korean and English
     are element pairs (`lang="ko"`, then the same tag with `lang="en"`). AI slop is removed from the text in
@@ -174,7 +187,11 @@ a plugin component there. Everything under `.claude/` is only active when this r
     English side; `my-plugins:ui-deslop` is not used, because the template fixes the screen. A status is bold text
     in its color (`.pill`, the class name kept for pages already written), with no capsule and no fill, and a callout
     or a card has one hairline border all around, never a bar or a thick border on one side (user rule of
-    2026-12-08; `design-spec.md`, the template and `CSS_RULES` of `check_html.py` together).
+    2026-12-08; `design-spec.md`, the template and `CSS_RULES` of `check_html.py` together). Code and commands go
+    into the code block `div.snippet`, a terminal window with a copy button (user rule of 2026-12-11): the markup
+    and the value table of `design-spec.md`, the styles and the copy script of the template, three `CSS_RULES` and
+    two ERRORs of `check_html.py` (a `<pre>` outside the window, a window without its language name, copy button or
+    `pre > code`) together; `--dump-ko` leaves the title bar out.
   - techblogs: a design rule goes into `references/design-spec.md`, `assets/template.html` and
     `scripts/check_post.py` together; a report keeps the template's `<style>` and `<script>`; the page body is
     built from the fragment files in the work folder (`meta.json`, `ko.body.html`, `en.body.html`). A new post
@@ -251,6 +268,10 @@ a plugin component there. Everything under `.claude/` is only active when this r
     A status in a table is bold text in its color (`.pill`, no capsule and no fill) and a quotation has a soft fill
     and no bar on its left (user rule of 2026-12-08: no side accent bar, side-tab card or pill badge);
     `design-spec.md` and the template say so together, and the checker keeps a post on the template's `<style>`.
+    The code box (`div.snippet`) is a terminal window with a copy button (user rule of 2026-12-11): SKILL.md step 2,
+    the "코드 상자" section of `design-spec.md` with its value table, the styles of the template and the ERRORs of
+    `check_post.py` (a `pre` outside the box, a box without its language name, copy button or `pre > code`)
+    together. The rule holds for a republished post as well.
   - aws-infographic: the code lives in `scripts/` and is copied into the work folder, never pasted into SKILL.md;
     the icon bundle lookup in `infokit.py` and the `.aws-icon-bundle` step in SKILL.md change together; the deck
     of an infographic holds text boxes, shapes, tables, charts and `icon:` PNG pictures only, so a rule about it
@@ -379,6 +400,7 @@ After exiting Plan mode (`/plan`), before starting implementation:
 - Vendored skill (`skills/ui-deslop`, `skills/eng-deslop`) -> Change it only with `scripts/sync_upstream_skills.py` (`update`, or `render` for the description), read the source's diff first, run `bash tests/run-all.sh upstream-skills` (`docs/runbooks/sync-upstream-skills.md`)
 - aws-diagram-design -> Never edit a file of the source or `commands/*.md` by hand. Change `scripts/upstream/aws-diagram-design/recipe.json` or a block, run `python3 scripts/sync_upstream_skills.py update --skill aws-diagram-design --pinned`, then `bash tests/run-all.sh upstream` and `bash tests/run-all.sh 'aws-diagram-design$'`. An edition file (`local` in the recipe) is edited directly (`docs/runbooks/sync-upstream-skills.md`)
 - New vendored skill -> Manifest entry, NOTICE.md row, the lists of a new skill above, and the expected names in `tests/structure/test-upstream-skills.sh`
+- Changed the code block of an HTML page (the terminal window, its colors or its copy button) -> Keep one set of values in `skills/html-report/assets/template.html`, `skills/techblogs/assets/template.html` and `skills/aws-reports/scripts/report.mjs`, with the value tables of the two `design-spec.md` files, `markdown-spec.md` and the three checkers, and run `bash tests/run-all.sh 'html-report\|techblogs\|aws-reports'`; a published post takes a template change only when it is rebuilt
 - Anything under `skills/` or `commands/` changed -> Version bump + CHANGELOG `[Unreleased]` (both languages)
 - Harness changed (`.claude/`, `tests/`, `scripts/`) -> Update `tests/CLAUDE.md` and `docs/reference/security.md`
 
