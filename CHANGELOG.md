@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.25.0] - 2026-12-12
+
 ### Added
 - `html-report`: a code block is a macOS terminal window with a copy button (user rule of 2026-12-11). `assets/template.html` draws `div.snippet` with a title bar (the three window buttons in red, yellow and green, drawn by CSS; the language name; the copy button) above `pre > code`. The window is the same dark window in the light and the dark theme and turns light when printed. The page script copies the code of the block to the clipboard, with a fallback for a page that is no secure context. `references/design-spec.md` gives the markup and the values, SKILL.md step 4 the rule.
 - `aws-reports`: in the HTML file a code block is the same terminal window with a copy button (`div.br-term`, written by `scripts/report.mjs`). The language after the opening fence is shown in the title bar (`text` when there is none), and the copy script is written only into a page that has a code block. The Word file keeps its gray box. `references/markdown-spec.md` and SKILL.md step 6 state the rule.
@@ -381,7 +383,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The aws-diagram-design references named the export and import commands `/aws-diagram-design:...`, which never existed; they are now `/my-plugins:...`
 - aws-ppt-skills called `/aws-diagram` and `/aws-diagram-design` without a plugin namespace
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.24.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.25.0...HEAD
+[1.25.0]: https://github.com/whchoi98/my-plugins/compare/v1.24.0...v1.25.0
 [1.24.0]: https://github.com/whchoi98/my-plugins/compare/v1.23.0...v1.24.0
 [1.23.0]: https://github.com/whchoi98/my-plugins/compare/v1.22.0...v1.23.0
 [1.22.0]: https://github.com/whchoi98/my-plugins/compare/v1.21.0...v1.22.0
@@ -426,6 +429,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+## [1.25.0] - 2026-12-12
 
 ### Added
 - `html-report`: 코드블록을 복사 버튼이 있는 맥 터미널 창으로 변경(2026-12-11 사용자 규칙). `assets/template.html`이 `div.snippet`을 제목 줄(CSS로 표현한 빨강, 노랑, 초록 창 버튼 셋, 언어 이름, 복사 버튼)과 그 아래의 `pre > code`로 표현. 창은 라이트와 다크 테마에서 같은 어두운 창이고 인쇄할 때는 밝은 창으로 바뀜. 페이지 스크립트가 블록의 코드를 클립보드로 복사하며, 보안 컨텍스트가 아닌 페이지를 위한 대체 경로가 있음. 마크업과 값은 `references/design-spec.md`에, 규칙은 SKILL.md 4단계에 적음.
@@ -793,7 +798,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - aws-diagram-design references가 내보내기와 가져오기 command를 존재한 적 없는 `/aws-diagram-design:...`으로 적던 것을 `/my-plugins:...`로 수정
 - aws-ppt-skills가 `/aws-diagram`, `/aws-diagram-design`을 플러그인 이름 공간 없이 부르던 것을 수정
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.24.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.25.0...HEAD
+[1.25.0]: https://github.com/whchoi98/my-plugins/compare/v1.24.0...v1.25.0
 [1.24.0]: https://github.com/whchoi98/my-plugins/compare/v1.23.0...v1.24.0
 [1.23.0]: https://github.com/whchoi98/my-plugins/compare/v1.22.0...v1.23.0
 [1.22.0]: https://github.com/whchoi98/my-plugins/compare/v1.21.0...v1.22.0
