@@ -272,6 +272,16 @@ a plugin component there. Everything under `.claude/` is only active when this r
     the "코드 상자" section of `design-spec.md` with its value table, the styles of the template and the ERRORs of
     `check_post.py` (a `pre` outside the box, a box without its language name, copy button or `pre > code`)
     together. The rule holds for a republished post as well.
+    A reference video is a part of its own right above the references, with the thumbnail and the link under the
+    video's title, never a sentence in a chapter or a row of the references (user rule of 2026-12-15). The part is
+    built, not written: `meta.json` `video` becomes the last chapter of both bodies in `scripts/build_post.py`
+    (`video_meta`, `video_part`; the titles `VIDEO_TITLE`, the size `VIDEO_SIZE`), `scripts/video_thumb.py` gets the
+    title, the channel name and the thumbnail (YouTube's oEmbed answer on `www.youtube.com` and `i.ytimg.com` only,
+    no redirect to another host, nothing fetched with `--file` and `--title`) and prints the block, and
+    `scripts/check_post.py` knows the part by its linked thumbnail (`video_links`) and does not count it as a
+    chapter (`chapters`, which `scripts/review_post.py` uses too). SKILL.md (step 4 "참조 동영상", steps 5 and 6, the
+    follow-up), `references/design-spec.md` (the `video` key, the section "참조 동영상", three text rules) and these
+    scripts change together. The page embeds no player and no remote picture, and the template is unchanged.
   - aws-infographic: the code lives in `scripts/` and is copied into the work folder, never pasted into SKILL.md;
     the icon bundle lookup in `infokit.py` and the `.aws-icon-bundle` step in SKILL.md change together; the deck
     of an infographic holds text boxes, shapes, tables, charts and `icon:` PNG pictures only, so a rule about it

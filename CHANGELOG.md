@@ -15,6 +15,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `techblogs`: a reference video is a part of its own right above the references, with the thumbnail and the link under the video's title (user rule of 2026-12-15); it is no longer a sentence in a chapter or a row of the references. `meta.json` takes `video` (`url`, `title`, `thumb`, `lede` and `alt` in both languages; `channel`, `site`, `width` and `height` optional) and `scripts/build_post.py` writes the part as the last chapter of both bodies: the next chapter number, a one-line finding, the thumbnail as a figure that links to the video with the next figure number, and a paragraph with the link. A title that ends in `?`, `!`, `.` or `…` gets the label form ("동영상 링크: …"), a body without chapter numbers gets a part without one, and the build stops on an unfinished or malformed `video` and on a body that already holds a linked thumbnail. The page embeds no player and no remote picture, and `assets/template.html` is unchanged, so no published post needs a rebuild.
+- `techblogs`: `scripts/video_thumb.py <video address> <work-dir>` reads the title and the channel name of a YouTube video from its oEmbed answer (`www.youtube.com`), saves the 16:9 thumbnail (`i.ytimg.com`) as `images/figNN-reference-video-thumbnail.<ext>` and prints the `video` block for `meta.json` with `lede` and `alt` left as `TODO`. It follows no redirect to another host, sends nothing but the video's address, accepts a JPEG or PNG of at most 5 MiB, does not overwrite a file without `--replace` and refuses a work folder inside the skill. With `--file` and `--title` it fetches nothing, which is also the way for a video of another site.
+- `techblogs`: `scripts/check_post.py` knows the part by its linked thumbnail. It warns about a linked thumbnail in a chapter of the body and about a part without the link under the title, and reports different video addresses in the two languages as an ERROR. The part is not a chapter of the post: the chapter outline that is set next to recent posts, the same measured value in several chapters, the last chapter of a feature-test post and the question and emphasis checks stop in front of it, the video's title and channel name do not count as Korean on the English side, and `--dump-ko` leaves the paragraph with the title out. `scripts/review_post.py` counts chapters the same way.
+- `techblogs`: SKILL.md has the rule and the steps (step 4 "참조 동영상", steps 5 and 6, the follow-up "참조 동영상 추가"), `references/design-spec.md` the `video` key, the markup and the text rules.
+- Tests: 148 checks in `test-techblogs.sh` for the reference video (the statements of the documents, the documents held against the scripts, `video_thumb.py` behind a proxy address that refuses every connection, the built part in seven kinds of post, twelve inputs that stop the build, `check_post.py` on changed copies, `place_post.py`). Each new behavior was broken once in a copy of the tree: 58 mutations, 58 failing runs.
+
+### Changed
+- Tests: four checks of `test-techblogs.sh` read a long document from a here-string instead of piping it into `grep -q`; under `pipefail` the pipe failed at random when `grep` left before `printf` had written the rest.
+- `scripts/reference-sources.json`: the Impeccable slop catalog was read again on 2026-12-15 for the reference video part (no entry on video thumbnails, linked images or play-button overlays).
+- `docs/reference/security.md`, `docs/architecture.md`, `docs/reference/agent-llm.md`, the CLAUDE.md files and the two reviewer documents name `video_thumb.py` and the reference video part.
+
 ## [1.25.0] - 2026-12-12
 
 ### Added
@@ -429,6 +441,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+### Added
+- `techblogs`: 참조 동영상을 참고 자료 바로 위의 별도 파트에 썸네일과 동영상 제목으로 된 링크로 두는 규칙 추가(2026-12-15 사용자 규칙). 챕터의 문장이나 참고 자료 표의 행으로 넣지 않음. `meta.json`에 `video`(`url`, `title`, `thumb`, 두 언어의 `lede`와 `alt`. `channel`, `site`, `width`, `height`는 선택)를 쓰면 `scripts/build_post.py`가 두 언어 본문의 마지막 챕터로 파트를 만듦: 이어지는 챕터 번호, 한 줄 요지, 동영상으로 가는 링크를 건 썸네일 그림과 이어지는 그림 번호, 링크 문단. 제목이 `?`, `!`, `.`, `…`로 끝나면 "동영상 링크: …" 꼴로 쓰고, 챕터 번호가 없는 본문에는 번호 없이 만들며, `video`가 미완성이거나 형식이 틀리거나 본문에 링크를 건 썸네일이 이미 있으면 빌드가 멈춤. 페이지에 플레이어와 바깥 주소의 그림을 넣지 않고 `assets/template.html`은 그대로여서 이미 올린 글을 다시 빌드할 필요가 없음.
+- `techblogs`: `scripts/video_thumb.py <동영상 주소> <작업 폴더>` 추가. YouTube 동영상의 제목과 채널 이름을 oEmbed 응답(`www.youtube.com`)에서 읽고 16:9 썸네일(`i.ytimg.com`)을 `images/figNN-reference-video-thumbnail.<확장자>`로 저장한 뒤 `meta.json`에 쓸 `video` 값을 출력(`lede`와 `alt`는 `TODO`). 다른 호스트로 가는 리다이렉트를 따르지 않고, 요청에는 동영상 주소만 들어가며, 5 MiB 이하의 JPEG나 PNG만 받고, `--replace` 없이는 파일을 덮어쓰지 않으며, skill 폴더 안의 작업 폴더를 거부함. `--file`과 `--title`을 주면 아무것도 받지 않으며 다른 사이트의 동영상도 이 방법으로 처리함.
+- `techblogs`: `scripts/check_post.py`가 링크를 건 썸네일로 파트를 알아봄. 본문 챕터에 있는 썸네일과 제목 링크가 없는 파트에 WARN, 두 언어의 동영상 주소가 다르면 ERROR. 파트는 글의 챕터로 세지 않음: 최근 글과 비교하는 챕터 구성, 여러 챕터에 있는 같은 측정값, 기능 테스트 글의 마지막 챕터, 물음과 강조어 검사는 그 앞의 챕터까지만 보고, 동영상의 제목과 채널 이름은 영어 쪽의 한글로 세지 않으며, `--dump-ko`는 제목이 든 링크 문단을 뽑지 않음. `scripts/review_post.py`도 챕터를 같은 방식으로 셈.
+- `techblogs`: SKILL.md에 규칙과 절차(4단계 "참조 동영상", 5단계와 6단계, 후속 요청 "참조 동영상 추가"), `references/design-spec.md`에 `video` 키와 마크업, 글자 규칙 추가.
+- 테스트: `test-techblogs.sh`에 참조 동영상 검사 148개 추가(문서의 문장, 문서와 스크립트의 일치, 모든 연결을 거부하는 proxy 주소 뒤에서 실행한 `video_thumb.py`, 글의 종류 일곱 가지에서 빌드한 파트, 빌드가 멈추는 입력 12가지, 바꾼 사본에서 실행한 `check_post.py`, `place_post.py`). 새 동작을 사본에서 하나씩 틀리게 바꿔 확인: 변이 58개, 실패한 실행 58개.
+
+### Changed
+- 테스트: `test-techblogs.sh`의 검사 네 개가 긴 문서를 `grep -q`에 파이프로 넘기지 않고 here-string으로 읽음. `pipefail`에서 `printf`가 나머지를 쓰기 전에 `grep`이 끝나면 파이프가 무작위로 실패했음.
+- `scripts/reference-sources.json`: 참조 동영상 파트를 위해 Impeccable slop catalog를 2026-12-15에 다시 읽음(동영상 썸네일, 링크를 건 그림, 재생 버튼 overlay 항목 없음).
+- `docs/reference/security.md`, `docs/architecture.md`, `docs/reference/agent-llm.md`, CLAUDE.md 파일들, 리뷰 문서 두 개에 `video_thumb.py`와 참조 동영상 파트 반영.
 
 ## [1.25.0] - 2026-12-12
 

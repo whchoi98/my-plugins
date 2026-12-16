@@ -5,7 +5,9 @@
 Usage: python3 build_post.py <work-dir> [--out DIR]
 
 Reads <work-dir>/meta.json, ko.body.html, en.body.html and images/, fills ../assets/template.html and
-writes, under --out (default <work-dir>/out):
+writes, under --out (default <work-dir>/out). A "video" in meta.json becomes the reference video part: the last
+chapter of both bodies, right above the references (the thumbnail as a link, and the link under the video's title).
+Deliverables:
   <slug>-report.html   the bilingual report page (style and script copied from the template unchanged)
   <slug>.md            the front matter file of the blog's report layout
   <slug>-assets/       the images the page refers to
@@ -59,16 +61,26 @@ NOTICE = ("이 글은 AWS의 공식 입장과 무관하며 개인이 테스트�
 # A chapter number is written in front of the title, inside the h2: <h2>1. 제목</h2> (2026-12-06). The small number
 # above the title (p.eyebrow) is no longer used; check_post.py checks the order of the numbers.
 EYEBROW = '<p class="eyebrow">'
+# The reference video part (user rule of 2026-12-15): a video the post refers to is not a sentence in a chapter and
+# not a row of the references. meta.json "video" becomes a part of its own right above the references: the last
+# chapter of both bodies, with a one-line finding, the thumbnail as a figure that links to the video, and the link
+# under the video's own title. check_post.py knows the part by the linked thumbnail (video_links there).
+VIDEO_TITLE = {"ko": "참조 동영상", "en": "Reference video"}
+VIDEO_SIZE = (640, 360)  # the size the thumbnail is shown at (CSS px) when meta.json gives none
+VIDEO_SITE = "YouTube"
+VIDEO_THUMB = re.compile(r'<div class="canvas[^"]*">\s*<a\b')  # a thumbnail that a body already holds
+SENTENCE_END = "?!.…"  # a video title that ends in one of these closes its own sentence
+HANGUL = re.compile(r"[가-힣]")
 
 
 def pair(ko, en):
     return '<span class="l-ko">%s</span><span class="l-en">%s</span>' % (ko, en)
 
 
-def both(d, key):
+def both(d, key, name=None):
     v = d.get(key) or {}
     if not isinstance(v, dict) or not str(v.get("ko", "")).strip() or not str(v.get("en", "")).strip():
-        die("meta.json: %s 에 ko와 en 값이 모두 있어야 합니다." % key)
+        die("meta.json: %s 에 ko와 en 값이 모두 있어야 합니다." % (name or key))
     return v["ko"], v["en"]
 
 
@@ -97,6 +109,62 @@ def sections(body, lang):
     if not found:
         die("%s.body.html: 챕터(section.sec)가 없습니다." % lang)
     return found
+
+
+def video_meta(meta, work):
+    """The values of meta.json "video", checked: the address, the video's own title, the thumbnail file in images/,
+    the one-line finding and the alt text in both languages; channel, site, width and height are optional."""
+    v = meta["video"]
+    if not isinstance(v, dict):
+        die('meta.json: video는 {"url": ..., "title": ..., "thumb": ..., "lede": {...}, "alt": {...}} 꼴의 값입니다.')
+    url, title, thumb = (str(v.get(k) or "").strip() for k in ("url", "title", "thumb"))
+    if not re.match(r"^https?://[^\s\"<>]+$", url):
+        die("meta.json: video.url은 http나 https로 시작하는 동영상 주소입니다: %s" % url)
+    if not title:
+        die("meta.json: video.title 값이 없습니다. 동영상에 적힌 제목을 그대로 씁니다.")
+    if not thumb or os.path.basename(thumb) != thumb or not os.path.isfile(os.path.join(work, "images", thumb)):
+        die("meta.json: video.thumb은 images/ 안에 있는 썸네일 파일의 이름입니다: %s" % thumb)
+    size = []
+    for k, default in zip(("width", "height"), VIDEO_SIZE):
+        n = v.get(k, default)
+        if isinstance(n, bool) or not isinstance(n, int) or n <= 0:
+            die("meta.json: video.%s 는 화면에 보일 크기(CSS px)인 1 이상의 정수입니다: %s" % (k, n))
+        size.append(n)
+    return {"url": url, "title": title, "thumb": thumb, "size": size,
+            "channel": str(v.get("channel") or "").strip(), "site": str(v.get("site") or "").strip() or VIDEO_SITE,
+            "lede": dict(zip(("ko", "en"), both(v, "lede", "video.lede"))),
+            "alt": dict(zip(("ko", "en"), both(v, "alt", "video.alt")))}
+
+
+def video_part(v, lang, body, republished):
+    """The reference video part of one language, written as the chapter after the last one of the body."""
+    heads = re.findall(r'<section class="sec" id="[^"]+">\s*<header class="sec-head">.*?<h2>(.*?)</h2>', body, re.S)
+    nums = [int(m.group(1)) for m in (re.match(r"\s*(\d+)\.\s", re.sub(r"<[^>]+>", "", h)) for h in heads) if m]
+    # The number continues the numbers of the body. A body without numbers stays without one, except the second
+    # chapter of a new post, which is number 1 (a new post numbers every chapter after the first).
+    no = max(nums) + 1 if nums else (1 if not republished and len(heads) == 1 else None)
+    link = '<a href="%s" target="_blank" rel="noopener">%s</a>' % (attr(v["url"]), esc(v["title"]))
+    site, channel = esc(v["site"]), esc(v["channel"])
+    closed = v["title"][-1:] in SENTENCE_END
+    if lang == "ko":
+        word = "그림"
+        cap = "%s 채널 %s의 참조 동영상 썸네일" % (site, channel) if channel else "참조 동영상 썸네일"
+        text = ("동영상 링크: %s 썸네일을 눌러도 %s에서 같은 동영상이 열립니다." if closed
+                else "동영상 링크는 %s입니다. 썸네일을 눌러도 %s에서 같은 동영상이 열립니다.") % (link, site)
+    else:
+        word = "Figure"
+        cap = "Thumbnail of the reference video" + (" on the %s channel %s" % (site, channel) if channel else "")
+        if HANGUL.search(v["title"] + v["channel"]):
+            cap += " (labels in Korean)"  # one file for both languages (design-spec.md, "그림")
+        text = ("Link to the video: %s Selecting the thumbnail opens the same video on %s." if closed
+                else "The link to the video is %s. Selecting the thumbnail opens the same video on %s.") % (link, site)
+    return ('<section class="sec" id="%s-s%d"><header class="sec-head"><h2>%s%s</h2><p class="lede">%s</p></header><div class="prose">\n'
+            '<figure class="fig"><div class="canvas"><a href="%s" target="_blank" rel="noopener"><img src="images/%s" alt="%s" '
+            'width="%d" height="%d" loading="lazy"></a></div><figcaption><b>%s %d.</b> %s</figcaption></figure>\n'
+            "<p>%s</p>\n</div></section>"
+            % (lang, len(heads) + 1, "%d. " % no if no else "", VIDEO_TITLE[lang], esc(v["lede"][lang]),
+               attr(v["url"]), attr(v["thumb"]), attr(v["alt"][lang]), v["size"][0], v["size"][1],
+               word, len(re.findall(r"<figcaption\b", body)) + 1, cap, text))
 
 
 def main():
@@ -151,6 +219,14 @@ def main():
     secs = {lang: sections(bodies[lang], lang) for lang in ("ko", "en")}
     if len(secs["ko"]) != len(secs["en"]):
         die("챕터 수가 다릅니다: ko %d, en %d" % (len(secs["ko"]), len(secs["en"])))
+    if meta.get("video"):
+        video = video_meta(meta, work)
+        for lang in ("ko", "en"):
+            if VIDEO_THUMB.search(bodies[lang]):
+                die("%s.body.html: 본문에 이미 링크를 건 썸네일이 있습니다. 참조 동영상은 meta.json의 video나 본문 가운데 "
+                    "한 곳에만 씁니다." % lang)
+            bodies[lang] += "\n\n" + video_part(video, lang, bodies[lang], bool((meta.get("origin") or {}).get("url")))
+        secs = {lang: sections(bodies[lang], lang) for lang in ("ko", "en")}
 
     assets = slug + "-assets"
     used = sorted(set(re.findall(r'src="images/([^"]+)"', bodies["ko"] + bodies["en"])))
@@ -272,6 +348,8 @@ def main():
         print("WARN  meta.json에 storyline이 없습니다. 새 글은 references/storylines.md에서 스토리라인을 골라 적습니다.")
     if post_kind:
         print("kind: %s (기능 테스트 글: 기능 소개로 시작하고 마지막 챕터에 사용 사례 표를 둡니다)" % post_kind)
+    if meta.get("video"):
+        print("video: %s (참조 동영상 파트를 참고 자료 바로 위에 만들었습니다)" % video["url"])
     if not basis and not origin.get("url"):
         print("WARN  meta.json에 basis가 없습니다. 새 글은 머리에 유형(직접 테스트, 문서 정리)과 환경, 반복 횟수를 한 줄로 밝힙니다.")
     print("deliverables:")

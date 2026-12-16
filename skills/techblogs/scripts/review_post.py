@@ -99,14 +99,15 @@ def keep(src, dst, slug, depth):
 
 
 def counts(page):
-    """Reading time, chapters, tables and code boxes of the main layer, and folding boxes of the Korean side."""
+    """Reading time, chapters, tables and code boxes of the main layer, and folding boxes of the Korean side. The
+    reference video part is not counted as a chapter (check_post.chapters)."""
     root = check_post.parse(open(page, encoding="utf-8").read())
     col = [n for n in root.find("div", "col") if "l-ko" in n.cls()]
     if not col:
         die("리포트 페이지가 아닙니다(div.col.l-ko가 없음): %s" % page)
     tables, code, folds = check_post.main_layer(col[0])
     return "읽는 시간 %d분, 챕터 %d개, 표 %d개, 코드 상자 %d개, 접는 상자 %d개" % (
-        check_post.read_minutes(col[0]), len(check_post.ko_sections(root)), tables, code, folds)
+        check_post.read_minutes(col[0]), len(check_post.chapters(root)), tables, code, folds)
 
 
 def column(label, rel, note):

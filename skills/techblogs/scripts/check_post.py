@@ -247,9 +247,29 @@ def ko_sections(root):
     return [n for n in (cols[0].kids if cols else []) if isinstance(n, Node) and n.tag == "section"]
 
 
+def video_links(node):
+    """The addresses of the reference videos in a node. A figure whose picture is a link to an outside address is the
+    thumbnail of a video (2026-12-15). build_post.py writes the part from meta.json "video" as the last chapter, right
+    above the references; a chapter that holds such a figure is the reference video part and not a chapter of the post."""
+    return [a.attrs.get("href", "") for f in node.find("figure", "fig") for a in f.find("a")
+            if a.attrs.get("href", "").startswith("http") and a.find("img")]
+
+
+def video_text(sec):
+    """What the reference video part shows of the video itself: the caption of the thumbnail and the paragraph with the
+    link. The title and the channel name in them are the video's own words, so the wording checks pass them by."""
+    links = video_links(sec)
+    return sec.find("figcaption") + [p for p in sec.find("p") if any(a.attrs.get("href") in links for a in p.find("a"))]
+
+
+def chapters(root):
+    """The chapters of a post (Korean side): its sections without the reference video part."""
+    return [s for s in ko_sections(root) if not video_links(s)]
+
+
 def outline(root):
     """What a post looks like from the outside (Korean side): date, opening sentence, chapter titles, what each chapter holds."""
-    secs = ko_sections(root)
+    secs = chapters(root)
     top = " ".join(squash(d.text()) for d in root.find("div", "meta-top"))
     date = re.search(r"\d{4}-\d{2}-\d{2}", top)
     thesis = [sp for p in root.find("p", "thesis") for sp in p.find("span", "l-ko")]
@@ -304,6 +324,8 @@ def dump_ko(root, path):
     """Korean prose as Markdown. Tables become table rows (lint skips them); code is dropped."""
     col = [n for n in root.find("div", "col") if "l-ko" in n.cls()]
     scope = col[0] if col else root
+    # 참조 동영상 파트의 링크 문단은 동영상의 제목이므로 문장 검사에 넘기지 않는다
+    theirs = {id(p) for s in ko_sections(root) if video_links(s) for p in video_text(s) if p.tag == "p"}
     lines = []
     for h in root.find("h1"):
         ko = [s for s in h.find("span", "l-ko")]
@@ -333,7 +355,8 @@ def dump_ko(root, path):
         elif n.tag == "summary":
             lines.append("#### " + t)  # the title of a folding box
         elif n.tag == "p" and not n.inside("li"):
-            lines.append(t)
+            if id(n) not in theirs:
+                lines.append(t)
         elif n.tag == "li":
             own = squash("".join(k if isinstance(k, str) else ("" if k.tag in ("ul", "ol", "pre") else k.text()) for k in n.kids))
             if own:
@@ -473,6 +496,23 @@ def main():
             for name, x, y in zip(names, a, b):
                 if x != y:
                     E("챕터 %d의 %s 수가 다릅니다: ko %d, en %d" % (n, name, x, y))
+    # 참조 동영상 (2026-12-15 확정): 글에 넣는 동영상은 본문 챕터의 문장이나 참고 자료 표의 행으로 두지 않고 참고 자료 바로
+    # 위의 별도 파트에 썸네일과 링크로 둔다. build_post.py가 meta.json의 video로 마지막 챕터에 만든다. 옮겨 싣는 글도 본다.
+    vids = {}
+    for lang, col in cols.items():
+        secs = [n for n in col.kids if isinstance(n, Node) and n.tag == "section"]
+        vids[lang] = [h for s in secs for h in video_links(s)]
+        for n, s in enumerate(secs, 1):
+            links = video_links(s)
+            if links and n != len(secs):
+                W("%s 챕터 %d에 동영상 썸네일이 있습니다. 참조 동영상은 본문 챕터에 넣지 않고 참고 자료 바로 위의 별도 파트(마지막 "
+                  "챕터)에 둡니다. meta.json의 video에 쓰면 build_post.py가 그 자리에 만듭니다." % (lang, n))
+            named = [a.attrs.get("href", "") for p in s.find("p") for a in p.find("a") if not a.find("img")]
+            for h in links:
+                if h not in named:
+                    W("%s 참조 동영상 파트에 동영상 제목으로 된 링크가 없습니다. 썸네일과 함께 같은 주소의 링크를 둡니다: %s" % (lang, h[:70]))
+    if vids["ko"] != vids["en"]:
+        E("두 언어의 참조 동영상 주소가 다릅니다: ko %s, en %s" % tuple(", ".join(vids[lang]) or "없음" for lang in ("ko", "en")))
     # 배경 문단: 새 글의 첫 챕터는 주제의 배경이나 필요를 말하는 한두 문장짜리 문단으로 시작한다.
     # 옮겨 싣는 글(끝의 글에 "원문" 줄이 있다)은 원문의 구성을 유지하므로 보지 않는다.
     republished = any(squash(b.text()) == "원문" for f in root.find("footer", "foot") for b in f.find("b"))
@@ -574,7 +614,8 @@ def main():
     if not republished:
         old = "이전에 올린 글은 사용자가 요청할 때 고칩니다"
         me = outline(root)
-        secs = ko_sections(root)
+        # 참조 동영상 파트는 글의 챕터가 아니다: 같은 수치, 마지막 챕터의 사용 사례 표, 문단의 문장은 그 앞의 챕터에서 본다
+        secs = chapters(root)
         # 근거: 머리의 유형 줄
         basis = [squash(sp.text()) for d in root.find("div", "meta-top") for b in d.find("span", "basis")
                  for sp in b.find("span", "l-ko")]
@@ -773,9 +814,11 @@ def main():
     for b in cols["en"].find("button", "copy"):
         if HANGUL.search(b.text()):
             leaks.append("복사 버튼: " + squash(b.text()))
+    # 참조 동영상의 제목과 채널 이름은 동영상에 적힌 대로 두므로 영어 쪽의 한글로 세지 않는다
+    theirs = {id(x) for s in cols["en"].kids if isinstance(s, Node) and s.tag == "section" for x in video_text(s)}
     for n in prose_nodes(cols["en"]):
         t = n.text(skip=("pre", "code"))
-        if HANGUL.search(t):
+        if HANGUL.search(t) and id(n) not in theirs:
             leaks.append(squash(t)[:60])
     for n in wrapn.find("span", "l-en"):
         if not n.inside("div", "col") and HANGUL.search(n.text(skip=("code",))):

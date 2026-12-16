@@ -4,7 +4,8 @@
 Harness tests for the dev hooks, for invariants of the shipped my-plugins plugin (fifteen skills, five
 commands, manifests, licenses, docs), and for the behavior of the scripts it ships. Bash + `jq` + Python 3;
 no model calls. Network: only local HTTP servers on 127.0.0.1, for the URL checker and for the review screen of
-techblogs; the reference-source checker is pointed at git repositories made in `$TEST_TMP` (`file://`). Optional tools
+techblogs, and one refused connection to a proxy address on 127.0.0.1 (`video_thumb.py` of techblogs asked for a title
+it was not given); the reference-source checker is pointed at git repositories made in `$TEST_TMP` (`file://`). Optional tools
 (`node`, `claude`) are skipped when absent. Run with `bash tests/run-all.sh [filter]`.
 
 ## Key Files
@@ -309,6 +310,31 @@ techblogs; the reference-source checker is pointed at git repositories made in `
   `design-spec.md` all present in the template, the statements of `design-spec.md`, the description and SKILL.md
   step 2, and `check_post.py` on copies of the built fixture: a `pre` outside a code box (now an ERROR), a box
   without its language name, and a changed button color (the `<style>` differs from the template).
+  The reference video of 2026-12-15 (a part of its own right above the references, with the thumbnail and the link
+  under the video's title): the statements in SKILL.md (the table row, the part of step 4, steps 5 and 6, the
+  follow-up, the description) and in `design-spec.md` (the `video` key, the section, three text rules); one Python
+  block that imports `build_post.py` and `video_thumb.py` and holds the documents against them (the two titles, the
+  size 640 by 360, the default site, the two hosts in `docs/reference/security.md`, no other address in
+  `video_thumb.py`, twelve address forms of which six are YouTube videos, a redirect to another host refused and one
+  to the same host followed, the size read from a PNG and from a JPEG header, and the example part of
+  `design-spec.md` equal to what `video_part` writes). `video_thumb.py` runs behind a proxy address that refuses every
+  connection, with a thumbnail file and a title: the block it prints (parsed with `jq`), no overwrite without
+  `--replace`, the file in `images/` given as the file itself, a YouTube address without a title (stops, nothing
+  written), another site with and without file and title, a look-alike host, a file that is no image, a file over
+  5 MiB, a narrow 8x8 thumbnail (two WARNs), a work folder inside the skill, a folder without `meta.json`, an address
+  that is not http(s), no arguments. `build_post.py`: the block goes into `meta.json` (TODO stops the build), the
+  part is the last chapter of both bodies with the next chapter and figure number and stands in both menus in front
+  of the references, no player and no remote picture in the page, the thumbnail in the assets folder; a title that
+  ends in a question mark, no channel name, another site with its own size and characters that HTML reserves, a
+  republished post with and without chapter numbers, a new post of one chapter, a feature-test post, and eleven
+  inputs that stop the build. `check_post.py`: the built page has no finding although the video's Korean title
+  stands on the English side, `--dump-ko` leaves the paragraph with the title out, `--urls` lists the address, the
+  part is a section and not a chapter (`chapters`, also in the counts of `review_post.py`), a part without the link
+  under the title (WARN in both languages), another address on the English side (ERROR), a linked thumbnail in a
+  chapter of the body (WARN), a figure that links inside the site (not a video), a question and a measured value in
+  the video's title (not held against the post), the table of use cases of a feature-test post in the chapter in
+  front of the part. `place_post.py` places the thumbnail with the post. Four older checks of this file read a long
+  document from a here-string instead of a pipe into `grep -q`, which failed at random under `pipefail`.
 - `structure/test-aws-infographic.sh` — aws-infographic: skill files, description routing, sections, the script
   calls in SKILL.md and no claude.ai-only paths, the PPT step (deck through `my-plugins:aws-ppt-skills`, no picture of
   the infographic, `addIcon()`, `check_editable.py`) and the same rule in `references/ppt-deck.md`, whose code blocks
@@ -552,7 +578,7 @@ techblogs; the reference-source checker is pointed at git repositories made in `
   PNG icon of the bundle so that no browser is needed), `pptkit_raw.py` (the same page with SVG added through
   `Doc.add()` and path data that cannot be read) and `pptkit_probe.py` (prints facts about `parse_path()`, the
   recording `Doc` and a written `.pptx`, one per line, for the test to compare). Invented text only.
-- `fixtures/techblogs/` — `work/` (a made-up two-section post with a one-line finding in its second section, whose title carries the chapter number 1: `meta.json`, `ko.body.html`, `en.body.html`, one 8x8 PNG)
+- `fixtures/techblogs/` — `work/` (a made-up two-section post with a one-line finding in its second section, whose title carries the chapter number 1: `meta.json`, `ko.body.html`, `en.body.html`, one 8x8 PNG; the thumbnails of the reference-video checks are written into `$TEST_TMP` by the test, not kept here)
   and `aws-post.html` (a made-up saved AWS blog page without images). Invented text only: no real customer, account
   or internal data.
 - `fixtures/hands-on-workshop/test_workshop.py` — the unit tests of the generator and the handbook packager, carried
