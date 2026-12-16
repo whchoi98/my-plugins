@@ -116,6 +116,15 @@ it was not given); the reference-source checker is pointed at git repositories m
   put into a list, 달라야, 골라야, 벌써, `이 편이 빠릅니다`). The paragraph rule: a paragraph of five sentences is
   one soft `[!]` finding with `hard_findings=0`, a paragraph of four is none, and a list item of five sentences is
   not counted.
+  The context corrections of 2026-12-15 (`CONTEXT_WORDING`, no word rule): four sentences of the GPU draft give four
+  `[검토]` lines with exit 0, and stacked layers, things that interact, a choice without an object, quotations, code,
+  a URL, a block quote and fenced text give none; the last alternative of each pattern (2026-12-16) finds the
+  sentences that were corrected and the same wording on other objects (two for each of the three hints, each
+  named, exit 0 and `hard_findings=0`) and leaves `고르게`, `편집자가 고른`, a stacked `층`, a floor and the
+  corrected sentences alone; one pattern per hint in `lint_prose.py`; the sentence on how a `[검토]` line is
+  handled in SKILL.md of aws-blog-skills, techblogs (steps 3 and 5), html-report, aws-reports and
+  hands-on-workshop, the limit sentence of a docs-type post in techblogs `writing-rules.md` and the bullets of
+  "출처 서술" in `style.md`.
 - `structure/test-kor-deslop.sh` — kor-deslop: pattern table integrity (A-J severities, K without,
   unique IDs, A-17 reserved, category placement, cited IDs exist), one pattern count (A-J + K rows of
   `patterns.md`) in README (both languages), `skills/CLAUDE.md`, CLAUDE.md, SKILL.md and the
@@ -124,8 +133,7 @@ it was not given); the reference-source checker is pointed at git repositories m
   snippet, the humanize-korean notice, D-9 naming `가중치` for the published files of a model with `오픈웨이트`
   (2026-12-06), and the rows changed on 2026-11-29: D-9 names `제어 평면`, D-4 names
   강력한 and 완벽한, K-1 the stock openings and closings, and the E-5, F-5 and C-8 prescriptions follow
-  humanize-korean v2.4.8 (`humanize-checklist.md` quotes the same E-5 and F-5; SKILL.md and the notice name the
-  version).
+  humanize-korean v2.4.8 (`humanize-checklist.md` quotes the same E-5 and F-5; the notice names the version).
   The update of 2026-12-08, read from the source up to the commit `scripts/reference-sources.json` records: the
   fifteen rows brought over from the source (S2), the sentences of the header and of the D section, 23 rows by the
   phrase each must hold, the G-3, H-1 and H-4 prescriptions, the D-10 row (S1, the nine words, the plain word for
@@ -134,9 +142,16 @@ it was not given); the reference-source checker is pointed at git repositories m
   left alone, the sentence of the anchor line that names the twelve, the D-9 note on how it differs from X-16 of
   the word list), the paragraph rule (row K-10, ten K principles, the bound of four sentences in E-3), the D-10
   row of `humanize-checklist.md` naming the second batch, and the count of 98 patterns;
-  `references/lexicon.md` (115 rows with 115 different IDs, both tables holding the number of rows their headings
-  give, no empty cell, no arrow, dash, middle dot, slash or plus sign); the count of 115 in SKILL.md, the README in
-  both languages, `skills/CLAUDE.md` and CLAUDE.md; the source note and the notice with the commit that was read;
+  `references/lexicon.md` (197 rows with 197 different IDs, both tables holding the number of rows their headings
+  give, no empty cell, no arrow, dash, middle dot, slash or plus sign); the count of 197 in SKILL.md, the README in
+  both languages, `skills/CLAUDE.md`, CLAUDE.md, `docs/architecture.md` and `docs/reference/agent-llm.md`; the source
+  note and the notice with the commit that was read, the last release and the five differences from the source;
+  the update of 2026-12-16 (lexicon 1.5: 68 `WEB-` and 14 `ISS-` rows, only WEB-003 and WEB-010 under a condition,
+  no comma right after a connective ending in a new row, WEB-010 leaving 레이어 for a level of a technical
+  structure, WEB-099 reporting a whole sentence as a candidate, WEB-038 and WEB-028 following the author's word
+  rules; the bound of self-check 2 for a short text with its example worked out from the numbers of the sentence,
+  the same bound in `humanize-checklist.md`; the table of context corrections in `patterns.md` with the sentences
+  corrected on 2026-12-15, without a middle dot and without a pattern ID);
   and `humanize-checklist.md`, every row of which is a row of `patterns.md` with the same severity, twelve of them
   compared by their text, the D-10 row among them.
 - `structure/test-aws-reports.sh` — aws-reports: description triggers for both report types, the source-material
@@ -558,7 +573,7 @@ it was not given); the reference-source checker is pointed at git repositories m
   rows, regex definitions and `lint_prose.py` are left out; the templates are not read).
   The word rule of 2026-12-08, with the patterns read from `HARD_RE` of `lint_prose.py`: none of the nine words in
   the documents and Python scripts of any skill of the author (the two vendored skills and aws-diagram-design are
-  not read; lines that state the rule, the nine rows of `style.md`, the three rows of `lexicon.md` whose headword is
+  not read; lines that state the rule, the nine rows of `style.md`, the five rows of `lexicon.md` whose headword is
   one of the words, regex definitions and `lint_prose.py` are left out), with a self-test of the scanner on
   made-up lines.
   The second batch of 2026-12-08, with the twelve patterns that carry the marker of the batch: none of the twelve

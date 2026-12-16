@@ -612,6 +612,15 @@ if [ "$TB_RC" -eq 0 ] && [ -f "$TB_OUT/$TB_SLUG-report.html" ]; then
     assert_contains "check_post --dump-ko: the closing note is linted too" "$TB_KO" "이 글의 수치는 검사용으로 지어낸 값입니다."
     TB_LINT=$(python3 -I skills/aws-blog-skills/scripts/lint_prose.py "$TB_OUT/ko.md" 2>&1 || true)
     assert_contains "check_post --dump-ko: the fixture's Korean text has lint_prose HARD 0" "$TB_LINT" "hard_findings=0"
+    tb_case wording-context
+    tb_edit "$TB_R" '<td>읽기</td>' '<td>문서끼리 값이 다릅니다.</td>' &&
+        tb_check "an ambiguous comparison in a Korean table is advisory" '표현 검토: 문서끼리 값이 다릅' 0
+    tb_edit "$TB_R" '<td>문서끼리 값이 다릅니다.</td>' '<td><code>문서끼리 값이 다릅니다.</code></td>' &&
+        tb_resub "$TB_R" '(<div class="prose">)' '\1<p>상수 <code>GPU 인스턴스를 고르는 기준</code>을 봅니다.</p><blockquote><p>문서끼리 값이 다릅니다.</p></blockquote>'
+    TB_MSG=$("${TB_PY[@]}" "$TB_CHECK" "$TB_R" --dump-ko "$TB_C/context.md" 2>&1)
+    assert_not_contains "check_post: a code literal inside a table is not an editorial suggestion" "$TB_MSG" "표현 검토:"
+    TB_LINT=$(python3 -I skills/aws-blog-skills/scripts/lint_prose.py "$TB_C/context.md")
+    assert_not_contains "check_post --dump-ko: quotes/code stay protected in the shared checker" "$TB_LINT" "[검토]"
     assert_eq "check_post --urls: outside links, one per line, without the canonical link" \
         "- https://example.com/guide - https://example.com/docs/batch " "$(tr '\n' ' ' < "$TB_OUT/urls.md" 2>/dev/null)"
     TB_MSG=$("${TB_PY[@]}" "$TB_CHECK" "$TB_WK/ko.body.html" --dump-ko "$TB_W/fragment.ko.md" 2>&1); TB_RC=$?

@@ -105,7 +105,7 @@ assert_contains "patterns.md C-8: one contrast or cause marker stays when the se
 KD_HC=skills/aws-blog-skills/references/humanize-checklist.md
 assert_contains "humanize-checklist.md E-5 says not to pack a clause into a modifier clause" "$(grep -m1 -E '^\| E-5 \|' "$KD_HC" || true)" "관형절로 압축하지 않는다"
 assert_not_contains "humanize-checklist.md F-5 no longer offers 전략 함의" "$(grep -m1 -E '^\| F-5 \|' "$KD_HC" || true)" '"전략 함의"'
-assert_contains "kor-deslop: the source note names the corrections of v2.4.8" "$(sed -n '/^## 출처/,$p' "$KD_SKILL")" "v2.4.8"
+assert_contains "kor-deslop: the source note names the last release of the source that was read" "$(sed -n '/^## 출처/,$p' "$KD_SKILL")" "v2.5.4(2026-12-09)"
 assert_contains "kor-deslop: points to references/patterns.md" "$KD_BODY" "references/patterns.md"
 assert_contains "kor-deslop: points to its notice under third_party/" "$KD_BODY" "$KD_NOTICE"
 
@@ -204,7 +204,7 @@ assert_contains "patterns.md K-10: quotations, list items and table cells are le
 assert_contains "patterns.md E-3: the long paragraph it mixes in is bounded by K-10" "$(kd_row E-3)" "한 문장 문단과 긴 문단을 섞음. 긴 문단도 문장 네 개까지(K-10)"
 assert_eq "patterns.md: ten K principles" "10" "$KD_K"
 
-# --- The word list (references/lexicon.md): 115 rows in two tables, read once per run ---
+# --- The word list (references/lexicon.md): 197 rows in two tables, read once per run ---
 KD_LEX=skills/kor-deslop/references/lexicon.md
 KD_OUT=$(python3 -I - "$KD_LEX" <<'PY' 2>&1
 import collections, re, sys
@@ -231,22 +231,26 @@ print("rows without five filled cells: %s" % (" ".join(bad) or "none"))
 print("glyphs: %s" % (" ".join(g for g in ("→", "—", "·", "/", "+") if g in text) or "none"))
 PY
 )
-assert_contains "lexicon.md: 115 rows, each ID once" "$KD_OUT" "rows 115, unique 115"
-assert_contains "lexicon.md: the first table holds the words fixed at the first use, and its heading gives the count" "$KD_OUT" "table '한 번부터 고치는 낱말': 61 rows, heading says 61"
-assert_contains "lexicon.md: the second table holds the words fixed only under a condition, and its heading gives the count" "$KD_OUT" "table '조건이 맞을 때만 고치는 낱말': 54 rows, heading says 54"
+assert_contains "lexicon.md: 197 rows, each ID once" "$KD_OUT" "rows 197, unique 197"
+assert_contains "lexicon.md: the first table holds the words fixed at the first use, and its heading gives the count" "$KD_OUT" "table '한 번부터 고치는 낱말': 141 rows, heading says 141"
+assert_contains "lexicon.md: the second table holds the words fixed only under a condition, and its heading gives the count" "$KD_OUT" "table '조건이 맞을 때만 고치는 낱말': 56 rows, heading says 56"
 assert_contains "lexicon.md: every row has an ID, a headword, when to change, when to keep and how" "$KD_OUT" "rows without five filled cells: none"
 assert_contains "lexicon.md: no arrow, dash, middle dot, slash or plus sign (K-6 and J-3 of its own skill)" "$KD_OUT" "glyphs: none"
 KD_LEX_TEXT=$(cat "$KD_LEX" 2>/dev/null)
 assert_contains "lexicon.md: a word rule of the author wins where both name a word" "$KD_LEX_TEXT" '글쓴이가 정한 낱말 규칙(`patterns.md`의 D-8, D-9, D-10)과 겹치는 낱말은 그 규칙을 따른다.'
 assert_contains "lexicon.md: a headword is never newly written" "$KD_LEX_TEXT" "윤문하면서 이 목록의 표제어를 새로 넣지 않는다."
 assert_contains "lexicon.md: a word is read in its context, not replaced in bulk" "$KD_LEX_TEXT" "낱말을 일괄로 바꾸지 않고 문맥을 읽는다."
-assert_contains "lexicon.md: names the word list it condenses" "$KD_LEX_TEXT" "어휘 사전 1.3(2026-11-16, 115개)"
+assert_contains "lexicon.md: names the word list it condenses" "$KD_LEX_TEXT" "어휘 사전 1.5(2026-12-09, 197개)"
 # One count of words wherever it is quoted
-assert_contains "count: SKILL.md says 115 words" "$KD_BODY" '낱말 115개의 점검 목록은 `references/lexicon.md`에 있다'
-assert_contains "count: README English says a 115-word checklist" "$KD_README_EN" "98 patterns and a 115-word checklist"
-assert_contains "count: README Korean says 낱말 점검 목록 115개" "$KD_README_KO" "낱말 점검 목록 115개"
-assert_contains "count: skills/CLAUDE.md says 115 words" "$(grep '^| `kor-deslop/` |' skills/CLAUDE.md)" '`references/lexicon.md` (115 words'
-assert_contains "count: CLAUDE.md says 115 words in two tables" "$(tr '\n' ' ' < CLAUDE.md | tr -s ' ')" '`references/lexicon.md` (115 words in two tables'
+assert_contains "count: SKILL.md says 197 words" "$KD_BODY" '낱말 197개의 점검 목록은 `references/lexicon.md`에 있다'
+assert_contains "count: README English says a 197-word checklist" "$KD_README_EN" "98 patterns and a 197-word checklist"
+assert_contains "count: README Korean says 낱말 점검 목록 197개" "$KD_README_KO" "낱말 점검 목록 197개"
+assert_contains "count: skills/CLAUDE.md says 197 words" "$(grep '^| `kor-deslop/` |' skills/CLAUDE.md)" '`references/lexicon.md` (197 words'
+assert_contains "count: CLAUDE.md says 197 words in two tables" "$(tr '\n' ' ' < CLAUDE.md | tr -s ' ')" '`references/lexicon.md` (197 words in two tables'
+for kd_f in docs/architecture.md docs/reference/agent-llm.md; do
+    assert_not_contains "count: $kd_f no longer says 115 words" "$(grep 'kor-deslop' "$kd_f")" "115"
+    assert_eq "count: $kd_f says 197 in both languages" "2" "$(grep 'kor-deslop' "$kd_f" | grep -c '197')"
+done
 # SKILL.md: where the list is read and what wins
 assert_contains "kor-deslop SKILL.md: both reference files are read once at the start" "$KD_BODY" "작업을 시작할 때 둘을 한 번씩 읽는다."
 assert_contains "kor-deslop SKILL.md priority 3: the author's word rules win over the word list" "$KD_BODY" \
@@ -260,10 +264,14 @@ assert_contains "kor-deslop SKILL.md step 3: the word list is read after the pat
 assert_contains "kor-deslop SKILL.md self-check 6: D rows, headwords and connective commas do not grow" "$KD_BODY" \
     "패턴 목록의 D 항목과 어휘 점검 목록의 표제어, 연결어미 뒤 쉼표가 원문보다 늘지 않았는가"
 
-# --- The source note and the notice: the commit that was read, and the three differences kept on purpose ---
+# --- The source note and the notice: the commit that was read, and the five differences kept on purpose ---
 KD_SRC=$(sed -n '/^## 출처/,$p' "$KD_SKILL")
-for kd_t in '2026-12-08에 그 저장소의 main(`382d899`, 2026-12-05)까지 읽고 맞췄다.' \
-            "마지막 릴리스는 v2.4.8(2026-11-23)이고 그 뒤의 변경은 아직 릴리스되지 않은 것이다." \
+for kd_t in '2026-12-16에 그 저장소의 main(`2b38e63`, 2026-12-15)까지 읽고 맞췄다.' \
+            "같은 저작물의 어휘 사전 1.5를 압축했다." \
+            "마지막 릴리스는 v2.5.4(2026-12-09)이고 그 뒤의 변경은 아직 릴리스되지 않은 것이다." \
+            "원본과 다른 곳은 다섯 가지다." \
+            "C-11(연결어미 뒤 쉼표)은 원본이 1,000자에 네 개 이상일 때만 절반쯤 덜어 내도록 바꾼 뒤에도 작성자의 규칙대로 모두 지운다." \
+            '어휘 점검 목록의 "레이어"(WEB-010)는 원본이 되풀이될 때 "측면"이나 "층"으로 바꾸게 하지만 기술 구조의 구분이면 작성자의 교정(2026-12-15)대로 "레이어"로 둔다.' \
             "D-8, D-9, D-10과 K 항목은 이 플러그인 작성자의 규칙이고, 원본의 D-8부터 D-14까지는 여기서 D-11부터 D-17까지다." \
             'A-1("~에 대해")과 A-10("~할 수 있다")은 원본이 기본 보존으로 바꾼 뒤에도 작성자의 규칙대로 고친다.' \
             "원본이 보류한 A-17은 옮기지 않았다." \
@@ -274,11 +282,87 @@ KD_NOTICE_TEXT=$(cat "$KD_NOTICE" 2>/dev/null)
 for kd_t in '2026-12-08에 main의 `382d899`(2026-12-05)까지 읽고 맞췄다.' \
             "새로 옮긴 패턴은 A-20부터 A-24, C-13, F-7, I-7과 원본의 D-8부터 D-14(여기서는 D-11부터 D-17)이고" \
             "처방을 맞춘 패턴은 A-10, A-11, A-16, C-10, C-11, E-2, G-1, G-2, G-3, H-1, H-3, H-4다." \
-            'references/lexicon.md는 `skills/humanize-korean/references/lexicon.json` 1.3(2026-11-16, 115개)에서' \
+            '2026-12-16에 main의 `2b38e63`(2026-12-15)까지 다시 읽고 맞췄다. 마지막 릴리스는 v2.5.4(2026-12-09)이고 그 뒤의 변경은 릴리스되지 않은 것이다.' \
+            "어휘 사전 1.5의 새 낱말 82개를 옮겼다. 자체 점검의 변경률 기준에는 짧은 글의 기준(공백을 뺀 150자 이하는 55%와 75%, 400자까지 글자 수에 비례해 30%와 50%)을 더했다." \
+            'references/lexicon.md는 `skills/humanize-korean/references/lexicon.json` 1.5(2026-12-09, 197개)에서' \
+            "C-11은 원본이 1,000자에 네 개 이상일 때만 절반쯤 덜어 내도록 바꾼 뒤에도 작성자의 규칙대로 연결어미 바로 뒤의 쉼표를 모두 지운다." \
+            '어휘 점검 목록의 "레이어"(WEB-010)는 기술 구조의 구분이면 작성자의 교정(2026-12-15)대로 그대로 쓰고 "층"으로 바꾸지 않는다.' \
             "A-1과 A-10은 작성자의 규칙대로 고치며 원본의 기본 보존을 따르지 않는다."; do
     assert_contains "notice: $kd_t" "$KD_NOTICE_TEXT" "$kd_t"
 done
-assert_contains "NOTICE.md: the kor-deslop row names the commit that was read" "$(grep '^| `skills/kor-deslop/` |' NOTICE.md)" 'read up to main `382d899` on 2026-12-08'
+assert_contains "NOTICE.md: the kor-deslop row names the commit that was read" "$(grep '^| `skills/kor-deslop/` |' NOTICE.md)" 'read up to main `2b38e63` on 2026-12-16'
+assert_not_contains "notice: no sentence says that nothing was released after v2.4.8" "$KD_NOTICE_TEXT" "v2.4.8 뒤의 변경은 릴리스되지 않은 것이다."
+assert_contains "reference-sources.json: the note names the two differences added on 2026-12-16" "$(cat scripts/reference-sources.json)" \
+    "C-11 removes every comma right after a connective ending where the source now acts only at four or more per 1,000 characters and removes about half. WEB-010 of the word list leaves 레이어 for a level of an architecture"
+
+# --- The update of 2026-12-16: lexicon 1.5 of the source (68 WEB words from a web survey, 14 ISS words from issue reports) ---
+KD_OUT=$(python3 -I - "$KD_LEX" <<'PY' 2>&1
+import re, sys
+sec, where = None, {}
+for line in open(sys.argv[1], encoding="utf-8").read().splitlines():
+    if line.startswith("## "):
+        sec = re.sub(r" \(\d+개\)$", "", line[3:])
+    m = re.match(r"^\| ((?:WEB|ISS)-[0-9]+) \|", line)
+    if m:
+        where[m.group(1)] = (sec, line)
+print("WEB %d, ISS %d" % (sum(i.startswith("WEB-") for i in where), sum(i.startswith("ISS-") for i in where)))
+print("under a condition: %s" % (" ".join(sorted(i for i in where if where[i][0] == "조건이 맞을 때만 고치는 낱말")) or "none"))
+comma = re.compile(r"[가-힣](?:고|며|지만|면서|아서|어서|해서),")
+hits = [m.group(0) for _, l in where.values() for m in comma.finditer(l) if m.group(0) not in ("수고,", "보고,")]
+print("comma after a connective ending: %s" % (" ".join(hits) or "none"))
+PY
+)
+assert_contains "lexicon.md: the 68 WEB words and the 14 ISS words of lexicon 1.5" "$KD_OUT" "WEB 68, ISS 14"
+assert_contains "lexicon.md: of the new words only WEB-003 and WEB-010 are fixed under a condition" "$KD_OUT" "under a condition: WEB-003 WEB-010"
+assert_contains "lexicon.md: no new row writes a comma right after a connective ending (C-11 of its own skill)" "$KD_OUT" "comma after a connective ending: none"
+kd_lex_row() { grep -m1 -E "^\| $1 \|" "$KD_LEX" || true; }
+assert_contains "lexicon.md WEB-010: 레이어 for a level of a technical structure is not swapped for 층" "$(kd_lex_row WEB-010)" '기술 구조의 구분을 가리키는 "레이어"는 "층"으로 바꾸지 않는다.'
+assert_contains "lexicon.md WEB-010: points to the table of context corrections" "$(kd_lex_row WEB-010)" '`patterns.md`의 "문맥에 따라 달라지는 교정 예"'
+assert_not_contains "lexicon.md WEB-010: 층 is not offered as a replacement" "$(kd_lex_row WEB-010)" '"측면", "층"'
+assert_contains "lexicon.md: a context correction of the author wins where both name a word" "$KD_LEX_TEXT" \
+    '글쓴이가 문맥에 따라 정한 표현(`patterns.md`의 "문맥에 따라 달라지는 교정 예")과 겹치는 낱말은 그 교정을 따른다.'
+assert_contains "lexicon.md WEB-099: a whole sentence is reported as a candidate and not deleted" "$(kd_lex_row WEB-099)" "삭제 후보로 알린다. 문장 전체는 직접 지우지 않는다."
+assert_contains "lexicon.md WEB-038: the replacement follows the author's word rule for 계약" "$(kd_lex_row WEB-038)" '"요구 사항", "조건", "기준"'
+assert_contains "lexicon.md WEB-028: the author's D-10 comes first" "$(kd_lex_row WEB-028)" "D-10을 따른다."
+assert_contains "lexicon.md WEB-076: 결국 is not put in its place" "$(kd_lex_row WEB-076)" '"결국"으로 바꾸지 않는다.'
+
+# Self-check 2: the bound for a short text, with the example worked out from the numbers of the sentence
+KD_OUT=$(python3 -I - "$KD_SKILL" "$KD_HC" <<'PY' 2>&1
+import re, sys
+skill = open(sys.argv[1], encoding="utf-8").read()
+m = re.search(r"공백을 뺀 글자 수가 (\d+)자 이하이면 (\d+)%를 넘을 때 경고하고 (\d+)%를 넘을 때 다시 만든다\. "
+              r"(\d+)자와 (\d+)자 사이에서는 글자 수에 비례해 (\d+)%와 (\d+)%까지 낮춘다\((\d+)자이면 ([\d.]+)%와 ([\d.]+)%\)", skill)
+if not m:
+    print("sentence: missing")
+else:
+    full, warn_s, stop_s, full2, end, warn, stop, n, ex_w, ex_s = [float(x) for x in m.groups()]
+    t = (n - full) / (end - full)
+    print("sentence: found")
+    print("numbers %d %d %d %d %d %d, the same start %s" % (full, end, warn_s, stop_s, warn, stop, full == full2))
+    good = abs(warn_s + (warn - warn_s) * t - ex_w) < 1e-9 and abs(stop_s + (stop - stop_s) * t - ex_s) < 1e-9
+    print("example %s" % ("ok" if good and full < n < end else "wrong"))
+hc = open(sys.argv[2], encoding="utf-8").read()
+same = "공백을 뺀 글자 수가 150자 이하인 글은 55%와 75%를 기준으로 하고 400자까지 글자 수에 비례해 30%와 50%로 낮춘다" in hc
+print("checklist: %s" % ("same" if same else "differs"))
+PY
+)
+assert_contains "kor-deslop self-check 2: the bound for a short text is stated" "$KD_OUT" "sentence: found"
+assert_contains "kor-deslop self-check 2: 150 and 400 characters, 55% and 75%, 30% and 50% (the values of the source)" "$KD_OUT" "numbers 150 400 55 75 30 50, the same start True"
+assert_contains "kor-deslop self-check 2: the example of the sentence follows from its numbers" "$KD_OUT" "example ok"
+assert_contains "humanize-checklist.md: the change-rate guard gives the same bound for a short text" "$KD_OUT" "checklist: same"
+
+# The context corrections of 2026-12-15: examples of patterns.md, no pattern row and no word rule
+KD_CTX=$(sed -n '/^### 문맥에 따라 달라지는 교정 예/,/^## /p' "$KD_PATTERNS")
+assert_contains "patterns.md context table: 세 층으로 becomes 3개 레이어로 (the sentence that was corrected)" "$KD_CTX" \
+    "| 칩, 인스턴스, 클러스터의 세 층으로 정리했습니다 | 칩, 인스턴스, 클러스터의 3개 레이어로 정리했습니다 |"
+assert_contains "patterns.md context table: 문서끼리 값이 다른 곳 becomes 참조 문서의 값이 다른 곳" "$KD_CTX" \
+    "| 문서끼리 값이 다른 곳은 본문에 밝혔습니다 | 참조 문서의 값이 다른 곳은 본문에 밝혀두었습니다 |"
+assert_contains "patterns.md context table: 고르는 일 becomes 선택하는 일" "$KD_CTX" "GPU 인스턴스를 선택하는 일"
+assert_contains "patterns.md context table: a stacked 층 keeps its word" "$KD_CTX" "실제로 쌓은 층의 수는 “세 층”으로 둔다."
+assert_contains "patterns.md context table: a word is not counted as an error by itself" "$KD_CTX" "낱말 자체를 오류로 세지 않는다."
+assert_not_contains "patterns.md context table: no middle dot (K-6)" "$KD_CTX" "·"
+assert_eq "patterns.md context table: its rows carry no pattern ID" "0" "$(printf '%s\n' "$KD_CTX" | grep -cE '^\| [A-K]-[0-9]+ \|')"
+assert_contains "kor-deslop SKILL.md: a word is not replaced in other sentences" "$KD_BODY" "같은 낱말을 다른 문장까지 일괄 치환하지 않는다."
 
 # --- humanize-checklist.md of aws-blog-skills quotes rows of patterns.md: same ID, same severity ---
 KD_OUT=$(python3 -I - "$KD_PATTERNS" "$KD_HC" <<'PY' 2>&1

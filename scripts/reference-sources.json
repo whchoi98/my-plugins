@@ -7,8 +7,8 @@
       "name": "humanize-korean",
       "repo": "epoko77-ai/im-not-ai",
       "ref": "HEAD",
-      "reviewed": "382d899021b4fa0d46b84d184292519a2969eeec",
-      "reviewed_on": "2026-12-08",
+      "reviewed": "2b38e63cbb48ac23d2909bce6d8206e214f90b20",
+      "reviewed_on": "2026-12-16",
       "read": [
         "skills/humanize-korean/references/ai-tell-taxonomy.md",
         "skills/humanize-korean/references/lexicon.json"
@@ -20,7 +20,7 @@
         "skills/aws-blog-skills/references/humanize-checklist.md",
         "third_party/NOTICE-kor-deslop.md"
       ],
-      "note": "Patterns and the word list are condensed by hand. D-8, D-9, D-10 and K are the author's own rows; the source's D-8 to D-14 are D-11 to D-17 here. A-1 and A-10 keep the author's rule where the source now says to leave the phrase."
+      "note": "Patterns and the word list are condensed by hand. D-8, D-9, D-10 and K are the author's own rows; the source's D-8 to D-14 are D-11 to D-17 here. A-1 and A-10 keep the author's rule where the source now says to leave the phrase. C-11 removes every comma right after a connective ending where the source now acts only at four or more per 1,000 characters and removes about half. WEB-010 of the word list leaves 레이어 for a level of an architecture (the author's correction of 2026-12-15) where the source swaps a repeated one for 측면 or 층."
     },
     {
       "skill": "aws-blog-skills",

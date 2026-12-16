@@ -223,7 +223,7 @@ assert_eq "word rule: no 대가가 있다 in the writing skills" "" "$IT_OUT"
 # --- Word rule of 2026-12-08 (kor-deslop D-10): no skill of the author uses one of the nine figurative verbs and
 # adverbs in its own text. The patterns are the ones lint_prose.py reports, read from the script. Read: the documents
 # and Python scripts of every skill except the two vendored ones and aws-diagram-design (their text is the source's).
-# Left out: lines that state the rule (they quote one of the nine words), the nine rows of style.md, the three rows of
+# Left out: lines that state the rule (they quote one of the nine words), the nine rows of style.md, the five rows of
 # lexicon.md whose headword is one of the words, regex definitions, and lint_prose.py itself ---
 IT_OUT=$(python3 -I -X pycache_prefix="$TEST_TMP/it-pycache" - <<'PY' 2>&1
 import os, re, sys
@@ -232,7 +232,7 @@ import lint_prose
 pats = [re.compile(p) for p, hint in lint_prose.HARD_RE if hint.endswith("(2026-12-08 확정)")]
 quoted = ['"갈린다"', '"가르는"', '"조용히"', '"무너지다"', '"터지다"', '"짚다"', '"닫힌다"', '"점유한다"', '"배선한다"']
 style_row = re.compile(r"^\| (갈리다|가르다|조용히|무너지다|터지다|짚다|닫힌다|점유하다|배선하다)[ ,(]")
-lexicon_row = re.compile(r"^\| (L-12|INJ-03|L-04) \|")
+lexicon_row = re.compile(r"^\| (L-12|INJ-03|L-04|WEB-028|WEB-107) \|")
 def stated(path, line):
     if "re.compile(" in line or any(q in line for q in quoted):
         return True
@@ -242,7 +242,10 @@ def stated(path, line):
 # self-test of the scanner on made-up lines: a use is found, a statement of the rule and a look-alike are not
 probe = [("x.md", "결과가 여기서 갈린다.", 1), ("x.md", '"갈린다"는 "달라진다"로 쓴다.', 0), ("x.md", "의견이 엇갈린다. 점유율을 본다.", 0),
          ("x.md", "작업이 조용히 실패하고 가정이 무너진다.", 1), ("skills/kor-deslop/references/lexicon.md", "| L-12 | ~을 가르는 것은 | 바꾼다 |", 0),
-         ("skills/kor-deslop/references/lexicon.md", "| L-13 | 성패를 가르는 것은 | 바꾼다 |", 1)]
+         ("skills/kor-deslop/references/lexicon.md", "| L-13 | 성패를 가르는 것은 | 바꾼다 |", 1),
+         ("skills/kor-deslop/references/lexicon.md", "| WEB-028 | ~에서 갈린다 | 바꾼다 |", 0),
+         ("skills/kor-deslop/references/lexicon.md", "| WEB-107 | 하나만 짚고 가자 | 바꾼다 |", 0),
+         ("skills/kor-deslop/references/lexicon.md", "| WEB-029 | 여기서 갈린다 | 바꾼다 |", 1)]
 ok = all(int(any(rx.search(line) for rx in pats) and not stated(path, line)) == want for path, line, want in probe)
 print("self-test %s" % ("ok" if ok else "FAILED"))
 files, found = 0, []

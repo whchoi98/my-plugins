@@ -16,6 +16,7 @@ ERROR lines are rule violations and make the exit code 1. WARN lines need a huma
 """
 import os
 import re
+import runpy
 import sys
 from html.parser import HTMLParser
 
@@ -123,6 +124,16 @@ class Node:
 
     def text(self, skip=()):
         return "".join(k if isinstance(k, str) else ("" if k.tag in skip else k.text(skip)) for k in self.kids)
+
+    def markdown_text(self, skip=()):
+        """Retain code and quotation boundaries for the Markdown prose checker."""
+        if self.tag in skip:
+            return ""
+        s = "".join(k if isinstance(k, str) else k.markdown_text(skip) for k in self.kids)
+        if self.tag == "code":
+            ticks = "`" * (1 + max((len(m) for m in re.findall(r"`+", s)), default=0))
+            return ticks + " " + s + " " + ticks
+        return "“" + s + "”" if self.tag == "q" else s
 
     def walk(self):
         for k in self.kids:
@@ -333,7 +344,7 @@ def dump_ko(root, path):
     for p in root.find("p", "thesis"):
         ko = p.find("span", "l-ko")
         if ko:
-            lines.append(squash(ko[0].text()))
+            lines.append(squash(ko[0].markdown_text()))
     # 목록 카드에 보이는 요약, 머리의 요점, 끝의 글도 문장 검사를 받는다.
     for m in root.find("meta"):
         if m.attrs.get("name") == "description" and m.attrs.get("content", "").strip():
@@ -341,11 +352,11 @@ def dump_ko(root, path):
     for box in root.find("ul", "facts") + root.find("footer", "foot"):
         for sp in box.find("span", "l-ko"):
             if squash(sp.text()):
-                lines.append(squash(sp.text()))
+                lines.append(squash(sp.markdown_text()))
     for n in scope.walk():
         if n.inside("pre") or n.inside("table") or n.tag in ("pre", "code"):
             continue
-        t = squash(n.text(skip=("pre",)))
+        t = squash(n.markdown_text(skip=("pre",)))
         if not t:
             continue
         if n.tag == "h2":
@@ -356,11 +367,11 @@ def dump_ko(root, path):
             lines.append("#### " + t)  # the title of a folding box
         elif n.tag == "p" and not n.inside("li"):
             if id(n) not in theirs:
-                lines.append(t)
+                lines.append(("> " if n.inside("blockquote") else "") + t)
         elif n.tag == "li":
-            own = squash("".join(k if isinstance(k, str) else ("" if k.tag in ("ul", "ol", "pre") else k.text()) for k in n.kids))
+            own = squash(n.markdown_text(skip=("ul", "ol", "pre")))
             if own:
-                lines.append("- " + own)
+                lines.append(("> " if n.inside("blockquote") else "") + "- " + own)
         elif n.tag == "figcaption":
             lines.append(t)
         elif n.tag == "table":
@@ -786,8 +797,16 @@ def main():
     wrapn = wrap[0] if wrap else root
     seen = set()
     wording = WORDING + ([OPEN_WEIGHT_WORD] if OPEN_WEIGHT_DOC.search(wrapn.text(skip=("pre",))) else [])
+    # The companion Markdown checker skips table rows and captions. Use the
+    # same advisory rules for those elements, without treating them as errors.
+    review_terms = runpy.run_path(os.path.join(HERE, "..", "..", "aws-blog-skills",
+                                              "scripts", "lint_prose.py"))["context_hints"]
     for n in prose_nodes(wrapn):
         t = n.text(skip=("pre", "code"))
+        if ((n.tag in ("td", "th", "figcaption") or (n.tag == "p" and "cap" in n.cls())) and n.inside("div", "l-ko")
+                and not n.inside("blockquote")):
+            for example, hint in review_terms(n.markdown_text(skip=("pre",))):
+                W("표현 검토: %s (%s)" % (example, hint))
         for ch, name in BANNED.items():
             if ch in t and (ch, squash(t)[:30]) not in seen:
                 seen.add((ch, squash(t)[:30]))

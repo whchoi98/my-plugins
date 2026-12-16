@@ -152,6 +152,40 @@ COUNT = [  # pattern, threshold, note
 BOLD_RE = re.compile(r"\*\*[^*\n]+\*\*")
 LIST_MARK_RE = re.compile(r"^\s*(?:[-*]|\d+\.)\s+")
 
+# Editorial suggestions from the GPU draft, not prohibitions. Match the object and
+# predicate together: 층, 끼리 and 고르다 by themselves are ordinary Korean.
+# The last alternative of each pattern (2026-12-16) reaches past the sentences of that draft: documents,
+# sources or material that differ, a counted 층 with a particle (not one that is stacked), 고르다 after an object
+# (not 고르게, and not a choice without an object such as 편집자가 고른).
+CONTEXT_WORDING = [
+    (r"문서끼리\s+(?:값|수치)(?:이|가|은|는)\s+(?:서로\s+)?(?:다르|다른|다릅|달라|다를)[가-힣]*"
+     r"|(?:문서|출처|자료)끼리(?:도)?\s+(?:(?:값|수치|숫자|설명|내용|안내)(?:이|가|은|는|도)\s+)?(?:서로\s+)?(?:다르|다른|다릅|달라|다를|달랐)[가-힣]*",
+     "문서의 값이 서로 다르다는 뜻인지 확인"),
+    (r"(?:스펙\s*표의\s*컬럼|아키텍처|GPU\s*구조)(?:은|는|가|를)?\s+(?:서로\s*다른\s+)?(?:두|세|네|여러|\d+\s*개?)\s*층(?:에서|으로)"
+     r"|워크로드가\s+어느\s+층까지\s+(?:쓰|사용)[가-힣]*"
+     r"|(?<![가-힣\d])(?:두|세|네|다섯|여러|몇|각|어느|\d+\s*개)\s*층(?:에서|으로|까지|마다|을|를|이|가|은|는|의|과|와)(?![가-힣])(?!\s*(?:쌓|적층|올려|올린))",
+     "기술 구조의 구분이라면 ‘레이어’ 검토"),
+    (r"GPU\s+인스턴스(?:\s+(?:유형|타입))?[를을]\s+(?:고르|고른|고를|골라)[가-힣]*"
+     r"|정밀도를\s+골라\s+적용[가-힣]*"
+     r"|[가-힣A-Za-z0-9)\]]+[을를]\s+(?:(?:직접|먼저|하나|하나씩|다시|새로|잘|함께)\s+)?"
+     r"(?:고르는|고른(?=[\s,.)]|$)|고를|고릅니다|고른다|고르면|고르고|고르기|고르려|고르도록|고르거나|고르세요|고르십시오|골라|골랐)[가-힣]*",
+     "기술 사양을 정하는 문맥이면 ‘선택하다’ 검토"),
+]
+REVIEW_LITERAL = re.compile(r"""(?P<ticks>`+)(?!`).*?(?<!`)(?P=ticks)(?!`)|“[^”]*”|‘[^’]*’|"[^"]*"|(?<!\w)'[^']*'(?!\w)|https?://[^\s)<>]+""", re.S)
+
+
+def context_hints(text):
+    """Only flag unquoted prose. Do not bridge a protected span or a block quote."""
+    text = re.sub(r"^ {0,3}(~{3,})[^\n]*\n.*?(?:^ {0,3}\1~*[ \t]*$|\Z)", "\0", text, flags=re.M | re.S)
+    text = REVIEW_LITERAL.sub("\0", text)
+    for line in text.splitlines():
+        if line.lstrip().startswith(">") or line.startswith(("    ", "\t")):
+            continue
+        for pattern, hint in CONTEXT_WORDING:
+            found = re.search(pattern, line)
+            if found:
+                yield found.group(), hint
+
 
 def mid_bold(body):
     """Bold that is not the first thing of a paragraph or a list item.
@@ -194,6 +228,8 @@ def main(path):
     body_no_title = prose_only(body)
     bad = 0
     print(f"== {path}")
+    for example, hint in context_hints(body_no_title):
+        print(f"  [검토] {example!r}: {hint}")
     for term, hint in HARD:
         src = body_no_title if term in ("—", "–") else body
         n = src.count(term)

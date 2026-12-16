@@ -90,7 +90,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/create_workshop.py" \
 
 점검 순서는 다음과 같다.
 
-1. 장, 참고 문서, 카드마다 `lint_prose.py`를 실행한다. 모든 파일이 `hard_findings=0`이어야 한다.
+1. 장, 참고 문서, 카드마다 `lint_prose.py`를 실행한다. 모든 파일이 `hard_findings=0`이어야 한다. `[검토]`가 붙은 줄은 금지어가 아닌 제안이다. 기술 구조를 나눈 구분의 "층", 기술 사양을 정하는 "고르다", 문서의 값을 비교하는 "문서끼리"에 해당할 때만 "레이어", "선택하다", "참조 문서의 값"으로 고친다.
 2. Skill 도구로 `my-plugins:kor-deslop`을 "점검만" 모드로 불러 패턴 ID별 지적을 받고 고친다. 영어로 쓴 과정에는 `my-plugins:eng-deslop`을 쓴다.
 3. 고친 뒤 1을 다시 실행한다.
 

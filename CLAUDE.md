@@ -107,13 +107,17 @@ a plugin component there. Everything under `.claude/` is only active when this r
     uploads nothing and escapes raw HTML. The criteria, the report layout and the measures follow
     comeddy/blog-precheck-plugin (MIT, `third_party/LICENSE-blog-precheck`), so keep the report's names and verdict words.
   - kor-deslop: the pattern count (98) comes from `references/patterns.md` and is the same in `skills/CLAUDE.md`, this file
-    and the README in both languages. The patterns and `references/lexicon.md` (115 words in two tables: fixed at the
+    and the README in both languages. The patterns and `references/lexicon.md` (197 words in two tables: fixed at the
     first use, or only under a condition) are a hand-made digest of humanize-korean (epoko77-ai/im-not-ai) that no
-    sync copies: `scripts/reference-sources.json` records the commit that was last read (main `382d899`, 2026-12-08;
-    the last release is v2.4.8), and SKILL.md, `third_party/NOTICE-kor-deslop.md` and `humanize-checklist.md`, which
-    quotes some rows, change with a row. Three differences from the source are kept on purpose and written in the
+    sync copies: `scripts/reference-sources.json` records the commit that was last read (main `2b38e63`, 2026-12-16;
+    the last release is v2.5.4), and SKILL.md, `third_party/NOTICE-kor-deslop.md` and `humanize-checklist.md`, which
+    quotes some rows, change with a row. Five differences from the source are kept on purpose and written in the
     source note of SKILL.md: D-8, D-9, D-10 and K are the author's own rows, so the source's D-8 to D-14 are D-11 to
-    D-17 here; A-1 and A-10 keep the author's rule where the source now leaves the phrase; A-17 is not carried over.
+    D-17 here; A-1 and A-10 keep the author's rule where the source now leaves the phrase; A-17 is not carried over;
+    C-11 removes every comma right after a connective ending where the source now acts only at four or more per
+    1,000 characters and removes about half; 레이어 (WEB-010 of the word list) stays for a level of an architecture
+    where the source swaps a repeated one for 측면 or 층. Self-check 2 of SKILL.md and `humanize-checklist.md` carry
+    the source's bound for a short text (150 characters or fewer: 55% and 75%, back to 30% and 50% at 400).
     A word rule of the author is one statement in six places that change together: a row of D-8, D-9 or D-10 with the
     content-anchor line of SKILL.md, the table "금지어와 대체 표현" of aws-blog-skills `style.md` and its SKILL.md,
     `HARD` or `HARD_RE` of `lint_prose.py`, and for techblogs `WORDING` of `check_post.py` (the same regular
@@ -126,6 +130,14 @@ a plugin component there. Everything under `.claude/` is only active when this r
     좋습니다), each with the look-alikes it leaves alone. Its hints end with `(2026-12-08 확정, 둘째 묶음)` and the
     sentences of the first batch stay as they are, so a later batch gets a marker of its own. Where the word list
     differs (X-16 writes "~하면 좋다"), the row of the author is followed and says so.
+    The corrections of 2026-12-15 (레이어 for a level of an architecture, 선택하다 for deciding a technical option,
+    참조 문서의 값 where the values of documents are compared) are context corrections and no word rule: 층, 고르다
+    and 끼리 are ordinary Korean, so nothing is HARD, the six places do not apply and the skills' own text is not
+    renamed. `CONTEXT_WORDING` and `context_hints()` of `lint_prose.py` print a `[검토]` line for the object and
+    the predicate together (the exit code and `hard_findings` stay; code, quotations, block quotes and URLs are
+    skipped), techblogs `check_post.py` gives the same hints for table cells and captions as a `표현 검토` WARN,
+    the examples are the table "문맥에 따라 달라지는 교정 예" of kor-deslop `patterns.md` and the bullets of
+    "출처 서술" in `style.md`, and SKILL.md of the five skills that run the lint says how such a line is handled.
     A paragraph holds four sentences at most (user rule of 2026-12-08): K-10 and the bound in E-3 of `patterns.md`,
     the 문장 원칙 bullet of `style.md` and a soft finding of `lint_prose.py` (`PARA_MAX`), and for techblogs
     `PARA_MAX` of `check_post.py` (a WARN on a new post), `writing-rules.md`, `design-spec.md` and SKILL.md step 2.
@@ -405,6 +417,7 @@ After exiting Plan mode (`/plan`), before starting implementation:
 - Changed `skills/aws-diagram/assets/icons.json` or `scripts/build_bundle.py` -> Write the bundle only with `build_bundle.py` (`--official`, or `--kit <folder>` with the kit), keep the set counts equal in aws-diagram SKILL.md, `references/diagram_guide.md`, `primitive-aws-icons.md`, the aws-ppt-skills SKILL.md, ADR-014 and the third-party notice, then run `bash tests/run-all.sh aws-diagram`, `aws-infographic` and `aws-ppt-skills`
 - A skill that has a source is changed (any rule, pattern, word or design rule) -> First run `python3 scripts/sync_upstream_skills.py check` and `python3 scripts/check_reference_sources.py`, read what moved in the source of that skill, bring over what applies in the same change and set `reviewed` and `reviewed_on` in `scripts/reference-sources.json` (user rule of 2026-12-08; `docs/runbooks/sync-upstream-skills.md`, section 8). A rule of the author stays where it differs from the source, and the difference is written down
 - New word rule of the author -> kor-deslop row D-8, D-9 or D-10 and the content-anchor line of its SKILL.md, `style.md` and SKILL.md of aws-blog-skills, `lint_prose.py`, techblogs `check_post.py` (`WORDING`), `design-spec.md` and SKILL.md step 3, then fix the skills' own text and run `bash tests/run-all.sh scripts`, `kor-deslop`, `techblogs` and `integration`. A later batch of the same day gets its own marker in the hints (as `둘째 묶음` does) and leaves the pinned sentences of the earlier batch alone
+- New context correction of the author (a wording that depends on what is compared or decided, not a forbidden word) -> one more alternative in `CONTEXT_WORDING` of `lint_prose.py` with a sentence that is found and a look-alike that is left alone in `tests/structure/test-aws-blog-skills-scripts.sh`, an example row in the table "문맥에 따라 달라지는 교정 예" of kor-deslop `patterns.md` and a bullet of "출처 서술" in `style.md`; no `HARD` entry and no rename of the skills' own text, then run `bash tests/run-all.sh scripts`, `kor-deslop` and `techblogs`
 - Changed the paragraph bound (four sentences) -> K-10 and E-3 of kor-deslop `patterns.md`, the 문장 원칙 bullet of `style.md` and `PARA_MAX` of `lint_prose.py`, `PARA_MAX` of techblogs `check_post.py`, `writing-rules.md`, `design-spec.md` and SKILL.md step 2, then run `bash tests/run-all.sh scripts`, `kor-deslop`, `aws-blog-skills` and `techblogs`
 - Changed `side_bars()` or its sizes in `skills/aws-infographic/scripts/buildkit.py` -> Keep steps 5 and 8 of SKILL.md equal, run `bash tests/run-all.sh aws-infographic`, and try the new sizes on figures already built (a stacked bar must not be reported)
 - Vendored skill (`skills/ui-deslop`, `skills/eng-deslop`) -> Change it only with `scripts/sync_upstream_skills.py` (`update`, or `render` for the description), read the source's diff first, run `bash tests/run-all.sh upstream-skills` (`docs/runbooks/sync-upstream-skills.md`)

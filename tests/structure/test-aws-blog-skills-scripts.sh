@@ -97,6 +97,84 @@ printf '<svg xmlns="http://www.w3.org/2000/svg"/>' > "$SCR_W/images/fixture-fig0
 SCR_OUT=$(python3 -I "$SCR/lint_prose.py" "$SCR_MD" 2>&1); SCR_RC=$?
 assert_eq "lint_prose: clean draft exits 0" "0" "$SCR_RC"
 assert_contains "lint_prose: reports zero hard findings" "$SCR_OUT" "hard_findings=0"
+cat > "$TEST_TMP/lint-tech-review.md" <<'REVIEW'
+NVIDIA 문서끼리 값이 다릅니다.
+스펙 표의 컬럼은 서로 다른 세 층에서 나옵니다.
+계층마다 정밀도를 골라 적용합니다.
+GPU 인스턴스를 고르는 기준을 설명합니다.
+REVIEW
+SCR_OUT=$(python3 -I "$SCR/lint_prose.py" "$TEST_TMP/lint-tech-review.md"); SCR_RC=$?
+assert_eq "lint_prose: four engineering style suggestions remain advisory" "0" "$SCR_RC"
+assert_eq "lint_prose: comparison, layer and two choices found" "4" "$(grep -cF '[검토]' <<< "$SCR_OUT")"
+cat > "$TEST_TMP/lint-tech-protected.md" <<'REVIEW'
+메모리 칩을 여러 층으로 쌓습니다. 신경망 계층마다 정밀도를 선택합니다.
+GPU끼리 NVLink로 연결합니다. 편집자가 고른 발표와 독자가 고르는 글입니다.
+직접 인용한 원문은 “GPU 인스턴스를 고르는 기준”입니다.
+명령은 `정밀도를 골라 적용`이고 URL은 https://example.org/문서끼리입니다.
+> NVIDIA 문서끼리 값이 다릅니다.
+```
+워크로드가 어느 층까지 쓰는지 확인합니다.
+```
+~~~text
+문서끼리 값이 다릅니다.
+~~~
+REVIEW
+SCR_OUT=$(python3 -I "$SCR/lint_prose.py" "$TEST_TMP/lint-tech-protected.md")
+assert_not_contains "lint_prose: preserve concrete and quoted wording, code and natural choices" "$SCR_OUT" "[검토]"
+# The last alternative of each context pattern (2026-12-16): the sentences that were corrected on 2026-12-15 and the
+# same wording on other objects. Still a suggestion: the exit code and hard_findings stay
+cat > "$TEST_TMP/lint-tech-wide.md" <<'REVIEW'
+칩, 인스턴스, 클러스터의 세 층으로 정리했습니다.
+직접 실행한 테스트는 없고 문서끼리 값이 다른 곳은 본문에 밝혔습니다.
+GPU 인스턴스를 고르는 일은 대개 스펙 표에서 시작합니다.
+노드 풀을 먼저 고릅니다.
+출처끼리 설명이 달랐습니다.
+우선순위는 3개 층으로 나뉩니다.
+REVIEW
+SCR_OUT=$(python3 -I "$SCR/lint_prose.py" "$TEST_TMP/lint-tech-wide.md"); SCR_RC=$?
+assert_eq "lint_prose context: six suggestions leave the exit code at 0" "0" "$SCR_RC"
+assert_contains "lint_prose context: a suggestion is no HARD finding" "$SCR_OUT" "hard_findings=0"
+assert_eq "lint_prose context: two sentences for each of the three corrections" "2 2 2" \
+    "$(grep -cF "‘레이어’ 검토" <<< "$SCR_OUT") $(grep -cF "‘선택하다’ 검토" <<< "$SCR_OUT") $(grep -cF "서로 다르다는 뜻인지 확인" <<< "$SCR_OUT")"
+for scr_t in "'세 층으로'" "'3개 층으로'" "'GPU 인스턴스를 고르는'" "'풀을 먼저 고릅니다'" "'문서끼리 값이 다른'" "'출처끼리 설명이 달랐습니다'"; do
+    assert_contains "lint_prose context: names $scr_t" "$SCR_OUT" "[검토] $scr_t"
+done
+cat > "$TEST_TMP/lint-tech-wide-kept.md" <<'REVIEW'
+부하를 고르게 나눕니다. 편집자가 고른 글을 읽습니다.
+HBM은 여러 층을 쌓은 구조입니다. 사무실은 3층으로 옮겼습니다.
+노드끼리 통신합니다. 문서끼리 연결한 링크를 따라갑니다.
+참조 문서의 값이 다른 곳은 본문에 밝혀두었습니다.
+GPU 인스턴스를 선택하는 일은 대개 스펙 표에서 시작합니다.
+칩, 인스턴스, 클러스터의 3개 레이어로 정리했습니다.
+REVIEW
+SCR_OUT=$(python3 -I "$SCR/lint_prose.py" "$TEST_TMP/lint-tech-wide-kept.md")
+assert_not_contains "lint_prose context: the corrected sentences and the look-alikes get no suggestion (고르게, 고른 without an object, a stacked 층, a floor, 끼리 of things that interact)" "$SCR_OUT" "[검토]"
+for scr_t in "문서의 값이 서로 다르다는 뜻인지 확인" "기술 구조의 구분이라면 ‘레이어’ 검토" "기술 사양을 정하는 문맥이면 ‘선택하다’ 검토"; do
+    assert_eq "lint_prose.py: one context pattern carries the hint '$scr_t'" "1" "$(grep -cF "\"$scr_t\")," "$SCR/lint_prose.py")"
+done
+# How a [검토] line is handled is said where the lint is run, and the examples are in style.md (2026-12-16)
+for scr_f in skills/html-report/SKILL.md skills/aws-reports/SKILL.md skills/hands-on-workshop/SKILL.md; do
+    assert_contains "$scr_f: a [검토] line is a suggestion, fixed only in the three contexts" "$(cat "$scr_f")" \
+        '`[검토]`가 붙은 줄은 금지어가 아닌 제안이다. 기술 구조를 나눈 구분의 "층", 기술 사양을 정하는 "고르다", 문서의 값을 비교하는 "문서끼리"에 해당할 때만 "레이어", "선택하다", "참조 문서의 값"으로 고친다.'
+done
+SCR_T=$(cat skills/aws-blog-skills/SKILL.md)
+assert_contains "aws-blog-skills SKILL.md: a [검토] line is read in its context" "$SCR_T" '`[검토]`가 붙은 줄은 금지어가 아니고 문맥을 읽고 정하는 제안이다(2026-12-15 교정, style.md의 "출처 서술").'
+assert_contains "aws-blog-skills SKILL.md: the three corrections" "$SCR_T" '기술 구조를 나눈 구분의 "층"은 "레이어"로, 기술 사양이나 옵션을 정하는 "고르다"는 "선택하다"로, 문서에 적힌 값을 비교하는 "문서끼리 값이 다르다"는 "참조 문서의 값이 다르다"로 쓴다.'
+assert_contains "aws-blog-skills SKILL.md: what stays as it is" "$SCR_T" '실제로 쌓은 층과 신경망 계층, 사람이 취향으로 고르는 것, "GPU끼리 연결한다"처럼 대상 사이의 실제 관계는 그대로 둔다.'
+assert_contains "aws-blog-skills SKILL.md: a [검토] line is no HARD finding" "$SCR_T" '이 줄은 `hard_findings`에 들어가지 않으므로 하나씩 읽고 해당하는 곳만 고친다.'
+SCR_T=$(cat skills/techblogs/SKILL.md)
+assert_contains "techblogs SKILL.md step 3: 세 층 is written 3개 레이어" "$SCR_T" '기술 구조를 나눈 구분의 "층"은 "레이어"로 쓰고 "세 층"은 "3개 레이어"로 적는다.'
+assert_contains "techblogs SKILL.md step 3: 선택하다 and 참조 문서의 값" "$SCR_T" '기술 사양이나 옵션을 정하는 "고르다"는 "선택하다"로, 문서에 적힌 값을 비교하는 "문서끼리 값이 다르다"는 "참조 문서의 값이 다르다"로 쓴다.'
+assert_contains "techblogs SKILL.md step 3: the lint and the checker report them without a HARD finding" "$SCR_T" '금지어가 아니어서 `lint_prose.py`는 `[검토]` 줄로, `check_post.py`는 표와 캡션의 "표현 검토" `WARN`으로 알린다.'
+assert_contains "techblogs SKILL.md step 3: a [검토] line is read one by one" "$SCR_T" '`[검토]` 줄은 하나씩 읽고 문맥을 읽고 정하는 표현 세 가지에 해당하는 곳만 고친다.'
+assert_contains "techblogs SKILL.md step 5: the 표현 검토 WARN" "$SCR_T" '- "표현 검토" `WARN`은 표와 캡션에 문맥을 읽고 정하는 표현(3단계)이 있다고 알리는 것이다.'
+assert_contains "techblogs writing-rules.md: the limit sentence of a docs-type post" "$(cat skills/techblogs/references/writing-rules.md)" \
+    '문서를 정리한 글의 요약 문단은 한계를 "참조 문서의 값이 다른 곳은 본문에 밝혀두었습니다"처럼 쓴다 (2026-12-15 교정).'
+SCR_T=$(sed -n '/^## 출처 서술/,/^## /p' skills/aws-blog-skills/references/style.md)
+assert_contains "style.md 출처 서술: 참조 문서 and the corrected sentence" "$SCR_T" '“문서끼리 값이 다른 곳은 본문에 밝혔습니다”는 “참조 문서의 값이 다른 곳은 본문에 밝혀두었습니다”로 쓴다 (2026-12-15 교정).'
+assert_contains "style.md 출처 서술: 세 층 is 3개 레이어" "$SCR_T" '“세 층” 대신 “3개 레이어”'
+assert_contains "style.md 출처 서술: the corrections are no forbidden words" "$SCR_T" '금지어나 일괄 치환 대상은 아니다.'
+assert_contains "style.md 출처 서술: a [검토] line changes neither the exit code nor hard_findings" "$SCR_T" '종료 코드와 `hard_findings`는 바뀌지 않는다.'
 sed 's/샘플 구성은 서브넷 두 개로 시작합니다./샘플 구성은 비용 레버를 다룹니다./' "$SCR_MD" > "$TEST_TMP/lint-bad.md"
 SCR_OUT=$(python3 -I "$SCR/lint_prose.py" "$TEST_TMP/lint-bad.md" 2>&1); SCR_RC=$?
 assert_eq "lint_prose: banned word exits 1" "1" "$SCR_RC"
