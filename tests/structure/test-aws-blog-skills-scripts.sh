@@ -152,21 +152,53 @@ assert_not_contains "lint_prose context: the corrected sentences and the look-al
 for scr_t in "문서의 값이 서로 다르다는 뜻인지 확인" "기술 구조의 구분이라면 ‘레이어’ 검토" "기술 사양을 정하는 문맥이면 ‘선택하다’ 검토"; do
     assert_eq "lint_prose.py: one context pattern carries the hint '$scr_t'" "1" "$(grep -cF "\"$scr_t\")," "$SCR/lint_prose.py")"
 done
+# The context correction of 2026-12-18: 문장 said of an SQL statement is written SQL 문. Still a suggestion: the exit
+# code and hard_findings stay, and a sentence of prose is left alone
+cat > "$TEST_TMP/lint-sql-statement.md" <<'REVIEW'
+라우팅 계층은 SQL 문장을 받아 멤버 클러스터로 전달합니다.
+같은 문장을 실행하면 오류 1235가 나옵니다.
+라우팅 모드에서 실행한 문장과 결과를 표로 정리했습니다.
+UPDATE 문장은 거부됐습니다.
+REVIEW
+SCR_OUT=$(python3 -I "$SCR/lint_prose.py" "$TEST_TMP/lint-sql-statement.md"); SCR_RC=$?
+assert_eq "lint_prose context (SQL 문): four suggestions leave the exit code at 0" "0" "$SCR_RC"
+assert_contains "lint_prose context (SQL 문): a suggestion is no HARD finding" "$SCR_OUT" "hard_findings=0"
+assert_eq "lint_prose context (SQL 문): 문장 after SQL, after a keyword and as what is run" "4" "$(grep -cF "‘SQL 문’ 검토" <<< "$SCR_OUT")"
+for scr_t in "'SQL 문장'" "'문장을 실행하면'" "'실행한 문장'" "'UPDATE 문장'"; do
+    assert_contains "lint_prose context (SQL 문): names $scr_t" "$SCR_OUT" "[검토] $scr_t"
+done
+cat > "$TEST_TMP/lint-sql-statement-kept.md" <<'REVIEW'
+요약 문단은 첫 문장에 의미를 씁니다. 긴 문장을 둘로 나눕니다.
+이 문장은 실행 순서를 설명합니다.
+라우팅 계층은 SQL 문을 받아 멤버 클러스터로 전달합니다.
+명령은 `SQL 문장`이고 원문은 “실행한 문장”입니다.
+REVIEW
+SCR_OUT=$(python3 -I "$SCR/lint_prose.py" "$TEST_TMP/lint-sql-statement-kept.md")
+assert_not_contains "lint_prose context (SQL 문): a sentence of prose, the corrected sentence, code and a quotation get no suggestion" "$SCR_OUT" "[검토]"
+assert_eq "lint_prose.py: one context pattern carries the hint 'SQL 문을 가리키는 말이면 ‘SQL 문’ 검토'" "1" "$(grep -cF "\"SQL 문을 가리키는 말이면 ‘SQL 문’ 검토\")," "$SCR/lint_prose.py")"
 # How a [검토] line is handled is said where the lint is run, and the examples are in style.md (2026-12-16)
 for scr_f in skills/html-report/SKILL.md skills/aws-reports/SKILL.md skills/hands-on-workshop/SKILL.md; do
     assert_contains "$scr_f: a [검토] line is a suggestion, fixed only in the three contexts" "$(cat "$scr_f")" \
         '`[검토]`가 붙은 줄은 금지어가 아닌 제안이다. 기술 구조를 나눈 구분의 "층", 기술 사양을 정하는 "고르다", 문서의 값을 비교하는 "문서끼리"에 해당할 때만 "레이어", "선택하다", "참조 문서의 값"으로 고친다.'
+    assert_contains "$scr_f: 문장 said of an SQL statement is fixed to SQL 문 (2026-12-18)" "$(cat "$scr_f")" \
+        '"참조 문서의 값"으로 고친다. 데이터베이스에 보내는 명령을 가리키는 "문장"은 "SQL 문"으로 고치고 글을 이루는 문장은 그대로 둔다(2026-12-18 교정).'
 done
 SCR_T=$(cat skills/aws-blog-skills/SKILL.md)
 assert_contains "aws-blog-skills SKILL.md: a [검토] line is read in its context" "$SCR_T" '`[검토]`가 붙은 줄은 금지어가 아니고 문맥을 읽고 정하는 제안이다(2026-12-15 교정, style.md의 "출처 서술").'
 assert_contains "aws-blog-skills SKILL.md: the three corrections" "$SCR_T" '기술 구조를 나눈 구분의 "층"은 "레이어"로, 기술 사양이나 옵션을 정하는 "고르다"는 "선택하다"로, 문서에 적힌 값을 비교하는 "문서끼리 값이 다르다"는 "참조 문서의 값이 다르다"로 쓴다.'
 assert_contains "aws-blog-skills SKILL.md: what stays as it is" "$SCR_T" '실제로 쌓은 층과 신경망 계층, 사람이 취향으로 고르는 것, "GPU끼리 연결한다"처럼 대상 사이의 실제 관계는 그대로 둔다.'
 assert_contains "aws-blog-skills SKILL.md: a [검토] line is no HARD finding" "$SCR_T" '이 줄은 `hard_findings`에 들어가지 않으므로 하나씩 읽고 해당하는 곳만 고친다.'
+assert_contains "aws-blog-skills SKILL.md: 문장 said of an SQL statement is SQL 문, a sentence of prose stays (2026-12-18)" "$SCR_T" \
+    '데이터베이스에 보내는 명령을 가리키는 "문장"은 "SQL 문"으로 쓰고 글을 이루는 문장("첫 문장", "긴 문장을 나눈다")은 그대로 둔다(2026-12-18 교정).'
 SCR_T=$(cat skills/techblogs/SKILL.md)
 assert_contains "techblogs SKILL.md step 3: 세 층 is written 3개 레이어" "$SCR_T" '기술 구조를 나눈 구분의 "층"은 "레이어"로 쓰고 "세 층"은 "3개 레이어"로 적는다.'
 assert_contains "techblogs SKILL.md step 3: 선택하다 and 참조 문서의 값" "$SCR_T" '기술 사양이나 옵션을 정하는 "고르다"는 "선택하다"로, 문서에 적힌 값을 비교하는 "문서끼리 값이 다르다"는 "참조 문서의 값이 다르다"로 쓴다.'
 assert_contains "techblogs SKILL.md step 3: the lint and the checker report them without a HARD finding" "$SCR_T" '금지어가 아니어서 `lint_prose.py`는 `[검토]` 줄로, `check_post.py`는 표와 캡션의 "표현 검토" `WARN`으로 알린다.'
-assert_contains "techblogs SKILL.md step 3: a [검토] line is read one by one" "$SCR_T" '`[검토]` 줄은 하나씩 읽고 문맥을 읽고 정하는 표현 세 가지에 해당하는 곳만 고친다.'
+assert_contains "techblogs SKILL.md step 3: a [검토] line is read one by one" "$SCR_T" '`[검토]` 줄은 하나씩 읽고 문맥을 읽고 정하는 표현에 해당하는 곳만 고친다.'
+assert_contains "techblogs SKILL.md step 3: 문장 said of an SQL statement is SQL 문 (2026-12-18)" "$SCR_T" \
+    '- 문맥을 읽고 정하는 표현을 하나 더했다 (2026-12-18 교정). 데이터베이스에 보내는 명령을 가리키는 "문장"은 "SQL 문"으로 쓴다.'
+assert_contains "techblogs SKILL.md step 3: the corrected sentences, figures included" "$SCR_T" '"SQL 문장을 받아"는 "SQL 문을 받아"로, "같은 문장을 실행하면"은 "같은 SQL 문을 실행하면"으로 쓰고 그림 안 글자에도 적용한다.'
+assert_contains "techblogs SKILL.md step 3: what the checkers find of it and what is left to reading" "$SCR_T" '그 밖의 자리에 쓴 "문장"은 검사기가 찾지 못하므로 SQL을 다루는 글에서는 본문을 직접 읽고 고친다.'
 assert_contains "techblogs SKILL.md step 5: the 표현 검토 WARN" "$SCR_T" '- "표현 검토" `WARN`은 표와 캡션에 문맥을 읽고 정하는 표현(3단계)이 있다고 알리는 것이다.'
 assert_contains "techblogs writing-rules.md: the limit sentence of a docs-type post" "$(cat skills/techblogs/references/writing-rules.md)" \
     '문서를 정리한 글의 요약 문단은 한계를 "참조 문서의 값이 다른 곳은 본문에 밝혀두었습니다"처럼 쓴다 (2026-12-15 교정).'
@@ -175,6 +207,8 @@ assert_contains "style.md 출처 서술: 참조 문서 and the corrected sentenc
 assert_contains "style.md 출처 서술: 세 층 is 3개 레이어" "$SCR_T" '“세 층” 대신 “3개 레이어”'
 assert_contains "style.md 출처 서술: the corrections are no forbidden words" "$SCR_T" '금지어나 일괄 치환 대상은 아니다.'
 assert_contains "style.md 출처 서술: a [검토] line changes neither the exit code nor hard_findings" "$SCR_T" '종료 코드와 `hard_findings`는 바뀌지 않는다.'
+assert_contains "style.md 출처 서술: 문장 said of an SQL statement is SQL 문 (2026-12-18)" "$SCR_T" '데이터베이스에 보내는 명령을 가리키는 “문장”은 “SQL 문”으로 쓴다 (2026-12-18 교정).'
+assert_contains "style.md 출처 서술: a sentence of prose keeps the word" "$SCR_T" '“첫 문장”, “긴 문장을 나눈다”처럼 글을 이루는 문장은 그대로 둔다.'
 sed 's/샘플 구성은 서브넷 두 개로 시작합니다./샘플 구성은 비용 레버를 다룹니다./' "$SCR_MD" > "$TEST_TMP/lint-bad.md"
 SCR_OUT=$(python3 -I "$SCR/lint_prose.py" "$TEST_TMP/lint-bad.md" 2>&1); SCR_RC=$?
 assert_eq "lint_prose: banned word exits 1" "1" "$SCR_RC"

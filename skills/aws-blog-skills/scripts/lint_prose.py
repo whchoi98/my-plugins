@@ -170,6 +170,13 @@ CONTEXT_WORDING = [
      r"|[가-힣A-Za-z0-9)\]]+[을를]\s+(?:(?:직접|먼저|하나|하나씩|다시|새로|잘|함께)\s+)?"
      r"(?:고르는|고른(?=[\s,.)]|$)|고를|고릅니다|고른다|고르면|고르고|고르기|고르려|고르도록|고르거나|고르세요|고르십시오|골라|골랐)[가-힣]*",
      "기술 사양을 정하는 문맥이면 ‘선택하다’ 검토"),
+    # 2026-12-18: 문장 said of an SQL statement is written "SQL 문". 문장 by itself is ordinary Korean (a sentence of
+    # prose), so it is read only right after SQL, 쿼리 or a statement keyword, or as what is run, committed or rolled back.
+    (r"SQL\s*문장"
+     r"|(?:쿼리|DDL|DML|SELECT|INSERT|UPDATE|DELETE|ALTER|CREATE|DROP|COMMIT|ROLLBACK|EXPLAIN|GRANT|TRUNCATE)\s*문장"
+     r"|문장(?:을|이|은|는|만|도|마다|부터)?\s*(?:실행|커밋|롤백)(?:하|한|할|해|했|합|됩|되|된|됐|시)[가-힣]*"
+     r"|(?:실행한|실행하는|실행된|실행할|라우팅된|라우팅한|거부된|거부한|커밋한|커밋된)\s+문장",
+     "SQL 문을 가리키는 말이면 ‘SQL 문’ 검토"),
 ]
 REVIEW_LITERAL = re.compile(r"""(?P<ticks>`+)(?!`).*?(?<!`)(?P=ticks)(?!`)|“[^”]*”|‘[^’]*’|"[^"]*"|(?<!\w)'[^']*'(?!\w)|https?://[^\s)<>]+""", re.S)
 

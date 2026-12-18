@@ -125,6 +125,10 @@ it was not given); the reference-source checker is pointed at git repositories m
   handled in SKILL.md of aws-blog-skills, techblogs (steps 3 and 5), html-report, aws-reports and
   hands-on-workshop, the limit sentence of a docs-type post in techblogs `writing-rules.md` and the bullets of
   "출처 서술" in `style.md`.
+  The context correction of 2026-12-18 (SQL 문 for 문장 said of an SQL statement): four sentences give four `[검토]`
+  lines with exit 0 and `hard_findings=0`, each named (`SQL 문장`, `문장을 실행하면`, `실행한 문장`, `UPDATE 문장`);
+  a sentence of prose, the corrected sentence, code and a quotation give none; one pattern carries the hint; the
+  sentence of the six documents (SKILL.md of the five skills, `style.md`) and the row of kor-deslop `patterns.md`.
 - `structure/test-kor-deslop.sh` — kor-deslop: pattern table integrity (A-J severities, K without,
   unique IDs, A-17 reserved, category placement, cited IDs exist), one pattern count (A-J + K rows of
   `patterns.md`) in README (both languages), `skills/CLAUDE.md`, CLAUDE.md, SKILL.md and the

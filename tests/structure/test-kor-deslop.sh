@@ -358,6 +358,9 @@ assert_contains "patterns.md context table: 세 층으로 becomes 3개 레이어
 assert_contains "patterns.md context table: 문서끼리 값이 다른 곳 becomes 참조 문서의 값이 다른 곳" "$KD_CTX" \
     "| 문서끼리 값이 다른 곳은 본문에 밝혔습니다 | 참조 문서의 값이 다른 곳은 본문에 밝혀두었습니다 |"
 assert_contains "patterns.md context table: 고르는 일 becomes 선택하는 일" "$KD_CTX" "GPU 인스턴스를 선택하는 일"
+assert_contains "patterns.md context table: SQL 문장 becomes SQL 문 (2026-12-18)" "$KD_CTX" \
+    "| 라우팅 계층이 SQL 문장을 받아 전달합니다 / 같은 문장을 실행하면 | 라우팅 계층이 SQL 문을 받아 전달합니다 / 같은 SQL 문을 실행하면 |"
+assert_contains "patterns.md context table: a sentence of prose keeps 문장" "$KD_CTX" "글을 이루는 문장은 그대로 둔다."
 assert_contains "patterns.md context table: a stacked 층 keeps its word" "$KD_CTX" "실제로 쌓은 층의 수는 “세 층”으로 둔다."
 assert_contains "patterns.md context table: a word is not counted as an error by itself" "$KD_CTX" "낱말 자체를 오류로 세지 않는다."
 assert_not_contains "patterns.md context table: no middle dot (K-6)" "$KD_CTX" "·"

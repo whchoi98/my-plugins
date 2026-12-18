@@ -31,6 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tests: four checks of `test-techblogs.sh` read a long document from a here-string instead of piping it into `grep -q`; under `pipefail` the pipe failed at random when `grep` left before `printf` had written the rest.
 - `scripts/reference-sources.json`: the Impeccable slop catalog was read again on 2026-12-15 for the reference video part (no entry on video thumbnails, linked images or play-button overlays).
 - `docs/reference/security.md`, `docs/architecture.md`, `docs/reference/agent-llm.md`, the CLAUDE.md files and the two reviewer documents name `video_thumb.py` and the reference video part.
+- Context correction of 2026-12-18 (user correction): 문장 said of an SQL statement is written "SQL 문". `CONTEXT_WORDING` of `lint_prose.py` has a fourth pattern with the hint `SQL 문을 가리키는 말이면 ‘SQL 문’ 검토`. It reads 문장 right after SQL, 쿼리 or a statement keyword (`SQL 문장`, `UPDATE 문장`) and 문장 as what is run, committed or rolled back (`문장을 실행하면`, `실행한 문장`). A sentence of prose (`첫 문장`, `긴 문장을 나눈다`, `이 문장은 실행 순서를 설명합니다`), code and quotations are left alone, the exit code and `hard_findings` stay, and `check_post.py` gives the same hint for table cells and captions through `context_hints()`. The examples are a row of the table "문맥에 따라 달라지는 교정 예" in kor-deslop `patterns.md` and a bullet of "출처 서술" in `style.md`; SKILL.md of the five skills that run the lint has the sentence, step 3 of techblogs has a bullet of its own (the checkers find only part of the uses, so a post on SQL is read by hand), and its sentence on `[검토]` lines no longer counts the corrections. humanize-korean, the source of kor-deslop, had not moved (`2b38e63`).
+- Tests: `test-aws-blog-skills-scripts.sh` runs four sentences that are found (each named) and a file of look-alikes that is left alone, counts one pattern for the new hint and reads the new sentences of the six documents; `test-kor-deslop.sh` reads the new row of the table.
 
 ## [1.25.0] - 2026-12-12
 
@@ -463,6 +465,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 테스트: `test-techblogs.sh`의 검사 네 개가 긴 문서를 `grep -q`에 파이프로 넘기지 않고 here-string으로 읽음. `pipefail`에서 `printf`가 나머지를 쓰기 전에 `grep`이 끝나면 파이프가 무작위로 실패했음.
 - `scripts/reference-sources.json`: 참조 동영상 파트를 위해 Impeccable slop catalog를 2026-12-15에 다시 읽음(동영상 썸네일, 링크를 건 그림, 재생 버튼 overlay 항목 없음).
 - `docs/reference/security.md`, `docs/architecture.md`, `docs/reference/agent-llm.md`, CLAUDE.md 파일들, 리뷰 문서 두 개에 `video_thumb.py`와 참조 동영상 파트 반영.
+- 2026-12-18 문맥 교정(사용자 교정): SQL 문을 가리키는 "문장"을 "SQL 문"으로 씀. `lint_prose.py`의 `CONTEXT_WORDING`에 `SQL 문을 가리키는 말이면 ‘SQL 문’ 검토` 힌트를 가진 네 번째 패턴 추가. "SQL", "쿼리", SQL 키워드 바로 뒤의 "문장"(`SQL 문장`, `UPDATE 문장`)과 실행, 커밋, 롤백의 대상인 "문장"(`문장을 실행하면`, `실행한 문장`)을 봄. 글을 이루는 문장(`첫 문장`, `긴 문장을 나눈다`, `이 문장은 실행 순서를 설명합니다`), 코드, 인용은 그대로 두고 종료 코드와 `hard_findings`는 바뀌지 않으며, `check_post.py`는 `context_hints()`로 표와 캡션에 같은 힌트를 냄. 예시는 kor-deslop `patterns.md`의 "문맥에 따라 달라지는 교정 예" 표의 행과 `style.md` "출처 서술"의 항목. lint를 실행하는 다섯 skill의 SKILL.md에 문장 추가, techblogs 3단계에 별도 항목 추가(검사기가 일부만 찾으므로 SQL을 다루는 글은 직접 읽고 고침), `[검토]` 줄을 다루는 문장에서 교정의 수를 뺌. kor-deslop의 원본인 humanize-korean은 변동 없음(`2b38e63`).
+- 테스트: `test-aws-blog-skills-scripts.sh`에 찾는 문장 네 개(각각 이름 확인)와 그대로 두는 문장 파일, 새 힌트를 가진 패턴이 하나인지, 문서 여섯 개의 새 문장 검사 추가. `test-kor-deslop.sh`에 표의 새 행 검사 추가.
 
 ## [1.25.0] - 2026-12-12
 
