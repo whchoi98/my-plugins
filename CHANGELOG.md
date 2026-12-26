@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.26.0] - 2026-12-26
+
 ### Added
 - `aws-diagram-design`: two visual types of the source (packet structure and procedure chart), a route strip along a timeline, the decomposition of a problem into investigation questions, and an interactive document in which a reader traces the connections of an architecture (`assets/template-explore.html`, light and dark in one file, nothing loaded from outside).
 - `/my-plugins:export-diagram` exports a vector PDF as well (`--pdf`, `--pdf-only`, `--page-size`, `--full-page`).
@@ -437,7 +439,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The aws-diagram-design references named the export and import commands `/aws-diagram-design:...`, which never existed; they are now `/my-plugins:...`
 - aws-ppt-skills called `/aws-diagram` and `/aws-diagram-design` without a plugin namespace
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.25.1...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.26.0...HEAD
+[1.26.0]: https://github.com/whchoi98/my-plugins/compare/v1.25.1...v1.26.0
 [1.25.1]: https://github.com/whchoi98/my-plugins/compare/v1.25.0...v1.25.1
 [1.25.0]: https://github.com/whchoi98/my-plugins/compare/v1.24.0...v1.25.0
 [1.24.0]: https://github.com/whchoi98/my-plugins/compare/v1.23.0...v1.24.0
@@ -484,6 +487,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+## [1.26.0] - 2026-12-26
 
 ### Added
 - `aws-diagram-design`: 원본의 새 시각 유형 두 가지(패킷 구조, 절차 차트), 타임라인의 구간 표시(route strip), 문제를 조사 질문으로 나누는 패턴, 독자가 아키텍처의 연결을 따라가 보는 인터랙티브 문서(`assets/template-explore.html`, 한 파일에 라이트와 다크, 외부에서 불러오는 것 없음) 추가.
@@ -907,7 +912,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - aws-diagram-design references가 내보내기와 가져오기 command를 존재한 적 없는 `/aws-diagram-design:...`으로 적던 것을 `/my-plugins:...`로 수정
 - aws-ppt-skills가 `/aws-diagram`, `/aws-diagram-design`을 플러그인 이름 공간 없이 부르던 것을 수정
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.25.1...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.26.0...HEAD
+[1.26.0]: https://github.com/whchoi98/my-plugins/compare/v1.25.1...v1.26.0
 [1.25.1]: https://github.com/whchoi98/my-plugins/compare/v1.25.0...v1.25.1
 [1.25.0]: https://github.com/whchoi98/my-plugins/compare/v1.24.0...v1.25.0
 [1.24.0]: https://github.com/whchoi98/my-plugins/compare/v1.23.0...v1.24.0
