@@ -13,7 +13,8 @@ it was not given); the reference-source checker is pointed at git repositories m
   `CLAUDE_PROJECT_DIR` and a scratch dir `$TEST_TMP`, then **sources** every `tests/**/test-*.sh`.
   Uses `set -uo pipefail` without `-e`, so a `grep` that finds nothing cannot abort the run.
   `assert_contains` and `assert_not_contains` compare inside the shell (`[[ … == *needle* ]]`): a
-  `printf | grep -q` under `pipefail` fails by SIGPIPE on an early match in a long text. The filter is
+  `printf | grep -q` under `pipefail` fails by SIGPIPE on an early match in a long text. Where a pattern is needed,
+  write `grep -q PATTERN <<<"$X"`; `test-plugin-structure.sh` fails on a pipe into `grep -q` in any test. The filter is
   a grep regex matched against the path under `tests/` without `.sh`: `hooks` and `structure` select a
   directory, `scripts`, `integration`, `kor-deslop`, `plugin-structure` select one file.
 - `hooks/test-hooks.sh` — hook files, settings registration, stdin-JSON behavior, exit codes
@@ -556,13 +557,16 @@ it was not given); the reference-source checker is pointed at git repositories m
   file of the skill run, every command block valid bash and gated on the week). Needs python3 and git only.
 - `structure/test-aws-diagram-design.sh` — the real aws-diagram-design, read as text: `verify`, the manifest entry
   (derived, biweekly, source, pinned commit, version), the frontmatter and description, the edition's sections in
-  SKILL.md, the Playwright version equal to `PW_SPEC` of setup.sh, no font, web font, color or name of the source's
-  skin in the documents, templates and commands, the AWS tokens of the four templates, every role and every linked
+  SKILL.md and in the drawing checklist, every shipped script named in SKILL.md, the files the edition leaves out (the
+  issue reporter, the MCP server, the preset skins, the doctor) and no text that points to them, the Playwright version
+  equal to `PW_SPEC` of setup.sh, no font, web font, color or name of the source's skin in the documents, templates and
+  commands, the AWS tokens of the templates (light and dark in one file for `template-explore.html`), every role and every linked
   section in the edition's style guide, the edition's files (icons, fonts, the README block without `url()`), the
   set of shipped scripts, the five commands, the read-only rule in onboarding and profiles, the type sizes in the
   ramp and the core markup. The source's scripts are parsed with `ast`, never run: they must parse on this Python,
-  import only the modules in the test's list and call nothing that runs code or a process. `aws_check.py` is run on
-  pages made in `$TEST_TMP` (twelve cases), on the four templates and on every shipped page (no middle dot in SVG
+  import only the modules in the test's list (`importlib.util` in `self_check.py` only, for its sibling verifier) and call
+  nothing that runs code or a process. `aws_check.py` is run on
+  pages made in `$TEST_TMP` (twelve cases), on the five templates and on every shipped page (no middle dot in SVG
   text). The sync workflow runs this file, so it must never run a script of the source.
 - `structure/test-aws-diagram.sh` — aws-diagram and the icon rule of 2026-12-08 (a service takes its official icon,
   what is not a service takes a pictogram or a concept icon). The bundle: the eleven sets and their sizes (1,619

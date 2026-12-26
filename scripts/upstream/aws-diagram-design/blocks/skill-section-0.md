@@ -12,6 +12,8 @@
 
 Then branch per the matching section of [`references/onboarding.md`](references/onboarding.md); for **(f)** follow [`references/profiles.md`](references/profiles.md). Once the user has decided, do not ask again in that project.
 
+**Unattended run.** No user can answer (an autonomous session, a batch, a scheduled agent): do not stall on the question. Keep the AWS skin, write no marker and no profile, and state beside the deliverable that it uses the AWS skin and can be restyled on request. A marker that names a missing profile is reported, never replaced by the AWS skin. If a user can answer, ask.
+
 ---
 
 ## AWS edition rules
@@ -25,8 +27,8 @@ These hold in every diagram. They win over any other document of this skill, a s
 - **One family.** The `title` role is Amazon Ember Bold and the `callout` role is italic Amazon Ember. Where a reference says serif, read the role. Two words of the source name roles too: `coral` is `accent`, smile orange here, and `warm paper` is `paper`, white here.
 - **Separators.** No middle dot `·` in visible text: `/` for a pair or an alternative, a comma between the fields of one item and in a list (style-guide.md § Separators). A snippet or an example of the source that shows `A · B` is written `A, B`.
 - **Fonts.** Amazon Ember and Amazon Ember Mono are installed fonts (`Font source: system`): no font `<link>`, no `@import`, no CSS `url()`. Every `font-family` ends in its fallback stack. Export SVG with `--system-fonts` and self-check with `--offline`.
-- **Checks.** After `scripts/self_check.py` and `scripts/verify_geometry.py`, run `python3 scripts/aws_check.py <file>`: it fails on a middle dot in SVG text, a font loaded from outside the file and an Amazon Ember `font-family` without a fallback. The scripts this skill ships are the ones in its `scripts/` folder (the two checks above, `aws_check.py`, the four extractors, `export_svg.py`, `export_png.py`, and `build_aws_icons.py`, a maintainer's tool). A reference may name another checker, such as `scripts/verify-<type>.py`, `scripts/lint-*.py` or `scripts/verify-docs-sync.py`: those belong to the source's repository and are not here.
-- **Playwright.** `scripts/export_png.py` needs the Python `playwright` package. Where `python3 -c "import playwright"` fails and `uv` is installed, which is what `/my-plugins:setup` sets up, run it as `uv run --no-project --with playwright==1.64.1 python scripts/export_png.py <file> <out.png> [scale]`. It opens the file in a browser with network and JavaScript on: export only a diagram this skill generated and that passed the checks above, never an HTML file from elsewhere.
+- **Checks.** After `scripts/self_check.py` and `scripts/verify_geometry.py`, run `python3 scripts/aws_check.py <file>`: it fails on a middle dot in SVG text, a font loaded from outside the file and an Amazon Ember `font-family` without a fallback.
+- **Playwright.** `scripts/export_png.py` and `scripts/export_pdf.py` need the Python `playwright` package. Where `python3 -c "import playwright"` fails and `uv` is installed, which is what `/my-plugins:setup` sets up, run them as `uv run --no-project --with playwright==1.64.1 python scripts/export_png.py <file> <out.png> [scale]`, and `scripts/export_pdf.py <file> <out.pdf>` the same way. Both open the file in a browser with network and JavaScript on: export only a diagram this skill generated and that passed the checks above, never an HTML file from elsewhere.
 
 ---
 

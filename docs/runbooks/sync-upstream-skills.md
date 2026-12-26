@@ -124,6 +124,12 @@ the skill folder and the five `commands/*.md` only when every part of the recipe
    recipe needs a change" with the `REFUSED` line and fails. Clone the source, run
    `python3 scripts/sync_upstream_skills.py check --skill aws-diagram-design --source <clone>` until it prints
    `the recipe applies to the new source`, then `update --skill aws-diagram-design --source <clone>`.
+   `check` names one edit at a time. Read the source's diff of `SKILL.md` first: a section that moved to a reference
+   takes its edits, and the block's relative links, with it (2026-12-22: the checklist moved to
+   `references/drawing-checklist.md`). A new file the skill works without, such as another skin, a server or a script
+   that sends something to the source's repository, goes into `exclude`, and an edit takes out the text that points to
+   it. Then bring `tests/structure/test-aws-diagram-design.sh` in line: the list of scripts, the templates, the files
+   left out.
 4. **Change a rule of the edition**: edit the recipe or a block, never a rebuilt file, then
    `python3 scripts/sync_upstream_skills.py update --skill aws-diagram-design --pinned --no-changelog` and `verify`.
    `verify` fails until then with `the recipe changed after the last update`. A file listed in `local` is edited
@@ -311,7 +317,12 @@ python3 scripts/sync_upstream_skills.py verify
    needs a change" issue를 연 뒤 실패합니다. 원본을 클론하고
    `python3 scripts/sync_upstream_skills.py check --skill aws-diagram-design --source <클론>`이
    `the recipe applies to the new source`를 출력할 때까지 변환 규칙을 수정한 다음
-   `update --skill aws-diagram-design --source <클론>`을 실행합니다.
+   `update --skill aws-diagram-design --source <클론>`을 실행합니다. `check`는 맞지 않는 편집을 한 번에 하나씩
+   알려 주므로 원본의 `SKILL.md` 변경부터 읽습니다. 참조 문서로 옮겨 간 부분은 그 편집과 블록의 상대 링크도 함께
+   옮깁니다(2026-12-22에는 점검 목록이 `references/drawing-checklist.md`로 옮겨졌습니다). 다른 스킨, 서버, 원본
+   저장소로 무언가를 보내는 스크립트처럼 없어도 skill이 동작하는 새 파일은 `exclude`에 적고, 그 파일을 가리키는
+   문장은 편집으로 지웁니다. 그다음 `tests/structure/test-aws-diagram-design.sh`의 스크립트 목록, 템플릿, 넣지 않는
+   파일을 맞춥니다.
 4. **AWS 판의 규칙을 바꿀 때**는 다시 만든 파일이 아니라 변환 규칙이나 블록을 수정하고
    `python3 scripts/sync_upstream_skills.py update --skill aws-diagram-design --pinned --no-changelog`와 `verify`를
    실행합니다. 그 전까지 `verify`는 `the recipe changed after the last update`로 실패합니다. `local`에 있는 파일은 직접

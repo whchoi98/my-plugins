@@ -31,7 +31,7 @@ Output goes to the user's current directory, never into the plugin cache.
 |---|---|---|
 | `aws-blog-skills` | aws-blog-skills 1.2.2 | AWS Korea Tech Blog draft from source to zip, steps 0-8 (a scored pre-check before packaging, HTML for WordPress in the bundle), references per step |
 | `aws-diagram` | aws-diagrams 1.0.0 | AWS architecture SVG with the icon bundle: official AWS and Bedrock AgentCore icons, and pictograms and concept icons for what is not a service |
-| `aws-diagram-design` | cathrynlavery/diagram-design (MIT), AWS edition rebuilt by a recipe | Structure diagrams and charts in the source's visual types as HTML/SVG/PNG, with draw.io, Mermaid, Excalidraw and PlantUML import; holds the shared `assets/` |
+| `aws-diagram-design` | cathrynlavery/diagram-design (MIT), AWS edition rebuilt by a recipe | Structure diagrams and charts in the source's visual types as HTML/SVG/PNG/PDF, with draw.io, Mermaid, Excalidraw and PlantUML import; holds the shared `assets/` |
 | `kor-deslop` | kor-writing 1.0.0 | Korean AI-tell removal in one pass from a 98-pattern rulebook and a 197-word checklist, content unchanged |
 | `aws-ppt-skills` | aws-deck 1.0.0 | Seminar decks on the bundled 2027 AWS template (black or white theme, the two slide masters of one file) with pptxgenjs, delivered as PowerPoint, as one HTML file presented in a browser, or both; diagrams are drawn from editable shapes and AWS icons |
 | `consulting-ppt-white-ppt` | aws-deck 1.0.0 | Dense, light consulting-report decks with a customer brand accent |
@@ -50,9 +50,9 @@ Output goes to the user's current directory, never into the plugin cache.
 - aws-blog-skills — `lint_prose.py`, `check_structure.py`, `check_urls.py`, `diagram_lib.py` +
   `example_diagrams.py`, `render_diagrams.py` (Playwright), `package_blog.sh`
 - aws-diagram — `find_icon.py` (`--set` for chosen sets), `embed.py` (inline icons as base64, `--bold` for the line of pictograms and concept icons), `build_bundle.py` (maintainer: adds icons to the bundle, never changes one)
-- aws-diagram-design — from the source, copied byte for byte: `self_check.py`, `verify_geometry.py`, `drawio_extract.py`,
-  `mermaid_extract.py`, `excalidraw_extract.py`, `plantuml_extract.py`, `export_svg.py`, `export_png.py`; the edition's own:
-  `aws_check.py`, `build_aws_icons.py` (maintainer)
+- aws-diagram-design — from the source, copied byte for byte: `self_check.py`, `verify_geometry.py`,
+  `verify_problem_investigation.py`, `drawio_extract.py`, `mermaid_extract.py`, `excalidraw_extract.py`,
+  `plantuml_extract.py`, `export_svg.py`, `export_png.py`, `export_pdf.py`; the edition's own: `aws_check.py`, `build_aws_icons.py` (maintainer)
 - aws-ppt-skills — `apply_template.py`, `check_deck.py`, `svg_to_png.py`, `install_fonts.sh`, `deck_to_html.py`, `preview_html_deck.py`
 - consulting-ppt-white-ppt — `lib/consult_helpers.js`, `tools/extract_brand_color.py`, `fix_pptx.py`, `fix_notes.py`
 - pptx-template-fill — `tfill.py`, `inventory.py`, `swap_font.py`, `qa_check.py`, `example_fill.py`
@@ -312,7 +312,7 @@ icons and fonts (about 14 MB).
 |---|---|---|
 | `aws-blog-skills` | aws-blog-skills 1.2.2 | 소재부터 zip까지 AWS Korea Tech Blog 원고. 0~8단계(패키징 전 사전 점검 채점, 번들에 WordPress용 HTML 포함), 단계별 참조 파일 |
 | `aws-diagram` | aws-diagrams 1.0.0 | 아이콘 번들로 그리는 AWS 아키텍처 SVG. 번들에는 공식 AWS 아이콘과 Bedrock AgentCore 아이콘, 서비스가 아닌 것을 그리는 픽토그램과 주제별 아이콘이 있음 |
-| `aws-diagram-design` | cathrynlavery/diagram-design(MIT)의 AWS 판, 변환 규칙으로 다시 만듦 | 원본의 시각 유형으로 그리는 구조 다이어그램과 차트 HTML/SVG/PNG. draw.io, Mermaid, Excalidraw, PlantUML 가져오기. 공용 `assets/`를 가짐 |
+| `aws-diagram-design` | cathrynlavery/diagram-design(MIT)의 AWS 판, 변환 규칙으로 다시 만듦 | 원본의 시각 유형으로 그리는 구조 다이어그램과 차트 HTML/SVG/PNG/PDF. draw.io, Mermaid, Excalidraw, PlantUML 가져오기. 공용 `assets/`를 가짐 |
 | `kor-deslop` | kor-writing 1.0.0 | 패턴 98개 규칙집과 낱말 점검 목록 197개로 한국어 AI 티를 한 번에 제거. 내용은 그대로 |
 | `aws-ppt-skills` | aws-deck 1.0.0 | 포함된 2027 AWS 템플릿(블랙, 화이트 테마가 한 파일의 두 슬라이드 마스터) 위에 pptxgenjs로 만드는 세미나 덱. PowerPoint, 브라우저에서 발표하는 HTML 한 파일, 또는 둘 다로 전달. 다이어그램은 편집 가능한 도형과 AWS 아이콘으로 그림 |
 | `consulting-ppt-white-ppt` | aws-deck 1.0.0 | 고객 브랜드 색을 쓰는 밝은 고밀도 컨설팅 리포트 덱 |
@@ -330,7 +330,7 @@ icons and fonts (about 14 MB).
 ### Processing Layer: 함께 배포되는 스크립트
 - aws-blog-skills — `lint_prose.py`, `check_structure.py`, `check_urls.py`, `diagram_lib.py` + `example_diagrams.py`, `render_diagrams.py`(Playwright), `package_blog.sh`
 - aws-diagram — `find_icon.py`(`--set`으로 세트 지정), `embed.py`(아이콘을 base64로 내장, `--bold`로 픽토그램과 주제별 아이콘의 선 굵기 조정), `build_bundle.py`(관리자용: 번들에 아이콘을 더하고 있는 아이콘은 바꾸지 않음)
-- aws-diagram-design — 원본에서 바이트 그대로 복사한 것: `self_check.py`, `verify_geometry.py`, `drawio_extract.py`, `mermaid_extract.py`, `excalidraw_extract.py`, `plantuml_extract.py`, `export_svg.py`, `export_png.py`. AWS 판의 것: `aws_check.py`, `build_aws_icons.py`(관리자용)
+- aws-diagram-design — 원본에서 바이트 그대로 복사한 것: `self_check.py`, `verify_geometry.py`, `verify_problem_investigation.py`, `drawio_extract.py`, `mermaid_extract.py`, `excalidraw_extract.py`, `plantuml_extract.py`, `export_svg.py`, `export_png.py`, `export_pdf.py`. AWS 판의 것: `aws_check.py`, `build_aws_icons.py`(관리자용)
 - aws-ppt-skills — `apply_template.py`, `check_deck.py`, `svg_to_png.py`, `install_fonts.sh`, `deck_to_html.py`, `preview_html_deck.py`
 - consulting-ppt-white-ppt — `lib/consult_helpers.js`, `tools/extract_brand_color.py`, `fix_pptx.py`, `fix_notes.py`
 - pptx-template-fill — `tfill.py`, `inventory.py`, `swap_font.py`, `qa_check.py`, `example_fill.py`

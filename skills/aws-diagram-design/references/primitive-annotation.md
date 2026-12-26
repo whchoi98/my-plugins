@@ -16,7 +16,7 @@ Use for editorial asides — the "italic pointer" that marks a detail without co
 ```
 
 ## Rules
-- Italic signals "editorial voice" against the diagram's upright sans/mono body. In the AWS skin the `callout` role is italic Amazon Ember. Don't substitute upright text or italic mono: the italic is load-bearing.
+- Italic signals "editorial voice" against the diagram's upright sans/mono body. In the AWS skin the `callout` role is italic Amazon Ember. Don't substitute upright text or italic mono: the italic is load-bearing. In another skin the `callout` role uses the family that skin gives it.
 - Dashed path (`stroke-dasharray="4,3"`) distinguishes the callout leader from primary arrows (which are solid).
 - Place callouts in margins (top-right, bottom-left). Never inside the active diagram area.
 - Max 2 callouts per diagram. More becomes commentary, not signal.

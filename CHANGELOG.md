@@ -15,6 +15,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `aws-diagram-design`: two visual types of the source (packet structure and procedure chart), a route strip along a timeline, the decomposition of a problem into investigation questions, and an interactive document in which a reader traces the connections of an architecture (`assets/template-explore.html`, light and dark in one file, nothing loaded from outside).
+- `/my-plugins:export-diagram` exports a vector PDF as well (`--pdf`, `--pdf-only`, `--page-size`, `--full-page`).
+
+### Changed
+- `aws-diagram-design`: synced with upstream cathrynlavery/diagram-design `aadb033` (2026-12-22), 18 files added and 41 changed. SKILL.md is shorter (about 15,200 tokens on use, 20,100 before): the anti-patterns, the optional primitives and the checklist are in `references/drawing-checklist.md`, the table of types in `references/visual-type-guide.md`. In a run without a user the skill keeps the AWS skin, says so beside the result and does not stop to ask.
+- `aws-diagram-design` leaves out four parts of the source: its preset skins, the script that files issues in the source's public repository, its MCP server and its install doctor.
+
+### Fixed
+- The workflow "Sync aws-diagram-design" failed on 2026-12-07 and on 2026-12-21, for two reasons. On 2026-12-21 the source had moved text that six edits of the recipe look for; the recipe follows the new layout. On 2026-12-07 a test read README.md through a pipe into `grep -q`, which fails at random under `pipefail`: `grep` stops at the first match and the command in front of it ends with SIGPIPE. That test and 20 more places read from a here-string now, and a check fails when a test pipes into `grep -q`.
+
 ## [1.25.1] - 2026-12-26
 
 ### Added
@@ -473,6 +484,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+### Added
+- `aws-diagram-design`: 원본의 새 시각 유형 두 가지(패킷 구조, 절차 차트), 타임라인의 구간 표시(route strip), 문제를 조사 질문으로 나누는 패턴, 독자가 아키텍처의 연결을 따라가 보는 인터랙티브 문서(`assets/template-explore.html`, 한 파일에 라이트와 다크, 외부에서 불러오는 것 없음) 추가.
+- `/my-plugins:export-diagram`이 벡터 PDF도 내보냄(`--pdf`, `--pdf-only`, `--page-size`, `--full-page`).
+
+### Changed
+- `aws-diagram-design`: upstream cathrynlavery/diagram-design `aadb033`(2026-12-22)와 동기화, 파일 18개 추가와 41개 변경. SKILL.md가 짧아짐(사용할 때 약 15,200 토큰, 이전 20,100). 피해야 할 패턴, 선택 요소, 점검 목록은 `references/drawing-checklist.md`로, 유형 표는 `references/visual-type-guide.md`로 이동. 사용자가 없는 실행에서는 멈춰서 묻지 않고 AWS 스킨을 유지하며 그 사실을 결과물 옆에 적음.
+- `aws-diagram-design`에 원본의 네 가지를 넣지 않음: 프리셋 스킨, 원본의 공개 저장소에 issue를 올리는 스크립트, MCP 서버, 설치 점검 문서.
+
+### Fixed
+- 워크플로 "Sync aws-diagram-design"이 2026-12-07과 2026-12-21에 서로 다른 이유로 실패하던 문제 수정. 2026-12-21에는 변환 규칙의 편집 6개가 찾는 문장을 원본이 옮겼고, 변환 규칙을 새 구조에 맞춤. 2026-12-07에는 테스트가 README.md를 `grep -q`로 파이프해 읽었는데, `grep`이 첫 일치에서 끝나면 앞 명령이 SIGPIPE로 종료되어 `pipefail`에서 무작위로 실패함. 이 테스트와 다른 20곳을 here-string으로 바꾸고, 테스트가 `grep -q`로 파이프하면 실패하는 검사 추가.
 
 ## [1.25.1] - 2026-12-26
 

@@ -18,7 +18,7 @@ one fires, and reference files only when a step asks for them. Skills chain thro
 |---|---|---|---|
 | aws-blog-skills | `skills/aws-blog-skills/SKILL.md` | Steps 0-8: scope, fact and URL check, skeleton and draft, style rules and 윤문, diagrams, structure check, pre-check (six criteria scored into `gate-report.md`, checked by `check_gate.py`; the score table is shown to the user without being asked), packaging (with `wordpress.md` from `md_to_wordpress.py`), rule registration; the notice text after publishing as a follow-up | `references/` per step: structure, style, humanize-checklist, verification, diagrams, exemplars, collaboration, precheck, publishing |
 | aws-diagram | `skills/aws-diagram/SKILL.md` | Map the system to AWS services, look up exact icons with `find_icon.py` (the official icon for a service, a pictogram or a concept icon with `--set pictogram,concept` for what is not a service), compose SVG, inline icons with `embed.py` | `references/diagram_guide.md` (read in full) |
-| aws-diagram-design | `skills/aws-diagram-design/SKILL.md` | Apply the AWS edition rules (§0 and the block after it), pick a semantic pattern and one of the source's visual types, state the plan, draw HTML/SVG on the 4px grid, render and look, pass the taste gate, export | `references/type-*.md` for the chosen type, `style-guide.md` and `primitive-aws-icons.md` (the edition's), `primitives-core.md`, `layout-budget.md`, `semantic-patterns.md`, `animation.md`, `profiles.md`, export and import references |
+| aws-diagram-design | `skills/aws-diagram-design/SKILL.md` | Apply the AWS edition rules (§0 and the block after it), pick a semantic pattern and one of the source's visual types, state the plan, draw HTML/SVG on the 4px grid, render and look, pass the taste gate, export | `visual-type-guide.md` to choose the type and `references/type-*.md` for it, `drawing-checklist.md`, `style-guide.md` and `primitive-aws-icons.md` (the edition's), `primitives-core.md`, `layout-budget.md`, `semantic-patterns.md`, `animation.md`, `profiles.md`, export and import references |
 | kor-deslop | `skills/kor-deslop/SKILL.md` | One pass: rule priority, meaning preservation, severity-based fixes, six self-checks, three output modes | `references/patterns.md` (98 patterns and principles) and `references/lexicon.md` (197 words), each read once per run |
 | aws-ppt-skills | `skills/aws-ppt-skills/SKILL.md` | Confirm the output format (PPT, HTML or both), theme, audience, presenter and content; paste the pptxgenjs helpers; build, apply template, lint, render, inspect; a diagram is drawn from shapes, lines and AWS icons with the helpers of `references/diagrams.md`, never placed as a picture; for an HTML deck convert the checked `.pptx` and check the page in a browser | `references/diagrams.md` (before the first diagram), `references/html-deck.md` |
 | consulting-ppt-white-ppt | `skills/consulting-ppt-white-ppt/SKILL.md` | Confirm client, logo and chapters; derive the accent; compose with `consult_helpers.js`; fix and render | `examples/build_sample.js` |
@@ -59,7 +59,7 @@ which reads icons and fonts from `../aws-diagram-design/assets` (see [architectu
 |---|---|---|
 | aws-blog-skills | ~640 | ~7.5k |
 | aws-diagram | ~920 | ~5.5k |
-| aws-diagram-design | ~790 | ~20.1k |
+| aws-diagram-design (2026-12-26) | ~840 | ~15.2k |
 | kor-deslop | ~210 | ~1.5k |
 | aws-ppt-skills | ~460 | ~40.9k |
 | consulting-ppt-white-ppt | ~590 | ~7.8k |
@@ -72,7 +72,7 @@ which reads icons and fonts from `../aws-diagram-design/assets` (see [architectu
 | ui-deslop | ~420 | ~16.7k |
 | eng-deslop | ~380 | ~17.7k |
 | setup | ~410 | ~1.8k |
-| export-diagram, import-drawio, import-excalidraw, import-mermaid, import-plantuml | ~70, ~70, ~80, ~70, ~90 | ~1.9k, ~1.6k, ~1.7k, ~1.8k, ~1.7k |
+| export-diagram, import-drawio, import-excalidraw, import-mermaid, import-plantuml (2026-12-26) | ~80, ~70, ~80, ~70, ~90 | ~2.3k, ~1.7k, ~1.8k, ~2.6k, ~1.7k |
 | **Total always-on** | **~8.2k** | |
 
 References come on top of the on-invoke figure. A chained run pays for each skill that fires: a blog post with
@@ -181,7 +181,7 @@ a structure diagram loads aws-blog-skills, aws-diagram-design and kor-deslop bod
 |---|---|---|---|
 | aws-blog-skills | `skills/aws-blog-skills/SKILL.md` | 0~8단계: 범위, 사실과 URL 검증, 골격과 초안, 문장 규칙과 윤문, 다이어그램, 구조 검사, 사전 점검(여섯 기준을 채점해 `gate-report.md`에 쓰고 `check_gate.py`로 확인. 점수표는 묻지 않아도 사용자에게 제시), 패키징(`md_to_wordpress.py`가 만든 `wordpress.md` 포함), 규칙 등록. 게시 후 공지 문구는 후속 요청으로 처리 | 단계별 `references/`: structure, style, humanize-checklist, verification, diagrams, exemplars, collaboration, precheck, publishing |
 | aws-diagram | `skills/aws-diagram/SKILL.md` | 시스템을 AWS 서비스로 대응시키고, `find_icon.py`로 정확한 아이콘을 찾아(서비스는 공식 아이콘, 서비스가 아닌 것은 `--set pictogram,concept`으로 픽토그램이나 주제별 아이콘) SVG를 짜고, `embed.py`로 아이콘을 내장 | `references/diagram_guide.md`(전체를 읽음) |
-| aws-diagram-design | `skills/aws-diagram-design/SKILL.md` | AWS 판 규칙(§0과 그 뒤 블록)을 적용하고, 의미 패턴과 원본의 시각 유형 중 하나를 골라 계획을 밝힌 뒤 4px 그리드로 HTML/SVG를 그리고, 렌더해서 확인하고 taste gate를 통과시킨 뒤 내보내기 | 고른 유형의 `references/type-*.md`, AWS 판의 `style-guide.md`와 `primitive-aws-icons.md`, `primitives-core.md`, `layout-budget.md`, `semantic-patterns.md`, `animation.md`, `profiles.md`, 내보내기와 가져오기 참조 |
+| aws-diagram-design | `skills/aws-diagram-design/SKILL.md` | AWS 판 규칙(§0과 그 뒤 블록)을 적용하고, 의미 패턴과 원본의 시각 유형 중 하나를 골라 계획을 밝힌 뒤 4px 그리드로 HTML/SVG를 그리고, 렌더해서 확인하고 taste gate를 통과시킨 뒤 내보내기 | 유형을 고르는 `visual-type-guide.md`와 고른 유형의 `references/type-*.md`, `drawing-checklist.md`, AWS 판의 `style-guide.md`와 `primitive-aws-icons.md`, `primitives-core.md`, `layout-budget.md`, `semantic-patterns.md`, `animation.md`, `profiles.md`, 내보내기와 가져오기 참조 |
 | kor-deslop | `skills/kor-deslop/SKILL.md` | 한 번에 처리: 규칙 우선순위, 의미 보존, 심각도별 수정, 자체 점검 6항목, 결과 전달 방식 3가지 | `references/patterns.md`(패턴과 원칙 98개)와 `references/lexicon.md`(낱말 197개), 실행마다 한 번씩 |
 | aws-ppt-skills | `skills/aws-ppt-skills/SKILL.md` | 출력 형식(PPT, HTML, 둘 다), 테마, 청중, 발표자, 내용을 확인하고 pptxgenjs 헬퍼를 붙여 빌드, 템플릿 적용, lint, 렌더, 눈으로 확인. HTML 덱은 확인을 마친 `.pptx`를 변환한 뒤 브라우저에서 확인. 다이어그램은 그림으로 넣지 않고 `references/diagrams.md`의 helper로 도형, 선, AWS 아이콘을 써서 그림 | `references/diagrams.md`(첫 다이어그램을 그리기 전), `references/html-deck.md` |
 | consulting-ppt-white-ppt | `skills/consulting-ppt-white-ppt/SKILL.md` | 고객 이름, 로고, 챕터를 확인하고 강조색을 뽑은 뒤 `consult_helpers.js`로 짜고, 고치고 렌더 | `examples/build_sample.js` |
@@ -221,7 +221,7 @@ a structure diagram loads aws-blog-skills, aws-diagram-design and kor-deslop bod
 |---|---|---|
 | aws-blog-skills | ~640 | ~7.5k |
 | aws-diagram | ~920 | ~5.5k |
-| aws-diagram-design | ~790 | ~20.1k |
+| aws-diagram-design (2026-12-26) | ~840 | ~15.2k |
 | kor-deslop | ~210 | ~1.5k |
 | aws-ppt-skills | ~460 | ~40.9k |
 | consulting-ppt-white-ppt | ~590 | ~7.8k |
@@ -234,7 +234,7 @@ a structure diagram loads aws-blog-skills, aws-diagram-design and kor-deslop bod
 | ui-deslop | ~420 | ~16.7k |
 | eng-deslop | ~380 | ~17.7k |
 | setup | ~410 | ~1.8k |
-| export-diagram, import-drawio, import-excalidraw, import-mermaid, import-plantuml | ~70, ~70, ~80, ~70, ~90 | ~1.9k, ~1.6k, ~1.7k, ~1.8k, ~1.7k |
+| export-diagram, import-drawio, import-excalidraw, import-mermaid, import-plantuml (2026-12-26) | ~80, ~70, ~80, ~70, ~90 | ~2.3k, ~1.7k, ~1.8k, ~2.6k, ~1.7k |
 | **항상 로드 합계** | **~8.2k** | |
 
 참조 파일은 호출 비용에 더해집니다. 이어서 실행하면 실행된 skill마다 비용이 붙습니다. 구조 다이어그램이 있는 블로그 원고는 한 세션에서 aws-blog-skills, aws-diagram-design, kor-deslop 본문을 모두 로드합니다.

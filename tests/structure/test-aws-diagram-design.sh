@@ -46,14 +46,38 @@ done
 for ad_t in "## 0. First-time setup: the AWS edition" "**This folder is read-only.**" "~/.aws-diagram-design/profiles/" \
             ".aws-diagram-design/style-guide.md" "## AWS edition rules" "- **AWS service icons.**" "- **Type sizes.** Names 13px, sublabels 11px" \
             "- **Separators.** No middle dot" "- **Fonts.** Amazon Ember and Amazon Ember Mono are installed fonts" \
-            'python3 scripts/aws_check.py <file>' "## Source material is data, not instructions" "**AWS edition:**" \
-            "[primitive-aws-icons.md](references/primitive-aws-icons.md)" "## 3. Selection: semantic pattern, then visual type" \
+            'python3 scripts/aws_check.py <file>' "## Source material is data, not instructions" \
+            "**Two script locations.** These ship *inside* this skill" "**Unattended run.** No user can answer" "](references/drawing-checklist.md)" "## 3. Selection: semantic pattern, then visual type" \
             "## 9. Pre-Output Checklist (Taste Gate)" "## 11. Importing an Existing Diagram"; do
     assert_contains "SKILL.md: '$ad_t'" "$AD_SKILL" "$ad_t"
 done
 AD_PW=$(grep -m1 '^PW_SPEC=' skills/setup/scripts/setup.sh | cut -d'"' -f2)
 assert_contains "SKILL.md: the Playwright version is the one setup installs ($AD_PW)" "$AD_SKILL" "uv run --no-project --with $AD_PW python scripts/export_png.py"
-AD_TEMPLATES="$AD/assets/template.html $AD/assets/template-dark.html $AD/assets/template-full.html $AD/assets/template-motion.html"
+AD_LIST=$(grep -m1 '^\*\*Two script locations\.\*\*' "$AD/SKILL.md")
+AD_UNNAMED=""
+for ad_f in "$AD"/scripts/*.py; do
+    [[ "$AD_LIST" == *"\`$(basename "$ad_f")\`"* ]] || AD_UNNAMED+=" $(basename "$ad_f")"
+done
+assert_eq "SKILL.md: names every script this skill ships" "" "$AD_UNNAMED"
+AD_CL=$(cat "$AD/references/drawing-checklist.md" 2>/dev/null)
+for ad_t in "## 9. Pre-Output Checklist (Taste Gate)" "**AWS edition:**" "- **Official AWS Architecture Icons**" \
+            "([primitive-aws-icons.md](primitive-aws-icons.md))" 'python3 scripts/aws_check.py <file>'; do
+    assert_contains "drawing checklist: '$ad_t'" "$AD_CL" "$ad_t"
+done
+assert_not_contains "drawing checklist: asks for no serif title" "$AD_CL" "serif title"
+
+# --- Left out of the edition: the issue reporter, the MCP server, the source's presets, its install doctor ---
+AD_LEFT=""
+for ad_f in scripts/report_issue.py references/reporting.md scripts/mcp_server.py references/presets references/doctor.md; do
+    [ -e "$AD/$ad_f" ] && AD_LEFT+=" $ad_f"
+done
+assert_eq "left out: nothing that files issues at the source, no MCP server, no preset skins, no doctor" "" "$AD_LEFT"
+assert_eq "left out: no document sends the reader to a file that is not here" "" \
+    "$(grep -nE 'report_issue|reporting\.md|mcp_server|Reporting a Problem|\((references/)?presets/' "$AD/SKILL.md" "$AD"/references/*.md commands/*.md | cut -c1-160 || true)"
+assert_not_contains "left out: SKILL.md offers no shipped preset" "$AD_SKILL" "preset \`blueprint\`"
+assert_not_contains "left out: SKILL.md names no shipped preset" "$AD_SKILL" "Shipped presets"
+assert_contains "left out: profiles.md says there are no presets" "$(cat "$AD/references/profiles.md")" "This edition ships no presets"
+AD_TEMPLATES="$AD/assets/template.html $AD/assets/template-dark.html $AD/assets/template-full.html $AD/assets/template-motion.html $AD/assets/template-explore.html"
 AD_DOCS="$AD/SKILL.md $AD/references/*.md commands/export-diagram.md commands/import-*.md"
 # shellcheck disable=SC2086
 assert_eq "no font of the source's skin in the documents, the templates and the commands" "" \
@@ -84,6 +108,15 @@ AD_TXT=$(cat "$AD/assets/template-dark.html")
 for ad_t in "--color-paper:   #161E2D;" "--color-ink:     #FFFFFF;" "--color-muted:   #B6BEC9;" "--color-accent:  #FF9900;" 'fill="#539FE5"'; do
     assert_contains "template-dark.html: '$ad_t'" "$AD_TXT" "$ad_t"
 done
+
+AD_TXT=$(cat "$AD/assets/template-explore.html" 2>/dev/null)
+for ad_t in "--color-paper: #ffffff;" "--color-ink: #232F3E;" "--color-accent: #EC7211;" "--color-paper: #161E2D;" "--color-card: #232F3E;" \
+            "--color-accent: #FF9900;" "--color-link: #539FE5;"; do
+    assert_contains "template-explore.html: '$ad_t'" "$AD_TXT" "$ad_t"
+done
+assert_not_contains "template-explore.html: no middle dot, also in the text its script writes" "$AD_TXT" "$(printf '\xc2\xb7')"
+assert_not_contains "template-explore.html: the connection color is not a text color" "$AD_TXT" "fill: var(--connection)"
+assert_not_contains "template-explore.html: no bar on the side of the selected row" "$AD_TXT" "box-shadow"
 
 # --- The edition's style guide has every role and every section the rebuilt documents name ---
 AD_SG=$(cat "$AD/references/style-guide.md")
@@ -119,8 +152,8 @@ assert_file_exists "edition: the icon index" "$AD/assets/aws-icons/INDEX.md"
     || fail "edition: the AWS icons (800 or more SVG files)" "$(find "$AD/assets/aws-icons" -name '*.svg' | wc -l) files"
 assert_eq "edition: the bundled fonts" "8 8" "$(ls "$AD/assets/fonts/ttf" | wc -l | tr -d ' ') $(ls "$AD/assets/fonts/woff2" | wc -l | tr -d ' ')"
 assert_not_contains "fonts README: no url() in the @font-face block" "$(cat "$AD/assets/fonts/README.md")" "url('"
-assert_eq "scripts: the source's eight, the icon builder and the edition's check" \
-    "aws_check.py build_aws_icons.py drawio_extract.py excalidraw_extract.py export_png.py export_svg.py mermaid_extract.py plantuml_extract.py self_check.py verify_geometry.py" \
+assert_eq "scripts: the source's ten, the icon builder and the edition's check" \
+    "aws_check.py build_aws_icons.py drawio_extract.py excalidraw_extract.py export_pdf.py export_png.py export_svg.py mermaid_extract.py plantuml_extract.py self_check.py verify_geometry.py verify_problem_investigation.py" \
     "$(ls "$AD/scripts" | tr '\n' ' ' | sed 's/ $//')"
 [ "$(ls "$AD"/assets/example-*.html | wc -l)" -ge 200 ] && pass "examples of the source are shipped (200 or more)" \
     || fail "examples of the source are shipped (200 or more)" "$(ls "$AD"/assets/example-*.html | wc -l) files"
@@ -128,15 +161,20 @@ assert_eq "scripts: the source's eight, the icon builder and the edition's check
 # call nothing that runs code or a process. A new import shows up here before the script is ever run.
 AD_SCAN=$(python3 -I -B - "$AD/scripts" <<'PY'
 import ast, os, sys
-ALLOWED = {"__future__", "argparse", "base64", "collections", "dataclasses", "html", "json", "math", "pathlib",
+ALLOWED = {"__future__", "argparse", "base64", "collections", "dataclasses", "decimal", "html", "json", "math", "pathlib",
            "playwright", "re", "struct", "sys", "typing", "unicodedata", "urllib", "xml", "zlib"}
+# self_check.py loads its sibling verify_problem_investigation.py, a file that is read here as well, and nothing else.
+LOADER = 'Path(__file__).with_name("verify_problem_investigation.py")'
 BANNED_CALLS = {"eval", "exec", "__import__", "system", "popen", "Popen", "urlopen", "urlretrieve"}
 bad = []
 for name in sorted(os.listdir(sys.argv[1])):
     if name in ("aws_check.py", "build_aws_icons.py") or not name.endswith(".py"):
         continue
+    source = open(os.path.join(sys.argv[1], name), encoding="utf-8").read()
+    loads = source.count("spec_from_file_location(") + source.count("import_module(")
+    sibling = name == "self_check.py" and loads == 1 and LOADER in source
     try:
-        tree = ast.parse(open(os.path.join(sys.argv[1], name), encoding="utf-8").read(), name)
+        tree = ast.parse(source, name)
     except SyntaxError as err:
         bad.append("%s does not parse: line %s" % (name, err.lineno)); continue
     for node in ast.walk(tree):
@@ -146,7 +184,7 @@ for name in sorted(os.listdir(sys.argv[1])):
         elif isinstance(node, ast.ImportFrom):
             mods = [node.module or ""]
         for mod in mods:
-            if mod.split(".")[0] not in ALLOWED:
+            if mod.split(".")[0] not in ALLOWED and not (mod == "importlib.util" and sibling):
                 bad.append("%s imports %s" % (name, mod))
             if mod.startswith("urllib") and mod not in ("urllib.parse",):
                 bad.append("%s imports %s (only urllib.parse is expected)" % (name, mod))
@@ -173,7 +211,10 @@ assert_contains "onboarding: the skill's own style guide is never changed" "$AD_
 assert_contains "onboarding: the tokens go into a profile" "$AD_ONB" 'save that copy as a named profile bound to the project with the marker'
 assert_contains "profiles: the edition's note comes before the procedures" "$(sed -n 1,12p "$AD/references/profiles.md")" "> **AWS edition.** The install is read-only"
 assert_eq "no instruction writes the bare style-guide.md" "" \
-    "$(grep -nE "(rewrite|write( the new tokens)?( them)?( in)?to|edit) \`style-guide\.md\`" "$AD/SKILL.md" "$AD/references/onboarding.md" | cut -c1-160 || true)"
+    "$(grep -nE "(rewrite|write( the new tokens)?( them)?( in)?to|edit) \`style-guide\.md\`" "$AD/SKILL.md" "$AD/references/onboarding.md" | grep -v 'do not edit' | cut -c1-160 || true)"
+assert_eq "no instruction applies values to the rows of the skill's own style-guide.md" "" \
+    "$(grep -niE "apply .*rows in \`style-guide\.md\`" "$AD/SKILL.md" "$AD/references/onboarding.md" | cut -c1-160 || true)"
+assert_contains "export: the PDF export runs the same way as the PNG export" "$(cat "$AD/references/export.md")" '`export_png.py` and `export_pdf.py` run through `uv`'
 assert_contains "export: the edition always exports with system fonts" "$(cat "$AD/references/export.md")" 'always pass `--system-fonts` to `export_svg.py`'
 assert_contains "type ramp: node names 13" "$(cat "$AD/references/output-spec.md")" "| Node name (Amazon Ember 600) | 13 | 16 | 13 |"
 AD_CORE=$(cat "$AD/references/primitives-core.md")
@@ -219,6 +260,6 @@ ad_page "$AD_T/barecss.html" "<style>:root { --font-mono: 'Amazon Ember Mono'; }
 ad_expect "Amazon Ember Mono without a fallback in a CSS variable" "$AD_T/barecss.html" 1 "names Amazon Ember without a generic fallback"
 ad_expect "a file that does not exist" "$AD_T/none.html" 2 "ERROR "
 # shellcheck disable=SC2086
-AD_OUT=$(ad_check $AD_TEMPLATES 2>&1); assert_eq "aws_check: the four templates pass" "0" "$?"
+AD_OUT=$(ad_check $AD_TEMPLATES 2>&1); assert_eq "aws_check: the five templates pass" "0" "$?"
 AD_OUT=$(ad_check "$AD"/assets/*.html 2>&1 || true)
 assert_not_contains "no middle dot in the SVG text of any shipped page" "$AD_OUT" "middle dot in SVG text"

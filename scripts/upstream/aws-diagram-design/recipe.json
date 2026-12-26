@@ -97,6 +97,7 @@
         "assets/template.html",
         "assets/template-full.html",
         "assets/template-motion.html",
+        "assets/template-explore.html",
         "assets/template-dark.html"
       ],
       "regex": [
@@ -125,6 +126,7 @@
         "assets/template.html",
         "assets/template-full.html",
         "assets/template-motion.html",
+        "assets/template-explore.html",
         "assets/template-dark.html"
       ],
       "pairs": [
@@ -199,6 +201,7 @@
         "assets/template.html",
         "assets/template-full.html",
         "assets/template-motion.html",
+        "assets/template-explore.html",
         "assets/template-dark.html"
       ],
       "regex": [
@@ -209,6 +212,25 @@
         [
           "(<span>\\[Project Name\\]) · ",
           "\\1, "
+        ]
+      ]
+    },
+    {
+      "files": [
+        "assets/template-explore.html"
+      ],
+      "regex": [
+        [
+          "(<title>[^<\\n]*?) · ",
+          "\\1, "
+        ],
+        [
+          "(names\\.join\\()' · '\\)",
+          "\\1', ')"
+        ],
+        [
+          "(\\.filter\\(Boolean\\)\\.join\\()' · '\\)",
+          "\\1' / ')"
         ]
       ]
     },
@@ -259,7 +281,8 @@
         "extra:commands/*.md",
         "assets/template.html",
         "assets/template-full.html",
-        "assets/template-motion.html"
+        "assets/template-motion.html",
+        "assets/template-explore.html"
       ],
       "ignore_case": true,
       "pairs": [
@@ -374,6 +397,13 @@
   ],
   "edits": [
     {
+      "id": "skill-scripts",
+      "file": "SKILL.md",
+      "from": "**Two script locations.**",
+      "to": "---\n\n## 0. First-time setup",
+      "replace_file": "blocks/skill-scripts.md"
+    },
+    {
       "id": "skill-section-0",
       "file": "SKILL.md",
       "from": "## 0. First-time setup — style guide gate\n",
@@ -383,38 +413,44 @@
     {
       "id": "skill-brand",
       "file": "SKILL.md",
-      "find": "To apply a brand, edit `style-guide.md` or run the URL-based flow in [`references/onboarding.md`](references/onboarding.md).",
+      "find": "To apply a brand, edit `style-guide.md` or run the URL-based flow in [`references/onboarding.md`](references/onboarding.md). Shipped presets `blueprint`, `mono-print`, and `graphite` load like named profiles; see [`references/profiles.md`](references/profiles.md).",
       "replace": "To apply another brand, run the flow in [`references/onboarding.md`](references/onboarding.md): it saves a profile and leaves this folder as it is (§0)."
-    },
-    {
-      "id": "skill-type-sizes",
-      "file": "SKILL.md",
-      "find": "Sizes, weights, and the font `<link>`:",
-      "replace": "Sizes and weights:"
     },
     {
       "id": "skill-font-source",
       "file": "SKILL.md",
-      "find": "When the user asks for offline output, system fonts, or no Google Fonts, follow [style-guide.md § Font source](references/style-guide.md#font-source).",
-      "replace": "Fonts are installed, not linked: [style-guide.md § Font source](references/style-guide.md#font-source)."
+      "find": "See [Typography](references/style-guide.md#typography), [size presets](references/output-spec.md) and [offline or system fonts](references/style-guide.md#font-source).",
+      "replace": "See [Typography](references/style-guide.md#typography) and [size presets](references/output-spec.md). Fonts are installed, not linked: [Font source](references/style-guide.md#font-source)."
     },
     {
-      "id": "skill-icons",
-      "file": "SKILL.md",
-      "before": "- Icon set (laptop, server, DB, K8s, Docker, AWS, …) → [primitive-icons.md](references/primitive-icons.md).",
-      "insert": "- **Official AWS Architecture Icons** (EC2, Lambda, S3, … and the VPC, subnet and account zones) → [primitive-aws-icons.md](references/primitive-aws-icons.md). Use them whenever a diagram names an AWS service (§ AWS edition rules).\n"
+      "id": "checklist-icons",
+      "file": "references/drawing-checklist.md",
+      "before": "- Icon set (laptop, server, DB, K8s, Docker, AWS, …) → [primitive-icons.md](primitive-icons.md).",
+      "insert": "- **Official AWS Architecture Icons** (EC2, Lambda, S3, … and the VPC, subnet and account zones) → [primitive-aws-icons.md](primitive-aws-icons.md). Use them whenever a diagram names an AWS service (SKILL.md § AWS edition rules).\n"
     },
     {
-      "id": "skill-checklist",
-      "file": "SKILL.md",
-      "before": "---\n\n## 10. Templates & Variants\n",
-      "insert_file": "blocks/skill-checklist.md"
+      "id": "checklist-title",
+      "file": "references/drawing-checklist.md",
+      "find": "serif title and [italic callouts](primitive-annotation.md) unless matching an all-sans brand on request?",
+      "replace": "bold title and [italic callouts](primitive-annotation.md) in the same family?"
+    },
+    {
+      "id": "checklist-edition",
+      "file": "references/drawing-checklist.md",
+      "after": "verified via `getComputedStyle`; fallbacks disclosed?\n",
+      "insert_file": "blocks/checklist-edition.md"
     },
     {
       "id": "skill-output-css",
       "file": "SKILL.md",
       "find": "- Embedded CSS (no external except Google Fonts)",
       "replace": "- Embedded CSS and nothing external: the AWS skin has no font `<link>` (§ AWS edition rules)"
+    },
+    {
+      "id": "skill-reporting",
+      "file": "SKILL.md",
+      "find": "---\n\n## 13. Reporting a Problem With the Skill\n\nRun `python3 scripts/report_issue.py` following the [reporting instructions](references/reporting.md). Keep drafts local and get explicit approval before filing each public issue.\n",
+      "replace": ""
     },
     {
       "id": "onboarding-goal",
@@ -425,8 +461,8 @@
     {
       "id": "onboarding-manual",
       "file": "references/onboarding.md",
-      "find": "write them under a new `Custom tokens` section in `style-guide.md`, then offer to save a named profile.",
-      "replace": "add them under a new `Custom tokens` section in a copy of `style-guide.md` and save that copy as a named profile (SKILL.md §0)."
+      "find": "apply the approved values to the existing `### Semantic roles` and `## Typography` rows in `style-guide.md`. Then offer to save a named profile.",
+      "replace": "apply the approved values to the existing `### Semantic roles` and `## Typography` rows in a copy of `style-guide.md` and save that copy as a named profile (SKILL.md §0)."
     },
     {
       "id": "onboarding-write",
@@ -439,6 +475,13 @@
       "file": "references/profiles.md",
       "before": "## Paths and terms\n",
       "insert_file": "blocks/note-profiles.md"
+    },
+    {
+      "id": "profiles-presets",
+      "file": "references/profiles.md",
+      "from": "## Shipped presets\n",
+      "to": "## Resolution before every generation\n",
+      "replace": ""
     },
     {
       "id": "profiles-default-font-source",
@@ -467,13 +510,13 @@
     {
       "id": "annotation-voice",
       "file": "references/primitive-annotation.md",
-      "find": "- Italic + serif together signal \"editorial voice\" against the diagram's sans/mono body. Don't substitute italic sans or italic mono — the combination is load-bearing.",
-      "replace": "- Italic signals \"editorial voice\" against the diagram's upright sans/mono body. In the AWS skin the `callout` role is italic Amazon Ember. Don't substitute upright text or italic mono: the italic is load-bearing."
+      "find": "- Italic + serif together signal \"editorial voice\" against the diagram's sans/mono body. Don't substitute italic sans or italic mono — the combination is load-bearing. Exception: for a user-requested all-sans brand match, the `callout` role uses the brand's heading family ([style-guide.md § Constraints](style-guide.md#constraints-dont-break-these)).",
+      "replace": "- Italic signals \"editorial voice\" against the diagram's upright sans/mono body. In the AWS skin the `callout` role is italic Amazon Ember. Don't substitute upright text or italic mono: the italic is load-bearing. In another skin the `callout` role uses the family that skin gives it."
     },
     {
       "id": "annotation-anti",
       "file": "references/primitive-annotation.md",
-      "find": "- Italic sans or italic mono — the serif is load-bearing.",
+      "find": "- Italic sans or italic mono — the serif is load-bearing, except for a user-requested all-sans brand match ([style-guide.md § Constraints](style-guide.md#constraints-dont-break-these)).",
       "replace": "- Upright text or italic mono: the italic is load-bearing."
     },
     {
@@ -602,6 +645,30 @@
       "file": "assets/template-dark.html",
       "before": "  </style>\n</head>",
       "insert": "    /* AWS skin: the page title is Amazon Ember Bold */\n    h1 { font-weight: 700; }\n"
+    },
+    {
+      "id": "explore-dark",
+      "file": "assets/template-explore.html",
+      "find": "        --color-paper: #2d3142;\n        --color-paper-2: #393e53;\n        --color-card: #393e53;\n        --color-ink: #f5f5f5;\n        --color-muted: #bfc0c0;\n        --color-rule-solid: rgba(191,192,192,0.25);\n        --color-accent: #f08a59;\n        --color-link: #739fdf;\n",
+      "replace": "        --color-paper: #161E2D;\n        --color-paper-2: #232F3E;\n        --color-card: #232F3E;\n        --color-ink: #FFFFFF;\n        --color-muted: #B6BEC9;\n        --color-rule-solid: rgba(255,255,255,0.25);\n        --color-accent: #FF9900;\n        --color-link: #539FE5;\n"
+    },
+    {
+      "id": "explore-edge-label",
+      "file": "assets/template-explore.html",
+      "find": ".edge-label { fill: var(--connection); paint-order: stroke;",
+      "replace": ".edge-label { paint-order: stroke;"
+    },
+    {
+      "id": "explore-selected-row",
+      "file": "assets/template-explore.html",
+      "find": "box-shadow: inset 3px 0 var(--color-link);",
+      "replace": "outline: 1px solid var(--color-link); outline-offset: -1px;"
+    },
+    {
+      "id": "title-template-explore",
+      "file": "assets/template-explore.html",
+      "before": "  </style>\n</head>",
+      "insert": "    /* AWS skin: the page title is Amazon Ember Bold */\n    h1 { font-weight: 700; }\n"
     }
   ],
   "forbid": [
@@ -613,6 +680,7 @@
         "assets/template.html",
         "assets/template-full.html",
         "assets/template-motion.html",
+        "assets/template-explore.html",
         "assets/template-dark.html"
       ],
       "tokens": [
@@ -627,6 +695,7 @@
         "assets/template.html",
         "assets/template-full.html",
         "assets/template-motion.html",
+        "assets/template-explore.html",
         "assets/template-dark.html"
       ],
       "tokens": [
@@ -642,6 +711,7 @@
         "assets/template.html",
         "assets/template-full.html",
         "assets/template-motion.html",
+        "assets/template-explore.html",
         "assets/template-dark.html"
       ],
       "ignore_case": true,
@@ -675,6 +745,25 @@
         "/diagram-design:",
         "skills/diagram-design",
         "~/.diagram-design"
+      ]
+    },
+    {
+      "files": [
+        "assets/template-explore.html"
+      ],
+      "tokens": [
+        "·"
+      ]
+    },
+    {
+      "files": [
+        "SKILL.md",
+        "references/*.md",
+        "extra:commands/*.md"
+      ],
+      "tokens": [
+        "report_issue",
+        "mcp_server"
       ]
     }
   ]

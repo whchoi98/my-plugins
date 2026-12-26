@@ -44,7 +44,7 @@ the dev harness cannot be bypassed silently.
 |---|---|---|---|
 | aws-blog-skills | drafts, sibling `aws-diagram-design/assets` | work folder `<YYYY-MM-DD>-<slug>/` only | Playwright Chromium on local files; GET on draft URLs |
 | aws-diagram | bundled `assets/icons.json`, the draft SVG | output SVG in the working directory | nothing. `build_bundle.py` is a maintainer's tool that no diagram runs: it reads a release folder or a kit folder the maintainer names, refuses an SVG with a script, an event handler, an embedded image or an external reference, and then writes nothing |
-| aws-diagram-design | the HTML, `.drawio`, `.mmd`, `.excalidraw` or PlantUML file given; a profile under `~/.aws-diagram-design/profiles/` and the project's `.aws-diagram-design` marker | HTML/SVG/PNG next to the source or at `--output`; a profile and a marker when the user saves a custom skin | Playwright Chromium for export, with network and JavaScript on |
+| aws-diagram-design | the HTML, `.drawio`, `.mmd`, `.excalidraw` or PlantUML file given; a profile under `~/.aws-diagram-design/profiles/` and the project's `.aws-diagram-design` marker | HTML/SVG/PNG/PDF next to the source or at `--output`; a profile and a marker when the user saves a custom skin | Playwright Chromium for export, with network and JavaScript on |
 | aws-ppt-skills | bundled templates and fonts, built deck | deck, HTML deck and QA images in the working directory; fonts in the home | `node`, `soffice`, `pdftoppm`; the icons of a diagram are exported by `../aws-infographic/scripts/icon_png.py` (Playwright Chromium on SVG data of the icon bundle); `svg_to_png.py` (Playwright, cairosvg, `rsvg-convert`, `convert`) is kept for older build scripts and not run for a new deck; `deck_to_html.py` runs `soffice` (a LibreOffice profile of its own in a temporary folder) and `pdftoppm`; `preview_html_deck.py` opens the page in Playwright Chromium. The HTML deck loads nothing from the network, escapes slide and note text, keeps only `http`, `https` and `mailto` links, and holds the speaker notes as readable text unless `--no-notes` is given |
 | consulting-ppt-white-ppt | logo image, built deck | deck in the working directory; `fix_pptx.py` rewrites it in place | `node`, `soffice`, `pdftoppm` |
 | pptx-template-fill | the user's template | filled deck in the working directory | `qa_check.py --render` runs `soffice` and `pdftotext` |
@@ -71,15 +71,18 @@ reports a page whose code blocks have the button but no script.
 
 **Derived skill.** `aws-diagram-design` is the AWS edition of cathrynlavery/diagram-design. `sync_upstream_skills.py`
 rebuilds it from the source by `scripts/upstream/aws-diagram-design/recipe.json`: it rewrites `.md` and `.html` files
-only, copies the source's eight Python scripts byte for byte, and refuses before writing anything when an anchor of
+only, copies the source's ten Python scripts byte for byte, and refuses before writing anything when an anchor of
 the recipe is gone or a token the recipe forbids survives. Neither the sync, nor
 `.github/workflows/sync-aws-diagram-design.yml` (every second week, same permissions and one branch,
 `sync/aws-diagram-design`), nor `tests/structure/test-aws-diagram-design.sh` runs a script of the source; that test
 parses them and fails on an import outside its list or on a call that runs code or a process. A read-only review of
-the eight scripts at the pinned commit (2026-11-24) found no network call, no process or dynamic code, no access to the
-environment or the home folder, and writes only to the path given on the command line. Two limits remain.
-`export_png.py` opens the HTML in Chromium with network and JavaScript on, so it is for a diagram the skill generated
-and that passed `self_check.py` and `aws_check.py`, never for an HTML file from elsewhere. And a hostile source or
+the ten scripts at the pinned commit (2026-12-26) found no network call, no process, no access to the environment or the
+home folder, and writes only to the path given on the command line. The one dynamic import is `self_check.py` loading
+its sibling `verify_problem_investigation.py`, and the test fails when it loads anything else. The edition leaves out the
+source's `report_issue.py`, which files public issues in the source's repository, and `mcp_server.py` (`exclude` in the
+manifest). Two limits remain.
+`export_png.py` and `export_pdf.py` open the HTML in Chromium with network and JavaScript on, so they are for a diagram
+the skill generated and that passed `self_check.py` and `aws_check.py`, never for an HTML file from elsewhere. And a hostile source or
 HTML file can make `export_svg.py`, `self_check.py`, `verify_geometry.py` and three of the extractors run for a very
 long time (regular expressions that backtrack, a loop over a huge coordinate), which costs time, not data.
 
@@ -261,7 +264,7 @@ User-level writes: `~/.local/bin`, `~/.local/opt/libreoffice`, `~/.local/share/f
 |---|---|---|---|
 | aws-blog-skills | 원고, 옆 skill의 `aws-diagram-design/assets` | 작업 폴더 `<YYYY-MM-DD>-<slug>/`만 | 로컬 파일을 여는 Playwright Chromium, 원고 URL에 GET |
 | aws-diagram | 포함된 `assets/icons.json`, 초안 SVG | 작업 디렉터리의 결과 SVG | 없음. `build_bundle.py`는 다이어그램을 그릴 때 실행하지 않는 관리자용 스크립트이며, 관리자가 지정한 릴리스 폴더나 키트 폴더를 읽고, 스크립트나 이벤트 처리기나 내장 이미지나 외부 참조가 있는 SVG는 거부한 뒤 아무것도 쓰지 않음 |
-| aws-diagram-design | 지정한 HTML, `.drawio`, `.mmd`, `.excalidraw`, PlantUML 파일. `~/.aws-diagram-design/profiles/`의 프로필과 프로젝트의 `.aws-diagram-design` 마커 | 원본 옆이나 `--output`의 HTML/SVG/PNG. 사용자가 사용자 스킨을 저장하면 프로필과 마커 | 내보내기용 Playwright Chromium(네트워크와 JavaScript가 켜진 상태) |
+| aws-diagram-design | 지정한 HTML, `.drawio`, `.mmd`, `.excalidraw`, PlantUML 파일. `~/.aws-diagram-design/profiles/`의 프로필과 프로젝트의 `.aws-diagram-design` 마커 | 원본 옆이나 `--output`의 HTML/SVG/PNG/PDF. 사용자가 사용자 스킨을 저장하면 프로필과 마커 | 내보내기용 Playwright Chromium(네트워크와 JavaScript가 켜진 상태) |
 | aws-ppt-skills | 포함된 템플릿과 폰트, 빌드한 덱 | 작업 디렉터리의 덱, HTML 덱, QA 이미지, 홈의 폰트 | `node`, `soffice`, `pdftoppm`. 다이어그램의 아이콘은 `../aws-infographic/scripts/icon_png.py`가 내보냄(아이콘 번들의 SVG 데이터를 Playwright Chromium으로 그림). `svg_to_png.py`(Playwright, cairosvg, `rsvg-convert`, `convert` 순으로 시도)는 이전 빌드 스크립트용으로 남아 있고 새 덱에서는 실행하지 않음. `deck_to_html.py`는 `soffice`(임시 폴더의 전용 LibreOffice 프로필)와 `pdftoppm`을 실행하고, `preview_html_deck.py`는 Playwright Chromium으로 페이지를 엽니다. HTML 덱은 네트워크에서 아무것도 불러오지 않고, 슬라이드와 노트의 글자를 이스케이프하며, `http`, `https`, `mailto` 링크만 남깁니다. 발표자 노트는 `--no-notes`를 주지 않으면 읽을 수 있는 글자로 들어갑니다 |
 | consulting-ppt-white-ppt | 로고 이미지, 빌드한 덱 | 작업 디렉터리의 덱. `fix_pptx.py`가 제자리에서 고침 | `node`, `soffice`, `pdftoppm` |
 | pptx-template-fill | 사용자의 템플릿 | 작업 디렉터리의 채운 덱 | `qa_check.py --render`가 `soffice`와 `pdftotext` 실행 |
@@ -279,7 +282,7 @@ User-level writes: `~/.local/bin`, `~/.local/opt/libreoffice`, `~/.local/share/f
 
 **skill이 만드는 페이지의 스크립트.** html-report 페이지, techblogs 글, aws-reports의 HTML 파일은 코드블록에 복사 버튼이 있습니다(2026-12-11 사용자 규칙). 읽는 사람이 버튼을 누르면 페이지의 인라인 스크립트가 그 코드블록 하나의 글을 클립보드에 씁니다(`navigator.clipboard.writeText`, 보안 컨텍스트가 아닌 페이지에서는 숨긴 `textarea`와 `document.execCommand('copy')`). 클립보드를 읽지 않고, 아무것도 불러오거나 보내지 않습니다. html-report와 techblogs는 템플릿의 `<script>`를 그대로 두며 검사기가 이를 비교합니다. `report.mjs`는 코드블록이 있는 페이지에만 스크립트를 쓰고, `check_report.py`는 코드블록에 버튼이 있는데 스크립트가 없는 페이지를 알립니다.
 
-**다시 만드는 skill.** `aws-diagram-design`은 cathrynlavery/diagram-design의 AWS 판입니다. `sync_upstream_skills.py`가 `scripts/upstream/aws-diagram-design/recipe.json`의 변환 규칙으로 원본에서 다시 만듭니다. `.md`와 `.html` 파일만 변환하고, 원본의 Python 스크립트 8개는 바이트 그대로 복사하며, 변환 규칙의 기준 문장이 사라졌거나 금지한 토큰이 남으면 아무것도 쓰기 전에 거부합니다. 동기화, `.github/workflows/sync-aws-diagram-design.yml`(2주에 한 번, 같은 권한, 브랜치는 `sync/aws-diagram-design` 하나), `tests/structure/test-aws-diagram-design.sh`는 원본의 스크립트를 실행하지 않습니다. 이 테스트는 스크립트를 파싱만 하고, 목록에 없는 import나 코드와 프로세스를 실행하는 호출이 있으면 실패합니다. 고정한 커밋의 스크립트 8개를 읽기 전용으로 검토한 결과(2026-11-24) 네트워크 호출, 프로세스와 동적 코드 실행, 환경 변수와 홈 폴더 접근이 없고, 쓰기는 명령줄에서 지정한 경로에만 합니다. 한계는 두 가지입니다. `export_png.py`는 HTML을 네트워크와 JavaScript가 켜진 Chromium으로 엽니다. 그래서 skill이 만들었고 `self_check.py`와 `aws_check.py`를 통과한 다이어그램에만 쓰고, 다른 곳에서 받은 HTML에는 쓰지 않습니다. 그리고 악의적으로 만든 원본이나 HTML은 `export_svg.py`, `self_check.py`, `verify_geometry.py`, 추출기 세 개를 아주 오래 실행되게 할 수 있습니다(역추적이 많은 정규식, 큰 좌표를 도는 반복). 잃는 것은 시간이고 데이터는 아닙니다.
+**다시 만드는 skill.** `aws-diagram-design`은 cathrynlavery/diagram-design의 AWS 판입니다. `sync_upstream_skills.py`가 `scripts/upstream/aws-diagram-design/recipe.json`의 변환 규칙으로 원본에서 다시 만듭니다. `.md`와 `.html` 파일만 변환하고, 원본의 Python 스크립트 10개는 바이트 그대로 복사하며, 변환 규칙의 기준 문장이 사라졌거나 금지한 토큰이 남으면 아무것도 쓰기 전에 거부합니다. 동기화, `.github/workflows/sync-aws-diagram-design.yml`(2주에 한 번, 같은 권한, 브랜치는 `sync/aws-diagram-design` 하나), `tests/structure/test-aws-diagram-design.sh`는 원본의 스크립트를 실행하지 않습니다. 이 테스트는 스크립트를 파싱만 하고, 목록에 없는 import나 코드와 프로세스를 실행하는 호출이 있으면 실패합니다. 고정한 커밋의 스크립트 10개를 읽기 전용으로 검토한 결과(2026-12-26) 네트워크 호출, 프로세스 실행, 환경 변수와 홈 폴더 접근이 없고, 쓰기는 명령줄에서 지정한 경로에만 합니다. 동적으로 불러오는 코드는 `self_check.py`가 같은 폴더의 `verify_problem_investigation.py`를 읽는 한 곳이며, 다른 것을 불러오면 테스트가 실패합니다. 원본 저장소에 공개 issue를 올리는 `report_issue.py`와 `mcp_server.py`는 AWS 판에 넣지 않습니다(매니페스트의 `exclude`). 한계는 두 가지입니다. `export_png.py`와 `export_pdf.py`는 HTML을 네트워크와 JavaScript가 켜진 Chromium으로 엽니다. 그래서 skill이 만들었고 `self_check.py`와 `aws_check.py`를 통과한 다이어그램에만 쓰고, 다른 곳에서 받은 HTML에는 쓰지 않습니다. 그리고 악의적으로 만든 원본이나 HTML은 `export_svg.py`, `self_check.py`, `verify_geometry.py`, 추출기 세 개를 아주 오래 실행되게 할 수 있습니다(역추적이 많은 정규식, 큰 좌표를 도는 반복). 잃는 것은 시간이고 데이터는 아닙니다.
 
 **가져온 skill.** `ui-deslop`과 `eng-deslop`은 Claude가 따르는 다른 저작자의 글이며, 고정한 커밋에서 복사합니다(`scripts/upstream-skills.json`). `scripts/sync_upstream_skills.py`는 파일을 복사할 뿐 실행하지 않습니다. 라이선스가 바뀐 원본, 심볼릭 링크, 숨김 파일, skill의 `allow_ext`에 없는 파일 형식, 특이한 파일 이름, 2 MB를 넘는 파일은 거부하고, 가져온 파일이 기록한 해시와 다르면 `verify`가 실패합니다. `.github/workflows/sync-upstream-skills.yml`은 이 저장소에만 유효한 토큰(`contents`, `pull-requests`, `issues` 쓰기)으로 GitHub에서 매주 스크립트를 실행합니다. `sync/upstream-skills` 브랜치 하나만 push하고 pull request나 issue를 엽니다. 병합과 릴리스를 하지 않고, 원본의 파일을 실행하지 않으며, 원본이나 이벤트의 글을 명령에 넣지 않습니다. 보고서에는 원본의 글이 코드 표기 안에 들어갑니다. ui-deslop의 선택 기능에 쓰는 Node Playwright와 ffmpeg는 사용자가 설치하고, `setup`은 ffmpeg가 있는지만 알립니다.
 

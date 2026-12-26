@@ -155,7 +155,7 @@ Amazon Ember carries no Hangul. A Korean `<text>` element extends its own family
 
 The Korean faces are installed fonts like the rest of this skin (`/my-plugins:setup` checks for Noto Sans CJK KR and installs it), so the same file renders with a Noto face where one is installed and with Apple SD Gothic Neo or Malgun Gothic elsewhere. A page title takes the same stack.
 
-**Width budget.** Measure per character, not per script: **every Unicode wide or full-width character costs 1em, every other character costs its face's Latin advance** (0.60em sans, 0.62em mono), and nonspacing marks cost nothing. Sum over the string, multiply by the font size, add padding and round the box up to the next multiple of 4. `scripts/self_check.py` applies the source's budget (0.60em sans, 0.62em mono), plus any letter-spacing, to text inside a visible box and fails a label that runs more than 0.3em past the box edge. Padding, rounding and labels on paper-colored arrow-label masks are not checked, so those stay yours to hold.
+**Width budget.** Measure per character, not per script: **every Unicode wide or full-width character costs 1em, every other character costs its face's Latin advance** (0.60em sans, 0.62em mono), and nonspacing marks cost nothing. Sum over the string, multiply by the font size, add padding and round the box up to the next multiple of 4. `scripts/self_check.py` applies the source's budget (0.60em sans, 0.62em mono), plus any letter-spacing, to text inside a visible box and fails a label that runs more than 0.3em past the box edge. It also checks free-standing and paper-masked labels against node boxes and against labels on the same line. Padding and rounding are not checked, so those stay yours to hold.
 
 Counting by script is the trap. `주문 v2.1` is two full-width syllables and five narrow characters; a formula that tallies Hangul, Latin letters and spaces drops `2`, `.` and `1` and sizes the box for four of its seven characters.
 
@@ -224,7 +224,7 @@ AWS-specific node and zone treatments (service-icon nodes, VPC, subnet and accou
 Three options, none of which writes this file:
 
 1. **Run onboarding**: see [`onboarding.md`](onboarding.md). Give a URL, an installed skill or a folder; the skill extracts the palette and fonts and saves the result as a profile.
-2. **Brand handoff**: paste your design-token JSON, map its tokens to the semantic roles above and save the result as a profile.
+2. **Brand handoff**: map your design-token JSON to the semantic roles and the typography above with the [manual flow](onboarding.md#the-flow-all-methods): check the values, look at the diff, and save the result as a profile.
 3. **Client profiles**: save and switch named skins, or bind one to a project, using [`profiles.md`](profiles.md).
 
 ### Constraints (don't break these)
@@ -232,7 +232,7 @@ Three options, none of which writes this file:
 - **Contrast**: hold every token to the [contrast contract](#contrast-contract) for the role it plays. A token under 4.5:1 on `paper` is not a text color.
 - **One accent**: pick one color for `accent`. Two accents erase the focal signal. AWS icon and zone identity colors are exempt: they are identity marks, not accents.
 - **No rainbow palette**: if a brand ships 8 colors, pick 3 (paper, ink, accent). The rest become `muted` variants.
-- **Families**: three at most. The AWS skin runs sans and mono, Amazon Ember and Amazon Ember Mono; brand consistency outweighs the serif and sans contrast of the source's skin.
+- **Families**: three at most. The AWS skin runs sans and mono, Amazon Ember and Amazon Ember Mono; brand consistency outweighs the serif and sans contrast of the source's skin. For another all-sans brand, `title` and `callout` take the brand's heading family, labels its body family and technical text one mono family.
 - **Paper**: the AWS skin uses pure white because official AWS architecture diagrams do. For another skin prefer a warm neutral (cream, bone, light grey); pure white without a brand mandate turns the design sterile.
 - **Dot pattern is optional, not default**: the 22×22 dot pattern is an opt-in "dotted paper" variant. The default background is a clean `paper` fill. When the pattern is on, it sits at about 10% opacity of `ink` on `paper`.
 - **Container is clean by default**: the diagram sits directly on the page paper, with no secondary container background or border. A framed variant (`paper-2` bg, `rule` border, 8px radius, padding) is an opt-in for card-heavy layouts.
