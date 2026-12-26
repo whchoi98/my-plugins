@@ -1,6 +1,6 @@
 ---
 name: ui-deslop
-description: UI의 AI 슬롭을 제거한다. AI가 만든 티가 나는 화면을 제품에 맞게 디자인된 화면으로 수정한다. 보라색 그라데이션, 글로우, 그라데이션 글자, 이모지 레이블, "New" 배지, 광택 블롭, 자간을 벌린 대문자 레이블, 깜박이는 요소, 고르지 않은 간격 같은 흔적을 먼저 찾아 보여 주고, 방향을 정한 뒤 간격, 색, 아이콘, 문구, 글꼴, 레이아웃, 세부, 그림, 모션 순서로 수정한다. React, Tailwind, HTML, CSS로 만든 대시보드, 앱 화면, 랜딩 페이지가 대상이다. "UI 슬롭 제거", "UI AI 티 제거", "AI가 만든 것 같은 화면 수정", "이 대시보드 다듬어줘", "unslop this dashboard", "unslop", "deslop this UI", "vibecoded UI 정리" 요청에 사용한다. 화면을 수정할 때 그 안의 문구도 함께 수정한다. 디자인은 두고 글만 다듬는 요청과 문서, 블로그 같은 글은 대상이 아니다. 한국어 글은 my-plugins:kor-deslop을, 영어 글은 my-plugins:eng-deslop을 쓴다. 새 화면을 처음부터 디자인하는 요청과 다이어그램도 대상이 아니다. 원본은 heydamir/unslop(CC BY 4.0)이다.
+description: UI의 AI 슬롭을 제거한다. AI가 만든 티가 나는 화면을 제품에 맞게 디자인된 화면으로 수정한다. 보라색 그라데이션, 글로우, 그라데이션 글자, 이모지 레이블, "New" 배지, 광택 블롭, 자간을 벌린 대문자 레이블, 깜박이는 요소, 고르지 않은 간격 같은 흔적을 먼저 찾아 보여 주고, 방향을 정한 뒤 간격, 색, 아이콘, 문구, 글꼴, 레이아웃, 세부, 그림, 모션 순서로 수정한다. React, Tailwind, HTML, CSS로 만든 대시보드, 앱 화면, 랜딩 페이지가 대상이다. "UI 슬롭 제거", "UI AI 티 제거", "AI가 만든 것 같은 화면 수정", "이 대시보드 다듬어줘", "unslop this dashboard", "unslop", "deslop this UI", "vibecoded UI 정리" 요청에 사용한다. 화면을 수정할 때 그 안의 문구도 함께 수정한다. 한국어 메뉴는 목적지를 ‘하이라이트’, 편집 작업을 ‘하이라이트 편집’처럼 구분한다. 사람을 가리키는 ‘편집자’와 안내문에서 인용한 시스템 메뉴 이름은 그대로 둔다. 디자인은 두고 글만 다듬는 요청과 문서, 블로그 같은 글은 대상이 아니다. 한국어 글은 my-plugins:kor-deslop을, 영어 글은 my-plugins:eng-deslop을 쓴다. 새 화면을 처음부터 디자인하는 요청과 다이어그램도 대상이 아니다. 원본은 heydamir/unslop(CC BY 4.0)이다.
 license: CC-BY-4.0
 metadata:
   author: Damir Sokolovsky

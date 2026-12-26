@@ -82,7 +82,7 @@ same. These differences are expected and need no fix:
 
 - LibreOffice puts a small gap between Korean and Latin text; the browser does not, so lines are slightly shorter.
 - Chart tick steps, label placement and the doughnut hole follow the page's own drawing, not LibreOffice's.
-- LibreOffice may leave bullets out of its picture; the page shows them, as PowerPoint does.
+- The page shows the number of a numbered list (`1.` `2.` `3.`) in the color and font of its text, counted per list as PowerPoint counts it. A deck built before lists were numbered still has bullets: LibreOffice may leave them out of its picture, and the page shows them, as PowerPoint does.
 
 ## What the page does not carry
 

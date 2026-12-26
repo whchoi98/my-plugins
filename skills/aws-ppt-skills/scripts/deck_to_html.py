@@ -106,6 +106,34 @@ def esc(text: str) -> str:
     return html.escape(text, quote=True)
 
 
+ROMAN = ((1000, "m"), (900, "cm"), (500, "d"), (400, "cd"), (100, "c"), (90, "xc"), (50, "l"), (40, "xl"),
+         (10, "x"), (9, "ix"), (5, "v"), (4, "iv"), (1, "i"))
+
+
+def auto_number(kind, n: int) -> str:
+    """The mark of item n of a numbered list (the type of <a:buAutoNum>): "3.", "12)", "(B)", "iv)".
+
+    Arabic, alphabetic (after z: aa, ab) and roman numbers in the period, parenthesis and plain forms.
+    Any other type (circled or full-width digits) is shown as the arabic number with a period.
+    """
+    hit = re.match(r"^(arabic|alphaLc|alphaUc|romanLc|romanUc)(Period|ParenR|ParenBoth|Plain)$", kind or "")
+    base, form = hit.groups() if hit else ("arabic", "Period")
+    mark, k = "", n
+    if base == "arabic":
+        mark = str(n)
+    elif base.startswith("alpha"):
+        while k > 0:
+            k, rest = divmod(k - 1, 26)
+            mark = chr(ord("a") + rest) + mark
+    else:
+        for value, sym in ROMAN:
+            while k >= value:
+                mark, k = mark + sym, k - value
+    if base.endswith("Uc"):
+        mark = mark.upper()
+    return {"Period": mark + ".", "ParenR": mark + ")", "ParenBoth": "(" + mark + ")", "Plain": mark}[form]
+
+
 def data_uri(mime: str, blob: bytes) -> str:
     return "data:%s;base64,%s" % (mime, base64.b64encode(blob).decode("ascii"))
 
@@ -380,8 +408,16 @@ class Deck:
         fit = body_pr.find(q("a", "normAutofit")) if body_pr is not None else None
         scale = int(fit.get("fontScale", "100000")) / 100000.0 if fit is not None else 1.0
         out = []
+        count, seq = 0, None                     # the running number of a numbered list, and what its sequence is
         for para in tx_body.findall(q("a", "p")):
             p_pr = para.find(q("a", "pPr"))      # pptxgenjs repeats <a:pPr> before every run; the first one counts
+            num = p_pr.find(q("a", "buAutoNum")) if p_pr is not None else None
+            if num is None:
+                count, seq = 0, None             # a paragraph without a number ends the list
+            else:
+                key = (num.get("type"), num.get("startAt", "1"), p_pr.get("lvl", "0"))
+                count = count + 1 if key == seq else int(num.get("startAt", "1"))
+                seq = key
             runs, first = [], None
             for child in para:
                 kind = local(child)
@@ -435,16 +471,19 @@ class Deck:
                 style.append("position:relative;top:%spx" % n(shift))
             inner = []
             bu = p_pr.find(q("a", "buChar")) if p_pr is not None else None
-            if bu is not None:
+            mark = auto_number(num.get("type"), count) if num is not None else bu.get("char", "•") if bu is not None else None
+            if mark is not None:                 # the number of a numbered list, or a bullet, in the hanging indent
                 bu_css = ["width:%spx" % n(abs(px(p_pr.get("indent", "0"))) or size)]
                 bu_clr = color(p_pr.find(q("a", "buClr")))
                 if bu_clr:
                     bu_css.append("color:" + bu_clr)
                 bu_font = p_pr.find(q("a", "buFont"))
-                bu_face = bu_font.get("typeface") if bu_font is not None else face
+                bu_face = bu_font.get("typeface", "") if bu_font is not None else ""
+                if not bu_face or bu_face.startswith("+"):       # no font, or a theme font name: the font of the text
+                    bu_face = face
                 bu_css.append("font-family:" + css_family(bu_face))
-                self.use(bu_face, bu.get("char", "•"))
-                inner.append('<span class="bu %s">%s</span>' % (self.cls(";".join(bu_css)), esc(bu.get("char", "•"))))
+                self.use(bu_face, mark)
+                inner.append('<span class="bu %s">%s</span>' % (self.cls(";".join(bu_css)), esc(mark)))
             for run in runs:
                 if run == "<br>":
                     inner.append(run)

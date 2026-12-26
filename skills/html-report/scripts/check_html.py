@@ -88,7 +88,7 @@ class Node:
             yield p
             p = p.parent
 
-    def text(self, ticks=False, drop=()):
+    def text(self, drop=()):
         """Text of the subtree; `drop` names classes whose elements are left out (e.g. cite numbers, pills)."""
         out = []
         for k in self.kids:
@@ -96,10 +96,8 @@ class Node:
                 out.append(k)
             elif k.tag in ("script", "style") or any(c in k.classes for c in drop):
                 continue
-            elif ticks and k.tag == "code":
-                out.append("`" + k.text() + "`")
             else:
-                out.append(k.text(ticks, drop))
+                out.append(k.text(drop=drop))
         return "".join(out)
 
 
@@ -491,6 +489,20 @@ def check(path):
     return errs, warns, kind, root
 
 
+def lint_inline(node, literal=False):
+    """Markdown for the prose checker; retain the visible text of literals without reviewing it."""
+    if node.tag in ("script", "style", "pre"):
+        return ""
+    if literal or node.tag in ("q", "blockquote", "code") or node.attrs.get("translate") == "no":
+        text = node.text()
+        if node.tag in ("q", "blockquote") and "”" not in text:
+            return "“" + text + "”"
+        ticks = "`" * (1 + max((len(t) for t in re.findall(r"`+", text)), default=0))
+        padding = " " if "`" in text else ""
+        return ticks + padding + text + padding + ticks
+    return "".join(k if isinstance(k, str) else lint_inline(k) for k in node.kids)
+
+
 def ko_markdown(root):
     """Korean text as Markdown lines for lint_prose.py: headings keep their level, lists become '- ' lines.
     The tab title (<title data-ko>) and image descriptions (alt) come first, one line each."""
@@ -502,11 +514,16 @@ def ko_markdown(root):
     for n in top_ko(root):
         if any(has(x, "topbar") or has(x, "sources") or has(x, "snippet-bar") for x in n.ancestors()) or not_prose(n.parent):
             continue
-        level = next((int(x.tag[1]) for x in (n, *n.ancestors()) if re.fullmatch(r"h[1-6]", x.tag)), 0)
-        if n.tag in ("ul", "ol"):
-            out += ["- " + norm(li.text(True)) for li in n.elements() if li.tag == "li"]
-        elif norm(n.text(True)):
-            out.append(("#" * level + " " if level else "") + norm(n.text(True)))
+        parents = (n, *n.ancestors())
+        quoted = n.tag == "blockquote" or any(x.tag in ("q", "blockquote") for x in parents[1:])
+        level = next((int(x.tag[1]) for x in parents if re.fullmatch(r"h[1-6]", x.tag)), 0)
+        is_list = n.tag in ("ul", "ol")
+        parts = [li for li in n.elements() if li.tag == "li"] if is_list else [n]
+        prefix = ("> " if quoted else "") + ("- " if is_list else "#" * level + " " if level else "")
+        for part in parts:
+            text = norm(lint_inline(part, literal=n.attrs.get("translate") == "no"))
+            if text:
+                out.append(prefix + text)
         out.append("")
     return "\n".join(out)
 

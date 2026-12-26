@@ -277,6 +277,51 @@ assert_contains "word rule of 2026-12-08: the nine patterns of lint_prose.py wer
 assert_contains "word rule of 2026-12-08: the documents and scripts of the author's skills were read" "$IT_OUT" "files many"
 assert_contains "word rule of 2026-12-08: none of the nine words in the text of the author's skills" "$IT_OUT" "found: none"
 
+# --- Word rule of 2026-12-16: 버전, not 판, for a version of a text, a figure or a page. No skill of the author uses
+# the word in its own text (review_post.py prints 버전, the documents say 영어 버전). The pattern is the one
+# lint_prose.py reports, read from the script; same files as the rule of 2026-12-08. Left out: lines that state the
+# rule (they quote "판"), the row of style.md, regex definitions, and lint_prose.py itself ---
+IT_OUT=$(python3 -I -X pycache_prefix="$TEST_TMP/it-pycache" - <<'PY' 2>&1
+import os, re, sys
+sys.path.insert(0, "skills/aws-blog-skills/scripts")
+import lint_prose
+pats = [re.compile(p) for p, hint in lint_prose.HARD_RE if hint == "버전 (2026-12-16 확정)"]
+def stated(path, line):
+    if "re.compile(" in line or '"판"' in line:
+        return True
+    return path.endswith("aws-blog-skills/references/style.md") and line.startswith("| 판 (")
+# self-test of the scanner on made-up lines: a use is found, a statement of the rule and a look-alike are not
+probe = [("x.md", "이전 판보다 처리량이 늘었다.", 1), ("x.md", "영어판 그림을 다시 만든다.", 1), ("x.py", 'print("고친 판(%s)" % number)', 1),
+         ("x.md", '버전을 가리키는 "판"은 "버전"으로 쓴다. "이전 판"은 "이전 버전"으로 쓴다.', 0), ("x.md", "이전 버전과 영어 버전을 비교한다.", 0),
+         ("x.md", "새 판단 기준과 최종 판정, 게시판, 배포판, 개정판을 본다. 한 판 더 실행한다.", 0),
+         ("skills/aws-blog-skills/references/style.md", "| 판 (이전 판, 새 판, 영어판) | 버전 | 제외 |", 0),
+         ("skills/techblogs/references/design-spec.md", "| 판 (이전 판, 새 판, 영어판) | 버전 | 제외 |", 1)]
+ok = bool(pats) and all(int(any(rx.search(line) for rx in pats) and not stated(path, line)) == want for path, line, want in probe)
+print("self-test %s" % ("ok" if ok else "FAILED"))
+files, found = 0, []
+for skill in sorted(os.listdir("skills")):
+    if skill in ("ui-deslop", "eng-deslop", "aws-diagram-design") or not os.path.isdir(os.path.join("skills", skill)):
+        continue
+    for folder, dirs, names in os.walk(os.path.join("skills", skill)):
+        dirs[:] = [d for d in dirs if d not in ("node_modules", "__pycache__")]
+        for name in sorted(names):
+            if not name.endswith((".md", ".py")) or name == "lint_prose.py":
+                continue
+            path = os.path.join(folder, name)
+            files += 1
+            for no, line in enumerate(open(path, encoding="utf-8", errors="replace"), 1):
+                if not stated(path, line):
+                    found += ["%s:%d:%s" % (path, no, m.group(0)) for rx in pats for m in rx.finditer(line)]
+print("patterns %d" % len(pats))
+print("files %s" % ("many" if files >= 60 else "few: %d" % files))
+print("found: %s" % (" ".join(found[:8]) or "none"))
+PY
+)
+assert_contains "word rule of 2026-12-16: the scanner finds a use and leaves a rule statement and a look-alike alone (self-test)" "$IT_OUT" "self-test ok"
+assert_contains "word rule of 2026-12-16: the one pattern of lint_prose.py was read" "$IT_OUT" "patterns 1"
+assert_contains "word rule of 2026-12-16: the documents and scripts of the author's skills were read" "$IT_OUT" "files many"
+assert_contains "word rule of 2026-12-16: no 판 for a version in the text of the author's skills" "$IT_OUT" "found: none"
+
 # --- Word rule of 2026-12-08, second batch: no skill of the author uses one of the eight further figurative verbs or the
 # four words in its own text. Same files and same way of reading as the first batch; the patterns are the ones
 # lint_prose.py marks as the second batch. Left out: lines that state the rule (they quote one of the words), the twelve

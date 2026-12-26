@@ -142,9 +142,44 @@ assert_contains "techblogs SKILL.md: the opening of a new post starts with the m
     '새로 쓰는 글의 서두는 테스트 결과가 아니라 그 내용의 의미나 인사이트로 시작한다. 서두는 머리의 요약 문단(`thesis`)과 요점(`facts`), 본문의 첫 챕터다.'
 assert_contains "techblogs SKILL.md: the reader stays in the opening and goes on to the body" "$TB_SKILL" \
     '독자가 서두에서 그 의미를 자기 상황에 비춰 보며 머물고, 근거가 궁금해져 본문으로 넘어가게 한다.'
-assert_contains "techblogs SKILL.md: the summary paragraph states the meaning in its first sentence" "$TB_SKILL" \
-    '요약 문단은 첫 문장에 의미를 쓴다. 그 다음에 무엇을 어디에서 직접 테스트했는지, 근거가 되는 수치, 한계나 조건을 쓴다.'
-assert_contains "techblogs SKILL.md: a key point is one takeaway" "$TB_SKILL" '요점은 한 줄에 독자가 가져갈 판단 하나를 쓴다.'
+# Development (2026-12-19): the summary paragraph is an introduction, an insight and a conclusion in up to three short paragraphs,
+# the key points are findings it does not state, and a chapter goes reason, explanation, result, cause, judgement. What each
+# part holds depends on the storyline and on what the chapter is about; a part the material lacks is left out.
+assert_contains "techblogs SKILL.md: the summary paragraph is an introduction, an insight and a conclusion" "$TB_SKILL" \
+    '요약 문단은 소개, 인사이트, 결론의 순서로 쓴다 (2026-12-19 확정).'
+assert_contains "techblogs SKILL.md: each part is a short paragraph, split by a blank line in meta.json" "$TB_SKILL" \
+    '부분마다 두세 문장의 문단으로 쓰고 `meta.json`의 `thesis`에서 빈 줄로 나눈다.'
+assert_contains "techblogs SKILL.md: the summary paragraph names what the title names, the set-up stays in the body" "$TB_SKILL" \
+    '제목에 있는 이름(제품, 기능, 모델)은 쓰고 테스트에 쓴 구성의 이름(인스턴스 유형, 엔진, 파일 형식, 설정 이름과 값)은 본문에 둔다.'
+assert_contains "techblogs SKILL.md: the key points are findings the summary paragraph does not state" "$TB_SKILL" \
+    '요점은 요약 문단이 말하지 않은 주목할 발견으로 채운다.'
+assert_contains "techblogs SKILL.md: a key point does not repeat a measured value of the summary paragraph" "$TB_SKILL" \
+    '항목마다 그 발견의 대상을 가리키는 짧은 이름표와 발견 한 문장을 쓰고 요약 문단에 쓴 측정값은 다시 쓰지 않는다.'
+assert_contains "techblogs SKILL.md: no insight is made up when the material has none" "$TB_SKILL" \
+    '인사이트로 쓸 예상 밖의 발견이 소재에 없으면 독자가 자주 틀리는 지점을 쓰고, 그것도 없으면 소개와 결론 두 문단으로 쓴다.'
+assert_contains "techblogs SKILL.md: the development is decided from the topic and the content" "$TB_SKILL" \
+    '- 전개도 주제와 내용을 보고 정한다 (2026-12-19 확정).'
+assert_contains "techblogs SKILL.md: not every post gets the same length and the same parts" "$TB_SKILL" \
+    '소재에 없는 부분은 건너뛰고 모든 글을 같은 길이와 같은 부분으로 맞추지 않는다.'
+assert_contains "techblogs SKILL.md: the development of a chapter has its own part of step 2" "$TB_SKILL" '### 읽고 이해되는 챕터 전개'
+for tb_t in '1. **이유**: 이 단계나 구성이 왜 필요한지를 한두 문장으로 쓴다.' \
+            '2. **풀이**: 대상 독자가 모를 용어는 본문 층에서 처음 나오는 문장이나 그 다음 문장에서 한 문장으로 푼다.' \
+            '3. **결과**: 패턴이 보이는 행과 열만 뽑은 작은 표나 그림 하나로 보여 준다.' \
+            '4. **원인**: 결과가 그렇게 나온 이유를 쓴다. 확인한 원인과 추정한 원인을 구분한다.' \
+            '5. **판단**: 독자가 이 결과로 정할 것을 쓴다. 권고에는 조건을 붙인다.' \
+            '첫 챕터가 아닌 챕터는 요지 다음에 아래 순서로 쓰고 그 챕터의 내용에 없는 부분은 건너뛴다.' \
+            '접는 상자 안에서만 푼 용어는 펼치지 않은 독자가 읽지 못한다.' \
+            '전체 표는 접는 상자에 두고 본문 표의 캡션에 전체 값이 접는 상자에 있다고 적는다.' \
+            '- 접는 상자가 다섯 개를 넘으면 같은 독자가 함께 펼칠 상자를 하나로 합친다(구성과 명령, 측정 방법과 전체 결과).' \
+            '- 전개를 바꿔도 사실, 수치, 조건은 바뀌지 않는다. 본문 층에서 뺀 표와 문장은 지우지 않고 접는 상자로 옮긴다.' \
+            '환경, 버전, 구성 값 같은 세부는 첫 챕터 끝의 접는 상자에 둔다.' \
+            '용어를 푸는 문장과 챕터가 필요한 이유를 말하는 문장도 군더더기로 보고 지우지 않는다.' \
+            '- 요약 문단이 세 문단을 넘거나 한 문단이 다섯 문장 이상이라는 `WARN`과 요점이 요약 문단의 측정값을 다시 쓴다는 `WARN`은 새 글에서 남기지 않는다.' \
+            '- 새 글이면 고른 스토리라인과 이유, 서두에 쓴 의미 한 문장, 요약 문단의 인사이트와 요점에 고른 발견' \
+            '- **전개 규칙 전에 올린 글** (2026-12-19): 다시 빌드하면 `check_post.py`가 요약 문단의 문단 길이와 요점의 측정값에 `WARN`을 낼 수 있다.' \
+            '사실, 수치, 조건은 바꾸지 않고 본문 층에서 뺀 표와 문장은 접는 상자로 옮긴다. 본문을 스크립트로 만드는 글은 그 스크립트로 바꾸고 옮겨 싣는 글은 그대로 둔다.'; do
+    assert_contains "techblogs SKILL.md development: '${tb_t:0:44}'" "$TB_SKILL" "$tb_t"
+done
 assert_contains "techblogs SKILL.md: the order of the first section" "$TB_SKILL" \
     '첫 챕터는 배경 문단, 의미, 상황(스토리라인의 여는 방식), 본문이 답할 질문 하나의 순서로 쓴다.'
 assert_contains "techblogs SKILL.md: result tables and charts go to the sections on the results" "$TB_SKILL" \
@@ -349,6 +384,24 @@ done
 # Word rule of 2026-11-22: 트레이드 오프가 있다 for 대가가 있다
 assert_contains "techblogs SKILL.md step 3: 대가가 있다 is written 트레이드 오프가 있다" "$TB_STEP3" '"대가가 있다"는 "트레이드 오프가 있다"로'
 assert_contains "techblogs design-spec.md: the text rules name the 대가가 있다 check" "$TB_SPEC_TEXT" '"대가가 있다"는 "트레이드 오프가 있다"로 쓴다(WARN)'
+# Word rule of 2026-12-16: 버전 for 판 where it names a version of a text, a figure or a page
+assert_contains "techblogs SKILL.md step 3: 판 for a version is written 버전" "$TB_STEP3" \
+    '글이나 그림, 페이지의 버전을 가리키는 "판"은 "버전"으로 쓴다 (2026-12-16 확정). "이전 판"은 "이전 버전"으로, "영어판"은 "영어 버전"으로 쓴다.'
+assert_contains "techblogs SKILL.md step 3: compounds and a counted 판 stay" "$TB_STEP3" '판단, 게시판, 배포판 같은 합성어와 수를 센 "한 판"은 그대로 둔다.'
+assert_contains "techblogs design-spec.md: the text rules name the 판 check" "$TB_SPEC_TEXT" \
+    '글이나 그림, 페이지의 버전을 가리키는 "판"은 "버전"으로 쓴다(WARN). "이전 판", "새 판", "고친 판", "영어판", "최신판"처럼 앞말이 버전을 꾸밀 때 본다.'
+assert_contains "techblogs design-spec.md: what the 판 check leaves alone" "$TB_SPEC_TEXT" '판단, 게시판, 배포판 같은 합성어와 수를 센 "한 판"은 보지 않는다.'
+# check_post.py and lint_prose.py read the word with the same pattern
+TB_PAN=$("${TB_PY[@]}" - "$TB_DIR/scripts" skills/aws-blog-skills/scripts <<'PY' 2>&1 || true
+import sys
+sys.path[:0] = sys.argv[1:3]
+import check_post, lint_prose
+post = [rx.pattern for rx, w, _ in check_post.WORDING if w == "판"]
+lint = [pat for pat, hint in lint_prose.HARD_RE if hint == "버전 (2026-12-16 확정)"]
+print("check_post %d, lint_prose %d, %s" % (len(post), len(lint), "same" if post and post == lint else "DIFFERENT"))
+PY
+)
+assert_contains "check_post.py and lint_prose.py: one pattern each for 판 of 2026-12-16, and the two are equal" "$TB_PAN" "check_post 1, lint_prose 1, same"
 # Word rule of 2026-12-06: 오픈웨이트 for the published files of a model, with the English form once per surface
 for tb_c in '공개된 모델 파일을 가리키는 "가중치"는 "오픈웨이트"로 쓴다 (2026-12-06 확정)' \
             '요약 문단, 목록 카드의 요약, 본문에서 각각 처음 한 번은 "오픈웨이트(OpenWeight)"로 적는다' \
@@ -524,8 +577,52 @@ assert_contains "techblogs storylines.md: every storyline opens with the meaning
     '- 서두는 테스트 결과가 아니라 그 내용의 의미나 인사이트로 연다.'
 assert_contains "techblogs storylines.md: what a meaning is" "$TB_STORYDOC" \
     '결과는 측정하거나 확인한 사실이고, 의미는 그 사실 때문에 독자의 판단이 어떻게 달라지는지다.'
-assert_contains "techblogs storylines.md: the summary paragraph states the meaning first and holds two measured values at most" "$TB_STORYDOC" \
-    '- **요약 문단(`thesis`)**: 첫 문장에 의미를 쓴다.'
+assert_contains "techblogs storylines.md: the summary paragraph is an introduction, an insight and a conclusion" "$TB_STORYDOC" \
+    '- **요약 문단(`thesis`)**: 소개, 인사이트, 결론의 순서로 쓴다 (2026-12-19 확정).'
+assert_contains "techblogs storylines.md: the three paragraphs hold two measured values at most together" "$TB_STORYDOC" \
+    '측정값은 세 문단을 합해 둘까지 쓴다. 전과 후를 한 쌍으로 쓰면 그것으로 둘이다.'
+assert_contains "techblogs storylines.md: the key points are findings the summary paragraph does not state" "$TB_STORYDOC" \
+    '- **요점(`facts`)**: 요약 문단이 말하지 않은 주목할 발견을 쓴다.'
+# Development (2026-12-19): one section with a row per storyline for the three parts of the summary paragraph and a row per
+# kind of chapter for what the main layer and the folding boxes hold
+TB_DEVEL=$("${TB_PY[@]}" - "$TB_BUILD" "$TB_DIR/references/storylines.md" 2>&1 <<'PY' || true
+import re, sys
+build, story = (open(p, encoding="utf-8").read() for p in sys.argv[1:3])
+keys = re.findall(r'"([a-z]+)"', re.search(r"^STORYLINES = \((.*?)\)$", build, re.M).group(1))
+if story.count("\n## 전개\n") != 1:
+    sys.exit("storylines.md has no single '## 전개' section")
+sec = story.split("\n## 전개\n", 1)[1].split("\n## ", 1)[0]
+if not story.index("\n## 배경 문단\n") < story.index("\n## 전개\n") < story.index("\n## 기능 테스트 글\n"):
+    print("the section is not between the background paragraph and the feature-test post")
+for head in ("### 요약 문단의 세 부분", "### 챕터 안의 전개"):
+    if sec.count("\n" + head + "\n") != 1:
+        print("no '%s' part" % head)
+rows = re.findall(r"^\| [^|`]+ \(`([a-z]+)`\) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$", sec, re.M)
+if [r[0] for r in rows] != keys:
+    print("the rows of the summary paragraph table %s differ from the storylines %s" % ([r[0] for r in rows], keys))
+if any(not c.strip() for r in rows for c in r[1:]):
+    print("a row of the summary paragraph table has an empty cell")
+if "| 스토리라인 | 소개 | 인사이트 | 결론 |" not in sec:
+    print("the summary paragraph table has no header 소개, 인사이트, 결론")
+parts = re.findall(r"^\| (이유|풀이|결과|원인|판단) \| ", sec, re.M)
+if parts != ["이유", "풀이", "결과", "원인", "판단"]:
+    print("the parts of a chapter are %s" % parts)
+kinds = re.findall(r"^\| (선택|절차|수치 결과|동작|구조|한계와 적용 조건)[^|]* \| [^|]+ \| [^|]+ \|$", sec, re.M)
+if kinds != ["선택", "절차", "수치 결과", "동작", "구조", "한계와 적용 조건"]:
+    print("the kinds of chapter are %s" % kinds)
+PY
+)
+assert_eq "techblogs storylines.md: the development section has a row per storyline and a row per kind of chapter" "" \
+    "$(printf '%s' "$TB_DEVEL" | tr '\n' ' ')"
+for tb_t in '아래 표에서 이 글의 스토리라인과 챕터에 맞는 줄을 고르고 소재에 없는 부분은 건너뛴다. 모든 글을 같은 길이와 같은 부분으로 맞추지 않는다.' \
+            '- 기능 테스트 글은 어느 스토리라인이든 소개를 기능의 정의 한 문장으로 시작한다(아래 "기능 테스트 글").' \
+            '그런 발견이 소재에 없으면(문서 정리 글, 절차 안내) 독자가 자주 틀리는 지점을 쓰고, 그것도 없으면 소개와 결론 두 문단으로 쓴다.' \
+            '- 부분이 한 문장씩인 짧은 글은 문단을 나누지 않고 한 문단으로 쓴다.' \
+            '- 한 챕터가 두 가지를 다루면 그 챕터에서 분량이 큰 쪽의 줄을 따른다.' \
+            '- 전개는 주제와 내용에 맞춘다. 요약 문단은 소개, 인사이트, 결론의 순서로 쓰고 챕터는 요지 다음에 이유, 풀이, 결과, 원인, 판단의 순서로 쓴다.' \
+            '요약 문단이 세 문단을 넘거나 한 문단이 다섯 문장 이상일 때와 요점이 요약 문단의 측정값을 다시 쓸 때에도 WARN을 낸다.'; do
+    assert_contains "techblogs storylines.md development: '${tb_t:0:44}'" "$TB_STORYDOC" "$tb_t"
+done
 assert_contains "techblogs storylines.md: the first section ends on the question the body answers" "$TB_STORYDOC" \
     '4. **남는 질문**: 본문이 답할 질문 하나로 맺는다. 그 자리에서 바로 답하지 않는다.'
 assert_contains "techblogs storylines.md: the first section title carries no measured value" "$TB_STORYDOC" \
@@ -548,9 +645,15 @@ cp = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cp)
 doc = open(sys.argv[2], encoding="utf-8").read()
 sec = doc.split("\n## 서두\n", 1)[-1].split("\n## ", 1)[0]
-quotes = re.findall(r"^> (.+)$", sec, re.M)
-if len(quotes) != 2:
-    sys.exit("expected two example paragraphs in the section, found %d" % len(quotes))
+blocks = re.findall(r"(?:^>.*\n)+", sec, re.M)
+if len(blocks) != 2:
+    sys.exit("expected two example paragraphs in the section, found %d" % len(blocks))
+paras = [[re.sub(r"^> ?", "", p.strip()) for p in re.split(r"^>\s*$", b, flags=re.M) if p.strip()] for b in blocks]
+quotes = [" ".join(ps) for ps in paras]
+if len(paras[0]) != cp.THESIS_PARAS:
+    print("the example to follow has %d paragraphs, not the introduction, the insight and the conclusion" % len(paras[0]))
+if any(cp.sentences(p) > cp.PARA_MAX for p in paras[0]):
+    print("a paragraph of the example to follow has more than %d sentences" % cp.PARA_MAX)
 good, bad = (cp.measures(q) for q in quotes)
 if len(good) > cp.OPEN_MAX:
     print("the example to follow has %d measured values: %s" % (len(good), good))
@@ -566,10 +669,14 @@ PY
 assert_eq "techblogs storylines.md: the example summary paragraphs agree with check_post.py" "" "$(printf '%s' "$TB_OPENEX" | tr '\n' ' ')"
 assert_contains "techblogs design-spec.md: the first section of a new post is the body of the opening" "$(cat "$TB_SPEC" 2>/dev/null)" \
     '새 글의 첫 챕터는 서두의 본문이다. 배경 문단, 의미, 상황, 본문이 답할 질문 하나의 순서로 쓰고 제목(`h2`)에는 측정값을 넣지 않는다.'
-assert_contains "techblogs design-spec.md: the summary paragraph of a new post states the meaning first" "$(cat "$TB_SPEC" 2>/dev/null)" \
-    '새 글은 첫 문장에 의미를 쓰고 직접 테스트한 사실, 근거, 한계를 붙이며 측정값은 둘까지 쓴다'
-assert_contains "techblogs design-spec.md: a key point of a new post is one takeaway" "$(cat "$TB_SPEC" 2>/dev/null)" \
-    '새 글은 한 줄에 독자가 가져갈 판단 하나를 쓰고 측정값은 요점 하나에 둘까지 붙인다'
+assert_contains "techblogs design-spec.md: the summary paragraph of a new post is an introduction, an insight and a conclusion" "$(cat "$TB_SPEC" 2>/dev/null)" \
+    '새 글은 소개, 인사이트, 결론의 순서로 쓰고 측정값은 둘까지 쓴다(storylines.md의 "서두"와 "전개"). 값 안의 빈 줄은 문단의 경계이고 세 문단까지 쓴다.'
+assert_contains "techblogs design-spec.md: the paragraphs of the summary stay in one p.thesis" "$(cat "$TB_SPEC" 2>/dev/null)" \
+    '`build_post.py`가 한 `p.thesis` 안에서 문단 사이를 `<br><br>`로 잇고 두 언어의 문단 수가 다르면 빌드를 멈춘다.'
+assert_contains "techblogs design-spec.md: a key point of a new post is a finding the summary paragraph does not state" "$(cat "$TB_SPEC" 2>/dev/null)" \
+    '새 글은 요약 문단이 말하지 않은 발견을 짧은 이름표와 한 문장으로 쓰고 측정값은 요점 하나에 둘까지 붙인다. 요약 문단에 쓴 측정값은 다시 쓰지 않는다.'
+assert_contains "techblogs design-spec.md: the checker warns about the paragraphs of the summary and a repeated measured value" "$(cat "$TB_SPEC" 2>/dev/null)" \
+    '- 새 글의 요약 문단이 세 문단을 넘거나 한 문단이 다섯 문장 이상이면 WARN이다(전개). 요점이 요약 문단의 측정값을 다시 써도 WARN이다.'
 assert_contains "techblogs design-spec.md: the checker warns about measured values in the opening" "$(cat "$TB_SPEC" 2>/dev/null)" \
     '- 새 글의 서두에 측정값이 셋 이상이면 WARN이다(서두). 요약 문단(`thesis`), 요점(`facts`) 하나, 목록 카드의 요약(`excerpt`), 한국어 첫 챕터를 각각 세고, 한국어 첫 챕터의 제목은 측정값이 하나만 있어도 WARN이다.'
 assert_contains "techblogs design-spec.md: what counts as a measured value" "$(cat "$TB_SPEC" 2>/dev/null)" \
@@ -629,7 +736,7 @@ if [ "$TB_RC" -eq 0 ] && [ -f "$TB_OUT/$TB_SLUG-report.html" ]; then
     assert_contains "check_post --dump-ko: section heading keeps its level" "$TB_KO" "## 문제와 측정"
     assert_not_contains "check_post --dump-ko: English text is left out" "$TB_KO" "Splitting the read stage"
     assert_contains "check_post --dump-ko: the excerpt (meta description) is linted too" "$TB_KO" "가상의 집계 배치를 단계별로 재고 읽기 단계를 나누어 실행 시간을 줄인 예시입니다."
-    assert_contains "check_post --dump-ko: the masthead facts are linted too" "$TB_KO" "결과 전체 실행 시간 40분에서 26분"
+    assert_contains "check_post --dump-ko: the masthead facts are linted too" "$TB_KO" "나머지 단계 집계와 쓰기 단계의 시간은 그대로"
     assert_contains "check_post --dump-ko: the closing note is linted too" "$TB_KO" "이 글의 수치는 검사용으로 지어낸 값입니다."
     TB_LINT=$(python3 -I skills/aws-blog-skills/scripts/lint_prose.py "$TB_OUT/ko.md" 2>&1 || true)
     assert_contains "check_post --dump-ko: the fixture's Korean text has lint_prose HARD 0" "$TB_LINT" "hard_findings=0"
@@ -732,6 +839,13 @@ if [ "$TB_RC" -eq 0 ] && [ -f "$TB_OUT/$TB_SLUG-report.html" ]; then
         && tb_check "대가가 있다 warns and names 트레이드 오프가 있다" "'대가가 있다'는 트레이드 오프가 있다로 씁니다" 0
     tb_case wordtradeok && tb_edit "$TB_R" '웹 문서' '시간대가 있고 기대가 있습니다' \
         && tb_check "시간대가 있고 and 기대가 있습니다 are not flagged" '결과: ERROR 0 / WARN 0' 0
+    # Word rule of 2026-12-16: 판 for a version is written 버전; compounds and a counted 판 are left alone
+    tb_case wordpan && tb_edit "$TB_R" '웹 문서' '이전 판의 문서' \
+        && tb_check "판 after a word that describes a version warns and names 버전" "'판'은 버전으로 씁니다" 0
+    tb_case wordpanen && tb_edit "$TB_R" '웹 문서' '영어판 문서' \
+        && tb_check "판 joined to a language warns and names 버전" "'판'은 버전으로 씁니다" 0
+    tb_case wordpanok && tb_edit "$TB_R" '웹 문서' '이전 버전의 판단과 게시판, 배포판, 한 판' \
+        && tb_check "버전, 판단, 게시판, 배포판 and a counted 판 are not flagged" '결과: ERROR 0 / WARN 0' 0
     # Word rule of 2026-12-06: 가중치 for the published files of a model is written 오픈웨이트. The word is read only in a
     # post about an open-weight model, and weights of another kind are left alone there too
     tb_case wordow && tb_edit "$TB_R" '웹 문서' 'Hugging Face의 가중치' \
@@ -807,9 +921,34 @@ TB_D10B_CASES
     tb_case openthesis && tb_edit "$TB_R" '나누면 전체 시간이 40분에서 26분으로 줄어듭니다.' '나누면 20분이던 읽기가 줄어 전체 시간이 40분에서 26분으로 줄어듭니다.' \
         && tb_check "a summary paragraph with three measured values warns and lists them" \
             '요약 문단(thesis)에 측정값이 3개 있습니다(20분, 40분, 26분). 서두는 의미로 열고 측정값은 한 곳에 2개까지 쓰며 나머지는 결과를 다루는 챕터에 둡니다. 이전에 올린 글은 사용자가 요청할 때 고칩니다.' 0
-    tb_case openfact && tb_edit "$TB_R" '전체 실행 시간 40분에서 26분' '전체 실행 시간 40분에서 26분, 35% 단축' \
+    tb_case openfact && tb_edit "$TB_R" '집계와 쓰기 단계의 시간은 그대로' '집계 12분과 쓰기 8분은 그대로이고 읽기만 70% 단축' \
         && tb_check "a key point with three measured values warns and names the point" \
-            '요점(facts) 1번에 측정값이 2개 넘게 있습니다. 요점은 한 줄에 독자가 가져갈 판단 하나를 씁니다.' 0
+            '요점(facts) 1번에 측정값이 2개 넘게 있습니다. 요점 하나에는 발견 하나를 한 문장으로 씁니다.' 0
+    # Development (2026-12-19): a key point does not repeat a measured value of the summary paragraph, the summary paragraph
+    # has three paragraphs at most and four sentences at most in one paragraph
+    tb_case factagain && tb_edit "$TB_R" '집계와 쓰기 단계의 시간은 그대로' '전체 실행 시간 40분에서 26분' \
+        && tb_check "a key point that repeats measured values of the summary paragraph warns and lists them" \
+            '요점(facts) 1번(40분, 26분)이 요약 문단의 측정값을 다시 씁니다. 요점에는 요약 문단이 말하지 않은 발견을 씁니다. 이전에 올린 글은 사용자가 요청할 때 고칩니다.' 0
+    tb_case factother && tb_edit "$TB_R" '집계와 쓰기 단계의 시간은 그대로' '읽기 단계는 20분에서 6분' \
+        && tb_check "a key point with measured values of its own passes" '결과: ERROR 0 / WARN 0' 0
+    tb_case factagainen && tb_edit "$TB_R" 'the aggregate and write stages take as long as before' 'total run time from 40분 to 26분' \
+        && assert_not_contains "check_post: a repeated measured value is looked for on the Korean side only" \
+            "$("${TB_PY[@]}" "$TB_CHECK" "$TB_R" 2>&1)" "다시 씁니다"
+    tb_case thesislong && tb_edit "$TB_R" '나누면 전체 시간이 40분에서 26분으로 줄어듭니다.' \
+            '나누면 전체 시간이 40분에서 26분으로 줄어듭니다. 설정은 한 줄입니다. 다른 단계는 그대로입니다. 비용은 같습니다.' \
+        && tb_check "a summary paragraph of five sentences in one paragraph warns" \
+            '요약 문단(thesis)의 1번째 문단이 5문장입니다. 한 문단은 4문장까지 쓰고 소개, 인사이트, 결론이 바뀌는 자리에서 meta.json의 thesis를 빈 줄로 나눕니다.' 0
+    tb_case thesissplit && tb_edit "$TB_R" '나누면 전체 시간이 40분에서 26분으로 줄어듭니다.' \
+            $'나누면 전체 시간이 40분에서 26분으로 줄어듭니다.\n<br><br>\n설정은 한 줄입니다. 다른 단계는 그대로입니다.\n<br><br>\n비용은 같습니다.' \
+        && tb_check "the same five sentences in three paragraphs pass" '결과: ERROR 0 / WARN 0' 0
+    tb_case thesisfour && tb_edit "$TB_R" '나누면 전체 시간이 40분에서 26분으로 줄어듭니다.' \
+            $'나누면 전체 시간이 40분에서 26분으로 줄어듭니다.\n<br><br>\n설정은 한 줄입니다.\n<br><br>\n다른 단계는 그대로입니다.\n<br><br>\n비용은 같습니다.' \
+        && tb_check "a summary paragraph of four paragraphs warns" \
+            '요약 문단(thesis)이 4문단입니다. 소개, 인사이트, 결론의 순서로 3문단까지 씁니다.' 0
+    tb_case thesislongen && tb_edit "$TB_R" 'cuts the run from 40 minutes to 26.' \
+            $'cuts the run. It is one line.\n<br><br>\nNothing else moves.\n<br><br>\nThe cost stays.\n<br><br>\nIt is made up.\n<br><br>\nIt is short. It is five. It is six. It is seven. It is eight.' \
+        && assert_not_contains "check_post: the paragraphs of the summary are counted on the Korean side only" \
+            "$("${TB_PY[@]}" "$TB_CHECK" "$TB_R" 2>&1)" "요약 문단(thesis)"
     tb_case openexcerpt && tb_edit "$TB_R" '실행 시간을 줄인 예시입니다.' '실행 시간을 40분에서 26분으로 35% 줄인 예시입니다.' \
         && tb_check "an excerpt with three measured values warns" '목록 카드의 요약(excerpt)에 측정값이 3개 있습니다(40분, 26분, 35%).' 0
     tb_case opentitle && tb_edit "$TB_R" '<h2>문제와 측정</h2>' '<h2>40분 걸리는 배치</h2>' \
@@ -939,8 +1078,10 @@ assert_contains "writing-rules.md: the checker row names the paragraph of five s
 TB_STEP2=$(sed -n '/^## 2\. 본문 쓰기/,/^## 3\. /p' "$TB_DIR/SKILL.md" 2>/dev/null)
 assert_contains "techblogs SKILL.md step 2: a paragraph is split at five sentences, in both languages" "$TB_STEP2" \
     "- 문장이 많아지면 문단을 나눈다 (2026-12-08 확정). 한 문단은 문장 네 개까지로 하고 다섯 개 이상이면 내용이 바뀌는 자리에서 나눈다. 영어 조각도 같은 자리에서 나눠 두 언어의 문단 수를 맞춘다."
-assert_contains "techblogs SKILL.md step 2: the summary paragraph is one element and is left alone when the linter reports it" "$TB_STEP2" \
-    '요약 문단(`thesis`)은 템플릿에서 한 요소이므로 나누지 않는다. `lint_prose.py`가 다섯 문장 이상인 문단으로 요약 문단을 알리면 그대로 둔다.'
+assert_contains "techblogs SKILL.md step 2: the summary paragraph is split by blank lines too, three paragraphs at most" "$TB_STEP2" \
+    '요약 문단(`thesis`)도 내용이 바뀌는 자리에서 `meta.json`의 값을 빈 줄로 나눠 세 문단까지 쓴다(아래 "의미로 서두 열기").'
+assert_not_contains "techblogs SKILL.md step 2: the summary paragraph is no longer left as one long paragraph" "$TB_SKILL" \
+    '템플릿에서 한 요소이므로 나누지 않는다'
 assert_contains "techblogs design-spec.md: the text rules name the paragraph check" "$TB_SPEC_TEXT" \
     '새 글의 한국어 본문에서 문단(`<p>`)이 다섯 문장 이상이면 WARN이다(2026-12-08 확정). 한 문단은 문장 네 개까지로 하고 내용이 바뀌는 자리에서 나눈다.'
 assert_contains "techblogs design-spec.md: what the paragraph check leaves alone" "$TB_SPEC_TEXT" \
@@ -958,7 +1099,7 @@ for tb_t in '[references/writing-rules.md](references/writing-rules.md) | 새 �
             "근거를 문장 단위로 구분한다." "가상의 사례는 그 문장에서 가상이라고 밝힌다." \
             "문서와 실제가 달랐던 지점, 실패한 시도, 확인하지 못한 항목은 지우지 않고 남긴다" \
             "같은 수치는 요약(요약 문단과 요점)과 그 결과를 다루는 챕터 두 곳에만 둔다." \
-            "머리의 요점이 요약 목록이므로 본문에 결과 요약 챕터를 따로 두지 않는다." \
+            "머리의 요약 문단과 요점이 판단과 주목할 발견을 먼저 말하므로 본문에 결과 요약 챕터를 따로 두지 않는다." \
             "닫는 챕터는 결과 표를 다시 싣지 않고 판단과 조건을 쓴다." \
             "공식 문서를 옮긴 표는 링크로 대신하고 글에는 문서에 없는 판단, 예시, 확인 순서를 쓴다." \
             "숫자를 넣은 제목과 챕터 제목은 글 전체에서 둘까지다." \
@@ -1736,6 +1877,8 @@ for tb_k in qa troubleshoot measure compare build anatomy change retro scenario;
         "$(grep -cF -- " 서두의 의미: " "$TB_W/np-$tb_k/ko.body.html" 2>/dev/null)"
     assert_contains "new_post $tb_k: the output says the opening starts with the meaning, with two measured values at most in each place" "$TB_NP" \
         "서두(요약 문단, 요점, 첫 챕터)는 테스트 결과가 아니라 의미로 엽니다. 측정값은 한 곳에 둘까지 쓰고 나머지는 결과를 다루는 챕터에 둡니다: $tb_mean"
+    assert_contains "new_post $tb_k: the output names the three parts of the summary paragraph and the order inside a chapter" "$TB_NP" \
+        '요약 문단(thesis)은 소개, 인사이트, 결론의 순서로 쓰고 meta.json에서 빈 줄로 문단을 나눕니다. 요점(facts)에는 요약 문단이 말하지 않은 발견을 씁니다. 챕터는 요지 다음에 이유, 풀이, 결과, 원인, 판단의 순서로 쓰고 소재에 없는 부분은 건너뜁니다(references/storylines.md의 "전개").'
     assert_contains "new_post $tb_k: the output states the reading-time limit" "$TB_NP" \
         "본문 층의 읽는 시간은 10분 이하로 씁니다(한국어 본문 약 7,000자, 코드 상자와 접는 상자 제외). 넘으면 세부를 접는 상자로 옮기고 그래도 넘으면 줄이거나 연재로 나눕니다."
     # Writing rules (2026-11-29): the basis line is a TODO of every new work folder, and the output names the rule file
@@ -1867,7 +2010,7 @@ for tb_t in '### 본문 층과 접는 상자' \
             '그림은 모두 본문 층에 둔다.' \
             '접는 상자(`details.more`)에는 명령과 출력, 로그, 설정 파일 전문, 전체 결과 표와 회차별 값, 측정 방법과 환경의 세부, 운영 세부, 실패한 시도의 경과, 테스트하지 못한 항목의 목록을 둔다.' \
             '상자 제목은 안에 든 것을 이름 붙인 명사구로 쓴다' \
-            '챕터 안의 순서는 요지, 표나 그림, 해석, 상자다. 방법을 결과보다 앞에 길게 두지 않는다. 챕터는 일곱 개 이하를 목표로 하고' \
+            '챕터 안의 순서는 요지, 이유와 풀이, 표나 그림, 원인과 판단, 상자다(아래 "읽고 이해되는 챕터 전개"). 방법을 결과보다 앞에 길게 두지 않는다. 챕터는 일곱 개 이하를 목표로 하고' \
             '새로 쓰는 문장에는 수를 둘까지만 넣고 범위와 회차별 값은 표에 둔다.' \
             '두 층은 놓는 자리의 원칙이다. 챕터의 수와 순서는 스토리라인과 내용을 따르고 짧은 글은 요지와 상자만 적용한다.' \
             '| 이어지는 테스트 | 이미 올린 글에 이어지는 테스트는 그 글의 챕터로 덧붙이지 않고 새 글로 쓴다. 두 글이 서로 링크한다. 덧붙이려면 사용자에게 먼저 묻는다 |' \
@@ -2097,6 +2240,31 @@ if "${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1; then
 else
     fail "build_post: a note of two paragraphs builds" "build_post.py failed"
 fi
+# the summary paragraph (2026-12-19): a blank line in thesis.ko and thesis.en is a paragraph break inside the single p.thesis
+tb_work thesissplit
+tb_meta '.thesis = {ko: "가상의 집계 배치는 읽기 단계가 전체 시간의 절반을 차지합니다.\n\n읽기 단계를 네 개로 나누면 전체 시간이 40분에서 26분으로 줄어듭니다.\n\n읽기가 느린 배치에 적용하는 것을 권고합니다.", en: "The read stage takes half of the run time of a made-up aggregation batch.\n\nSplitting it into four workers cuts the run from 40 minutes to 26.\n\nIt fits a batch whose read stage is the slow one."}'
+if "${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1; then
+    TB_PAGE=$(cat "$TB_WK/out/$TB_SLUG-report.html" 2>/dev/null)
+    assert_contains "build_post: a blank line in the summary paragraph becomes a break inside the one p.thesis, in both languages" "$TB_PAGE" \
+        $'<p class="thesis"><span class="l-ko">가상의 집계 배치는 읽기 단계가 전체 시간의 절반을 차지합니다.\n<br><br>\n읽기 단계를 네 개로 나누면 전체 시간이 40분에서 26분으로 줄어듭니다.\n<br><br>\n읽기가 느린 배치에 적용하는 것을 권고합니다.</span><span class="l-en">The read stage takes half of the run time of a made-up aggregation batch.\n<br><br>\nSplitting it into four workers cuts the run from 40 minutes to 26.\n<br><br>\nIt fits a batch whose read stage is the slow one.</span></p>'
+    assert_eq "build_post: the page still has one p.thesis" "1" "$(grep -o '<p class="thesis">' <<<"$TB_PAGE" | wc -l | tr -d ' ')"
+    TB_MSG=$("${TB_PY[@]}" "$TB_CHECK" "$TB_WK/out/$TB_SLUG-report.html" --dump-ko "$TB_WK/out/ko.md" 2>&1)
+    assert_contains "check_post: a page with a summary paragraph of three paragraphs has no ERROR and no WARN" "$TB_MSG" "결과: ERROR 0 / WARN 0"
+    assert_contains "check_post --dump-ko: each paragraph of the summary is a paragraph of its own" "$(cat "$TB_WK/out/ko.md" 2>/dev/null)" \
+        $'가상의 집계 배치는 읽기 단계가 전체 시간의 절반을 차지합니다.\n\n읽기 단계를 네 개로 나누면 전체 시간이 40분에서 26분으로 줄어듭니다.\n\n읽기가 느린 배치에 적용하는 것을 권고합니다.\n'
+else
+    fail "build_post: a summary paragraph of three paragraphs builds" "build_post.py failed"
+fi
+tb_work thesisdiff
+tb_meta '.thesis.ko = "가상의 집계 배치는 읽기 단계가 전체 시간의 절반을 차지합니다.\n\n읽기 단계를 네 개로 나누면 전체 시간이 40분에서 26분으로 줄어듭니다."'
+tb_build_fails "a summary paragraph split in one language only does not build" 'meta.json: thesis의 문단 수가 다릅니다(ko 2, en 1). 두 언어를 같은 자리에서 빈 줄로 나눕니다.'
+tb_work thesisone
+if "${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1; then
+    assert_not_contains "build_post: a summary paragraph without a blank line gets no break" \
+        "$(grep -F '<p class="thesis">' "$TB_WK/out/$TB_SLUG-report.html" 2>/dev/null)" '<br>'
+else
+    fail "build_post: a summary paragraph of one paragraph builds" "build_post.py failed"
+fi
 tb_work notediff
 tb_meta '.note = {ko: "수치는 지어낸 값입니다.\n\n환경은 가상의 것입니다.", en: "The numbers are made up."}'
 tb_build_fails "a note split in one language only does not build" 'meta.json: note의 문단 수가 다릅니다(ko 2, en 1). 두 언어를 같은 자리에서 빈 줄로 나눕니다.'
@@ -2125,20 +2293,20 @@ TB_REVIEW="$TB_DIR/scripts/review_post.py"
 for tb_t in '사용자에게 리뷰를 요청하기 전에 리뷰 화면을 연다(2026-12-05 확정). 파일 경로나 캡처만 알려 주지 않는다.' \
             '`review_post.py "$W" --blog <블로그 저장소> --serve`를 백그라운드로 실행한다.' \
             '출력된 로컬 주소와 proxy 경로(`<code-server 주소>/proxy/<포트>/index.html`)를 사용자에게 준다.' \
-            '이전에 보여 준 판이 왼쪽, 고친 판이 오른쪽에 나란히 나오고 양쪽 머리에 읽는 시간, 챕터, 본문 층의 표와 코드 상자, 접는 상자의 수가 적힌다.' \
+            '이전에 보여 준 버전이 왼쪽, 고친 버전이 오른쪽에 나란히 나오고 양쪽 머리에 읽는 시간, 챕터, 본문 층의 표와 코드 상자, 접는 상자의 수가 적힌다.' \
             '이미 올린 글을 고칠 때는 처음 실행한 화면에서 블로그 저장소의 게시본이 왼쪽에 놓인다.' \
             '`preview.py`의 캡처는 Claude가 화면을 직접 확인하는 용도다. 사용자의 리뷰는 리뷰 화면으로 받는다.' \
             '리뷰가 끝나면 출력된 PID로 서버를 내린다. `pkill -f`로 내리지 않고 code-server를 다시 시작하지 않는다.' \
             '- 리뷰 화면의 주소(로컬 주소와 proxy 경로).' \
-            '**고친 뒤의 리뷰**: 어떤 후속 요청이든 글을 고쳤으면 다시 빌드한 뒤 `review_post.py`를 다시 실행해 이전 판과 고친 판을 나란히 보여 준다(6단계).' \
+            '**고친 뒤의 리뷰**: 어떤 후속 요청이든 글을 고쳤으면 다시 빌드한 뒤 `review_post.py`를 다시 실행해 이전 버전과 고친 버전을 나란히 보여 준다(6단계).' \
             '| 리뷰 화면 만들고 열기 | `python3 "${CLAUDE_SKILL_DIR}/scripts/review_post.py" "$W" --blog <블로그 저장소> --serve`'; do
     assert_contains "techblogs SKILL.md review: '${tb_t:0:44}'" "$TB_SKILL" "$tb_t"
 done
 for tb_t in '## 리뷰 화면' \
             '초안을 빌드하고 검사한 뒤 사용자에게 리뷰를 요청하기 전에 리뷰 화면을 열고 주소를 준다(2026-12-05 확정).' \
             'python3 "${CLAUDE_SKILL_DIR}/scripts/review_post.py" "$W" --blog <블로그 저장소> --serve' \
-            '마지막으로 보존한 판이 왼쪽, 고친 판이 오른쪽에 나란히 놓이고 고친 판이 다음 번호로 보존된다. 페이지가 같으면 화면만 다시 만든다.' \
-            '보존한 판이 없고 `--blog`의 저장소에 같은 slug의 글이 있으면 게시본이 왼쪽에 놓인다.' \
+            '마지막으로 보존한 버전이 왼쪽, 고친 버전이 오른쪽에 나란히 놓이고 고친 버전이 다음 번호로 보존된다. 페이지가 같으면 화면만 다시 만든다.' \
+            '보존한 버전이 없고 `--blog`의 저장소에 같은 slug의 글이 있으면 게시본이 왼쪽에 놓인다.' \
             '기본 포트는 4191이고 사용 중이면 다음 빈 포트를 골라 알려 준다.' \
             '`pkill -f`로 이름을 찾아 내리지 않고 code-server를 다시 시작하지 않는다.' \
             '화면의 링크는 모두 상대 경로이고 복사한 페이지의 글꼴 주소도 상대 경로로 바뀌므로 proxy 경로 뒤에서도 열린다.' \
@@ -2158,9 +2326,9 @@ tb_work review
 tb_review "a work folder that was not built is refused" '빌드한 페이지가 없습니다. build_post.py를 먼저 실행합니다' 1
 [ ! -e "$TB_WK/review" ] && pass "review_post: a refused run leaves no review folder" || fail "review_post: a refused run leaves no review folder" "review exists"
 "${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1
-tb_review "the first run keeps the built page as version 01" '판 01: 지금 빌드한 페이지를 보존했습니다.' 0
-assert_contains "review_post: the first screen shows that one page and says what a later run does" "$TB_MSG" "리뷰 화면: $TB_WK/review/index.html (한 판)"
-assert_contains "review_post: the counts of the page are printed" "$TB_MSG" '새 판: 읽는 시간 3분, 챕터 2개, 표 1개, 코드 상자 1개, 접는 상자 0개'
+tb_review "the first run keeps the built page as version 01" '버전 01: 지금 빌드한 페이지를 보존했습니다.' 0
+assert_contains "review_post: the first screen shows that one page and says what a later run does" "$TB_MSG" "리뷰 화면: $TB_WK/review/index.html (버전 하나)"
+assert_contains "review_post: the counts of the page are printed" "$TB_MSG" '새 버전: 읽는 시간 3분, 챕터 2개, 표 1개, 코드 상자 1개, 접는 상자 0개'
 assert_contains "review_post: without --serve the output says how to show the screen" "$TB_MSG" '화면을 열려면 --serve를 붙여 백그라운드로 실행합니다.'
 assert_contains "review_post: without --blog the output says that the fonts may fall back" "$TB_MSG" '글꼴: --blog가 없어 블로그의 글꼴 파일을 불러오지 못합니다.'
 assert_eq "review_post: the first screen has one frame, version 01" "versions/01/$TB_SLUG-report.html " "$(tb_frames)"
@@ -2174,32 +2342,32 @@ assert_eq "review_post: the kept page asks for the fonts by a relative address a
     "$(grep -c 'url("../../assets/fonts/' "$TB_WK/review/versions/01/$TB_SLUG-report.html" 2>/dev/null) $(grep -c 'url("/' "$TB_WK/review/versions/01/$TB_SLUG-report.html" 2>/dev/null)"
 assert_eq "review_post: every address of the screen is relative" "" \
     "$(grep -o '\(href\|src\)="[^"]*"' "$TB_WK/review/index.html" 2>/dev/null | grep -v '="versions/' | tr '\n' ' ')"
-tb_review "a second run with the same page keeps no new version" '판 01: 마지막으로 보존한 판과 같습니다. 화면만 다시 만듭니다.' 0
+tb_review "a second run with the same page keeps no new version" '버전 01: 마지막으로 보존한 버전과 같습니다. 화면만 다시 만듭니다.' 0
 assert_eq "review_post: still one version and one frame" "01 | versions/01/$TB_SLUG-report.html " "$(ls "$TB_WK/review/versions" 2>/dev/null | tr '\n' ' ')| $(tb_frames)"
 # a revision: the version shown before on the left, the new one on the right
 tb_edit "$TB_WK/ko.body.html" "$TB_KQ" "$(tb_kbox "<p>읽기 단계를 실행한 명령입니다.</p>"$'\n'"$TB_KSNIP")"$'\n'"$TB_KQ" \
     && tb_edit "$TB_WK/en.body.html" "$TB_EQ" "<details class=\"more\"><summary><span>Commands and output: running the read stage</span></summary><div class=\"more-body prose\">"$'\n'"<p>The command that runs the read stage.</p>"$'\n'"$TB_ESNIP"$'\n'"</div></details>"$'\n'"$TB_EQ" \
     && "${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1
-tb_review "a changed page is kept under the next number" '판 02: 지금 빌드한 페이지를 보존했습니다.' 0
-assert_contains "review_post: the screen sets the earlier version next to the new one" "$TB_MSG" "(나란히 보기: 왼쪽 이전 판(01), 오른쪽 새 판)"
+tb_review "a changed page is kept under the next number" '버전 02: 지금 빌드한 페이지를 보존했습니다.' 0
+assert_contains "review_post: the screen sets the earlier version next to the new one" "$TB_MSG" "(나란히 보기: 왼쪽 이전 버전(01), 오른쪽 새 버전)"
 assert_eq "review_post: the earlier version is the left frame, the new one the right frame" \
     "versions/01/$TB_SLUG-report.html versions/02/$TB_SLUG-report.html " "$(tb_frames)"
 TB_PAGE=$(cat "$TB_WK/review/index.html" 2>/dev/null)
 assert_contains "review_post: the left head names the earlier version and its counts" "$TB_PAGE" \
-    '<h2>이전 판(01) <span>읽는 시간 3분, 챕터 2개, 표 1개, 코드 상자 1개, 접는 상자 0개</span>'
+    '<h2>이전 버전(01) <span>읽는 시간 3분, 챕터 2개, 표 1개, 코드 상자 1개, 접는 상자 0개</span>'
 assert_contains "review_post: the right head names the new version and its counts" "$TB_PAGE" \
-    '<h2>고친 판(02) <span>읽는 시간 3분, 챕터 2개, 표 1개, 코드 상자 1개, 접는 상자 1개</span>'
+    '<h2>고친 버전(02) <span>읽는 시간 3분, 챕터 2개, 표 1개, 코드 상자 1개, 접는 상자 1개</span>'
 assert_not_contains "review_post: a screen with two versions is two columns" "$TB_PAGE" '<div class="cols one">'
-assert_contains "review_post: the screen says which side is which" "$TB_PAGE" '왼쪽은 이전에 보여 드린 판, 오른쪽은 고친 판입니다.'
+assert_contains "review_post: the screen says which side is which" "$TB_PAGE" '왼쪽은 이전에 보여 드린 버전, 오른쪽은 고친 버전입니다.'
 # a second revision: the second version moves to the left, the first is still reachable
 tb_edit "$TB_WK/ko.body.html" '읽기 단계를 실행한 명령입니다.' '읽기 단계만 실행한 명령입니다.' && "${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1
-tb_review "a third version is kept" '판 03: 지금 빌드한 페이지를 보존했습니다.' 0
+tb_review "a third version is kept" '버전 03: 지금 빌드한 페이지를 보존했습니다.' 0
 assert_eq "review_post: the screen compares the last two versions" "versions/02/$TB_SLUG-report.html versions/03/$TB_SLUG-report.html " "$(tb_frames)"
 assert_contains "review_post: the versions before those are linked" "$(cat "$TB_WK/review/index.html" 2>/dev/null)" \
-    "그 앞의 판: <a href=\"versions/01/$TB_SLUG-report.html\" target=\"_blank\" rel=\"noopener\">01</a>."
+    "그 앞의 버전: <a href=\"versions/01/$TB_SLUG-report.html\" target=\"_blank\" rel=\"noopener\">01</a>."
 # a figure that changes under the same name is a new version too
 printf 'x' >> "$TB_WK/out/$TB_SLUG-assets/fig01-flow.png"
-tb_review "a changed figure under the same name is a new version" '판 04: 지금 빌드한 페이지를 보존했습니다.' 0
+tb_review "a changed figure under the same name is a new version" '버전 04: 지금 빌드한 페이지를 보존했습니다.' 0
 # a post that is already in the blog repository: the published post on the left of the first screen
 tb_blog review
 mkdir -p "$TB_BLOG/assets/fonts" && printf 'font\n' > "$TB_BLOG/assets/fonts/NanumSquare_acR.woff2"
@@ -2207,14 +2375,14 @@ tb_work reviewpub
 "${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1
 cp -a "$TB_WK/out/$TB_SLUG-report.html" "$TB_WK/out/$TB_SLUG.md" "$TB_WK/out/$TB_SLUG-assets" "$TB_BLOG/docs/techblog/sample/" 2>/dev/null
 TB_BLOG_BEFORE=$(find "$TB_BLOG" | sort; cat "$TB_BLOG/docs/techblog/sample/$TB_SLUG-report.html" 2>/dev/null | cksum)
-tb_review "a page that equals the published post is shown alone" '판 01: 지금 빌드한 페이지를 보존했습니다.' 0 --blog "$TB_BLOG"
+tb_review "a page that equals the published post is shown alone" '버전 01: 지금 빌드한 페이지를 보존했습니다.' 0 --blog "$TB_BLOG"
 assert_contains "review_post: the screen says that the page equals the published post" "$(cat "$TB_WK/review/index.html" 2>/dev/null)" \
     '지금 빌드한 페이지입니다. 블로그 저장소의 게시본과 같습니다.'
 assert_eq "review_post: --blog links the assets of the blog repository for the fonts" "$TB_BLOG/assets" "$(readlink "$TB_WK/review/assets" 2>/dev/null)"
 assert_not_contains "review_post: with --blog nothing is said about fallback fonts" "$TB_MSG" '글꼴:'
 tb_work reviewrev
 tb_edit "$TB_WK/ko.body.html" '설정은 <a href' '바꾼 설정은 <a href' && "${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1
-tb_review "a revised post that is in the blog repository is set next to the published post" "(나란히 보기: 왼쪽 게시본, 오른쪽 새 판)" 0 --blog "$TB_BLOG"
+tb_review "a revised post that is in the blog repository is set next to the published post" "(나란히 보기: 왼쪽 게시본, 오른쪽 새 버전)" 0 --blog "$TB_BLOG"
 assert_eq "review_post: the published post is the left frame, version 01 the right frame" \
     "published/$TB_SLUG-report.html versions/01/$TB_SLUG-report.html " "$(tb_frames)"
 assert_contains "review_post: the left head says published" "$(cat "$TB_WK/review/index.html" 2>/dev/null)" '<h2>게시본 <span>읽는 시간 3분, 챕터 2개, 표 1개, 코드 상자 1개, 접는 상자 0개</span>'
@@ -2222,7 +2390,7 @@ assert_eq "review_post: the copy of the published post asks for the fonts one fo
     "$(grep -c 'url("../assets/fonts/' "$TB_WK/review/published/$TB_SLUG-report.html" 2>/dev/null) $([ -f "$TB_WK/review/published/$TB_SLUG-assets/fig01-flow.png" ] && echo yes)"
 # once a version is kept, the next screen compares with it, not with the published post
 tb_edit "$TB_WK/ko.body.html" '바꾼 설정은 <a href' '다시 바꾼 설정은 <a href' && "${TB_PY[@]}" "$TB_BUILD" "$TB_WK" >/dev/null 2>&1
-tb_review "after a kept version the comparison is with that version" "(나란히 보기: 왼쪽 이전 판(01), 오른쪽 새 판)" 0 --blog "$TB_BLOG"
+tb_review "after a kept version the comparison is with that version" "(나란히 보기: 왼쪽 이전 버전(01), 오른쪽 새 버전)" 0 --blog "$TB_BLOG"
 assert_eq "review_post: nothing is written into the blog repository" "$TB_BLOG_BEFORE" \
     "$(find "$TB_BLOG" | sort; cat "$TB_BLOG/docs/techblog/sample/$TB_SLUG-report.html" 2>/dev/null | cksum)"
 # refusals
@@ -2876,7 +3044,7 @@ for tb_c in '사용자의 요청에 "상세 아키텍처"라는 말이 있으면
             '`../aws-infographic/references/detailed-architecture.md`를 읽는다' \
             '개요 그림을 대신하지 않고 그 대상을 설명하는 챕터의 본문 층에 더한다' \
             '실행하지 않은 구성은 그림의 각주와 캡션에 밝힌다' '환경 식별자는 넣지 않는다' \
-            '한국어판과 영어판을 한 모듈에서 만들고(`FIG_LANG=en`) 라이트 테마 PNG를 `images/`에 둔다'; do
+            '한국어 버전과 영어 버전을 한 모듈에서 만들고(`FIG_LANG=en`) 라이트 테마 PNG를 `images/`에 둔다'; do
     assert_contains "techblogs step 4 (detailed architecture): $tb_c" "$TB_STEP4" "$tb_c"
 done
 assert_contains "techblogs follow-ups: adding a detailed architecture figure" "$TB_SKILL" \

@@ -298,6 +298,13 @@ assert_eq "lint_prose: 대가가 있다 exits 1" "1" "$SCR_RC"
 assert_contains "lint_prose: flags every form of 대가가 있다 and names 트레이드 오프가 있다" "$SCR_OUT" "×3 → 트레이드 오프가 있다 (2026-11-22 확정)"
 scr_lint_line '이 방식에는 트레이드 오프가 있습니다. 멈춰도 되는 시간대가 있고 기대가 있습니다.'
 assert_contains "lint_prose: 트레이드 오프가 있다, 시간대가 있고 and 기대가 있습니다 are not flagged" "$SCR_OUT" "hard_findings=0"
+# Word rule of 2026-12-16. 판 for a version of a text, a figure or a page is written 버전. The word is read only after a
+# word that describes a version (이전, 새, 고친) or joined to a language or a state (영어판, 최신판)
+scr_lint_line '이전 판보다 빠릅니다. 새 판을 고친 판과 비교하고 영어판 그림과 최신판도 다시 만듭니다.'
+assert_eq "lint_prose: 판 for a version exits 1" "1" "$SCR_RC"
+assert_contains "lint_prose: flags every 판 for a version (five forms) and names 버전" "$SCR_OUT" "×5 → 버전 (2026-12-16 확정)"
+scr_lint_line '이전 버전보다 빠릅니다. 새 판단 기준과 최종 판정, 게시판, 배포판, 개정판을 확인하고 한 판 더 실행합니다.'
+assert_contains "lint_prose: 버전, 판단, 판정, 게시판, 배포판, 개정판 and a counted 판 are not flagged" "$SCR_OUT" "hard_findings=0"
 # Word rule of 2026-12-08 (kor-deslop D-10). Nine figurative verbs and adverbs put on things and abstract ideas are
 # HARD findings; the look-alikes and the literal uses the rule names are left alone
 while IFS='|' read -r scr_w scr_bad scr_n scr_hint scr_ok; do

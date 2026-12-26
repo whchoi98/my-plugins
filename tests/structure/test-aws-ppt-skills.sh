@@ -7,6 +7,8 @@
 # Also the rule that a diagram is drawn from shapes, lines and AWS icons and never placed as a picture: the
 # statements in SKILL.md and references/diagrams.md, the helper blocks, and the example of diagrams.md built,
 # templated and passed through check_deck.py and check_editable.py.
+# Also numbered lists, one item per line and icons on by default (user rule of 2026-12-13): the statements, the list
+# helpers on their own, and the fixture list-deck.js built, templated, linted and converted.
 
 PP_DIR=skills/aws-ppt-skills
 PP_FIX=tests/fixtures/aws-ppt-skills
@@ -370,12 +372,15 @@ cases = [
     (bool(d.EXTERNAL.search('<img src="https://example.com/a.png">')), True),
     (bool(d.EXTERNAL.search('.a{background:url(//cdn.example.com/a.png)}')), True),
     (bool(d.EXTERNAL.search('<a href="https://example.com/">x</a> url(data:image/png;base64,AAAA)')), False),
+    (d.auto_number("arabicPeriod", 3), "3."), (d.auto_number("arabicParenR", 12), "12)"), (d.auto_number("arabicPlain", 2), "2"),
+    (d.auto_number("alphaLcPeriod", 28), "ab."), (d.auto_number("alphaUcParenBoth", 2), "(B)"), (d.auto_number("romanUcPeriod", 14), "XIV."),
+    (d.auto_number("romanLcParenR", 4), "iv)"), (d.auto_number(None, 1), "1."), (d.auto_number("circleNumDbPlain", 5), "5."),
 ]
 bad = ["case %d: got %r, want %r" % (i, got, want) for i, (got, want) in enumerate(cases) if got != want]
 print("\n".join(bad) if bad else "ok %d cases" % len(cases))
 PY
 )
-    assert_eq "deck_to_html.py: number formats, tick scale, shapes, safe colors and font names, external-file pattern" "ok 29 cases" "$PP_OUT"
+    assert_eq "deck_to_html.py: number formats, tick scale, shapes, safe colors and font names, external-file pattern, list numbers" "ok 38 cases" "$PP_OUT"
     PP_OUT=$("${PP_PY[@]}" "$PP_DIR/scripts/deck_to_html.py" --help 2>&1); PP_RC=$?
     assert_eq "deck_to_html.py --help (exit 0)" "0" "$PP_RC"
     for pp_t in "--no-notes" "--chrome-width" "--lang" "--title" "--out"; do
@@ -565,7 +570,8 @@ PY
     assert_contains "page: doughnut labels are shares of the total, not the raw values" "$PP_PAGE" ">55%</text>"
     assert_not_contains "page: no raw value under a percent format" "$PP_PAGE" ">11000%</text>"
     assert_contains "page: the picture keeps its description" "$PP_PAGE" 'aria-label="요청 흐름 그림"'
-    assert_contains "page: bullets" "$PP_PAGE" 'class="bu '
+    assert_eq "page: the two lists of the two-column card are numbered 1. and 2." "2 2" \
+        "$(for pp_n in 1 2; do printf '%s' "$PP_PAGE" | grep -oE "<span class=\"bu [^\"]*\">$pp_n\.</span>" | wc -l | tr -d ' '; done | tr '\n' ' ' | sed 's/ $//')"
     # the diagram drawn from shapes: every object of it is in the page as its own element
     assert_contains "page: a diagram node keeps its text" "$PP_PAGE" "요청 처리"
     assert_contains "page: the decision is a polygon" "$PP_PAGE" '<svg class="geo"'
@@ -731,7 +737,7 @@ fi
 
 # --- Pictograms and concept icons on a deck (the fixture pictogram-deck.js behind the SKILL.md helper block): the
 # icon of an agenda row, of a card and of a tile is one icon picture each, placed clear of the text ---
-for pp_t in "function addIconTiles(s, tiles, opts = {})" "rows = [{ num, title, meta, icon? }]" "cards = [{ label, title, body, icon? }]" \
+for pp_t in "function addIconTiles(s, tiles, opts = {})" "rows = [{ num, title, meta, icon }]" "cards = [{ label, title, body, icon }]" \
             "tiles = [{ png, ref, name, desc }]"; do
     assert_contains "helper block: '$pp_t'" "$PP_BLOCK" "$pp_t"
 done
@@ -766,6 +772,9 @@ PY
             && "${PP_PY[@]}" "$PP_REPO/$PP_DIR/scripts/apply_template.py" "pictogram_${pp_th}_raw.pptx" --out "pictogram_$pp_th.pptx" 2>&1) ); PP_RC=$?
         assert_eq "pictogram deck ($pp_th): builds and takes the template (exit 0)" "0" "$PP_RC"
         [ "$PP_RC" -eq 0 ] || echo "    $PP_OUT" | head -5
+        assert_contains "pictogram deck ($pp_th): the build names the agenda row without an icon" "$PP_OUT" 'NOTE agenda row "아이콘이 없는 줄": no icon'
+        assert_contains "pictogram deck ($pp_th): the build names the card without an icon" "$PP_OUT" 'NOTE card "아이콘이 없는 카드의 긴 제목 두 줄": no icon'
+        assert_eq "pictogram deck ($pp_th): two notes, one for each item without an icon" "2" "$(printf '%s\n' "$PP_OUT" | grep -c '^NOTE ')"
         PP_OUT=$("${PP_PY[@]}" "$PP_DIR/scripts/check_deck.py" "$PP_W/pg/pictogram_$pp_th.pptx" 2>&1)
         assert_contains "pictogram deck ($pp_th): check_deck.py has no errors and no warnings" "$PP_OUT" "6 slides, 0 error(s), 0 warning(s)"
         PP_OUT=$("${PP_PYI[@]}" skills/aws-infographic/scripts/check_editable.py "$PP_W/pg/pictogram_$pp_th.pptx" 2>&1); PP_RC=$?
@@ -929,6 +938,224 @@ PY
     done
 else
     skip "aws-ppt-skills design-tell deck build" "node with pptxgenjs, python-pptx or lxml not reachable; run my-plugins:setup install"
+fi
+
+# --- Lists, line breaks and icons (user rule of 2026-12-13): a list is numbered by PowerPoint, every item is its own
+# paragraph on one line, and icons are on by default. The statements of SKILL.md, the helpers on their own, and the
+# fixture list-deck.js through apply_template.py, check_deck.py, check_editable.py and deck_to_html.py ---
+PP_RULES=$(printf '%s\n' "$PP_SKILL" | sed -n '/^## Core Constraints/,/^## Color Palette/p' | grep -E '^- \*\*(Lists|One item, one line|Icons)\*\*: ')
+assert_eq "SKILL.md rules: one line each on lists, on one item per line and on icons" "3" "$(printf '%s\n' "$PP_RULES" | grep -c .)"
+for pp_t in '**Lists**: Numbered, never bulleted (user rule of 2026-12-13).' \
+            'are a PowerPoint numbered list, `1.` `2.` `3.`' \
+            'the number is never typed into the text, and PowerPoint renumbers the list when an item is added or removed' \
+            'No `•` bullet, and no dash or symbol typed in front of an item.' \
+            'Not a list: a definition and its remark in a title card (`list: false`), the phrases of a definition box, the rows of a table, code.' \
+            '**One item, one line**: Every list item is its own paragraph and stays on one line (user rule of 2026-12-13).' \
+            'never join two items in one string and never break an item with `\n`' \
+            'the list takes the text column of the card, then the whole width of the card, then a smaller size down to the base size' \
+            'shorten the item' 'a list item never wraps' 'or split it into two items' \
+            'Items can be reordered or removed one at a time; lines that read on from each other cannot, and stay plain lines.' \
+            '**Icons**: On by default (user request of 2026-12-13).' \
+            'Every Agenda row and every card of a card grid carries one icon for its subject.' \
+            'a group that carries none on purpose passes `{ icons: false }`'; do
+    assert_contains "SKILL.md rules: '$pp_t'" "$PP_RULES" "$pp_t"
+done
+assert_contains "SKILL.md QA checklist: item 24 names lists, lines and icons" "$PP_SKILL" \
+    '24. Lists are numbered by PowerPoint (no bullet, no marker typed into the text), every item is its own paragraph on one line, and every Agenda row and card carries its icon: `check_deck.py` reports a bulleted list, a typed marker and an item that wraps as a WARN.'
+assert_contains "SKILL.md QA checklist: item 24 tells the two wrap warnings apart" "$PP_SKILL" \
+    'A second WARN, `list item wraps in the QA picture`, names an item that fits by the advance widths of the font and is too wide only with the space LibreOffice adds where Hangul meets a Latin letter, a digit or a mark.'
+for pp_t in 'Bulleted lists (`•`), or a number, a dash or a symbol typed in front of a list item' \
+            'A list item that wraps to a second line, or two items on one line'; do
+    assert_contains "SKILL.md forbidden list: '$pp_t'" "$PP_FORBID" "- ❌ $pp_t"
+done
+for pp_t in "function lineW(t, size)" "function numbered(items, size, color)" "function fitList(items, w, inset, size, floor, where)" \
+            "function wantIcon(kind, item, opts = {})" "function addCardGrid(s, cards, opts = {})" "const addFourCardGrid = addCardGrid;" \
+            "function addAgendaSlide(s, subtitle, rows, opts = {})" 'bullet: { type: "number", style: "arabicPeriod"'; do
+    assert_contains "helper block: '$pp_t'" "$PP_BLOCK" "$pp_t"
+done
+assert_not_contains "helper block: no helper writes a bullet" "$PP_BLOCK" 'code: "2022"'
+PP_PICTO=$(printf '%s\n' "$PP_SKILL" | sed -n '/^### Pictograms and concept icons$/,/^## Korean Speaker Script Rules$/p')
+for pp_t in '| Card of a card grid | `addCardGrid()` with `icon: { png, ref }` on a card: top right corner, label and title end before it | 0.50 under a two-line title, 0.38 under a one-line title and in a title card |' \
+            '| Two-column card | `add2Col()` with `icon: { png, ref }` on a column: right end of the label row, the label ends before it | 0.36 |' \
+            '| Agenda row | `addAgendaSlide()` with `icon: { png, ref }` on a row: right end of the row | 0.38 |' \
+            '| Numbered row | `addSteps()` of `../aws-infographic/references/ppt-deck.md` with `{ text, icon }` items: right end of the row | 0.48 |'; do
+    assert_contains "SKILL.md icon places: '${pp_t:0:60}'" "$PP_PICTO" "$pp_t"
+done
+PP_CHKDOC=$(sed -n '1,/^"""$/p' "$PP_DIR/scripts/check_deck.py" 2>/dev/null)
+for pp_t in "a bulleted list (lists are numbered by PowerPoint)" "a list marker typed into the text" "a numbered item that wraps to a second line" \
+            "a numbered item that wraps in the QA picture"; do
+    assert_contains "check_deck.py: the header names '$pp_t'" "$PP_CHKDOC" "$pp_t"
+done
+if [ -n "$PP_NODE_PATH" ] && "${PP_PY[@]}" -c "import pptx, lxml" >/dev/null 2>&1; then
+    mkdir -p "$PP_W/ls/icons"
+    PP_OUT=$("${PP_PYI[@]}" - "$PP_DIR/SKILL.md" "$PP_FIX/list-deck.js" "$PP_W/ls" <<'PY' 2>&1
+import re, struct, sys, zlib
+skill, content, out = sys.argv[1:]
+hit = [b for b in re.findall(r"```javascript\n(.*?)```", open(skill, encoding="utf-8").read(), flags=re.S) if "function newSlide(" in b]
+if len(hit) != 1:
+    sys.exit("SKILL.md: %d helper blocks, expected 1" % len(hit))
+content = open(content, encoding="utf-8").read()
+def chunk(kind, data):
+    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff)
+raw = b"".join(b"\x00" + b"\xff\x99\x00\xff" * 8 for _ in range(8))
+png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 8, 8, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+refs = sorted(set(re.findall(r'icon\("([\w-]+/[\w-]+)"\)', content)))
+for ref in refs:
+    open("%s/icons/%s.png" % (out, ref.replace("/", "-")), "wb").write(png)
+for theme in ("black", "white"):
+    src = hit[0].replace('const THEME    = "black";', 'const THEME    = "%s";' % theme)
+    if ('const THEME    = "%s";' % theme) not in src:
+        sys.exit("helper block: the THEME line was not found")
+    open("%s/build_%s.js" % (out, theme), "w", encoding="utf-8").write(src + "\n" + content.replace("list_raw.pptx", "list_%s_raw.pptx" % theme))
+# the list helpers on their own: the number, the width of a line, and where fitList() puts a list
+open("%s/unit.js" % out, "w", encoding="utf-8").write(hit[0] + r'''
+const f = (b) => [b.dx, b.w, b.size].map((v) => v.toFixed(2)).join(" ");
+console.log("number " + JSON.stringify(numbered(["가", "나"], 13)[1].options.bullet));
+console.log("em " + ["가나다 12 Ab.", "EKS 클러스터 3대", "노드 수, 샤드 배치, 업그레이드 계획", "A→B 3×4"].map((t) => (lineW(t, 12) * 6).toFixed(3)).join(" "));
+console.log("mixed " + f(fitList(["노드 수, 샤드 배치, 업그레이드 계획"], 3, 0.14, 11, 11, "unit")));
+console.log("column " + f(fitList(["사용량 만큼 지불"], 3, 0.14, 11, 11, "unit")));
+console.log("card " + f(fitList(["가속기와 추론 엔진 관리는 서비스 담당"], 3, 0.14, 11, 11, "unit")));
+console.log("smaller " + f(fitList(["가속기와 추론 엔진 관리는 서비스 담당"], 3, 0.14, 16, 11, "unit")));
+console.log("long " + f(fitList(["짧은 항목", "가속기와 추론 엔진 관리는 서비스에서 모두 담당하는 방식"], 3, 0.14, 11, 11, "unit")));
+''')
+print("icons %d" % len(refs))
+PY
+)
+    assert_eq "list deck: an icon file for every icon it names" "icons 9" "$PP_OUT"
+    PP_OUT=$(cd "$PP_W/ls" && NODE_PATH="$PP_NODE_PATH" node unit.js 2>&1)
+    assert_contains "numbered(): PowerPoint numbers the item (1. 2. 3.), with a hanging indent of 1.6 times the size" "$PP_OUT" \
+        'number {"type":"number","style":"arabicPeriod","indent":21}'
+    # Hangul 0.91 em (NanumSquareOTF Bold, the font the slides name; the bundled _ac stand-in is 0.86), ASCII by its own
+    # advance, and 0.25 em wherever Hangul meets a Latin letter, a digit or a mark (measured in the LibreOffice PDF:
+    # 6.258 em for the first line). An arrow between two Latin letters adds none.
+    assert_contains "lineW(): the width of a line from the advance widths of the deck font and the space the renderer adds" "$PP_OUT" \
+        "em 6.263 8.279 15.578 4.598"
+    assert_contains "fitList(): an item that mixes Hangul with marks needs the card width once that space is counted" "$PP_OUT" \
+        "mixed 0.00 3.00 11.00"
+    assert_contains "fitList(): a short list stays in the text column of the card" "$PP_OUT" "column 0.14 2.72 11.00"
+    assert_contains "fitList(): a longer item takes the whole width of the card" "$PP_OUT" "card 0.00 3.00 11.00"
+    assert_contains "fitList(): then the size goes down, no further than the base size" "$PP_OUT" "smaller 0.00 3.00 11.50"
+    assert_contains "fitList(): an item that still wraps keeps the base size" "$PP_OUT" "long 0.00 3.00 11.00"
+    assert_contains "fitList(): and the build names the item to shorten" "$PP_OUT" \
+        'WARN unit: a list item does not fit on one line, shorten it: "가속기와 추론 엔진 관리는 서비스에서 모두 담당하는 방식"'
+    assert_eq "fitList(): one warning, for the one list that does not fit" "1" "$(printf '%s\n' "$PP_OUT" | grep -c '^WARN ')"
+    PP_OUT=$("${PP_PY[@]}" - "$PP_DIR/SKILL.md" "$PP_DIR/scripts/check_deck.py" <<'PY' 2>&1
+import importlib.util, re, sys
+skill, checker = sys.argv[1:]
+js = re.search(r"const ASCII_W = \[([\d,\s]+)\];", open(skill, encoding="utf-8").read())
+py = re.search(r"^ASCII_W = \(([\d,\s]+)\)", open(checker, encoding="utf-8").read(), flags=re.M)
+a = [int(v) for v in js.group(1).split(",") if v.strip()] if js else []
+b = [int(v) for v in py.group(1).split(",") if v.strip()] if py else []
+print("tables %d %d equal %s; space %s, zero %s, W %s" % (len(a), len(b), bool(a) and a == b, a[:1], a[16:17], a[55:56]))
+spec = importlib.util.spec_from_file_location("check_deck", checker)
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+print("em " + " ".join("%.3f" % mod._line_em(t) for t in ("가나다 12 Ab.", "EKS 클러스터 3대", "노드 수, 샤드 배치, 업그레이드 계획", "A→B 3×4")))
+print("bare " + " ".join("%.3f" % mod._line_em(t, False) for t in ("가나다 12 Ab.", "EKS 클러스터 3대", "노드 수, 샤드 배치, 업그레이드 계획", "A→B 3×4")))
+PY
+)
+    assert_contains "lineW() and check_deck.py hold the same 95 ASCII advance widths" "$PP_OUT" \
+        "tables 95 95 equal True; space [250], zero [610], W [975]"
+    assert_contains "check_deck.py: _line_em() gives the widths of lineW()" "$PP_OUT" "em 6.263 8.279 15.578 4.598"
+    assert_contains "check_deck.py: and the widths of the font alone, without the space the renderer adds" "$PP_OUT" "bare 6.013 7.529 14.578 4.598"
+    for pp_th in black white; do
+        PP_OUT=$( (cd "$PP_W/ls" && NODE_PATH="$PP_NODE_PATH" node "build_$pp_th.js" 2>&1 \
+            && "${PP_PY[@]}" "$PP_REPO/$PP_DIR/scripts/apply_template.py" "list_${pp_th}_raw.pptx" --out "list_$pp_th.pptx" 2>&1) ); PP_RC=$?
+        assert_eq "list deck ($pp_th): builds and takes the template (exit 0)" "0" "$PP_RC"
+        [ "$PP_RC" -eq 0 ] || echo "    $PP_OUT" | head -5
+        assert_contains "list deck ($pp_th): the build names the item that does not fit on one line" "$PP_OUT" \
+            'WARN addCardGrid: a list item does not fit on one line, shorten it: "응답이 늦어지는 구간을 찾기 위한'
+        assert_not_contains "list deck ($pp_th): every row and card has its icon, or its grid says it carries none" "$PP_OUT" "NOTE "
+        PP_OUT=$("${PP_PY[@]}" "$PP_DIR/scripts/check_deck.py" "$PP_W/ls/list_$pp_th.pptx" 2>&1); PP_RC=$?
+        assert_eq "list deck ($pp_th): check_deck.py passes with warnings (exit 0)" "0" "$PP_RC"
+        assert_contains "list deck ($pp_th): four warnings, none of them on a slide the helpers made alone" "$PP_OUT" "8 slides, 0 error(s), 4 warning(s)"
+        assert_eq "list deck ($pp_th): the four warnings are on slide 7" "7 7 7 7" \
+            "$(printf '%s\n' "$PP_OUT" | sed -n 's/^WARN  slide \([0-9]*\):.*/\1/p' | tr '\n' ' ' | sed 's/ $//')"
+        assert_contains "list deck ($pp_th): a bulleted list" "$PP_OUT" \
+            "WARN  slide 7: bulleted list ('글머리 기호 첫 항목') - a list is numbered by PowerPoint: numbered(), add2Col(), addCardGrid()"
+        assert_contains "list deck ($pp_th): numbers typed into the text" "$PP_OUT" \
+            "WARN  slide 7: list marker typed into the text ('1. 손으로 쓴 첫 번호') - let PowerPoint number the list: numbered()"
+        assert_contains "list deck ($pp_th): a numbered item that wraps" "$PP_OUT" \
+            "WARN  slide 7: list item wraps to a second line ('응답이 늦어지는 구간을 찾기') - one item, one line: shorten it, or let fitList() place the list"
+        assert_contains "list deck ($pp_th): a numbered item that fits by the widths of the font and wraps with the space LibreOffice adds" "$PP_OUT" \
+            "WARN  slide 7: list item wraps in the QA picture ('수집, 색인, 질의, 권한,') - it fits by the advance widths of the font; LibreOffice adds space where Hangul meets a Latin letter, a digit or a mark: check the slide in PowerPoint before shortening it"
+        PP_OUT=$("${PP_PYI[@]}" skills/aws-infographic/scripts/check_editable.py "$PP_W/ls/list_$pp_th.pptx" 2>&1); PP_RC=$?
+        assert_eq "list deck ($pp_th): check_editable.py passes (exit 0)" "0" "$PP_RC"
+        PP_OUT=$("${PP_PY[@]}" - "$PP_W/ls/list_$pp_th.pptx" <<'PY' 2>&1
+import sys
+from pptx import Presentation
+A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+U = 914400 * 4 / 3          # one design unit of the helper block (10 x 5.625 grid on a 13.333 x 7.5 in slide)
+slides = list(Presentation(sys.argv[1]).slides)
+def box(sh):
+    return (sh.left / U, sh.top / U, (sh.left + sh.width) / U, (sh.top + sh.height) / U)
+def text(el):
+    return "".join(t.text or "" for t in el.iter(A + "t")).strip()
+def holder(cards, b):       # the card that holds the middle of a box
+    mx, my = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+    return next(c for c in cards if box(c)[0] <= mx <= box(c)[2] and box(c)[1] <= my <= box(c)[3])
+def hit(a, b):
+    return a[0] < b[2] - 1e-6 and b[0] < a[2] - 1e-6 and a[1] < b[3] - 1e-6 and b[1] < a[3] - 1e-6
+for label, slide in (("column", slides[2]), ("card", slides[3]), ("title", slides[4]), ("twocol", slides[5])):
+    pics = [sh for sh in slide.shapes if sh.shape_type == 13]
+    texts = [sh for sh in slide.shapes if sh.has_text_frame and sh.text_frame.text.strip()]
+    cards = [sh for sh in slide.shapes if sh.shape_type == 1 and not (sh.has_text_frame and sh.text_frame.text.strip())
+             and sh.width / U > 0.9 and sh.height / U > 0.9]
+    lists, marks, sizes, plain = [], [], set(), []
+    for sh in texts:
+        paras = [p for p in sh.text_frame._txBody.iter(A + "p") if text(p)]
+        nums = [p for p in paras if p.find(A + "pPr") is not None and p.find(A + "pPr").find(A + "buAutoNum") is not None]
+        if not nums:
+            if box(sh)[1] > 1.45:      # below the slide header: titles, labels and plain lines
+                plain.append(len(paras))
+            continue
+        lists.append((sh, len(paras), len(nums)))
+        for p in nums:
+            ppr, rpr = p.find(A + "pPr"), p.find(A + "r").find(A + "rPr")
+            clr, font = ppr.find(A + "buClr/" + A + "srgbClr"), ppr.find(A + "buFont")
+            marks.append(clr is not None and clr.get("val") == rpr.find(A + "solidFill/" + A + "srgbClr").get("val")
+                         and font is not None and font.get("typeface") == rpr.find(A + "latin").get("typeface") == "NanumSquareOTF Bold")
+            sizes.add(int(rpr.get("sz")) // 100)
+    insets = sorted({"%.2f/%.2f" % (abs(box(sh)[0] - box(holder(cards, box(sh)))[0]), abs(box(holder(cards, box(sh)))[2] - box(sh)[2])) for sh, _, _ in lists})
+    corners = sorted({"%.2f/%.2f" % (box(holder(cards, box(p)))[2] - box(p)[2], box(p)[1] - box(holder(cards, box(p)))[1]) for p in pics})
+    facts = ["numbered %d in %d boxes" % (sum(n for _, _, n in lists), len(lists)),
+             "every paragraph of a list numbered %s" % all(a == n for _, a, n in lists),
+             "bullets %d" % sum(1 for _ in slide.shapes._spTree.iter(A + "buChar")),
+             "inset %s" % (",".join(insets) or "-"),
+             "number in the color and font of its text %s" % (all(marks) if marks else "-"),
+             "size %s" % (",".join(str(v) for v in sorted(sizes)) or "-"),
+             "plain paragraphs %s" % ",".join(str(v) for v in sorted(plain)),
+             "icons %d of %s at %s" % (len(pics), ",".join(sorted({"%.2f" % (p.width / U) for p in pics})), ",".join(corners)),
+             "clear-of-text %s" % (not any(hit(box(p), box(t)) for p in pics for t in texts))]
+    if label == "twocol":       # the label of a column ends 0.08 before its icon
+        gaps = sorted({"%.2f" % (box(p)[0] - max(box(t)[2] for t in texts if abs(box(t)[1] - box(p)[1]) < 0.01 and box(t)[0] < box(p)[0])) for p in pics})
+        facts.append("label-to-icon %s" % ",".join(gaps))
+    print(label + ": " + "; ".join(facts))
+PY
+)
+        assert_contains "list deck ($pp_th): a card list is numbered by PowerPoint and stays in the text column; the icon in the corner" "$PP_OUT" \
+            "column: numbered 9 in 3 boxes; every paragraph of a list numbered True; bullets 0; inset 0.14/0.14; number in the color and font of its text True; size 15; plain paragraphs 1,1,1,1,1,1; icons 3 of 0.38 at 0.14/0.14; clear-of-text True"
+        assert_contains "list deck ($pp_th): one long item gives the list of every card the whole card width" "$PP_OUT" \
+            "card: numbered 9 in 3 boxes; every paragraph of a list numbered True; bullets 0; inset 0.00/0.00; number in the color and font of its text True; size 15; plain paragraphs 1,1,1,1,1,1; icons 3 of 0.38 at 0.14/0.14; clear-of-text True"
+        assert_contains "list deck ($pp_th): a title card keeps two plain lines, one phrase each; the icon beside the title" "$PP_OUT" \
+            "title: numbered 0 in 0 boxes; every paragraph of a list numbered True; bullets 0; inset -; number in the color and font of its text -; size -; plain paragraphs 1,1,1,2,2,2; icons 3 of 0.38 at 0.14/0.06; clear-of-text True"
+        assert_contains "list deck ($pp_th): a two-column card is a numbered list under a label with its icon at the right end" "$PP_OUT" \
+            "twocol: numbered 6 in 2 boxes; every paragraph of a list numbered True; bullets 0; inset 0.16/0.16; number in the color and font of its text True; size 17; plain paragraphs 1,1; icons 2 of 0.36 at 0.16/0.08; clear-of-text True; label-to-icon 0.08"
+    done
+    if "${PP_PY[@]}" -c "import PIL" >/dev/null 2>&1 && command -v soffice >/dev/null 2>&1 && command -v pdftoppm >/dev/null 2>&1; then
+        PP_OUT=$( (cd "$PP_W/ls" && "${PP_PY[@]}" "$PP_REPO/$PP_DIR/scripts/deck_to_html.py" list_black.pptx 2>&1) ); PP_RC=$?
+        assert_eq "list deck: deck_to_html.py converts it (exit 0)" "0" "$PP_RC"
+        PP_LIST=$(cat "$PP_W/ls/list_black.html" 2>/dev/null)
+        assert_eq "list page: every numbered item shows its number (9 + 9 + 6 and the 4 of slide 7)" "28" \
+            "$(printf '%s' "$PP_LIST" | grep -oE '<span class="bu [^"]*">[0-9]+\.</span>' | wc -l | tr -d ' ')"
+        assert_eq "list page: a list of three counts 1. 2. 3., and each list starts again at 1." "10 10 8" \
+            "$(for pp_n in 1 2 3; do printf '%s' "$PP_LIST" | grep -oE "<span class=\"bu [^\"]*\">$pp_n\.</span>" | wc -l | tr -d ' '; done | tr '\n' ' ' | sed 's/ $//')"
+        assert_eq "list page: a bullet is still shown as it is" "2" "$(printf '%s' "$PP_LIST" | grep -oE '<span class="bu [^"]*">•</span>' | wc -l | tr -d ' ')"
+    else
+        skip "aws-ppt-skills list deck as an HTML page" "Pillow, soffice or pdftoppm not reachable; run my-plugins:setup install"
+    fi
+else
+    skip "aws-ppt-skills list deck build" "node with pptxgenjs, python-pptx or lxml not reachable; run my-plugins:setup install"
 fi
 
 # --- The same rule in the other deck skill, in the deck of an infographic and in the page of the HTML deck ---

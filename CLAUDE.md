@@ -179,6 +179,16 @@ a plugin component there. Everything under `.claude/` is only active when this r
     row on chips. Controls of a page (the bar and buttons of the HTML deck, a language or theme switch, the menu of a
     post) are not badges and keep their shape. A box of an infographic carries no side accent bar either (user
     request of 2026-12-08, see aws-infographic below); a tag of a figure is not covered.
+    A list of a deck is a PowerPoint numbered list with one item per paragraph and one line per item, and every
+    Agenda row and every card of a card grid carries an icon (user rules of 2026-12-13). The rule is SKILL.md (the
+    three rule lines of "Core Constraints", `numbered()`, `lineW()`, `fitList()`, `wantIcon()`, `addCardGrid()` and
+    `add2Col()` of the helper block, the table of icon places, QA item 24 and the forbidden list), `list_tells()` of
+    `scripts/check_deck.py` (a bulleted list, a typed marker and an item that wraps, each a WARN; an item that is
+    too wide only with the space LibreOffice adds beside Hangul has a WARN of its own),
+    `normalize_bullets()` of `apply_template.py` (the number in the color and font of its text) and `auto_number()`
+    of `deck_to_html.py` together. The advance widths in `lineW()` and in `_line_em()` of `check_deck.py` are one
+    set of numbers (`ASCII_W`, Hangul 0.91 em, 0.25 em where Hangul meets a Latin letter, a digit or a mark), measured
+    in the font files and in a LibreOffice PDF. `addSteps()` of `../aws-infographic/references/ppt-deck.md` takes the icon of a numbered row.
     A code block of a page made from an HTML template is a macOS terminal window with a copy button (user rule of
     2026-12-11): a title bar with the three window buttons (red, yellow, green; drawn by CSS, so the markup holds
     none), the language name and the copy button, and the code below it. The window is the same dark window in the
@@ -226,6 +236,19 @@ a plugin component there. Everything under `.claude/` is only active when this r
     starting with the meaning), SKILL.md steps 0, 2, 3 and 5, `references/design-spec.md` and the WARN of
     `scripts/check_post.py` (`OPEN_MAX`, `MEASURE`) together; the two example paragraphs of the `서두` section
     are what the checker says they are.
+    A new post is developed for a reader who sees the topic for the first time (user rule of 2026-12-19): the
+    summary paragraph is an introduction, an insight and a conclusion in up to three short paragraphs (a blank
+    line in `thesis` of `meta.json`; `scripts/build_post.py` joins them with `THESIS_BREAK` inside the one
+    `p.thesis`), the key points are findings it does not state, and a chapter after the first goes reason,
+    explanation of terms, result as a small table, cause, judgement, with the full table in a folding box. What
+    each part holds depends on the storyline and on what the chapter is about, and a part the material lacks is
+    left out: no frame is filled for its own sake. The rule lives in `references/storylines.md` (the `전개`
+    section: one row per storyline for the three parts, one row per kind of chapter), SKILL.md steps 0, 2, 3, 5
+    and 6 with the follow-up for a post from before the rule, `references/writing-rules.md`,
+    `references/design-spec.md`, the line `scripts/new_post.py` prints and the WARNs of `scripts/check_post.py`
+    (`THESIS_PARAS`, `PARA_MAX`, a key point that repeats a measured value of the summary paragraph) together.
+    Facts, values and conditions never change with the development; what leaves the main layer moves into a
+    folding box.
     A new post is written in two layers (user rule of 2026-12-05): the main layer, which is read without opening
     anything, holds a one-line finding under each chapter title after the first (`p.lede`), the table or figure that
     carries it and the verdict; commands, logs, full results and the detail of the method go into folding boxes
@@ -420,6 +443,7 @@ After exiting Plan mode (`/plan`), before starting implementation:
 - Changed `skills/aws-ppt-skills/scripts/deck_to_html.py`, `preview_html_deck.py` or `assets/html/` -> Run `bash tests/run-all.sh aws-ppt-skills` with the deck tools and a cached Playwright (the fixture deck is converted and opened in a browser there)
 - Changed `skills/aws-infographic/assets/detail_arch_template.py` or `references/detailed-architecture.md` -> Keep the helper names of the reference and the template equal, both text sets of the same shape and the template free of environment identifiers, and run `bash tests/run-all.sh aws-infographic` with Pillow (the figure is rendered in both languages and themes there)
 - Changed deck helper in `skills/aws-infographic/references/ppt-deck.md` or `addIcon()` -> Run `bash tests/run-all.sh aws-infographic` with the deck tools installed (the example deck is built there)
+- Changed a list or icon helper of aws-ppt-skills (`numbered()`, `lineW()`, `fitList()`, `wantIcon()`, `addCardGrid()`, `add2Col()`, `addAgendaSlide()`) or `list_tells()` of `check_deck.py` -> Keep the advance widths of `lineW()` and of `_line_em()` equal, and run `bash tests/run-all.sh aws-ppt-skills` and `bash tests/run-all.sh aws-infographic` with the deck tools installed (the list deck is built on both themes there)
 - Changed `skills/aws-ppt-skills/references/diagrams.md` (helper block, group table, example) or the picture rules of `check_deck.py` -> Run `bash tests/run-all.sh aws-ppt-skills` and `bash tests/run-all.sh aws-infographic` with the deck tools installed (the example of `diagrams.md` is built on both themes)
 - Changed `skills/aws-ppt-skills/assets/templates/`, `TEMPLATE`, `THEMES` or `LAYOUTS` of `apply_template.py`, a palette `bg` or the cover, divider or closing helper -> Run `bash tests/run-all.sh aws-ppt-skills` and `bash tests/run-all.sh aws-infographic` with the deck tools installed (the template's masters, layouts and background are read and the fixture deck is built on both masters there), then render a deck of each theme and look at the cover, divider and closing slides
 - Changed `skills/hands-on-workshop/assets/workshop-template/` or `scripts/create_workshop.py` -> Run `bash tests/run-all.sh hands-on-workshop` with Node 24 and the reader's packages in the npm cache (the example course is built and packaged there; without them that part is skipped)

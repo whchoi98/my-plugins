@@ -181,6 +181,28 @@ then
     assert_not_contains "check_html --dump-ko: English text is left out" "$HR_KO" "How pricing works"
     assert_not_contains "check_html --dump-ko: the copy label of a code block is no report text" "$HR_KO" "복사"
 
+    # A report can quote a phrase the author also uses in the same paragraph.
+    # Run both real CLIs: only the author's use is a candidate for editing.
+    HR_EXCERPT='<p lang="ko">원문은 <q><em>NVIDIA 문서끼리 값이 다릅니다.</em></q>입니다.</p><p lang="en">This is a quotation.</p>
+<blockquote><p lang="ko">워크로드가 어느 층까지 쓰는지 봅니다.</p><p lang="en">Quoted procedure.</p></blockquote>
+<p lang="ko">메뉴 이름은 <span translate="no">GPU 인스턴스를 고르는 일</span>입니다.</p><p lang="en">This is a menu label.</p>
+<ul lang="ko" translate="no"><li>정밀도를 골라 적용합니다.</li></ul><ul lang="en" translate="no"><li>Choose precision.</li></ul>
+<p lang="ko">명령은 <code>x `정밀도를 골라 적용합니다` y</code>입니다. 조사한 NVIDIA 문서끼리 값이 다릅니다.</p><p lang="en">We compare the documented values.</p>'
+    if hr_edit "$HR_F" "$HR_W/wording.html" '<div class="snippet">' "$HR_EXCERPT<div class=\"snippet\">"; then
+        HR_OUT=$("${HR_PY[@]}" "$HR_CHECK" "$HR_W/wording.html" --dump-ko "$HR_W/wording.md" 2>&1); HR_RC=$?
+        assert_eq "check_html: quotation fixture is a valid bilingual report" "0" "$HR_RC"
+        HR_KO=$(cat "$HR_W/wording.md")
+        assert_contains "check_html: preserve inline quotation" "$HR_KO" '“NVIDIA 문서끼리 값이 다릅니다.”'
+        assert_contains "check_html: preserve block quotation" "$HR_KO" '> 워크로드가 어느 층까지'
+        assert_contains "check_html: protect the literal label" "$HR_KO" '`GPU 인스턴스를 고르는 일`'
+        assert_contains "check_html: keep list markup for untranslated items" "$HR_KO" '- `정밀도를 골라 적용합니다.`'
+        assert_contains "check_html: preserve nested backticks" "$HR_KO" '`` x `정밀도를 골라 적용합니다` y ``'
+        HR_LINT=$(python3 -I skills/aws-blog-skills/scripts/lint_prose.py "$HR_W/wording.md"); HR_RC=$?
+        assert_eq "report lint: review suggestions are not errors" "0" "$HR_RC"
+        assert_eq "report lint: only one authored sentence is flagged" "1" "$(grep -cF '[검토]' <<< "$HR_LINT")"
+        assert_contains "report lint: the unquoted comparison remains visible" "$HR_LINT" "[검토] '문서끼리 값이 다릅니다'"
+    fi
+
     # --- each rule fails once (mutation of the filled copy) ---
     hr_edit "$HR_F" "$HR_W/m-pair.html" '<span lang="en">Comparing S3 storage class costs</span>' '' \
         && hr_expect "missing English pair" "$HR_W/m-pair.html" '짝이 없다' 1

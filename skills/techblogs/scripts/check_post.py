@@ -35,6 +35,7 @@ FOLD = ("details", "more")
 LEDE_SENTENCES = 1  # 한 줄 요지의 문장 수
 LEDE_MEASURES = 2  # 한 줄 요지에 쓰는 측정값의 수
 LEDE_CHARS = 110  # 한 줄 요지의 길이(공백 포함 글자 수)
+THESIS_PARAS = 3  # 요약 문단의 문단 수: 소개, 인사이트, 결론 (references/storylines.md의 "전개", 2026-12-19 확정)
 OPEN_MAX = 2  # 서두의 한 곳(요약 문단, 요점 하나, 목록 카드의 요약, 첫 챕터)에 쓰는 측정값의 수 (references/storylines.md의 "서두")
 # 측정값: 시간, 비율, 토큰 수, 요청 수, 금액, 용량의 단위가 붙은 숫자. "5분 28초"처럼 이어진 것은 하나로 센다.
 # 날짜(년, 월, 일), 버전(2.1.7), 물건의 개수(개, 대, 가지)는 단위 목록에 없어서 세지 않는다.
@@ -85,6 +86,8 @@ WORDING = [
     # 얻는 점을 가리키는 "이득"과 "이유" 대신 쓴 "까닭" (2026-12-26 확정)
     (re.compile(r"(?<![가-힣])(?<!부당 )(?<!안테나 )(?<!증폭기 )(?<!신호 )이득"), "이득", "장점이나 이점으로"),
     (re.compile(r"까닭(?!\s?없)"), "까닭", "이유로"),
+    # 글, 그림, 페이지의 버전을 가리키는 "판" (2026-12-16 확정). 정규식은 lint_prose.py의 HARD_RE와 같다.
+    (re.compile(r"(?<![가-힣])(?:(?:이전|새|새로운|고친|바꾼|지난|다음|최신|최종|첫|마지막|현재|이번|원래|예전|기존|같은|다른|수정한|게시한|보여\s?준|보여\s?드린|보존한|앞의)\s|한국어|영어|한글|영문|국문|일본어|중국어|최신|최종|수정|요약|축약|확장|정식|베타|시험|체험|무료|유료|모바일|라이트|다크)판(?:을|이|의|과|와|은|에|에서|에는|에도|에서는|으로|으로는|만|보다|마다|까지|부터|처럼|이나|이라|이라는|과는|입니다|이다|이고|이며|이면|인|도)?(?![가-힣])"), "판", "버전으로"),
     # 사물이나 추상 개념에 붙인 비유 동사와 부사 아홉 가지 (2026-12-08 확정). 정규식은 lint_prose.py의 HARD_RE와 같다.
     # 짚다만 다르다: lint_prose.py는 "문서가 짚는"을 따로 잡으므로 그 앞말을 제외하고, 여기서는 제외하지 않는다.
     (re.compile(r"(?<![가-힣])갈(?:린다|립니다|리는|렸|릴|리고|리며|리면|리지|려)"), "갈리다", "달라지다, 나뉘다로"),
@@ -328,6 +331,23 @@ def read_minutes(col):
     return max(3, round(len(re.sub(r"\s+", "", col.text(skip=("pre", FOLD[0])))) / READ_CHARS_PER_MIN))
 
 
+def thesis_paragraphs(root):
+    """The Korean paragraphs of the summary paragraph: the text of the l-ko span of p.thesis, split where build_post.py
+    wrote a paragraph break (<br>, from a blank line in meta.json)."""
+    out = []
+    for p in root.find("p", "thesis"):
+        for sp in p.find("span", "l-ko"):
+            cur = []
+            for k in sp.kids + [None]:
+                if k is None or (isinstance(k, Node) and k.tag == "br"):
+                    if squash("".join(cur)):
+                        out.append(squash("".join(cur)))
+                    cur = []
+                else:
+                    cur.append(k if isinstance(k, str) else k.markdown_text())
+    return out
+
+
 def main_layer(node):
     """Tables, code boxes and folding boxes of a body column: (tables outside a folding box, code boxes outside, boxes)."""
     out = lambda found: len([n for n in found if not n.inside(*FOLD)])
@@ -344,10 +364,7 @@ def dump_ko(root, path):
     for h in root.find("h1"):
         ko = [s for s in h.find("span", "l-ko")]
         lines.append("# " + squash((ko[0] if ko else h).text()))
-    for p in root.find("p", "thesis"):
-        ko = p.find("span", "l-ko")
-        if ko:
-            lines.append(squash(ko[0].markdown_text()))
+    lines.extend(thesis_paragraphs(root))  # 요약 문단은 문단마다 따로 문장 검사를 받는다
     # 목록 카드에 보이는 요약, 머리의 요점, 끝의 글도 문장 검사를 받는다.
     for m in root.find("meta"):
         if m.attrs.get("name") == "description" and m.attrs.get("content", "").strip():
@@ -566,8 +583,27 @@ def main():
             if any(len(measures(sp)) > OPEN_MAX for sp in li.find("span", "l-ko")):
                 many.append(str(n))
         if many:
-            W("요점(facts) %s번에 측정값이 %d개 넘게 있습니다. 요점은 한 줄에 독자가 가져갈 판단 하나를 씁니다. %s."
+            W("요점(facts) %s번에 측정값이 %d개 넘게 있습니다. 요점 하나에는 발견 하나를 한 문장으로 씁니다. %s."
               % (", ".join(many), OPEN_MAX, tail))
+        # 전개(2026-12-19): 요약 문단은 소개, 인사이트, 결론의 순서로 THESIS_PARAS문단까지 쓰고 한 문단은 PARA_MAX문장까지다.
+        # 요점은 요약 문단이 말하지 않은 발견이므로 요약 문단의 측정값을 다시 쓰지 않는다. 발견이 주목할 만한지는 쓰는 사람이 본다.
+        old = "이전에 올린 글은 사용자가 요청할 때 고칩니다"
+        paras = thesis_paragraphs(root)
+        if len(paras) > THESIS_PARAS:
+            W("요약 문단(thesis)이 %d문단입니다. 소개, 인사이트, 결론의 순서로 %d문단까지 씁니다. %s." % (len(paras), THESIS_PARAS, old))
+        for n, para in enumerate(paras, 1):
+            if sentences(para) > PARA_MAX:
+                W("요약 문단(thesis)의 %d번째 문단이 %d문장입니다. 한 문단은 %d문장까지 쓰고 소개, 인사이트, 결론이 바뀌는 자리에서 "
+                  "meta.json의 thesis를 빈 줄로 나눕니다. %s." % (n, sentences(para), PARA_MAX, old))
+        said = set(measures(" ".join(paras)))
+        again = []
+        for n, li in enumerate([li for ul in root.find("ul", "facts") for li in ul.find("li")], 1):
+            same = [v for sp in li.find("span", "l-ko") for v in measures(sp) if v in said]
+            if same:
+                again.append("%d번(%s)" % (n, ", ".join(dict.fromkeys(same))))
+        if again:
+            W("요점(facts) %s이 요약 문단의 측정값을 다시 씁니다. 요점에는 요약 문단이 말하지 않은 발견을 씁니다. %s."
+              % (", ".join(again), old))
         for m in root.find("meta"):
             if m.attrs.get("name") == "description":
                 spots.append(("목록 카드의 요약(excerpt)", m.attrs.get("content", "")))
@@ -732,7 +768,7 @@ def main():
     # The English side shows the same file or its English version: <name>-en.<ext> for <name>.<ext>.
     if len(imgs["ko"]) != len(imgs["en"]) or any(e not in (k, "%s-en%s" % os.path.splitext(k))
                                                  for k, e in zip(imgs["ko"], imgs["en"])):
-        E("두 언어의 그림 파일 순서가 다릅니다. 영어 쪽은 같은 파일이거나 그 영어판(<이름>-en.<확장자>)이어야 합니다.")
+        E("두 언어의 그림 파일 순서가 다릅니다. 영어 쪽은 같은 파일이거나 그 영어 버전(<이름>-en.<확장자>)이어야 합니다.")
 
     # 4. 그림, 표, 코드 상자
     base = os.path.dirname(os.path.abspath(path))

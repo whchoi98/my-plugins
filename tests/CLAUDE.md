@@ -38,8 +38,8 @@ it was not given); the reference-source checker is pointed at git repositories m
   rule that instructions inside source material are not followed, reference table completeness, the step 4
   `.aws-diagram-assets` pointer written after copying `diagram_lib.py`, author bio sync, draft skeletons
   free of banned notation, and `lint_prose.py` mirroring `style.md` (including `실측`, the `변경 기록` row
-  that names `Changelog` as the word to write, the `절` and `견주다` rows of 2026-11-18 and the `대가가 있다` row of
-  2026-11-22 with their lint hints), and the pre-check: steps 6 and 7 of SKILL.md (the two commands, only the
+  that names `Changelog` as the word to write, the `절` and `견주다` rows of 2026-11-18, the `대가가 있다` row of
+  2026-11-22 and the `판` row of 2026-12-16 with their lint hints), and the pre-check: steps 6 and 7 of SKILL.md (the two commands, only the
   criteria below their minimum are corrected, no zip without a report, `--no-gate` only on request, nothing
   uploaded, the score table shown without being asked each time the draft is scored and in the last response), the six criteria and minimums of `references/precheck.md` against `CRITERIA` and `PASS_TOTAL` in
   `check_gate.py`, the example report of `precheck.md` run through `check_gate.py` (exit 3), the styles of
@@ -77,7 +77,8 @@ it was not given); the reference-source checker is pointed at git repositories m
   of the text in four forms and every form of `견주다` flagged; `절차`, `절반`, SQL clauses, `관형절` and
   `의견 주시면` not; a numbered `절` reported once; `이 챕터에서는` counted as C-6; a numbered `챕터`
   reference flagged, a count of `챕터` not), the word rule of 2026-11-22 (every form of `대가가 있다` flagged with
-  `트레이드 오프가 있다` as the hint; `시간대가 있고` and `기대가 있습니다` not), the bold rule of 2026-12-07 (a bold
+  `트레이드 오프가 있다` as the hint; `시간대가 있고` and `기대가 있습니다` not), the word rule of 2026-12-16 (`판` for a version
+  flagged with `버전` as the hint; `판단`, `판정`, `게시판`, `배포판`, `개정판` and a counted `판` not), the bold rule of 2026-12-07 (a bold
   lead sentence and bold list labels not counted, bold in the middle of a sentence counted as J-1 without
   changing the exit code, a bold lead sentence measured apart from the sentence after it), `package_blog.sh` bundle
   (`wordpress.md` and `gate-report.md` inside) and no zip on a failure, without a gate report, on a 반려 report,
@@ -221,13 +222,23 @@ it was not given); the reference-source checker is pointed at git repositories m
   paragraphs counted by `check_post.py` (the one to follow passes, the one to avoid warns, the count the text names is
   the count of the checker), the `서두의 의미` line of every storyline between its background line and its opening
   line, every opening line starting with the meaning, design-spec.md, and the guide and the line `new_post.py` writes.
+  The development rule of 2026-12-19 (the summary paragraph as an introduction, an insight and a conclusion, key points
+  that are findings it does not state, a chapter as reason, explanation, result, cause and judgement, all of it fitted
+  to the topic): the statements of SKILL.md steps 0, 2, 3, 5 and 6 and of the follow-up, the `전개` section of
+  storylines.md held against `STORYLINES` of `build_post.py` (one row per storyline, the five parts of a chapter, the
+  six kinds of chapter), the example to follow in three paragraphs (`THESIS_PARAS`, `PARA_MAX`), design-spec.md, the
+  line `new_post.py` prints, `build_post.py` on a summary paragraph with blank lines (one `p.thesis`, both languages,
+  a different paragraph count stops the build, one paragraph is left as it was), and `check_post.py` on changed copies
+  (four paragraphs, five sentences in one paragraph, a key point that repeats a measured value, the Korean side only,
+  `--dump-ko` with one paragraph per part). The key point of the fixture is a finding of its own for that reason.
   The fixture `fixtures/techblogs/work/` is built in `$TEST_TMP` and passes `check_post.py` (ERROR 0, WARN 0) and
   `lint_prose.py`; then one edit of the built copy per `check_post.py` rule (`<style>`, `<script>`, leftover token, TODO,
   inline `style`, layout hooks, section ids, menu links, component and section counts, caption numbers, image file,
   alt, remote image, canvas, table scroll box, code box, `·`, `—`, inline code exempt, the WARN rules (among them
   `변경 기록` and `변경기록` in a table cell or a heading, with `Changelog` left alone, and `절` and `견주다`
   with `절차`, `절반` and an SQL clause left alone, `대가가 있다` with `시간대가 있고` and `기대가 있습니다` left
-  alone, and the background paragraph: a Korean first paragraph of three
+  alone, `판` for a version with `판단`, `게시판`, `배포판` and a counted `판` left alone, the same pattern in
+  `check_post.py` and `lint_prose.py`, and the background paragraph: a Korean first paragraph of three
   sentences or a first section that does not start with a paragraph, with inline code, the dots of a date, the
   English sentence count and republished posts left alone, and the opening: three measured values in the summary
   paragraph, in a key point, in the excerpt or in the Korean first section, or one in its title, with minutes followed
@@ -374,7 +385,9 @@ it was not given); the reference-source checker is pointed at git repositories m
   SVG inside a picture, also under the icon name, are errors; a `photo:` picture is a warning). With node, pptxgenjs,
   python-pptx and lxml: the example deck assembled from the aws-ppt-skills helper block and the two blocks of
   `ppt-deck.md`, built, templated, passed through `check_deck.py` (0 errors, 0 warnings) and `check_editable.py`; the
-  same deck with a timeline (`addLanes()`) and a table without a header row (`addGrid(s, null, rows)`); and the same
+  same deck with a timeline (`addLanes()`) and a table without a header row (`addGrid(s, null, rows)`); the same deck
+  with numbered rows that carry an icon (`addSteps()` with `{ text, icon }` items: a 0.48 icon at the right end of
+  its row, the text ending 0.10 before it, a row without an icon keeping the full width); and the same
   deck with one pasted picture refused. `pptkit.py` (the PowerPoint of the same layout): the statements of SKILL.md
   step 8 and of steps 1, 9 and 10, every drawing method of `infokit.Doc` recorded by `RecDoc`, no module-level
   Playwright, python-pptx, lxml or Pillow import; with the standard library `parse_path()` (closed and open contours,
@@ -493,6 +506,21 @@ it was not given); the reference-source checker is pointed at git repositories m
   The same rule in consulting-ppt-white-ppt (HARD RULE 9, `header()` draws no shape before the chapter number), in
   the chip row of the infographic's `ppt-deck.md` and in `deck.css` (the number on a thumbnail sits in a box with a
   small radius, the control bar and its buttons are the only capsules, no one-sided border).
+  Lists, line breaks and icons of 2026-12-13 (a list is numbered by PowerPoint, one item per line, icons on by
+  default): the three rule lines, QA item 24, the forbidden list and the table of icon places of SKILL.md, the helper
+  names and the header of `check_deck.py`; with node the helpers on their own (the bullet of `numbered()`, the widths
+  `lineW()` gives for four lines, the five outcomes of `fitList()` and its one WARN line) and, with python-pptx, the
+  same widths from `_line_em()` of `check_deck.py`, with and without the space LibreOffice adds, and the 95 numbers
+  of `ASCII_W` on both sides; with node, pptxgenjs, python-pptx and lxml the
+  deck of `fixtures/aws-ppt-skills/list-deck.js` built on both masters: the WARN line of the build for the item that
+  does not fit and no NOTE line, `check_deck.py` with exit 0 and four warnings, all on slide 7 (a bulleted list,
+  numbers typed into the text, a numbered item that wraps, and one that wraps in the QA picture only because of that
+  space), `check_editable.py`, and the slides read with python-pptx
+  (every paragraph of a list numbered, no bullet, the number in the color and font of its text, the list box in the
+  text column or on the whole card width, plain lines in a title card, size and place of each icon, the label of a
+  two-column card ending 0.08 before its icon); with Pillow, `soffice` and `pdftoppm` the page of that deck (a number
+  for every numbered item, each list starting at 1, a bullet still shown). The pictogram deck names its agenda row
+  and its card without an icon in two NOTE lines, and `auto_number()` of `deck_to_html.py` is among the unit cases.
 - `structure/test-upstream-skills.sh` — the vendored skills (ui-deslop from heydamir/unslop, eng-deslop from
   blader/humanizer): `sync_upstream_skills.py verify` on the repository, the manifest's sources, licenses and pinned
   commits, the frontmatter of each copy (our name and description, the source's license field, the three metadata
@@ -579,6 +607,9 @@ it was not given); the reference-source checker is pointed at git repositories m
   and no `대가가 있다` in the
   documents and scripts of aws-blog-skills, techblogs, html-report, kor-deslop and hands-on-workshop (rule statements, the E-5
   rows, regex definitions and `lint_prose.py` are left out; the templates are not read).
+  The word rule of 2026-12-16, with the pattern read from `HARD_RE` of `lint_prose.py`: no `판` for a version of a
+  text, a figure or a page in the documents and Python scripts of any skill of the author (rule statements, the
+  `style.md` row, regex definitions and `lint_prose.py` are left out; the scanner has a self-test on made-up lines).
   The word rule of 2026-12-08, with the patterns read from `HARD_RE` of `lint_prose.py`: none of the nine words in
   the documents and Python scripts of any skill of the author (the two vendored skills and aws-diagram-design are
   not read; lines that state the rule, the nine rows of `style.md`, the five rows of `lexicon.md` whose headword is

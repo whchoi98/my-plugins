@@ -199,40 +199,40 @@ def main():
         keep(out, folder, slug, 2)
         open(os.path.join(folder, "digest"), "w", encoding="utf-8").write(now + "\n")
         kept.append(number)
-        print("판 %s: 지금 빌드한 페이지를 보존했습니다." % number)
+        print("버전 %s: 지금 빌드한 페이지를 보존했습니다." % number)
     else:
-        print("판 %s: 마지막으로 보존한 판과 같습니다. 화면만 다시 만듭니다." % kept[-1])
+        print("버전 %s: 마지막으로 보존한 버전과 같습니다. 화면만 다시 만듭니다." % kept[-1])
 
     after = "versions/%s/%s" % (kept[-1], name)
     after_note = counts(os.path.join(review, "versions", kept[-1], name))
     title = html.escape(str((meta.get("title") or {}).get("ko", slug)))
     before = None
-    lead = "지금 빌드한 페이지입니다. 고친 뒤에 다시 만들면 이 판이 왼쪽에, 고친 판이 오른쪽에 나란히 나옵니다."
+    lead = "지금 빌드한 페이지입니다. 고친 뒤에 다시 만들면 이 버전이 왼쪽에, 고친 버전이 오른쪽에 나란히 나옵니다."
     if len(kept) >= 2:
-        before = ("이전 판(%s)" % kept[-2], "versions/%s/%s" % (kept[-2], name),
+        before = ("이전 버전(%s)" % kept[-2], "versions/%s/%s" % (kept[-2], name),
                   counts(os.path.join(review, "versions", kept[-2], name)))
-        lead = "왼쪽은 이전에 보여 드린 판, 오른쪽은 고친 판입니다. 두 쪽을 각각 스크롤해 비교합니다."
+        lead = "왼쪽은 이전에 보여 드린 버전, 오른쪽은 고친 버전입니다. 두 쪽을 각각 스크롤해 비교합니다."
     elif blog:
         found = sorted(glob.glob(os.path.join(blog, "docs", "techblog", "*", name)))
         if found and digest(os.path.dirname(found[0]), slug) != now:
             keep(os.path.dirname(found[0]), os.path.join(review, "published"), slug, 1)
             before = ("게시본", "published/" + name, counts(os.path.join(review, "published", name)))
-            lead = "왼쪽은 지금 게시된 글, 오른쪽은 고친 판입니다. 두 쪽을 각각 스크롤해 비교합니다."
+            lead = "왼쪽은 지금 게시된 글, 오른쪽은 고친 버전입니다. 두 쪽을 각각 스크롤해 비교합니다."
         elif found:
             lead = "지금 빌드한 페이지입니다. 블로그 저장소의 게시본과 같습니다."
     cols = (column(before[0], before[1], before[2]) if before else "") + column(
-        "고친 판(%s)" % kept[-1] if before else "초안(%s)" % kept[-1], after, after_note)
+        "고친 버전(%s)" % kept[-1] if before else "초안(%s)" % kept[-1], after, after_note)
     earlier = ""
     if len(kept) > 2:
-        earlier = " 그 앞의 판: " + ", ".join('<a href="versions/%s/%s" target="_blank" rel="noopener">%s</a>' % (v, name, v)
+        earlier = " 그 앞의 버전: " + ", ".join('<a href="versions/%s/%s" target="_blank" rel="noopener">%s</a>' % (v, name, v)
                                            for v in kept[:-2]) + "."
     page = ("<!doctype html>\n<html lang=\"ko\">\n<head>\n<meta charset=\"utf-8\">\n"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>%s: 리뷰</title>\n<style>%s</style>\n"
             "</head>\n<body>\n<header>\n<h1>%s</h1>\n<p>%s%s</p>\n</header>\n<div class=\"cols%s\">\n%s\n</div>\n</body>\n</html>\n"
             % (title, STYLE, title, lead, earlier, "" if before else " one", cols))
     open(os.path.join(review, "index.html"), "w", encoding="utf-8").write(page)
-    print("리뷰 화면: %s (%s)" % (os.path.join(review, "index.html"), "나란히 보기: 왼쪽 %s, 오른쪽 새 판" % before[0] if before else "한 판"))
-    print("  새 판: " + after_note)
+    print("리뷰 화면: %s (%s)" % (os.path.join(review, "index.html"), "나란히 보기: 왼쪽 %s, 오른쪽 새 버전" % before[0] if before else "버전 하나"))
+    print("  새 버전: " + after_note)
     if before:
         print("  %s: %s" % (before[0], before[2]))
     if not os.path.exists(link):

@@ -177,6 +177,8 @@ pair, map each finding bullet 1:1 to a strategy bullet in the same order.
 Speaker notes are a SEPARATE register: full 합쇼체 narration that walks through the slide
 ("...현황입니다. ...보여줍니다."), one sentence per line - distinct from the compressed body copy.
 
+For a new Korean finding or speaker note, use [문맥에 따라 달라지는 교정 예](../kor-deslop/references/patterns.md#문맥에-따라-달라지는-교정-예) if two sources disagree: name the metric whose reported values differ. Keep the card concise and the note in 합쇼체. Leave approved customer copy, quotations, UI labels, identifiers and figures unchanged on subsequent builds.
+
 ## HARD RULES (do not violate - these prevent the defects we hit)
 1. **Tables fit the box.** Column widths must sum to **≤ card inner width** (`L.w`); never let the
    table overhang the right border. Table font **8pt**; row height **≥ the real line height** (use

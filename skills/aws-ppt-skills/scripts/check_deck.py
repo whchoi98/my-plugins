@@ -18,7 +18,14 @@ Checks
          slide text ending in a predicate (~합니다, ~입니다 ...) instead of a noun phrase,
          fonts other than NanumSquareOTF Bold / D2Coding, top-anchored text outside code boxes,
          speaker notes shorter than 4 lines, each "photo:" picture (named so that the report can say
-         which screenshots or photos the deck holds)
+         which screenshots or photos the deck holds),
+         a bulleted list (lists are numbered by PowerPoint),
+         a list marker typed into the text ("1. ", "- " or a circled number in front of two or more
+         paragraphs of one text box),
+         a numbered item that wraps to a second line (the width of the line is taken from the advance
+         widths of NanumSquareOTF Bold; one item, one line),
+         a numbered item that wraps in the QA picture: it fits by those widths and is too wide only with
+         the space LibreOffice adds where Hangul meets a Latin letter, a digit or a mark
 
 Usage
   python3 check_deck.py <Deck>.pptx
@@ -54,6 +61,9 @@ TEXT_GAP = 0.25                    # a bar this close to the left of one text bo
 PILL_ADJ = 40000                   # corner radius / shorter side, in 1/100000 (50000 is a full capsule)
 PILL_MAX_H = 0.50                  # a badge is small; a tall rounded panel is not one
 COLORED = 48                       # max - min of the RGB channels; grays and white are hairlines, not accents
+# Lists (SKILL.md "Lists", "One item, one line"). A number, a dash or a symbol typed in front of a paragraph:
+LIST_MARK = re.compile(r"^\s*(?:\(?\d{1,2}[.)]\s|[①-⑳]|[-*•∙▪■●○◦‣–]\s)")
+DEFAULT_INSET = 91440              # left and right inset of a text box that names none (0.1 in)
 
 
 def _box(el):
@@ -168,6 +178,74 @@ def design_tells(sp_tree, scale):
     return found
 
 
+# Advance widths of U+0020 to U+007E in 1/1000 em: ASCII_W of the helper block of SKILL.md, number for number.
+ASCII_W = (250, 300, 387, 614, 628, 893, 677, 228, 337, 337, 469, 600, 294, 420, 294, 437, 610, 610, 610, 610, 610, 610,
+           610, 610, 610, 610, 354, 354, 610, 610, 610, 542, 993, 673, 635, 644, 688, 598, 568, 671, 697, 263, 472, 655,
+           546, 850, 701, 706, 617, 698, 645, 616, 571, 684, 673, 975, 655, 625, 613, 389, 959, 389, 524, 500, 610, 552,
+           596, 509, 596, 562, 386, 596, 599, 259, 276, 561, 253, 899, 599, 588, 596, 596, 417, 498, 389, 595, 522, 765,
+           525, 526, 493, 449, 294, 449, 600)
+
+
+def _line_em(text, spaced=True):
+    """Width of one line in em: the numbers of lineW() in the helper block of SKILL.md. Hangul and every other glyph
+    outside ASCII 0.91 em (NanumSquareOTF Bold), an ASCII character its own advance, and 0.25 em where Hangul meets
+    a Latin letter, a digit or a mark (the space LibreOffice adds there). spaced=False leaves that space out: the
+    width by the advance widths of the font alone."""
+    width, prev = 0, 0      # prev: 1 after Hangul or another East Asian glyph, 2 after a Latin letter, a digit or a mark
+    for ch in text:
+        cp = ord(ch)
+        kind = 1 if cp > 0x2E7F else 2 if 0x20 < cp < 0x250 else 0
+        width += ASCII_W[cp - 0x20] if 0x20 <= cp <= 0x7E else 910
+        if spaced and kind and prev and kind != prev:
+            width += 250
+        if kind:
+            prev = kind
+    return width / 1000
+
+
+def list_tells(sp_tree):
+    """Bulleted lists, list markers typed into the text and numbered items that wrap. Returns warning texts."""
+    found = []
+    for sp in sp_tree.iter(f"{P}sp"):
+        body = sp.find(f"{P}txBody")
+        if body is None or sp.find(f"{P}nvSpPr/{P}nvPr/{P}ph") is not None:
+            continue
+        if "D2Coding" in {el.get("typeface") for el in sp.iter(f"{A}latin")}:
+            continue   # code keeps its own lines, prompts and dashes
+        box, body_pr = _box(sp), body.find(f"{A}bodyPr")
+        inner = None   # width the text can use, in EMU; None when the box does not wrap its text
+        if box is not None and body_pr is not None and body_pr.get("wrap", "square") != "none":
+            inner = box[2] - int(body_pr.get("lIns", DEFAULT_INSET)) - int(body_pr.get("rIns", DEFAULT_INSET))
+        bullets, typed = [], []
+        for para in body.iter(f"{A}p"):
+            line = "".join(t.text or "" for t in para.iter(f"{A}t")).strip()
+            if not line:
+                continue
+            ppr = para.find(f"{A}pPr")
+            if ppr is not None and ppr.find(f"{A}buChar") is not None:
+                bullets.append(line)
+            elif ppr is not None and ppr.find(f"{A}buAutoNum") is not None:
+                sizes = [int(r.get("sz")) for r in para.iter(f"{A}rPr") if r.get("sz")]
+                if inner is None or not sizes:
+                    continue
+                room, em = inner - int(ppr.get("marL", "0")), max(sizes) / 100 * 12700     # EMU; one em of the largest run
+                if _line_em(line, False) * em > room:
+                    found.append(f"list item wraps to a second line ('{line[:16].rstrip()}') - one item, one line: "
+                                 "shorten it, or let fitList() place the list")
+                elif _line_em(line) * em > room:
+                    found.append(f"list item wraps in the QA picture ('{line[:16].rstrip()}') - it fits by the advance widths "
+                                 "of the font; LibreOffice adds space where Hangul meets a Latin letter, a digit or a mark: "
+                                 "check the slide in PowerPoint before shortening it")
+            elif LIST_MARK.match(line):
+                typed.append(line)
+        if bullets:
+            found.append(f"bulleted list ('{bullets[0][:16].rstrip()}') - a list is numbered by PowerPoint: "
+                         "numbered(), add2Col(), addCardGrid()")
+        if len(typed) >= 2:
+            found.append(f"list marker typed into the text ('{typed[0][:16].rstrip()}') - let PowerPoint number the list: numbered()")
+    return found
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print(__doc__)
@@ -237,6 +315,7 @@ def main() -> int:
             else:
                 errors.append(f"{tag}: picture '{name}' ({size}) is neither an AWS icon (addIcon) nor a user-supplied photo (addPhoto) - {REDRAW}")
         errors.extend(f"{tag}: {msg}" for msg in design_tells(sp_tree, w / 10.0))
+        warns.extend(f"{tag}: {msg}" for msg in list_tells(sp_tree))
         for gf in slide.shapes:
             if getattr(gf, "has_chart", False) and gf.has_chart:
                 part = gf.chart.part

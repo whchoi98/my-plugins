@@ -12,7 +12,8 @@ build never draws them.
 It also
   * copies pictures, native charts (with their embedded Excel workbook) and hyperlinks,
   * writes speaker notes one sentence per line (each line becomes its own paragraph),
-  * gives every bullet the color and font of its own text (pptxgenjs writes neither),
+  * gives every list number and every bullet the color and font of its own text (pptxgenjs writes
+    no color, and the theme's heading font for a number),
   * embeds the vector SVG for pictures named "svg:<file.svg>" (PNG stays as the fallback). The
     embedded copy gets an opaque backdrop in the slide color, xlink:href and an intrinsic size,
     and the PNG fallback is flattened onto the same color, so dark-theme diagrams never vanish
@@ -198,16 +199,22 @@ def add_slide_number(slide, layout) -> None:
 
 
 def normalize_bullets(root) -> None:
-    """Give every bulleted paragraph the color and font of its own text.
+    """Give the number of every numbered paragraph, and every bullet, the color and font of its own text.
 
-    pptxgenjs writes <a:buChar> without <a:buClr>/<a:buFont>, so the bullet falls back to the
-    template's list style (tx1, minor font) and can drift from the text color.
+    pptxgenjs writes <a:buAutoNum> with the theme's heading font ("+mj-lt") and no <a:buClr>, and
+    <a:buChar> with neither, so the mark falls back to the template's list style (tx1, a theme
+    font) and drifts from the text. startAt="1" is dropped from a number: 1 is the default, and
+    PowerPoint writes no startAt on a list that starts at 1.
     """
-    bu_after_clr = ("buSzTx", "buSzPct", "buSzPts", "buFontTx", "buFont", "buChar")
+    bu_after_clr = ("buSzTx", "buSzPct", "buSzPts", "buFontTx", "buFont", "buAutoNum", "buChar")
     for ppr in root.iter(q(A_NS, "pPr")):
-        bu_char = ppr.find(q(A_NS, "buChar"))
-        if bu_char is None:
+        mark = ppr.find(q(A_NS, "buAutoNum"))
+        if mark is None:
+            mark = ppr.find(q(A_NS, "buChar"))
+        if mark is None:
             continue
+        if mark.get("startAt") == "1":
+            del mark.attrib["startAt"]
         para = ppr.getparent()
         if ppr.find(q(A_NS, "buClr")) is None and ppr.find(q(A_NS, "buClrTx")) is None:
             clr = para.find(f"{q(A_NS, 'r')}/{q(A_NS, 'rPr')}/{q(A_NS, 'solidFill')}/{q(A_NS, 'srgbClr')}")
@@ -216,10 +223,14 @@ def normalize_bullets(root) -> None:
                 etree.SubElement(bu_clr, q(A_NS, "srgbClr"), val=clr.get("val"))
                 anchor = next(c for c in ppr if isinstance(c.tag, str) and etree.QName(c).localname in bu_after_clr)
                 anchor.addprevious(bu_clr)
-        if ppr.find(q(A_NS, "buFont")) is None and ppr.find(q(A_NS, "buFontTx")) is None:
-            latin = para.find(f"{q(A_NS, 'r')}/{q(A_NS, 'rPr')}/{q(A_NS, 'latin')}")
-            if latin is not None and latin.get("typeface"):
-                bu_char.addprevious(etree.Element(q(A_NS, "buFont"), typeface=latin.get("typeface")))
+        latin = para.find(f"{q(A_NS, 'r')}/{q(A_NS, 'rPr')}/{q(A_NS, 'latin')}")
+        if latin is None or not latin.get("typeface"):
+            continue
+        bu_font = ppr.find(q(A_NS, "buFont"))
+        if bu_font is not None and bu_font.get("typeface", "").startswith("+"):
+            bu_font.set("typeface", latin.get("typeface"))       # a theme font name: the heading font, not the text font
+        elif bu_font is None and ppr.find(q(A_NS, "buFontTx")) is None:
+            mark.addprevious(etree.Element(q(A_NS, "buFont"), typeface=latin.get("typeface")))
 
 
 def copy_shapes(src_slide, dst_slide, copier: Copier) -> None:

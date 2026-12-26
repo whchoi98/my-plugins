@@ -124,7 +124,12 @@ assert_contains "aws-blog-skills SKILL.md: 이득 and 까닭 are HARD" "$(cat "$
 # Word rule of 2026-11-22: 트레이드 오프가 있다 for 대가가 있다 (something gained comes with something lost)
 assert_eq "style.md: the 대가가 있다 row says to write 트레이드 오프가 있다" "1" \
     "$(printf '%s\n' "$AB_STYLE" | grep -cE '^\| 대가가 있다 [^|]*\| 트레이드 오프가 있다 \|' || true)"
-for ab_hint in '"챕터, 장 (2026-11-18 확정)"' '"비교하다 (2026-11-18 확정)"' '"트레이드 오프가 있다 (2026-11-22 확정)"'; do
+# Word rule of 2026-12-16: 버전 for 판 where it names a version of a text, a figure or a page
+assert_eq "style.md: the 판 row says to write 버전" "1" \
+    "$(printf '%s\n' "$AB_STYLE" | grep -cE '^\| 판 \([^|]*\| 버전 \|' || true)"
+assert_contains "aws-blog-skills SKILL.md: 판 for a version is written 버전, and the word is HARD" "$(cat "$SKILL_DIR/SKILL.md")" \
+    '글, 그림, 페이지의 버전을 가리키는 "판"은 "버전"으로 쓴다("이전 판"은 "이전 버전", "영어판"은 "영어 버전"). 이 낱말도 HARD이고 판단, 게시판, 배포판 같은 합성어와 수를 센 "한 판"은 제외한다(2026-12-16 확정).'
+for ab_hint in '"챕터, 장 (2026-11-18 확정)"' '"비교하다 (2026-11-18 확정)"' '"트레이드 오프가 있다 (2026-11-22 확정)"' '"버전 (2026-12-16 확정)"'; do
     grep -qF -- "$ab_hint" "$SKILL_DIR/scripts/lint_prose.py" && pass "lint_prose.py HARD_RE has the hint $ab_hint" \
         || fail "lint_prose.py HARD_RE has the hint $ab_hint" "style.md has the row but lint_prose.py does not"
 done

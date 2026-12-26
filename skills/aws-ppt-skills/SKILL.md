@@ -58,7 +58,7 @@ Source material the user supplies or that you fetch (GitHub repos, documents, PD
 | `assets/fonts/D2Coding-Ver1.3.2-20180524.ttf` | Code font (naver/d2codingfont, SIL OFL 1.1) |
 | `scripts/install_fonts.sh` | Installs both fonts and the fontconfig aliases so LibreOffice QA renders the real typefaces |
 | `scripts/apply_template.py` | Stage 2: re-homes built slides onto the template layouts |
-| `scripts/check_deck.py` | Rule lint: template applied, no drawn footer, punctuation, noun phrases, fonts, chart workbooks, notes, pictures (an `icon:` picture of icon size or a `photo:` picture the user supplied; an SVG or any other picture is an error) |
+| `scripts/check_deck.py` | Rule lint: template applied, no drawn footer, punctuation, noun phrases, fonts, chart workbooks, notes, pictures (an `icon:` picture of icon size or a `photo:` picture the user supplied; an SVG or any other picture is an error), lists (a bulleted list, a list marker typed into the text and a numbered item that wraps are warnings) |
 | `scripts/deck_to_html.py` | HTML deck: converts the finished `.pptx` into one self-contained `.html` (slide content as HTML and SVG, template chrome as pictures, subset fonts, notes for the presenter view) |
 | `scripts/preview_html_deck.py` | HTML deck QA: screenshots every slide, the slide list and the presenter view, and tries the keys (Playwright) |
 | `assets/html/deck.css`, `assets/html/deck.js` | The page's stage, controls and presenter view. `deck_to_html.py` puts both into every page unchanged |
@@ -107,6 +107,9 @@ The template is a read-only source of truth: never edit it and never ship it as 
 - **Accent bars on an edge**: Never. No colored bar along the left, right or top edge of a card, a row or a callout box (side accent bar), and no card with a thick colored border on one side only (side-tab card). A box is set apart by its fill and one hairline border all around; the emphasis goes into the label (`subtitleOrange`). A data bar of `addBudgetBars()` is not an accent bar: the helper names its shape `data:<label>`.
 - **Pill badges**: Never. No label in a capsule (a rounded box whose corner radius is 40% or more of its shorter side) for a status, a tag, a category, a count or an eyebrow above a title. A label is plain text in the label color. Where a container is needed, it is a rectangle with `rectRadius` 0.04" to 0.06". A number in a circle (a step marker) is not a badge.
 - **Definition box text**: In a definition, key-point or rule callout (`addDefBox()`), write ONE phrase per line - pass an array; the helper `\n`-joins it. When 2+ lines exceed the box, the box height auto-expands to fit every line (use `addDefBox()`, which computes and returns the height). Text must never overflow the box.
+- **Lists**: Numbered, never bulleted (user rule of 2026-12-13). The points of a card, of a two-column card and of any text box that lists items are a PowerPoint numbered list, `1.` `2.` `3.`, written by `numbered()` (`addCardGrid()` and `add2Col()` call it): the number is never typed into the text, and PowerPoint renumbers the list when an item is added or removed. No `•` bullet, and no dash or symbol typed in front of an item. The number takes the color and the font of its text (`apply_template.py` writes both). Not a list: a definition and its remark in a title card (`list: false`), the phrases of a definition box, the rows of a table, code. Items can be reordered or removed one at a time; lines that read on from each other cannot, and stay plain lines. The rows of `addSteps()` keep their number in a circle: a step marker in its own box, not a number typed into the text.
+- **One item, one line**: Every list item is its own paragraph and stays on one line (user rule of 2026-12-13). Pass one array entry per item: never join two items in one string and never break an item with `\n`. `fitList()` places the list so that no item wraps: the list takes the text column of the card, then the whole width of the card, then a smaller size down to the base size. When the build still prints `WARN ...: a list item does not fit on one line`, shorten the item or split it into two items, and move the detail that no longer fits into the speaker script: a list item never wraps.
+- **Icons**: On by default (user request of 2026-12-13). Every Agenda row and every card of a card grid carries one icon for its subject. A two-column card and a numbered row take one when their subject has one. The icon is the official icon of an AWS service, and a pictogram or a concept icon for anything else. The build prints `NOTE ...: no icon` for a row or a card without one; a group that carries none on purpose passes `{ icons: false }`. Places and sizes are in "Pictograms and concept icons".
 - **Vertical alignment**: All text boxes must use `valign: "middle"`. Top alignment is forbidden (code boxes excepted).
 - **Line spacing**: `lineSpacingMultiple: 1.5` for content body text. Display text on cover/Agenda/divider slides uses 1.0-1.2.
 - **Speaker scripts**: EVERY slide must include a detailed Korean script via `s.addNotes([...])`, one sentence per array item. `apply_template.py` writes each sentence as its own paragraph.
@@ -160,7 +163,7 @@ Helpers take design sizes; the output column is what PowerPoint shows on the 13.
 | Closing: GitHub link / tagline, presenter, contact | 18 / 11 | 24 / 15 |
 | Chart axis, data labels, legend | 10 | 13 |
 | Code (`addCodeBox`, autoshrink floor 8.5) | 10 | 13 |
-| Sparse-box auto-fit ceiling (`add2Col` bullets, `addTable` rows; labels grow in proportion) | 16 (50명 미만) / 18 (100명 이상) | 21 / 24 |
+| Sparse-box auto-fit ceiling (`add2Col` list items, `addTable` rows; labels grow in proportion) | 16 (50명 미만) / 18 (100명 이상) | 21 / 24 |
 
 ```javascript
 // in the helper block: SZ follows AUDIENCE and is the default for every body helper
@@ -187,6 +190,7 @@ const SZ = AUDIENCE === "large" ? { emph: 16, body: 14 } : { emph: 13, body: 11 
 - Keep the source meaning and technical terms; cut filler, never drop key information.
 - No trailing period after a noun phrase. In `addDefBox()` pass one phrase per array item.
 - Speaker notes stay full 존댓말 sentences (see Korean Speaker Script Rules).
+- For new Korean slide copy and notes, consult [문맥에 따라 달라지는 교정 예](../kor-deslop/references/patterns.md#문맥에-따라-달라지는-교정-예) when a phrase is ambiguous. For a GPU configuration step, the slide can say `정밀도 선택` and the notes `정밀도를 선택합니다`. Preserve approved wording, quoted UI labels, technical identifiers and measured values, including when rebuilding a deck.
 - `check_deck.py` warns on predicate endings in slide text.
 
 ---
@@ -235,7 +239,7 @@ const SZ = AUDIENCE === "large" ? { emph: 16, body: 14 } : { emph: 13, body: 11 
 - **Header**: "Agenda" 26pt bold `ink` at `(0.42", 0.28")` + deck subtitle 14pt `subtitleOrange` `charSpacing 1` at `(0.42", 0.92")`
 - **Rows** (one per chapter, max 7): full-width 9.16" `bgCard` roundRect, h 0.46", pitch 0.50", starting `y=1.38"`; each row has its number 16pt `subtitleOrange` at x 0.62", title 12pt `ink` at `(1.20", y+0.02")`, meta 9pt `slate` at `(1.20", y+0.24")`, title and meta w 8.20"
 - **No time on the Agenda**: rows carry number, title and meta only - no time budget, duration or clock column
-- **Optional pictogram**: a row with `icon: { png, ref }` shows a pictogram or a concept icon for the subject of the chapter at its right end (0.38", vertically centered); title and meta end 0.10" before it. Give every row one or none, never a mix that leaves some rows bare
+- **Icon on every row**: a row carries `icon: { png, ref }`, a pictogram or a concept icon for the subject of the chapter (the official icon when the chapter is about one AWS service), at its right end (0.38", vertically centered); title and meta end 0.10" before it. The build prints `NOTE agenda row "<title>": no icon` for a row without one. An agenda that carries none on purpose passes `{ icons: false }` as the fourth argument; never a mix that leaves some rows bare
 - 7 rows auto-shrink the pitch; for 8+ chapters group into max 7 parts or split into two agenda slides
 
 ---
@@ -360,15 +364,17 @@ function addCoverSlide(s, o) {
     .forEach(([t, sz, cc, y]) => s.addText(t, { x: 1.22, y: y, w: 7.30, h: 0.26, fontFace: FONT, fontSize: sz, color: cc, valign: "middle", lineSpacingMultiple: 1.2 }));
 }
 
-// ── Type E agenda; rows = [{ num, title, meta, icon? }], max 7 rows. No time budget column ──
-//    icon = { png, ref }: a pictogram or concept icon at the right end of the row (what the chapter is about)
-function addAgendaSlide(s, subtitle, rows) {
+// ── Type E agenda; rows = [{ num, title, meta, icon }], max 7 rows. No time budget column ──
+//    icon = { png, ref }: a pictogram or concept icon at the right end of the row (what the chapter is about).
+//    Every row carries one; opts = { icons: false } for an agenda that carries none on purpose
+function addAgendaSlide(s, subtitle, rows, opts = {}) {
   s.addText("Agenda", { x: 0.42, y: 0.28, w: 9.16, h: 0.62, fontFace: FONT, fontSize: 26, bold: true, color: C.ink, valign: "middle", lineSpacingMultiple: 1.2 });
   s.addText(subtitle, { x: 0.42, y: 0.92, w: 9.16, h: 0.38, fontFace: FONT, fontSize: 14, color: C.subtitleOrange, charSpacing: 1, valign: "middle", lineSpacingMultiple: 1.2 });
   const pitch = rows.length <= 6 ? 0.50 : (4.84 - 1.38) / rows.length;
   const h = Math.min(0.46, pitch - 0.04);
   rows.forEach((r, i) => {
     const y = 1.38 + i * pitch;
+    wantIcon("agenda row", r, opts);
     s.addShape("roundRect", { x: 0.42, y: y, w: 9.16, h: h, fill: { color: C.bgCard }, line: { color: C.hairline, width: 0.75 }, rectRadius: 0.06 });
     s.addText(r.num, { x: 0.62, y: y, w: 0.55, h: h, fontFace: FONT, fontSize: 16, color: C.subtitleOrange, valign: "middle", lineSpacingMultiple: 1.2 });
     const ic = r.icon ? Math.min(0.38, h - 0.08) : 0;   // the title and meta boxes end before the icon
@@ -437,48 +443,114 @@ function addDefBox(s, label, body, y, opts = {}) {
   return h;
 }
 
-// ── 4-card horizontal grid; cards = [{ label, title, body, icon? }] ──
-//    icon = { png, ref }: a pictogram or concept icon in the top right corner; label and title leave it free
-function addFourCardGrid(s, cards, opts = {}) {
-  const bodyY  = opts.y || 2.70;
-  const bodyH  = opts.h || 1.80;
-  const gap    = 0.10;
-  const cardW  = (9.16 - gap * 3) / 4;
-  const SZ_EMPH = opts.emph || SZ.emph;
-  const SZ_BODY = opts.body || SZ.body;
+// ── Lists and icons (user rules of 2026-12-13): a list is numbered by PowerPoint, every item is its own
+//    paragraph on one line, and every Agenda row and card carries an icon ──
+// lineW(): width of one line in design inches, at the whole point size newSlide() writes. Hangul and every other
+//    glyph outside ASCII count 0.91 em: the advance of NanumSquareOTF Bold, the font the slides name (the bundled
+//    NanumSquareOTF_ac Bold, which stands in where that font is not installed, is narrower, 0.86 em). An ASCII
+//    character takes its own advance from ASCII_W, the same in both fonts. Where Hangul meets a Latin letter, a digit
+//    or a mark, 0.25 em is added: LibreOffice, which draws the QA pictures, puts that space there. check_deck.py
+//    holds the same numbers (_line_em()), so the build, the lint and the QA pictures agree on what fits.
+//    ASCII_W: the advance widths of U+0020 to U+007E, in 1/1000 em.
+const ASCII_W = [
+  250, 300, 387, 614, 628, 893, 677, 228, 337, 337, 469, 600, 294, 420, 294, 437, 610, 610, 610, 610, 610, 610, 610, 610,
+  610, 610, 354, 354, 610, 610, 610, 542, 993, 673, 635, 644, 688, 598, 568, 671, 697, 263, 472, 655, 546, 850, 701, 706,
+  617, 698, 645, 616, 571, 684, 673, 975, 655, 625, 613, 389, 959, 389, 524, 500, 610, 552, 596, 509, 596, 562, 386, 596,
+  599, 259, 276, 561, 253, 899, 599, 588, 596, 596, 417, 498, 389, 595, 522, 765, 525, 526, 493, 449, 294, 449, 600];
+function lineW(t, size) {
+  let w = 0, prev = 0;   // prev: 1 after Hangul or another East Asian glyph, 2 after a Latin letter, a digit or a mark
+  for (const ch of String(t)) {
+    const cp = ch.codePointAt(0), kind = cp > 0x2E7F ? 1 : cp > 0x20 && cp < 0x250 ? 2 : 0;
+    w += (cp >= 0x20 && cp <= 0x7E ? ASCII_W[cp - 0x20] : 910) + (kind && prev && kind !== prev ? 250 : 0);
+    if (kind) prev = kind;
+  }
+  return w / 1000 * (Math.round(size * S) / S) / 72;
+}
+// numbered(): the paragraphs of a numbered list, one per item. PowerPoint writes "1." "2." "3." in a hanging indent
+//    of 1.6 times the size; the text holds no number. Use it in any s.addText() that lists points.
+function numbered(items, size, color) {
+  return items.map((t) => ({ text: t, options: { bullet: { type: "number", style: "arabicPeriod", indent: Math.round(size * 1.6) }, color: color || C.charcoal } }));
+}
+// fitList(): where a list goes so that no item wraps. items = the items of every card of the group, w = card width,
+//    inset = distance of the text column from the card edge. Returns { dx, w, size } for the text box (x = card x + dx):
+//    the text column, then the whole card width, then a smaller size down to floor (0.5pt steps).
+//    An item that still does not fit is named in a WARN line of the build: shorten that item.
+function fitList(items, w, inset, size, floor, where) {
+  const need = (sz) => Math.max(...items.map((t) => lineW(t, sz))) * 1.03 + Math.round(sz * 1.6) / 72 + 0.20;
+  let box = { dx: inset, w: w - 2 * inset, size: size };
+  if (need(size) > box.w) box = { dx: 0, w: w, size: size };
+  while (need(box.size) > box.w && box.size > floor) box.size -= 0.5;
+  if (need(box.size) > box.w) console.warn(`WARN ${where}: a list item does not fit on one line, shorten it: "${items.reduce((a, t) => (lineW(t, floor) > lineW(a, floor) ? t : a))}"`);
+  return box;
+}
+// wantIcon(): icons are on by default. A row or a card without one is named in a NOTE line of the build;
+//    a group that carries none on purpose passes { icons: false }.
+function wantIcon(kind, item, opts = {}) {
+  if (!item.icon && opts.icons !== false) console.warn(`NOTE ${kind} "${item.title}": no icon (give it icon: { png, ref }, or pass { icons: false } for a group without icons)`);
+}
+
+// ── Card grid, 2 to 4 cards side by side; cards = [{ label, title, body, icon }] ──
+//    body: an array is a numbered list, one item per entry, each on one line (opts.list === false: plain lines,
+//          one phrase per entry); a string is one paragraph.
+//    No label on any card: title cards (the title in the accent color, no hairline, the body right under it).
+//    icon = { png, ref }: top right corner; label and title end before it. Every card carries one
+//          (opts.icons === false for a grid that carries none on purpose).
+//    opts = { y, h, titleH, icon, list, icons, emph, body }. titleH: 0.62 holds a two-line title (the default),
+//          0.46 a one-line title, 0.36 the title of a title card. icon: 0.50 under a two-line title, 0.38 otherwise.
+function addCardGrid(s, cards, opts = {}) {
+  const y = opts.y || 2.70, h = opts.h || 1.80, gap = 0.10;
+  const cw = (9.16 - gap * (cards.length - 1)) / cards.length;
+  const emph = opts.emph || SZ.emph, base = opts.body || SZ.body;
+  const labelled = cards.some((c) => c.label);
+  const titleH = opts.titleH ?? (labelled ? 0.62 : 0.36);
+  const ic = opts.icon ?? (labelled && titleH >= 0.60 ? 0.50 : 0.38);
+  const titleY = y + (labelled ? 0.28 : 0.06), bodyY = titleY + titleH + 0.08;
+  const bodyH = y + h - (labelled ? 0.12 : 0.08) - bodyY;
+  const asList = opts.list !== false;
+  const items = asList ? cards.flatMap((c) => (Array.isArray(c.body) ? c.body : [])) : [];
+  const fit = items.length ? fitList(items, cw, 0.14, base, base, "addCardGrid") : null;   // one place for every list of the grid
 
   cards.forEach((card, i) => {
-    const x = 0.42 + i * (cardW + gap);
+    const x = 0.42 + i * (cw + gap);
+    wantIcon("card", card, opts);
     s.addShape("roundRect", {
-      x: x, y: bodyY, w: cardW, h: bodyH,
+      x: x, y: y, w: cw, h: h,
       fill: { color: C.bgCard },
       line: { color: C.hairline, width: 0.75 },
       rectRadius: 0.06,
     });
-    const ic = card.icon ? 0.50 : 0;
-    const headW = cardW - 0.28 - (ic ? ic + 0.08 : 0);
-    if (card.icon) addIcon(s, { png: card.icon.png, ref: card.icon.ref, x: x + cardW - 0.14 - ic, y: bodyY + 0.14, size: ic, alt: card.title });
-    s.addText(card.label, {
-      x: x + 0.14, y: bodyY + 0.06, w: headW, h: 0.22,
-      fontFace: FONT, fontSize: SZ_BODY, color: C.subtitleOrange,
+    const headW = cw - 0.28 - (card.icon ? ic + 0.08 : 0);
+    if (card.icon) addIcon(s, { png: card.icon.png, ref: card.icon.ref, x: x + cw - 0.14 - ic, y: y + (labelled ? 0.14 : 0.06), size: ic, alt: card.title });
+    if (card.label) s.addText(card.label, {
+      x: x + 0.14, y: y + 0.06, w: headW, h: 0.22,
+      fontFace: FONT, fontSize: base, color: C.subtitleOrange,
       charSpacing: 1.5, valign: "middle", lineSpacingMultiple: 1.5,
     });
     s.addText(card.title, {
-      x: x + 0.14, y: bodyY + 0.28, w: headW, h: 0.62,
-      fontFace: FONT, fontSize: SZ_EMPH, color: C.ink,
+      x: x + 0.14, y: titleY, w: headW, h: titleH,
+      fontFace: FONT, fontSize: emph, color: labelled ? C.ink : C.subtitleOrange,
       valign: "middle", lineSpacingMultiple: 1.5,
     });
-    s.addShape("line", {
-      x: x + 0.14, y: bodyY + 0.94, w: cardW - 0.28, h: 0,
+    if (labelled) s.addShape("line", {
+      x: x + 0.14, y: titleY + titleH + 0.04, w: cw - 0.28, h: 0,
       line: { color: C.hairlineSoft, width: 0.5 },
     });
-    s.addText(card.body, {
-      x: x + 0.14, y: bodyY + 0.98, w: cardW - 0.28, h: bodyH - 1.10,
-      fontFace: FONT, fontSize: SZ_BODY, color: C.charcoal,
-      valign: "middle", lineSpacingMultiple: 1.5,
-    });
+    if (asList && Array.isArray(card.body)) {
+      s.addText(numbered(card.body, fit.size), {
+        x: x + fit.dx, y: bodyY, w: fit.w, h: bodyH,
+        fontFace: FONT, fontSize: fit.size, color: C.charcoal,
+        valign: "middle", lineSpacingMultiple: 1.5,
+      });
+    } else {
+      s.addText([].concat(card.body).join("\n"), {
+        x: x + 0.14, y: bodyY, w: cw - 0.28, h: bodyH,
+        fontFace: FONT, fontSize: base, color: C.charcoal,
+        valign: "middle", lineSpacingMultiple: 1.5,
+      });
+    }
   });
 }
+const addFourCardGrid = addCardGrid;   // the name of this helper before 2026-12-13; build scripts that call it keep working
 
 // ── Bottom stat band (4 columns) - only when the four numbers are a real takeaway ──
 function addStatBand(s, stats, opts = {}) {
@@ -519,25 +591,28 @@ function fitSize(paras, w, h, base, max, o = {}) {
   return base;
 }
 
-// ── Two-column comparison cards (label + hairline + bulleted lines) ──
-// Sparse columns grow: bullets up to FIT_MAX.body, the label in proportion (both columns share sizes).
-// Bullets take the text color (apply_template.py writes the bullet color and font).
+// ── Two-column comparison cards (label + hairline + numbered list); a column = { label, lines, icon } ──
+// lines: one item per entry, numbered by PowerPoint (numbered()) and kept on one line (fitList()).
+// Sparse columns grow: items up to FIT_MAX.body, as long as every item stays on one line; the label grows
+// in proportion (both columns share sizes). The numbers take the color and font of the text (apply_template.py).
+// icon = { png, ref }: the icon of the column's subject at the right end of the label row; the label ends before it.
 function add2Col(s, left, right, opts = {}) {
-  const y = opts.y || 2.45, h = opts.h || 1.90, gap = 0.14;
+  const y = opts.y || 2.45, h = opts.h || 1.90, gap = 0.14, ic = 0.36;
   const w = (9.16 - gap) / 2, tw = w - 0.32;
   const baseEmph = opts.emph || SZ.emph, baseBody = opts.body || SZ.body;
   const areaY = y + 0.58, areaH = h - 0.68;              // hairline at y + 0.52, a little below the label
-  const body = Math.min(...[left, right].map((col) => fitSize(col.lines, tw, areaH, baseBody, opts.fit === false ? baseBody : FIT_MAX.body,
-    { indent: Math.round(baseBody * 1.1) / 72, after: 4 })));
+  const grown = Math.min(...[left, right].map((col) => fitSize(col.lines, tw, areaH, baseBody, opts.fit === false ? baseBody : FIT_MAX.body,
+    { indent: Math.round(baseBody * 1.6) / 72, after: 4 })));
+  const fit = fitList([...left.lines, ...right.lines], w, 0.16, grown, baseBody, "add2Col");   // one place for both lists
+  const body = fit.size;
   const emph = Math.min(FIT_MAX.emph, Math.max(baseEmph, Math.round(baseEmph * body / baseBody * 2) / 2));
-  const indent = Math.round(body * 1.1);
   [left, right].forEach((col, i) => {
     const x = 0.42 + i * (w + gap);
     s.addShape("roundRect", { x: x, y: y, w: w, h: h, fill: { color: C.bgCard }, line: { color: C.hairline, width: 0.75 }, rectRadius: 0.06 });
-    s.addText(col.label, { x: x + 0.16, y: y + 0.08, w: tw, h: 0.36, fontFace: FONT, fontSize: emph, color: C.subtitleOrange, charSpacing: 0.6, valign: "middle", lineSpacingMultiple: 1.5 });
+    if (col.icon) addIcon(s, { png: col.icon.png, ref: col.icon.ref, x: x + w - 0.16 - ic, y: y + 0.08, size: ic, alt: col.label });
+    s.addText(col.label, { x: x + 0.16, y: y + 0.08, w: tw - (col.icon ? ic + 0.08 : 0), h: 0.36, fontFace: FONT, fontSize: emph, color: C.subtitleOrange, charSpacing: 0.6, valign: "middle", lineSpacingMultiple: 1.5 });
     s.addShape("line", { x: x + 0.16, y: y + 0.52, w: tw, h: 0, line: { color: C.hairlineSoft, width: 0.5 } });
-    const runs = col.lines.map((t) => ({ text: t, options: { bullet: { code: "2022", indent: indent }, color: C.charcoal } }));
-    s.addText(runs, { x: x + 0.16, y: areaY, w: tw, h: areaH, fontFace: FONT, fontSize: body, color: C.charcoal, valign: "middle", lineSpacingMultiple: 1.5, paraSpaceAfter: 4 });
+    s.addText(numbered(col.lines, body), { x: x + fit.dx, y: areaY, w: fit.w, h: areaH, fontFace: FONT, fontSize: body, color: C.charcoal, valign: "middle", lineSpacingMultiple: 1.5, paraSpaceAfter: 4 });
   });
 }
 
@@ -791,8 +866,9 @@ let s = newSlide("COVER");
 addCoverSlide(s, { eyebrow: "Amazon Bedrock AgentCore", title: "...", subtitle: "...", tagline: "...", tagline2: "..." });
 s.addNotes(["안녕하세요, ...", "...", "..."]);
 
+const icon = (ref) => ({ png: "icons/" + ref.replace("/", "-") + ".png", ref: ref });   // a PNG of icon_png.py and its name
 s = newSlide("AGENDA");
-addAgendaSlide(s, "Runtime & Memory", [{ num: "01", title: "...", meta: "..." }]);
+addAgendaSlide(s, "Runtime & Memory", [{ num: "01", title: "...", meta: "...", icon: icon("pictogram/host") }]);
 
 s = newSlide("DIVIDER");
 addSectionDivider(s, "01", "...", "...");
@@ -800,7 +876,9 @@ addSectionDivider(s, "01", "...", "...");
 s = newSlide("CONTENT");
 addContentHeader(s, "...", "...");
 const boxH = addDefBox(s, "DEFINITION", ["세션 단위 microVM 격리 서버리스 호스팅 환경", "프레임워크, 모델 무관 컨테이너 이미지로 배포"], 1.45);
-addFourCardGrid(s, [/* 4 cards */], { y: 1.45 + boxH + 0.10, h: 1.95 });
+addCardGrid(s, [   // 2 to 4 cards; a body array is a numbered list, one item per entry, each on one line
+  { label: "RUNTIME", title: "세션 단위 격리", body: ["microVM 격리", "최대 8시간 세션", "컨테이너 이미지 배포"], icon: icon("pictogram/host") },
+  /* ... */], { y: 1.45 + boxH + 0.10, h: 1.95, titleH: 0.46 });
 
 s = newSlide("CLOSING");
 addClosingSlide(s, { github: "github.com/whchoi98/...", tagline: "..." });
@@ -821,7 +899,7 @@ pres.writeFile({ fileName: "<DeckName>_raw.pptx" });
 | Structure of a slide's content: flowchart, sequence, timeline, swimlane, quadrant, funnel/pyramid, Venn, loop, tree, org chart, layer stack, ER, state | `addNode()`, `addArrow()`, plain shapes | One shape per node with its text inside, lines with arrowheads, text boxes for labels |
 | Simple 2-4 element structures | `addSplitCompare()`, `addBudgetBars()`, 4-layer and step-flow patterns | Native shapes |
 | AWS service icon beside a label | `addIcon()` | One PNG picture per icon, named `icon:<set/name>`, 0.30-0.60 design. PNG from `../aws-infographic/scripts/icon_png.py` |
-| A subject that is not an AWS service (a person, a device, data, security, cost, an industry) | `addIcon()`, `addIconTiles()`, the `icon` field of a card or an agenda row | One PNG picture per pictogram (`pictogram/<name>`) or concept icon (`concept/<theme>-<name>`), named `icon:<set/name>`, 0.50-0.80 design. PNG from the same script with `--bold 2` |
+| A subject that is not an AWS service (a person, a device, data, security, cost, an industry) | `addIcon()`, `addIconTiles()`, the `icon` field of a card, a two-column card or an agenda row | One PNG picture per pictogram (`pictogram/<name>`) or concept icon (`concept/<theme>-<name>`), named `icon:<set/name>`, 0.36-0.80 design. PNG from the same script with `--bold 2` |
 | Screenshot or photo the user supplied | `addPhoto()` | One picture named `photo:<file>`. Never used for a diagram, a graph or text |
 
 - Read `references/diagrams.md` before the first diagram of a deck. It holds the diagram helpers (a second block pasted after the helper block above), the icon export, the group colors and an example. The four helpers return the geometry of what they drew, so an arrow runs from one node's side to the next (`addArrow(s, { from: a.r, to: b.l })`).
@@ -845,17 +923,22 @@ uv run --no-project --with playwright==1.64.1 --with pillow python -B "$SKILL_DI
 
 - `--theme dark` writes the white icon of the same name for the black theme, `--theme light` the dark-line icon for the white theme. The file and the reference keep the name: `icons/pictogram-user-desktop.png`, `icon:pictogram/user-desktop`.
 - `--bold` changes only pictograms and concept icons. Export official icons in a call without it, or in the same call: they come out as they are.
-- A pictogram is a line drawing with a margin inside its box, so it is placed larger than a service icon: 0.50 to 0.80 design. The 1.2 in limit of `check_deck.py` holds for it as for any `icon:` picture.
+- A pictogram is a line drawing with a margin inside its box, so where it stands on its own it is placed larger than a service icon: 0.50 to 0.80 design. In the corner of a card or at the end of a row it takes the size of the table below. The 1.2 in limit of `check_deck.py` holds for it as for any `icon:` picture.
+
+Icons are on by default (Core Constraints): every Agenda row and every card of a card grid carries one, and the helper puts it in the same place on every slide.
 
 | Place | How | Size (design) |
 |---|---|---|
-| Card | `addFourCardGrid()` with `icon: { png, ref }` on a card: top right corner, label and title end before it | 0.50 |
+| Card of a card grid | `addCardGrid()` with `icon: { png, ref }` on a card: top right corner, label and title end before it | 0.50 under a two-line title, 0.38 under a one-line title and in a title card |
+| Two-column card | `add2Col()` with `icon: { png, ref }` on a column: right end of the label row, the label ends before it | 0.36 |
 | Tile | `addIconTiles(s, tiles, opts)`: a grid of small cards, the icon above a name and one line of text; up to 6 across, more tiles wrap into the next row | 0.60 (`opts.size`) |
 | Agenda row | `addAgendaSlide()` with `icon: { png, ref }` on a row: right end of the row | 0.38 |
+| Numbered row | `addSteps()` of `../aws-infographic/references/ppt-deck.md` with `{ text, icon }` items: right end of the row | 0.48 |
 | Anywhere else | `addIcon()` beside a label or inside a diagram (`addNode()` takes `icon` as well) | 0.50 to 0.80 |
 
+- An icon never touches text: the text box beside it ends 0.08" to 0.10" before it (the helpers do this). An icon placed by hand with `addIcon()` follows the same gap.
 - A tile name is one line: about 6 Korean characters or 10 Latin letters at 6 columns. Use fewer columns (`opts.cols`) for a longer name.
-- One kind of icon per group: the cards of one grid, the tiles of one row and the rows of one agenda all carry pictograms or none. A tile row may mix a service icon with pictograms when the row lists both services and what stands around them.
+- One icon per item and the same place for every item of a group: the cards of one grid, the tiles of one row and the rows of one agenda all carry an icon, or the group passes `{ icons: false }` and none does. A group may mix a service icon with pictograms when it lists both services and what stands around them.
 - Pictograms carry no accent color. Do not tint them and do not place them on an accent fill.
 
 ---
@@ -883,18 +966,20 @@ Style:
 Common content patterns (use these names when sketching the deck outline):
 
 - **Agenda list**: `addAgendaSlide()` - full-width `bgCard` rows x (number / title / meta), max 7 rows (see Type E)
-- **2-column comparison**: Bad pattern (gray, `✗`) vs Good pattern (orange-accent, `✓`)
-- **4-card grid**: `addFourCardGrid()` - label / title (2 lines) / hairline / body; an optional pictogram in the top right corner of a card
+- **2-column comparison**: Bad pattern (gray, `✗`) vs Good pattern (orange-accent, `✓`); the mark belongs to the label of the column, never in front of a list item (`add2Col()`)
+- **Card grid**: `addCardGrid()` - 2 to 4 cards of label / title / hairline / body, with the icon of the card's subject in the top right corner. A `body` array is a numbered list, one item per entry and one line per item; a string is one paragraph. `titleH: 0.62` holds a two-line title (the default), `0.46` a one-line title. `addFourCardGrid()` is the same helper under its earlier name
+- **Title cards**: `addCardGrid()` with cards that carry no label - the title in the accent color with its icon beside it, and under it a definition and its remark as two plain lines (`{ list: false }`, one phrase per array entry). A title card is a short card, `h` 1.10 to 1.40: the two lines sit in the middle of the space under the title, so a taller card pushes them away from it. For terms, metrics and short definitions side by side, above or below a table, a chart, a diagram or a wide card; three points alone on a slide are labelled cards or numbered rows
+- **Numbered rows**: `addSteps()` (`../aws-infographic/references/ppt-deck.md`) - full-width rows with the step number in a circle, one line of text and, with `{ text, icon }` items, an icon at the right end. For a summary, a procedure or the points to take away
 - **Icon tiles**: `addIconTiles()` - small cards with one icon above a name and a line of text, up to 6 across; pictograms and concept icons for subjects that are not AWS services
 - **5x2 or 6x1 entity grid**: Smaller cards, fewer text lines per card
 - **Architecture 4-layer**: Edge → Compute → AI → Data with chevron `›` separators (real AWS architecture → `addGroup()`, `addService()`, `addArrow()`)
 - **6-row table**: Stack/Resources/Value columns for IaC breakdowns
 - **6-step flow**: Horizontal step boxes with chevron separators + security chain row below (branching or multi-actor flow → `addNode()`, `addArrow()`)
-- **2-column deep-dive**: Service A on left, Service B on right with bullet lists
+- **2-column deep-dive**: Service A on left, Service B on right, each a numbered list under a label with the service icon (`add2Col()`)
 - **3-column comparison**: 3 large cards side-by-side (e.g., for I/J/K scenarios)
-- **Two-column compare**: `add2Col()` - two `bgCard` cards, each with an orange label + hairline + bulleted lines. For A-vs-B, Chat-vs-Cowork, do/don't. The hairline sits 0.08" below the label box (y + 0.52) so it does not hug the orange text; bullets share the text color and font.
+- **Two-column compare**: `add2Col()` - two `bgCard` cards, each with an orange label + hairline + a numbered list, one item per line; a column with `icon: { png, ref }` shows the icon of its subject at the right end of the label row. For A-vs-B, Chat-vs-Cowork, do/don't. The hairline sits 0.08" below the label box (y + 0.52) so it does not hug the orange text; the numbers share the text color and font.
 - **Two-column table**: `addTable()` - rows of `[left, right]` inside a card; left col orange, right charcoal, hairlines, optional title (its hairline also sits a little below, top + 0.40). For cheat sheets, key-value specs, mapping tables.
-- **Sparse boxes grow**: when `add2Col()` or `addTable()` content fills little of its box, `fitSize()` raises the text (bullets/rows up to 16pt design for 50명 미만, 18pt for 100명 이상; the add2Col label in proportion) until the text block fills about 80% of the box; dense boxes keep the base size. Pass `{ fit: false }` to keep base sizes.
+- **Sparse boxes grow**: when `add2Col()` or `addTable()` content fills little of its box, `fitSize()` raises the text (list items/rows up to 16pt design for 50명 미만, 18pt for 100명 이상; the add2Col label in proportion) until the text block fills about 80% of the box; dense boxes keep the base size. A list stops growing at the size where its longest item still fits on one line (`fitList()`). Pass `{ fit: false }` to keep base sizes.
 - **Terminal box**: `addCodeBox()` - macOS-style terminal window for ALL code/CLI/config content (bash, JSON, YAML, CLAUDE.md snippets). Title bar with red/yellow/green traffic lights + D2Coding 9pt label, dark body in both themes. Prompts `$ `/`> ` render orange with the command in white; `#` comments in steel; plain output/config lines in light gray. Max 12 lines at 10pt (autoshrinks beyond). Never use a plain bgCard box for code.
 - **Token/budget bars**: `addBudgetBars()` - a full-width track = the budget (context/tokens), an orange segment sized to a percentage, gray remainder. Use for occupancy or any "X of total" comparison.
 - **Split compare (monolithic vs layered)**: `addSplitCompare()` - left = one solid orange block (all-at-once / heavy), right = stacked layer boxes (staged / on-demand; orange marks the active layer).
@@ -947,6 +1032,17 @@ python3 "$SKILL_DIR/scripts/deck_to_html.py" <DeckName>.pptx      # → <DeckNam
 
 Keep the icon PNG files in `icons/` next to the build script. The theme comes from the build (`pres.subject`); a conflicting `--theme` is refused.
 
+The build prints two kinds of lines to act on before step 3: `WARN <helper>: a list item does not fit on one line, shorten it: "<item>"` (shorten that item or split it into two items) and `NOTE <agenda row|card> "<title>": no icon` (give it an icon, or pass `{ icons: false }` for a group that carries none on purpose).
+
+### Updating a deck the user edited by hand
+
+A deck that came back with the user's edits (boxes moved, copy retyped, lists renumbered) is no longer the output of its build script, and building again would discard those edits.
+
+- Work on a copy under a new version name (`<DeckName>-v2.pptx`). Never write over the file the user edited and never rebuild over it.
+- Change the copy with python-pptx: retype a text box, add a text box, or add an icon as one picture named `icon:<set/name>` at the place and size of the table in "Pictograms and concept icons". The text box beside a new icon is shortened so that it ends 0.08" before the icon.
+- Keep the lists as the user left them: a numbered list stays a numbered list, one item per paragraph, and a new item is a new paragraph of that list with no number typed in. When an item no longer fits on one line, widen its text box to the width of the card before shortening the copy. An item of the user's that `check_deck.py` reports as `list item wraps in the QA picture` is not shortened: the user placed it in PowerPoint, and the report names it so that the user can look at that slide.
+- Run `check_deck.py` on the copy, render it, and compare every changed slide with the same slide of the user's file.
+
 ---
 
 ## HTML Deck
@@ -982,8 +1078,8 @@ Run `check_deck.py` (0 errors, warnings resolved), then visually inspect every s
 3. No card body text wraps onto a 3rd line in a 2-line region.
 4. No body text intrudes into the stat band region (`y >= 4.55"`) or the template footer (`y >= 5.14"`).
 5. No subtitle wraps to 2 lines (shorten if needed).
-6. Card hairlines (`C.hairlineSoft`) visible inside every card and above the stat band, with a visible gap below orange labels and titles.
-7. Sparse boxes are enlarged (no large empty bands inside `add2Col` / `addTable` cards) and bullets have the same color as their text.
+6. Card hairlines (`C.hairlineSoft`) visible inside every card that has one (a title card has none) and above the stat band, with a visible gap below orange labels and titles.
+7. Sparse boxes are enlarged (no large empty bands inside `add2Col` / `addTable` cards) and list numbers have the same color and font as their text.
 8. Emphasis colors follow the audience policy: `C.subtitleOrange` only (50명 미만) or the theme's multi-color accents (100명 이상).
 9. Body text is `C.charcoal` or `C.slate`; nothing light on the white theme or dark on the black theme.
 10. Slide copy uses noun phrases (no `~합니다`/`~입니다` endings), one phrase per line in definition boxes.
@@ -1000,6 +1096,7 @@ Run `check_deck.py` (0 errors, warnings resolved), then visually inspect every s
 21. Definition boxes (`addDefBox`): each phrase sits on its own line, and the box height fits every line (auto-expanded) - no overflow, no clipped last line.
 22. No presentation time anywhere: Agenda rows have no time column, and no script mentions time budgets, durations or pacing.
 23. No accent bar on an edge of a card, a row or a box, no side-tab card and no pill badge: `check_deck.py` reports each as an ERROR.
+24. Lists are numbered by PowerPoint (no bullet, no marker typed into the text), every item is its own paragraph on one line, and every Agenda row and card carries its icon: `check_deck.py` reports a bulleted list, a typed marker and an item that wraps as a WARN. A second WARN, `list item wraps in the QA picture`, names an item that fits by the advance widths of the font and is too wide only with the space LibreOffice adds where Hangul meets a Latin letter, a digit or a mark. A list placed by `fitList()` raises neither, because `fitList()` counts that space; in a deck the user edited by hand, an item with the second WARN is left as written and named in the report. The build names a row or a card without an icon in a `NOTE` line and an item that does not fit in a `WARN` line; neither is left in the build output of a finished deck.
 
 ---
 
@@ -1017,6 +1114,9 @@ Run `check_deck.py` (0 errors, warnings resolved), then visually inspect every s
 - ❌ Accent bars on an edge of a card, a row or a box: left or right (side accent bar) and top (`AI tell`)
 - ❌ Side-tab cards: a card with a thick colored border on one side only (`AI tell`)
 - ❌ Pill badges: a status, a tag, a count or an eyebrow in a capsule (`AI tell`)
+- ❌ Bulleted lists (`•`), or a number, a dash or a symbol typed in front of a list item (a list is a PowerPoint numbered list: `numbered()`)
+- ❌ A list item that wraps to a second line, or two items on one line
+- ❌ An Agenda row or a card left without an icon while the others of its group carry one
 - ❌ Header divider lines under titles (`AI tell`)
 - ❌ Decorative full-width colored bars
 - ❌ Empty bottom thirds (fill by growing content height; add a stat band only when it carries key numbers)
@@ -1051,7 +1151,7 @@ Always confirm with the user before generating unless they say "use defaults" or
 
 ## Final Delivery
 
-1. Run `check_deck.py` and the QA checklist (22 items above). For an HTML deck, also the checks in "HTML Deck".
+1. Run `check_deck.py` and the QA checklist (24 items above). For an HTML deck, also the checks in "HTML Deck".
 2. Keep the final file(s) in the working directory (or the path the user named) and give the path(s): `<DeckName>.pptx`, `<DeckName>.html` or both, as the user chose.
 3. With an HTML deck, add the short guide from `references/html-deck.md` (`발표자 안내`: how to open the file, N for the presenter view, F, G, P and ?) and say whether the notes are in the page.
 4. On claude.ai only: copy the file(s) to `/mnt/user-data/outputs/` and call `present_files` (Cowork: `SendUserFile`).

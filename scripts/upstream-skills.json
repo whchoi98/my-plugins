@@ -17,7 +17,7 @@
       "license": "CC-BY-4.0",
       "license_file": "LICENSE",
       "changes": "frontmatter name and description replaced by my-plugins, agents folder left out",
-      "description": "UI의 AI 슬롭을 제거한다. AI가 만든 티가 나는 화면을 제품에 맞게 디자인된 화면으로 수정한다. 보라색 그라데이션, 글로우, 그라데이션 글자, 이모지 레이블, \"New\" 배지, 광택 블롭, 자간을 벌린 대문자 레이블, 깜박이는 요소, 고르지 않은 간격 같은 흔적을 먼저 찾아 보여 주고, 방향을 정한 뒤 간격, 색, 아이콘, 문구, 글꼴, 레이아웃, 세부, 그림, 모션 순서로 수정한다. React, Tailwind, HTML, CSS로 만든 대시보드, 앱 화면, 랜딩 페이지가 대상이다. \"UI 슬롭 제거\", \"UI AI 티 제거\", \"AI가 만든 것 같은 화면 수정\", \"이 대시보드 다듬어줘\", \"unslop this dashboard\", \"unslop\", \"deslop this UI\", \"vibecoded UI 정리\" 요청에 사용한다. 화면을 수정할 때 그 안의 문구도 함께 수정한다. 디자인은 두고 글만 다듬는 요청과 문서, 블로그 같은 글은 대상이 아니다. 한국어 글은 my-plugins:kor-deslop을, 영어 글은 my-plugins:eng-deslop을 쓴다. 새 화면을 처음부터 디자인하는 요청과 다이어그램도 대상이 아니다. 원본은 heydamir/unslop(CC BY 4.0)이다.",
+      "description": "UI의 AI 슬롭을 제거한다. AI가 만든 티가 나는 화면을 제품에 맞게 디자인된 화면으로 수정한다. 보라색 그라데이션, 글로우, 그라데이션 글자, 이모지 레이블, \"New\" 배지, 광택 블롭, 자간을 벌린 대문자 레이블, 깜박이는 요소, 고르지 않은 간격 같은 흔적을 먼저 찾아 보여 주고, 방향을 정한 뒤 간격, 색, 아이콘, 문구, 글꼴, 레이아웃, 세부, 그림, 모션 순서로 수정한다. React, Tailwind, HTML, CSS로 만든 대시보드, 앱 화면, 랜딩 페이지가 대상이다. \"UI 슬롭 제거\", \"UI AI 티 제거\", \"AI가 만든 것 같은 화면 수정\", \"이 대시보드 다듬어줘\", \"unslop this dashboard\", \"unslop\", \"deslop this UI\", \"vibecoded UI 정리\" 요청에 사용한다. 화면을 수정할 때 그 안의 문구도 함께 수정한다. 한국어 메뉴는 목적지를 ‘하이라이트’, 편집 작업을 ‘하이라이트 편집’처럼 구분한다. 사람을 가리키는 ‘편집자’와 안내문에서 인용한 시스템 메뉴 이름은 그대로 둔다. 디자인은 두고 글만 다듬는 요청과 문서, 블로그 같은 글은 대상이 아니다. 한국어 글은 my-plugins:kor-deslop을, 영어 글은 my-plugins:eng-deslop을 쓴다. 새 화면을 처음부터 디자인하는 요청과 다이어그램도 대상이 아니다. 원본은 heydamir/unslop(CC BY 4.0)이다.",
       "commit": "620163eedb3529d9cd23a3994ed8d287d06f760d",
       "commit_date": "2026-11-15",
       "files": {
@@ -37,7 +37,7 @@
         "scripts/story-path.mjs": "319600e594fca2f94cbfef8706b6f1c9f5151ad56d7a27e7f7d28f82f5756c9c",
         "scripts/story.mjs": "349610ab1d829eb727b5033353e0ecc0e3272a50c6f1d9eea94b74dcc6daa517"
       },
-      "skill_md_sha256": "c477313766f09f5f9badd9fd3e2c96efb8ae97b7c91e35f23492e505c7fa31f9",
+      "skill_md_sha256": "94623202ce4e6ce0d6e2155d77dad7badc16f08901e8b9d7e11960e3e35faf2a",
       "license_sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
       "upstream_description_sha256": "4c78f95195d2e59fe4090a76cf50c93b98929dce46805f42ce16bfba43f5625b"
     },

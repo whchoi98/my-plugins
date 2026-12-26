@@ -557,6 +557,56 @@ PY
     assert_eq "timeline and header-less table: check_editable.py passes (exit 0)" "0" "$IG_RC"
     assert_contains "timeline and header-less table: lane rules and the span are lines, the rows one table" \
         "$(printf '%s\n' "$IG_OUT" | grep '^slide 4:')" "선 3, 표 1, 차트 0, 아이콘 0"
+    # numbered rows that carry the icon of their subject at the right end (aws-ppt-skills "Icons", user request of 2026-12-13)
+    "${IG_PYI[@]}" - "$IG_W/deck/build_deck.js" "$IG_W/deck/build_steps.js" <<'PY'
+import sys
+src = open(sys.argv[1], encoding="utf-8").read()
+more = '''
+s = newSlide("CONTENT");
+addContentHeader(s, "3. 정리", "번호 줄과 줄 끝 아이콘");
+const stepIcon = { png: "icons/service-Amazon-Bedrock.png", ref: "service/Amazon-Bedrock" };
+addSteps(s, [{ text: "모델 호출 경로 확인", icon: stepIcon }, "아이콘이 없는 줄", { text: "응답 지연 구간 측정", icon: stepIcon }], { y: 1.50, h: 1.95 });
+s.addNotes(["정리 장은 번호가 붙은 줄 세 개로 요점을 보여 줍니다.", "첫 줄과 셋째 줄은 줄 끝에 주제의 아이콘을 둡니다.",
+  "둘째 줄은 아이콘 없이 줄 전체를 글에 씁니다.", "다음 장에서 마무리하겠습니다."]);
+
+s = newSlide("CLOSING");'''
+assert src.count('s = newSlide("CLOSING");') == 1
+open(sys.argv[2], "w", encoding="utf-8").write(src.replace('s = newSlide("CLOSING");', more).replace("infographic_raw.pptx", "steps_raw.pptx"))
+PY
+    IG_OUT=$( (cd "$IG_W/deck" && NODE_PATH="$IG_NODE_PATH" node build_steps.js 2>&1 \
+        && "${IG_PY[@]}" "$IG_REPO/$IG_PPT/scripts/apply_template.py" steps_raw.pptx --out steps.pptx 2>&1) ); IG_RC=$?
+    assert_eq "numbered rows with icons: builds and takes the template (exit 0)" "0" "$IG_RC"
+    [ "$IG_RC" -eq 0 ] || echo "    $IG_OUT" | head -5
+    IG_OUT=$("${IG_PY[@]}" "$IG_PPT/scripts/check_deck.py" "$IG_W/deck/steps.pptx" 2>&1)
+    assert_contains "numbered rows with icons: check_deck.py has no errors and no warnings" "$IG_OUT" "0 error(s), 0 warning(s)"
+    IG_OUT=$("${IG_PYI[@]}" "$IG_DIR/scripts/check_editable.py" "$IG_W/deck/steps.pptx" 2>&1); IG_RC=$?
+    assert_eq "numbered rows with icons: check_editable.py passes (exit 0)" "0" "$IG_RC"
+    IG_OUT=$("${IG_PY[@]}" - "$IG_W/deck/steps.pptx" <<'PY' 2>&1
+import sys
+from pptx import Presentation
+U = 914400 * 4 / 3          # one design unit of the helper block
+slide = list(Presentation(sys.argv[1]).slides)[3]
+def box(sh):
+    return (sh.left / U, sh.top / U, (sh.left + sh.width) / U, (sh.top + sh.height) / U)
+card = next(sh for sh in slide.shapes if sh.shape_type == 1 and sh.width / U > 8 and sh.height / U > 1)
+pics = sorted((sh for sh in slide.shapes if sh.shape_type == 13), key=lambda sh: sh.top)
+rows = sorted((sh for sh in slide.shapes if sh.has_text_frame and sh.text_frame.text.strip() and sh.width / U > 3 and box(sh)[1] > 1.45),
+              key=lambda sh: sh.top)
+def row_of(p):              # the text box whose height holds the middle of the picture
+    mid = (box(p)[1] + box(p)[3]) / 2
+    return next(r for r in rows if box(r)[1] <= mid <= box(r)[3])
+bare = [r for r in rows if not any(row_of(p) is r for p in pics)]
+print("steps: rows %d; pictures %d; names %s; size %s; from the right edge of the card %s; text-to-icon %s; "
+      "on the middle of its row %s; a row without an icon ends %s before the card edge" % (
+    len(rows), len(pics), ",".join(sorted({p.name for p in pics})), ",".join(sorted({"%.2f" % (p.width / U) for p in pics})),
+    ",".join(sorted({"%.2f" % (box(card)[2] - box(p)[2]) for p in pics})),
+    ",".join(sorted({"%.2f" % (box(p)[0] - box(row_of(p))[2]) for p in pics})),
+    all(abs((box(p)[1] + box(p)[3]) / 2 - (box(row_of(p))[1] + box(row_of(p))[3]) / 2) < 0.005 for p in pics),
+    ",".join(sorted({"%.2f" % (box(card)[2] - box(r)[2]) for r in bare}))))
+PY
+)
+    assert_eq "numbered rows with icons: a 0.48 icon at the right end of its row, the text ending 0.10 before it" \
+        "steps: rows 3; pictures 2; names icon:service/Amazon-Bedrock; size 0.48; from the right edge of the card 0.22; text-to-icon 0.10; on the middle of its row True; a row without an icon ends 0.20 before the card edge" "$IG_OUT"
     # the same deck with the infographic pasted as one picture is refused
     sed 's#^pres.writeFile#s.addImage({ path: "icons/service-Amazon-Bedrock.png", x: 0.42, y: 1.50, w: 9.16, h: 3.00 });\npres.writeFile#' \
         "$IG_W/deck/build_deck.js" > "$IG_W/deck/build_pasted.js"

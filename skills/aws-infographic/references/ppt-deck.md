@@ -53,7 +53,7 @@
 | 요청 타임라인, 간트 | `addLanes()` |
 | 비중 비교 스택 바 | `addNativeChart(s, "stackedBar", data, { raw: { barGrouping: "percentStacked", valAxisLabelFormatCode: "0%" } })`. 값이 두세 개면 `addBudgetBars()` |
 | Roofline, 수치 추이 | `addNativeChart()`의 `line`, `scatter` |
-| dot list | `addSteps()` (번호 배지와 문구). 두 목록을 나란히 비교하면 `add2Col()` |
+| dot list | `addSteps()` (번호 배지와 문구). 줄의 주제에 맞는 아이콘이 있으면 항목을 `{ text, icon }`으로 넘겨 줄 끝에 놓는다. 두 목록을 나란히 비교하면 `add2Col()`(PowerPoint 번호 목록, 한 항목 한 줄) |
 | 줌인 패널 | 패널마다 `roundRect`, 줌인 선은 점선 `line` 두 개 |
 | 계층 사다리 | 층마다 `roundRect`와 텍스트 상자, 층 사이는 `line` |
 | 칩, 태그, 알약 | 글자만 쓰는 텍스트 상자(이름표의 색, 굵게). 상자가 꼭 필요하면 `rectRadius` 0.04~0.06의 `roundRect`와 텍스트 상자. 덱에는 알약 모양 배지(모서리 반경이 짧은 변의 40% 이상인 상자에 든 이름표)를 넣지 않고, 상자 한쪽 변의 색 막대도 넣지 않는다. `check_deck.py`가 둘 다 ERROR로 알린다 |
@@ -121,17 +121,21 @@ function addGrid(s, head, rows, opts = {}) {
   s.addTable(table, { x: x, y: y, w: w, colW: colW, rowH: table.map(() => h / table.length), autoPage: false });
 }
 
-// Numbered list in one card: a badge with the number, one phrase per row. items = ["...", "..."]
-// opts: { x, y, w, h, size }
+// Numbered list in one card: a badge with the number, one phrase per row. items = ["...", { text, icon }, ...]
+// icon = { png, ref }: the icon of the row's subject at the right end of the row; the text ends 0.10 before it.
+// opts: { x, y, w, h, size, icon: 0.48 }
 function addSteps(s, items, opts = {}) {
   const x = opts.x ?? 0.42, y = opts.y ?? 1.50, w = opts.w ?? 9.16, h = opts.h ?? 1.75;
   const size = opts.size || SZ.emph, rowH = (h - 0.24) / items.length, d = Math.min(0.30, rowH - 0.10);
+  const ic = Math.min(opts.icon ?? 0.48, rowH - 0.08);
   s.addShape("roundRect", { x: x, y: y, w: w, h: h, fill: { color: C.bgCard }, line: { color: C.hairline, width: 0.75 }, rectRadius: 0.06 });
-  items.forEach((t, i) => {
+  items.forEach((it, i) => {
+    const row = typeof it === "string" ? { text: it } : it;
     const ry = y + 0.12 + i * rowH, by = ry + (rowH - d) / 2;
     s.addShape("ellipse", { x: x + 0.20, y: by, w: d, h: d, fill: { color: C.bgCard }, line: { color: C.subtitleOrange, width: 1 } });
     s.addText(String(i + 1), { x: x + 0.20, y: by, w: d, h: d, fontFace: FONT, fontSize: 10, color: C.subtitleOrange, align: "center", valign: "middle", lineSpacingMultiple: 1.0, margin: 0 });
-    s.addText(t, { x: x + 0.34 + d, y: ry, w: w - d - 0.54, h: rowH, fontFace: FONT, fontSize: size, color: C.charcoal, valign: "middle", lineSpacingMultiple: 1.2 });
+    s.addText(row.text, { x: x + 0.34 + d, y: ry, w: w - d - (row.icon ? 0.66 + ic : 0.54), h: rowH, fontFace: FONT, fontSize: size, color: C.charcoal, valign: "middle", lineSpacingMultiple: 1.2 });
+    if (row.icon) addIcon(s, { png: row.icon.png, ref: row.icon.ref, x: x + w - 0.22 - ic, y: ry + (rowH - ic) / 2, size: ic, alt: row.text });
   });
 }
 

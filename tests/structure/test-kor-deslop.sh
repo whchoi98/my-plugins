@@ -82,6 +82,11 @@ for kd_w in '공개된 모델 파일을 가리키는 "가중치"' '가중치는 
             '라우팅 가중치와 채점 가중치처럼 모델 파일이 아닌 가중치는 대상 아님'; do
     assert_contains "patterns.md D-9 names $kd_w" "$KD_D9" "$kd_w"
 done
+# Added 2026-12-16: 버전 for 판 where it names a version of a text, a figure or a page; compounds and a counted 판 stay
+for kd_w in '글이나 그림, 페이지의 버전을 가리키는 "판"(이전 판, 새 판, 고친 판, 영어판)' '판은 "버전"으로("이전 버전", "영어 버전")' \
+            '판단, 판정, 게시판, 배포판, 개정판 같은 합성어와 수를 센 "한 판"도 대상 아님'; do
+    assert_contains "patterns.md D-9 names $kd_w" "$KD_D9" "$kd_w"
+done
 # Added 2026-12-26: 장점 or 이점 for 이득, 이유 for 까닭
 for kd_w in '얻는 점을 가리키는 "이득"' '"이유" 대신 쓴 "까닭"' '이득은 "장점"이나 "이점"으로' '까닭은 "이유"로' '부당이득과 안테나나 증폭기의 이득, "까닭 없이"도 대상 아님'; do
     assert_contains "patterns.md D-9 names $kd_w" "$KD_D9" "$kd_w"

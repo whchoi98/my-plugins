@@ -71,6 +71,11 @@ VIDEO_SITE = "YouTube"
 VIDEO_THUMB = re.compile(r'<div class="canvas[^"]*">\s*<a\b')  # a thumbnail that a body already holds
 SENTENCE_END = "?!.…"  # a video title that ends in one of these closes its own sentence
 HANGUL = re.compile(r"[가-힣]")
+# The summary paragraph (meta.json "thesis") is written as an introduction, an insight and a conclusion, each a short
+# paragraph (user rule of 2026-12-19). A blank line inside thesis.ko and thesis.en is a paragraph break. The page keeps
+# the single p.thesis that the template and check_post.py know: each break becomes THESIS_BREAK inside the language
+# span. The newlines keep a space between the sentences when a checker reads the text.
+THESIS_BREAK = "\n<br><br>\n"
 
 
 def pair(ko, en):
@@ -206,6 +211,13 @@ def main():
     title_ko, title_en = both(meta, "title")
     excerpt_ko, excerpt_en = both(meta, "excerpt")
     thesis_ko, thesis_en = both(meta, "thesis")
+    t_ko, t_en = paragraphs(thesis_ko), paragraphs(thesis_en)
+    if len(t_ko) != len(t_en):
+        die("meta.json: thesis의 문단 수가 다릅니다(ko %d, en %d). 두 언어를 같은 자리에서 빈 줄로 나눕니다." % (len(t_ko), len(t_en)))
+    if len(t_ko) < 2:  # one paragraph: the text as it is, so that a post built before the rule keeps its page
+        thesis_ko, thesis_en = esc(thesis_ko), esc(thesis_en)
+    else:
+        thesis_ko, thesis_en = (THESIS_BREAK.join(esc(p) for p in t) for t in (t_ko, t_en))
     bodies = {}
     for lang in ("ko", "en"):
         p = os.path.join(work, lang + ".body.html")
@@ -325,7 +337,7 @@ def main():
     fill = {
         "title_ko": esc(title_ko), "title_en": esc(title_en), "excerpt_ko": attr(excerpt_ko), "canonical": attr(canonical),
         "home_url": attr(site.get("url", "/")), "home_ko": esc(site.get("ko", "기술 블로그 홈")), "home_en": esc(site.get("en", "Tech blog home")),
-        "meta_top": "".join(meta_top), "thesis_ko": esc(thesis_ko), "thesis_en": esc(thesis_en), "tags": tags, "facts": facts,
+        "meta_top": "".join(meta_top), "thesis_ko": thesis_ko, "thesis_en": thesis_en, "tags": tags, "facts": facts,
         "toc_ko": toc["ko"], "toc_en": toc["en"], "body_ko": bodies["ko"], "body_en": bodies["en"],
         "sources": sources, "foot": "\n".join(foot), "colophon": colophon,
     }
