@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.25.1] - 2026-12-26
+
 ### Added
 - `aws-ppt-skills`: a list is numbered by PowerPoint and every item stays on one line (user rule of 2026-12-13). `numbered()` writes the paragraphs of a numbered list (`1.` `2.` `3.`, no number typed into the text), `lineW()` takes the width of a line from the advance widths of the deck font (Hangul 0.91 em, the advance of NanumSquareOTF Bold; each ASCII character its own advance from `ASCII_W`) and adds the 0.25 em LibreOffice puts where Hangul meets a Latin letter, a digit or a mark, so that the build agrees with the QA pictures, and `fitList()` places a list so that no item wraps: the text column of the card, then the whole card width, then a smaller size down to the base size. An item that still does not fit is named in a `WARN` line of the build.
 - `aws-ppt-skills`: icons are on by default (user request of 2026-12-13). Every Agenda row and every card of a card grid carries one; the build names a row or a card without one in a `NOTE` line, and a group that carries none on purpose passes `{ icons: false }`. `add2Col()` takes `icon` on a column (right end of the label row, 0.36) and `addSteps()` of the infographic deck takes `{ text, icon }` items (right end of the row, 0.48).
@@ -424,7 +426,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The aws-diagram-design references named the export and import commands `/aws-diagram-design:...`, which never existed; they are now `/my-plugins:...`
 - aws-ppt-skills called `/aws-diagram` and `/aws-diagram-design` without a plugin namespace
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.25.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.25.1...HEAD
+[1.25.1]: https://github.com/whchoi98/my-plugins/compare/v1.25.0...v1.25.1
 [1.25.0]: https://github.com/whchoi98/my-plugins/compare/v1.24.0...v1.25.0
 [1.24.0]: https://github.com/whchoi98/my-plugins/compare/v1.23.0...v1.24.0
 [1.23.0]: https://github.com/whchoi98/my-plugins/compare/v1.22.0...v1.23.0
@@ -470,6 +473,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+## [1.25.1] - 2026-12-26
 
 ### Added
 - `aws-ppt-skills`: 목록을 PowerPoint 번호 목록으로 쓰고 항목마다 한 줄에 두는 규칙 추가(2026-12-13 사용자 규칙). `numbered()`가 번호 목록의 문단(`1.` `2.` `3.`, 글에는 번호를 쓰지 않음)을 만들고, `lineW()`가 덱 글꼴의 글자 폭(한글은 NanumSquareOTF Bold의 0.91em, ASCII는 `ASCII_W`의 글자별 폭)에 LibreOffice가 한글과 라틴 문자, 숫자, 문장 부호 사이에 더하는 0.25em을 합쳐 한 줄의 폭을 계산해 빌드와 QA 그림이 일치하게 하며, `fitList()`가 항목이 줄바꿈되지 않는 자리를 정함. 순서는 카드의 글 칸, 카드 폭 전체, 기본 크기까지 줄인 글자 크기. 그래도 들어가지 않는 항목은 빌드가 `WARN` 줄로 알림.
@@ -880,7 +885,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - aws-diagram-design references가 내보내기와 가져오기 command를 존재한 적 없는 `/aws-diagram-design:...`으로 적던 것을 `/my-plugins:...`로 수정
 - aws-ppt-skills가 `/aws-diagram`, `/aws-diagram-design`을 플러그인 이름 공간 없이 부르던 것을 수정
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.25.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.25.1...HEAD
+[1.25.1]: https://github.com/whchoi98/my-plugins/compare/v1.25.0...v1.25.1
 [1.25.0]: https://github.com/whchoi98/my-plugins/compare/v1.24.0...v1.25.0
 [1.24.0]: https://github.com/whchoi98/my-plugins/compare/v1.23.0...v1.24.0
 [1.23.0]: https://github.com/whchoi98/my-plugins/compare/v1.22.0...v1.23.0
