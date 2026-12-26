@@ -435,7 +435,7 @@ assert_eq "the tests left no bytecode next to the script" "" "$(find scripts -na
 # --- The weekly workflow: asks for a review, merges and releases nothing, runs no file of a source ---
 assert_file_exists "workflow: $US_WF" "$US_WF"
 US_W=$(cat "$US_WF" 2>/dev/null)
-printf '%s\n' "$US_W" | grep -qE '^ +- cron: "[0-9*/,-]+ [0-9*/,-]+ [0-9*/,-]+ [0-9*/,-]+ [0-9*/,-]+"' && pass "workflow: runs on a schedule" \
+grep -qE '^ +- cron: "[0-9*/,-]+ [0-9*/,-]+ [0-9*/,-]+ [0-9*/,-]+ [0-9*/,-]+"' <<<"$US_W" && pass "workflow: runs on a schedule" \
     || fail "workflow: runs on a schedule" "no cron line with five fields"
 assert_contains "workflow: can be started by hand" "$US_W" "  workflow_dispatch:"
 for us_t in "contents: write" "pull-requests: write" "issues: write"; do
@@ -497,7 +497,9 @@ assert_contains "setup.sh: the check run includes the ui-deslop group" "$(printf
 assert_eq "setup.sh: ffmpeg is optional, never counted as missing" "" "$(printf '%s\n' "$US_SETUP" | grep -n 'miss ffmpeg\|miss "ffmpeg' | tr '\n' ' ')"
 US_SEC=$(cat docs/reference/security.md 2>/dev/null)
 assert_contains "security.md: names the workflow" "$US_SEC" "sync-upstream-skills.yml"
+US_README_EN=$(sed -n '/<a id="english"><\/a>/,/<a id="korean"><\/a>/p' README.md)
+US_README_KO=$(sed -n '/<a id="korean"><\/a>/,$p' README.md)
 for us_t in "heydamir/unslop" "blader/humanizer"; do
-    assert_eq "README names the source $us_t in both languages" "2" \
-        "$( (sed -n '/<a id="english"><\/a>/,/<a id="korean"><\/a>/p' README.md | grep -qF "$us_t" && echo 1; sed -n '/<a id="korean"><\/a>/,$p' README.md | grep -qF "$us_t" && echo 1) | grep -c 1)"
+    assert_contains "README (English) names the source $us_t" "$US_README_EN" "$us_t"
+    assert_contains "README (Korean) names the source $us_t" "$US_README_KO" "$us_t"
 done

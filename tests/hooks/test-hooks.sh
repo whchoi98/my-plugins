@@ -163,11 +163,11 @@ assert_contains "session-context: shows plugin name and version" "$OUTPUT" \
 assert_contains "session-context: shows install id" "$OUTPUT" "${HK_NAME}@${HK_MKT}"
 assert_not_contains "session-context: no old install id" "$OUTPUT" "aws-blog-skills@aws-blog-skills"
 # The skill inventory line format is the hook's choice; whatever it counts must match the tree
-if printf '%s\n' "$OUTPUT" | grep -q '^Skill aws-blog-skills: [0-9]* reference files'; then
+if grep -q '^Skill aws-blog-skills: [0-9]* reference files' <<<"$OUTPUT"; then
     assert_contains "session-context: aws-blog-skills reference count matches" "$OUTPUT" \
         "Skill aws-blog-skills: $(find skills/aws-blog-skills/references -name '*.md' | wc -l | tr -d ' ') reference files"
 fi
-if printf '%s\n' "$OUTPUT" | grep -qiE '^Skills?: [0-9]+'; then
+if grep -qiE '^Skills?: [0-9]+' <<<"$OUTPUT"; then
     assert_eq "session-context: skill count matches skills/*/SKILL.md" \
         "$(find skills -mindepth 2 -maxdepth 2 -name SKILL.md | wc -l | tr -d ' ')" \
         "$(printf '%s\n' "$OUTPUT" | grep -m1 -oiP '^Skills?: \K[0-9]+')"

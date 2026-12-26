@@ -34,7 +34,7 @@ KD_IDS=$(grep -oE '^\| [A-K]-[0-9]+ ' "$KD_PATTERNS" | tr -d '| ' | sort -u)
 KD_DANGLING=""
 for kd_id in $(grep -ohE '\b[A-K]-[0-9]+\b' "$KD_SKILL" <(grep -vE '^\| [A-K]-[0-9]+ \|' "$KD_PATTERNS") | sort -u); do
     [ "$kd_id" = "A-17" ] && continue
-    printf '%s\n' "$KD_IDS" | grep -qx -- "$kd_id" || KD_DANGLING+=" $kd_id"
+    grep -qx -- "$kd_id" <<<"$KD_IDS" || KD_DANGLING+=" $kd_id"
 done
 assert_eq "pattern IDs cited in SKILL.md and patterns.md prose exist" "" "${KD_DANGLING# }"
 
@@ -51,7 +51,7 @@ KD_STALE=$(grep -noE '[0-9]+ patterns|패턴 [0-9]+개|[0-9]+개 패턴' README.
     skills/aws-blog-skills/references/humanize-checklist.md 2>/dev/null \
     | grep -vE "(^|[^0-9])${KD_TOTAL} patterns|패턴 ${KD_TOTAL}개|(^|[^0-9])${KD_TOTAL}개 패턴" | tr '\n' ' ')
 assert_eq "count: no conflicting pattern count in README, skills/CLAUDE.md, SKILL.md, patterns.md, humanize-checklist.md" "" "$KD_STALE"
-if printf '%s\n' "$KD_BODY" | grep -qE '[0-9]+ patterns|패턴 [0-9]+개|[0-9]+개 패턴'; then
+if grep -qE '[0-9]+ patterns|패턴 [0-9]+개|[0-9]+개 패턴' <<<"$KD_BODY"; then
     pass "count: SKILL.md quotes the pattern count"
 else
     skip "count: SKILL.md quotes the pattern count ($KD_TOTAL)" "SKILL.md states no count, only the conflict check applies"

@@ -1194,7 +1194,7 @@ if [ -f "$PP_HTML" ] && command -v uv >/dev/null 2>&1 \
    && (cd "$TEST_TMP" && UV_OFFLINE=1 uv run --quiet --no-project --with playwright==1.64.1 python -c 'import playwright') >/dev/null 2>&1; then
     PP_OUT=$(cd "$PP_W/deck" && UV_OFFLINE=1 uv run --quiet --no-project --with playwright==1.64.1 python -B \
              "$PP_REPO/$PP_DIR/scripts/preview_html_deck.py" fixture.html --out-dir "$PP_W/shots" 2>&1); PP_RC=$?
-    if printf '%s' "$PP_OUT" | grep -qE "Executable doesn't exist|BrowserType.launch|playwright install"; then
+    if grep -qE "Executable doesn't exist|BrowserType.launch|playwright install" <<<"$PP_OUT"; then
         skip "preview_html_deck.py in a browser" "Playwright has no usable Chromium here; run my-plugins:setup install"
     else
         assert_eq "preview_html_deck.py: the fixture page passes (exit 0)" "0" "$PP_RC"

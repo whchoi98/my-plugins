@@ -605,7 +605,7 @@ kill "$SCR_SRV" 2>/dev/null; wait "$SCR_SRV" 2>/dev/null
 SCR_OUT=$(python3 -I "$SCR/render_diagrams.py" 2>&1); SCR_RC=$?
 [ "$SCR_RC" -ne 0 ] && pass "render_diagrams: no images dir exits non-zero" \
     || fail "render_diagrams: no images dir exits non-zero" "exit 0"
-if printf '%s' "$SCR_OUT" | grep -qE 'usage: render_diagrams.py|playwright is not installed'; then
+if grep -qE 'usage: render_diagrams.py|playwright is not installed' <<<"$SCR_OUT"; then
     pass "render_diagrams: explains usage or how to get Playwright"
 else
     fail "render_diagrams: explains usage or how to get Playwright" "$SCR_OUT"
@@ -640,12 +640,12 @@ SCR_OUT=$(cd "$SCR_DW/diagrams" && env -u AWS_DIAGRAM_ASSETS HOME="$SCR_HOME" py
 c = Canvas("t", "t", "t")
 c.node(40, 40, 200, 96, "A")
 c.node(120, 80, 200, 96, "B")' 2>&1); SCR_RC=$?
-[ "$SCR_RC" -ne 0 ] && printf '%s' "$SCR_OUT" | grep -qF "node overlap" \
+[ "$SCR_RC" -ne 0 ] && grep -qF "node overlap" <<<"$SCR_OUT" \
     && pass "diagram_lib: overlapping nodes fail the geometry assert" \
     || fail "diagram_lib: overlapping nodes fail the geometry assert" "rc=$SCR_RC"
 SCR_OUT=$(cd "$SCR_DW/diagrams" && env -u AWS_DIAGRAM_ASSETS HOME="$SCR_HOME" python3 -c 'from diagram_lib import Canvas
 Canvas("t", "t", "t").node(42, 40, 200, 96, "A")' 2>&1); SCR_RC=$?
-[ "$SCR_RC" -ne 0 ] && printf '%s' "$SCR_OUT" | grep -qF "not on 4px grid" \
+[ "$SCR_RC" -ne 0 ] && grep -qF "not on 4px grid" <<<"$SCR_OUT" \
     && pass "diagram_lib: off-grid coordinates fail the 4px assert" \
     || fail "diagram_lib: off-grid coordinates fail the 4px assert" "rc=$SCR_RC"
 rm -rf "$SCR_DW/diagrams/__pycache__"

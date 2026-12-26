@@ -103,7 +103,7 @@ done
 [ -d commands ] && pass "root commands/ exists" || fail "root commands/ exists" "missing"
 assert_eq "commands/ holds only Markdown prompts" "" "$(find commands -type f ! -name '*.md' | tr '\n' ' ')"
 for ps_cmd in commands/*.md; do
-    sed -n '2,/^---$/p' "$ps_cmd" | grep -q '^description: .\{10,\}' && pass "command $(basename "$ps_cmd"): has description" \
+    grep -q '^description: .\{10,\}' <<<"$(sed -n '2,/^---$/p' "$ps_cmd")" && pass "command $(basename "$ps_cmd"): has description" \
         || fail "command $(basename "$ps_cmd"): has description" "no description in frontmatter"
 done
 assert_eq ".mcp.json has only the mcpServers key" '["mcpServers"]' "$(jq -c 'keys' .mcp.json 2>/dev/null)"
@@ -326,7 +326,7 @@ done
 PS_LINES=$(wc -l < CLAUDE.md | tr -d ' ')
 [ "$PS_LINES" -le 500 ] && pass "CLAUDE.md under 500 lines ($PS_LINES)" || fail "CLAUDE.md under 500 lines" "$PS_LINES lines"
 assert_contains "CLAUDE.md: install id ${PS_NAME}@${PS_MKT}" "$PS_CLAUDE" "${PS_NAME}@${PS_MKT}"
-printf '%s\n' "$PS_CLAUDE" | grep -qiE 'No `?Co-Authored-By' && pass "CLAUDE.md: no Co-Authored-By rule" \
+grep -qiE 'No `?Co-Authored-By' <<<"$PS_CLAUDE" && pass "CLAUDE.md: no Co-Authored-By rule" \
     || fail "CLAUDE.md: no Co-Authored-By rule" "rule not stated"
 grep -qF "<!-- AUTO-MANAGED:references -->" CLAUDE.md \
     && pass "CLAUDE.md: has references AUTO-MANAGED block" || fail "CLAUDE.md: has references AUTO-MANAGED block" "missing"
@@ -347,6 +347,12 @@ for ps_heading in Overview Prerequisites Installation Usage Configuration "Proje
                   "개요" "사전 요구 사항" "설치 방법" "사용법" "설정" "프로젝트 구조" "테스트" "라이선스" "연락처"; do
     grep -qx "## $ps_heading" README.md && pass "README: section '$ps_heading'" || fail "README: section '$ps_heading'" "missing"
 done
+
+# --- The tests themselves: no pipe into `grep -q` ---
+# grep -q exits at the first match; the command in front of it is then killed by SIGPIPE, and run-all.sh sets pipefail,
+# so the check fails at random (it stopped the sync workflow on 2026-12-07). Use a here-string: grep -q PATTERN <<<"$X".
+assert_eq "no test pipes into grep -q" "" \
+    "$(grep -rnE '^ *[^# ].*\| *grep +(-[A-Za-z]+ +)*-[A-Za-z]*q' tests --include='*.sh' | grep -v 'no test pipes into' | cut -d: -f1,2 | tr '\n' ' ')"
 
 # --- Claude Code's own validation (ICON_MISSING is a plugin-directory warning and is expected) ---
 if command -v claude >/dev/null 2>&1; then

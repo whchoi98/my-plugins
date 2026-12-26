@@ -721,7 +721,7 @@ if [ "$TB_RC" -eq 0 ] && [ -f "$TB_OUT/$TB_SLUG-report.html" ]; then
     for tb_t in 'layout: report' "report_src: /docs/techblog/sample/$TB_SLUG-report.html" 'date: 2026-01-15' \
                 'category: Sample' 'icon: sample' 'minutes: 3' 'title_en: "Shortening an example batch job"'; do
         # whole lines, so that "icon: sample-batch-window" is not taken for "icon: sample"
-        printf '%s\n' "$TB_FRONT" | grep -qxF -- "$tb_t" && pass "build_post front matter: $tb_t" \
+        grep -qxF -- "$tb_t" <<<"$TB_FRONT" && pass "build_post front matter: $tb_t" \
             || fail "build_post front matter: $tb_t" "no such line in $TB_SLUG.md"
     done
 
@@ -1861,7 +1861,7 @@ for tb_k in qa troubleshoot measure compare build anatomy change retro scenario;
         "$(grep -cF -- "$tb_lead" "$TB_W/np-$tb_k/ko.body.html" 2>/dev/null) $(grep -cF -- "$tb_lead" "$TB_W/np-$tb_k/en.body.html" 2>/dev/null)"
     tb_bg=$(grep -F -- "$tb_lead" "$TB_W/np-$tb_k/ko.body.html" 2>/dev/null | head -1)
     tb_bg=${tb_bg#"$tb_lead"}; tb_bg=${tb_bg%' -->'}
-    [ -n "$tb_bg" ] && sed -n "/^## $tb_k: /,/^## /p" "$TB_DIR/references/storylines.md" | grep -qxF -- "- **배경 문단**: $tb_bg" \
+    [ -n "$tb_bg" ] && grep -qxF -- "- **배경 문단**: $tb_bg" <<<"$(sed -n "/^## $tb_k: /,/^## /p" "$TB_DIR/references/storylines.md")" \
         && pass "new_post $tb_k: the background guide is the line of this storyline in storylines.md" \
         || fail "new_post $tb_k: the background guide is the line of this storyline in storylines.md" "guide: ${tb_bg:-none}"
     assert_contains "new_post $tb_k: the output says the first section opens with the background paragraph" "$TB_NP" \

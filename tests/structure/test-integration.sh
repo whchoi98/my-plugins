@@ -158,10 +158,10 @@ assert_eq "skills/CLAUDE.md table lists every skills/* directory" "$IT_DIRS" "$I
 IT_README_EN=$(sed -n '/<a id="english"><\/a>/,/<a id="korean"><\/a>/p' README.md)
 IT_README_KO=$(sed -n '/<a id="korean"><\/a>/,$p' README.md)
 for it_name in $IT_DIRS $(find commands -maxdepth 1 -name '*.md' -printf '%f\n' | sed 's/\.md$//' | sort); do
-    printf '%s\n' "$IT_README_EN" | grep -qE "^\| .*\`/my-plugins:${it_name}\`" \
+    grep -qE "^\| .*\`/my-plugins:${it_name}\`" <<<"$IT_README_EN" \
         && pass "README (English) table lists /my-plugins:$it_name" \
         || fail "README (English) table lists /my-plugins:$it_name" "no table row with \`/my-plugins:$it_name\`"
-    printf '%s\n' "$IT_README_KO" | grep -qE "^\| .*\`/my-plugins:${it_name}\`" \
+    grep -qE "^\| .*\`/my-plugins:${it_name}\`" <<<"$IT_README_KO" \
         && pass "README (Korean) table lists /my-plugins:$it_name" \
         || fail "README (Korean) table lists /my-plugins:$it_name" "no table row with \`/my-plugins:$it_name\`"
 done

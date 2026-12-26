@@ -105,7 +105,7 @@ assert_eq "example course and writing templates: lint_prose.py finds nothing (ha
 assert_eq "example course and writing templates: 16 files were checked" "16" "$HW_LINT_N"
 HW_OUT=""
 for hw_f in "$HW_TPL"/chapters/*.md "$HW_TPL"/prompts/*.md; do
-    head -1 "$hw_f" | grep -qE '^# [0-9]{2}\. .+' || HW_OUT+=" ${hw_f#"$HW_TPL"/}"
+    grep -qE '^# [0-9]{2}\. .+' <<<"$(head -1 "$hw_f")" || HW_OUT+=" ${hw_f#"$HW_TPL"/}"
 done
 assert_eq "example chapters and cards: titles are written '# NN. 제목'" "" "${HW_OUT# }"
 # Word and format rules in every Markdown file of the skill. A line that states a rule quotes the word.

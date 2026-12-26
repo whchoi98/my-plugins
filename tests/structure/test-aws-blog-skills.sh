@@ -88,7 +88,7 @@ AB_BIO_TEMPLATE=$(ab_bio "$SKILL_DIR/assets/templates/blog-template.md")
 [ -n "$AB_BIO_STRUCT" ] && pass "structure.md: author bio present" || fail "structure.md: author bio present" "section empty"
 assert_eq "author bio: structure.md == blog-template.md" "$AB_BIO_STRUCT" "$AB_BIO_TEMPLATE"
 AB_BIO_HEAD=$(grep -oP '^BIO_HEAD = "\K[^"]+' "$SKILL_DIR/scripts/check_structure.py" || true)
-[ -n "$AB_BIO_HEAD" ] && printf '%s\n' "$AB_BIO_STRUCT" | grep -qF -- "$AB_BIO_HEAD" \
+[ -n "$AB_BIO_HEAD" ] && grep -qF -- "$AB_BIO_HEAD" <<<"$AB_BIO_STRUCT" \
     && pass "check_structure.py BIO_HEAD matches the bio" || fail "check_structure.py BIO_HEAD matches the bio" "'$AB_BIO_HEAD'"
 
 # --- Draft skeletons pass the style rules (placeholders get copied into drafts) ---
@@ -420,7 +420,7 @@ done
 
 # --- Shipped scripts: shebang means executable ---
 for ab_f in "$SKILL_DIR"/scripts/*; do
-    if head -1 "$ab_f" | grep -q '^#!'; then
+    if grep -q '^#!' <<<"$(head -1 "$ab_f")"; then
         assert_file_executable "aws-blog-skills: $(basename "$ab_f") with shebang is executable" "$ab_f"
     fi
 done

@@ -104,7 +104,7 @@ for test_file in $TEST_FILES; do
     # Match the filter against the path under tests/ (e.g. structure/test-aws-blog-skills-scripts),
     # so "structure" selects the whole directory and "scripts" or "kor-deslop" a single file.
     test_path="${test_file#"$SCRIPT_DIR"/}"
-    if [ -n "$FILTER" ] && ! printf '%s\n' "${test_path%.sh}" | grep -q -- "$FILTER"; then
+    if [ -n "$FILTER" ] && ! grep -q -- "$FILTER" <<<"${test_path%.sh}"; then
         continue
     fi
     echo -e "${CYAN}▸ $test_name${NC}"

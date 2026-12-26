@@ -104,7 +104,7 @@ AR_SETUP_HOME="$TEST_TMP/ar-setup-home"; mkdir -p "$AR_SETUP_HOME"
 AR_SETUP=$(cd "$TEST_TMP" && env HOME="$AR_SETUP_HOME" UV_OFFLINE=1 bash "$PROJECT_ROOT/skills/setup/scripts/setup.sh" 2>&1 || true)
 assert_contains "setup.sh check: has the aws-reports group" "$AR_SETUP" "== 보고서 (aws-reports)"
 for ar_item in "NanumSquareOTF Regular" docx marked docx-preview jszip; do
-    printf '%s\n' "$AR_SETUP" | grep -qE "^  \[(ok|miss)\] +${ar_item} " && pass "setup.sh check: reports '$ar_item'" \
+    grep -qE "^  \[(ok|miss)\] +${ar_item} " <<<"$AR_SETUP" && pass "setup.sh check: reports '$ar_item'" \
         || fail "setup.sh check: reports '$ar_item'" "no [ok]/[miss] line for $ar_item"
 done
 # pkg_version reads the version whatever the indent or line ending (docx: 4 spaces, docx-preview: CRLF)
