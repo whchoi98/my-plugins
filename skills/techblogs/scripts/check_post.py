@@ -55,6 +55,11 @@ SAME_HEAD = 10  # 도입 문장이 같다고 보는 길이: 공백을 뺀 앞이
 COUNTED = re.compile(r"(?<![\w.])(?:(?:\d+|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s?(?:가지|단계|번째)"
                      r"|\d+\s?(?:개|종|편|곳)(?=[의를을가이는은로에와과만도]?(?![가-힣])))")
 EMPHASIS = ("핵심", "근본적으로", "한눈에")  # 수치와 조건으로 바꿔 쓸 강조어 ("문장")
+# 비유를 여는 정해진 문장("구조"). "더 쉽게 말해야"처럼 다른 뜻으로 이어지는 말은 세지 않는다.
+ANALOGY_LEAD = re.compile(r"비유하면[^.?!]{0,30}(?:쉽습니다|보입니다|읽힙니다|나뉩니다)|쉽게 말(?:해|하면|하자면)(?![가-힣])")
+# "비유"라는 낱말. "설비유지", "소비유형", "비유동 자산" 안의 두 글자는 세지 않는다.
+ANALOGY = re.compile(r"(?<![가-힣])비유(?!동|클리드)")
+NO_ANALOGY = "measure"  # 비유를 넣지 않는 스토리라인
 # 챕터 제목(h2)과 작은 제목(h3)은 문장이 아니라 명사로 끝나는 구로 쓴다 ("챕터 제목과 작은 제목", 2026-12-03 확정).
 # 새 글과 옮겨 싣는 글 모두에 적용한다.
 # 문장형: 서술어("~합니다", "~한다", "~어요", "~세요", "~까", "~는가")나 문장 부호(? . !)로 끝나는 제목.
@@ -702,8 +707,9 @@ def main():
             if not any(USE_CASE in h for h in heads):
                 W("기능 테스트 글의 마지막 챕터에 사용 사례 표가 없습니다. 이 기능을 사용하기 좋은 사례를 표로 정리하고 첫 칸의 머리글에 "
                   "'%s'를 넣습니다(사례, 그 사례에서 이 기능으로 하는 일, 조건). 행은 이번 테스트에서 확인한 것에서만 뽑습니다." % USE_CASE)
-        # 문장: 물음으로 열거나 닫는 문단, 강조어, 문장이 PARA_MAX개를 넘는 문단
-        asks, strong, first_hit, long_paras = [], {}, "", []
+        # 문장: 물음으로 열거나 닫는 문단, 강조어, 문장이 PARA_MAX개를 넘는 문단, 정해진 문장으로 연 비유, 측정 글의 비유.
+        # 비유가 필요했는지와 구조를 정확히 옮기는지는 쓰는 사람이 본다.
+        asks, strong, first_hit, long_paras, leads, analogies = [], {}, "", [], [], []
         for s in secs:
             for p in s.find("p") + s.find("li"):
                 if p.inside("table") or p.inside("blockquote") or p.inside("pre") or "cap" in p.cls():
@@ -714,6 +720,8 @@ def main():
                     asks.append(t[:40])
                 if p.tag == "p" and "lede" not in p.cls() and sentences(t) > PARA_MAX:
                     long_paras.append(t[:40])
+                leads += [x[:60] for x in parts if ANALOGY_LEAD.search(x)]
+                analogies += [x[:60] for x in parts if ANALOGY.search(x)]
                 for w in EMPHASIS:
                     if w in t:
                         strong[w] = strong.get(w, 0) + t.count(w)
@@ -727,6 +735,10 @@ def main():
         if strong:
             W("강조어가 있습니다(%s). 강조어 대신 수치와 조건을 씁니다: %s"
               % (", ".join("%s %d" % (w, strong[w]) for w in EMPHASIS if w in strong), first_hit))
+        if leads:
+            W("비유를 정해진 문장으로 엽니다: %s 비유의 내용부터 씁니다. %s." % (leads[0], old))
+        if me["storyline"] == NO_ANALOGY and analogies:
+            W("측정 글(%s)의 본문에 비유가 있습니다: %s 측정 글은 조건과 수치로 설명합니다. %s." % (NO_ANALOGY, analogies[0], old))
         # 발행과 운영: 블로그 저장소의 최근 글과 나란히 놓는다
         if "--blog" in opts:
             posts = recent_posts(opts["--blog"], path)

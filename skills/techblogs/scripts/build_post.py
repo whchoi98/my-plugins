@@ -208,6 +208,9 @@ def main():
         die('meta.json: kind는 "feature"(기능 테스트 글)만 쓰거나 비워 둡니다: %s' % post_kind)
     if post_kind == "feature" and (not isinstance(meta.get("basis"), dict) or meta["basis"].get("type") != "test"):
         die('meta.json: 기능 테스트 글(kind가 "feature")은 직접 테스트한 글입니다. basis.type이 "test"여야 합니다.')
+    reader = meta.get("reader")  # who the post is written for: a note for the writer, never on the page
+    if reader is not None and (not isinstance(reader, str) or not reader.strip()):
+        die("meta.json: reader는 대상 독자 한 사람을 적은 한 문장입니다.")
     title_ko, title_en = both(meta, "title")
     excerpt_ko, excerpt_en = both(meta, "excerpt")
     thesis_ko, thesis_en = both(meta, "thesis")
@@ -364,6 +367,8 @@ def main():
         print("video: %s (참조 동영상 파트를 참고 자료 바로 위에 만들었습니다)" % video["url"])
     if not basis and not origin.get("url"):
         print("WARN  meta.json에 basis가 없습니다. 새 글은 머리에 유형(직접 테스트, 문서 정리)과 환경, 반복 횟수를 한 줄로 밝힙니다.")
+    if reader is None and not origin.get("url"):
+        print("WARN  meta.json에 reader가 없습니다. 새 글은 대상 독자 한 사람을 한 문장으로 적습니다.")
     print("deliverables:")
     print("  " + report)
     print("  " + md)

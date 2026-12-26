@@ -184,7 +184,7 @@ def main():
     if feature:
         meta["kind"] = "feature"  # a feature-test post is tested first-hand, so its basis type is "test"
     meta.update({
-        "basis": {"type": "test" if feature else "TODO", "ko": "TODO", "en": "TODO"}, "tags": [],
+        "basis": {"type": "test" if feature else "TODO", "ko": "TODO", "en": "TODO"}, "reader": "TODO", "tags": [],
         "title": dict(pair), "excerpt": dict(pair), "thesis": dict(pair), "facts": [],
         "author": dict(pair), "note": dict(pair), "sources": [],
     })
@@ -207,6 +207,8 @@ def main():
           "옮기고 그래도 넘으면 줄이거나 연재로 나눕니다.")
     print("meta.json의 basis에 글의 유형(type: test는 직접 테스트, docs는 문서 정리)과 환경, 반복 횟수를 한 줄로 씁니다. "
           "문장, 구조, 근거, 분량, 발행 규칙은 references/writing-rules.md에 있습니다.")
+    print("대상 독자 한 사람을 meta.json의 reader에 한 문장으로 적습니다. 페이지에는 보이지 않고 무엇을 풀이하고 무엇을 뺄지 정하는 "
+          "기준입니다.")
     print("챕터 제목(h2)과 작은 제목(h3)은 문장이 아니라 명사로 끝나는 구로 씁니다(함축형). \"~합니다\", \"~는가\"로 끝내지 않고 "
           "내용이 남게 줄입니다.")
     if feature:

@@ -257,6 +257,12 @@ it was not given); the reference-source checker is pointed at git repositories m
   registration), the analogy as a condition and no fixed lead-in sentence, the same rules in `storylines.md` (no analogy
   in a `measure` post), `design-spec.md` and `publish.md`, and the limits of the documents equal to the checker's
   (`TITLE_NUM_MAX`, `RECENT`, `EMPHASIS`, `BASIS_KO` and `BASIS`, twelve titles that do or do not hold a number).
+  The rest of the same draft (brought over on 2026-12-26): the statements in SKILL.md, `writing-rules.md`,
+  `storylines.md` and `design-spec.md` (one reader in `meta.json`, a value named in words outside its chapter, no
+  separate paragraph on where an analogy ends, no figure that lays a table or a list out again); `build_post.py`
+  on an empty `reader`, a pair instead of one sentence, none in a new and in a republished post, and the sentence
+  absent from the page; `check_post.py` on an analogy that opens with a fixed sentence, on one in a `measure` post,
+  and on what is neither (its content first, words that only contain the syllables, inline code, another storyline).
   The title form of 2026-12-03 (a chapter title and a small title are a noun phrase, not a sentence): the rule in
   `writing-rules.md`, SKILL.md, `storylines.md` and `design-spec.md`, no question as a chapter title any more, the six
   pairs of `writing-rules.md` and the seven example titles of `storylines.md` held against `sentence_heading()`,

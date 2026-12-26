@@ -15,7 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `techblogs`: a new post names its one reader in `meta.json` (`reader`, one sentence that is not shown on the page). `new_post.py` writes the key as a TODO, `build_post.py` stops on an empty value and warns when a new post has none.
+- `techblogs`: `check_post.py` warns when an analogy opens with a fixed sentence ("~에 비유하면 이해하기 쉽습니다", "쉽게 말해") and when a post of the storyline `measure` holds an analogy.
+
 ### Changed
+- `techblogs`: the rest of the writing rules of 2026-11-29. A chapter other than its own names a result in words and not by its value; a sentence does not read a whole table again; an analogy gets no paragraph of its own on where it ends and no place in a chapter title or a figure; a figure that lays a table or a list out again as boxes, a big-number figure and a checklist figure are not drawn, and a post without a figure is fine. The figure lines of the storylines `qa`, `compare`, `build`, `change` and `retro` follow that.
 - `ui-deslop`: synced with upstream heydamir/unslop `7b01aa9` (2026-12-18), 8 files changed. New rules for Korean, Japanese and Chinese screens (`references/cjk.md`); an image is generated only after the user agreed to the prompt, the model and the size; no made-up customer numbers, ratings or quotes on a marketing page; `snapshot.mjs` keeps the styles of a local page.
 - `eng-deslop`: synced with upstream blader/humanizer `772ddef` (2026-12-20), 1 file changed. Shorter by a third, and pasted text gets the finished text only, without the drafts and the list of changes.
 
@@ -492,7 +497,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `techblogs`: 새 글은 대상 독자 한 사람을 `meta.json`의 `reader`에 한 문장으로 적습니다. 페이지에는 나오지 않습니다. `new_post.py`가 이 키를 TODO로 쓰고, `build_post.py`는 값이 비어 있으면 멈추고 새 글에 없으면 경고합니다.
+- `techblogs`: 비유를 정해진 문장("~에 비유하면 이해하기 쉽습니다", "쉽게 말해")으로 열거나 `measure` 스토리라인의 글에 비유가 있으면 `check_post.py`가 경고합니다.
+
 ### Changed
+- `techblogs`: 2026-11-29 글쓰기 규칙의 나머지를 반영했습니다. 결과를 다루는 챕터가 아닌 곳에서는 값을 쓰지 않고 말로 가리킵니다. 문장은 표 전체를 다시 읽지 않습니다. 비유와 다른 점을 적는 문단을 따로 두지 않고 비유의 이름을 챕터 제목과 그림에 넣지 않습니다. 표나 목록을 상자로 다시 배치한 그림, 수치를 크게 적은 그림, 체크리스트 그림은 만들지 않으며 그림이 없는 글도 됩니다. 스토리라인 `qa`, `compare`, `build`, `change`, `retro`의 그림 줄도 여기에 맞췄습니다.
 - `ui-deslop`: upstream heydamir/unslop `7b01aa9`(2026-12-18)와 동기화, 파일 8개 변경. 한국어, 일본어, 중국어 화면의 규칙(`references/cjk.md`)이 생겼습니다. 이미지는 사용자가 프롬프트, 모델, 크기에 동의한 뒤에만 생성합니다. 마케팅 페이지에 고객 수, 평점, 인용을 지어내지 않습니다. `snapshot.mjs`가 로컬 페이지의 스타일을 유지합니다.
 - `eng-deslop`: upstream blader/humanizer `772ddef`(2026-12-20)와 동기화, 파일 1개 변경. 분량이 3분의 1 줄었고, 붙여 넣은 글에는 초안과 변경 목록 없이 완성된 글만 돌려줍니다.
 

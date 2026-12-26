@@ -66,7 +66,7 @@ which reads icons and fonts from `../aws-diagram-design/assets` (see [architectu
 | pptx-template-fill | ~580 | ~3.9k |
 | aws-reports | ~550 | ~4.7k |
 | html-report | ~370 | ~3.6k |
-| techblogs | ~480 | ~13.3k |
+| techblogs (2026-12-26) | ~500 | ~18.2k |
 | aws-infographic | ~540 | ~8k |
 | hands-on-workshop | ~450 | ~3.7k |
 | ui-deslop (2026-12-26) | ~490 | ~18.1k |
@@ -228,7 +228,7 @@ a structure diagram loads aws-blog-skills, aws-diagram-design and kor-deslop bod
 | pptx-template-fill | ~580 | ~3.9k |
 | aws-reports | ~550 | ~4.7k |
 | html-report | ~370 | ~3.6k |
-| techblogs | ~480 | ~13.3k |
+| techblogs (2026-12-26) | ~500 | ~18.2k |
 | aws-infographic | ~540 | ~8k |
 | hands-on-workshop | ~450 | ~3.7k |
 | ui-deslop (2026-12-26) | ~490 | ~18.1k |

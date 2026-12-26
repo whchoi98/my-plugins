@@ -1146,6 +1146,41 @@ for tb_t in "발행 간격을 독자가 따라 읽을 수 있는 속도로 유�
             "게시 전에 최근 글 세 편과 나란히 놓고 본다." '최근 글 세 편과 나란히 놓은 `INFO` 줄'; do
     assert_contains "techblogs publish.md writing rules: '${tb_t:0:40}'" "$(cat "$TB_DIR/references/publish.md")" "$tb_t"
 done
+# The second draft of the same rules (2026-11-29, brought over on 2026-12-26): the parts that were not in the skill yet
+for tb_t in '대상 독자는 `meta.json`의 `reader`에 한 문장으로 적는다. 두 독자에게 모두 필요한 소재면 글을 둘로 나누고 서로 링크한다' \
+            '- 다른 챕터에서 그 결과를 다시 꺼낼 때는 값을 쓰지 않고 말로 가리킨다("앞 챕터의 쓰기 중단 시간"). 계산의 입력값과 측정 조건값은 예외다.' \
+            "문장은 표의 값을 전부 다시 읽지 않고 표에서 볼 것 한두 개와 해석을 쓴다." \
+            '한 문장으로 밝힌다. "비유와 다른 점" 문단을 따로 두지 않는다.' \
+            "챕터 제목과 그림에 비유의 이름을 넣지 않는다. 블로그의 최근 글이 쓴 비유와 소재나 문장 꼴이 겹치지 않게 한다." \
+            "표나 목록의 항목을 상자나 카드로 다시 배치한 그림, 결과 수치를 큰 글자로 다시 적은 그림, 체크리스트 그림은 만들지 않는다." \
+            "그 그림에서만 볼 수 있는 것을 한 문장으로 적어 보고 적을 수 없으면 만들지 않는다. 그림이 없는 글도 된다." \
+            "물음으로 열거나 닫는 문단, 강조어, 비유를 여는 정해진 문장, 측정 글의 비유)" \
+            '`reader`가 없다는 `build_post.py`의 `WARN`도 같다.'; do
+    assert_contains "techblogs SKILL.md sameness rules: '${tb_t:0:44}'" "$TB_SKILL" "$tb_t"
+done
+for tb_t in '"비유와 다른 점" 문단을 따로 두지 않는다' "적을 수 없으면 만들지 않는다" "값을 쓰지 않고 말로 가리킨다" \
+            "쉬운 풀이로 입문자에 맞춘 직후에 풀이 없는 구현 용어로 넘어가는 글은 독자가 둘인 글이다." \
+            '일부만 직접 확인한 글은 핵심 주장의 근거로 `type`을 정한다.' \
+            '비유를 정해진 문장으로 연다("~에 비유하면 이해하기 쉽습니다", "쉽게 말해"). `measure` 글의 본문에 "비유"라는 말이 있다' \
+            '`meta.json`에 대상 독자(`reader`)가 없다(`build_post.py`가 알린다)'; do
+    assert_contains "writing-rules.md sameness rules: '${tb_t:0:40}'" "$TB_RULES" "$tb_t"
+done
+for tb_t in '"reader": "Karpenter로 노드를 늘리는 Amazon EKS 운영자",' '| `reader` | 새 글의 대상 독자 한 사람을 적은 한 문장.'; do
+    assert_contains "techblogs design-spec.md, the key reader: '${tb_t:0:30}'" "$(cat "$TB_SPEC" 2>/dev/null)" "$tb_t"
+done
+for tb_t in '새 글의 한국어 본문에서 비유를 정해진 문장으로 열면 WARN이다' \
+            '`storyline`이 `measure`인 글의 한국어 본문에 "비유"라는 말이 있어도 WARN이다.' \
+            "- 그림이 표나 목록에 없는 정보(구조, 경로, 분포)를 주는가"; do
+    assert_contains "techblogs design-spec.md sameness rules: '${tb_t:0:40}'" "$TB_SPEC_TEXT" "$tb_t"
+done
+# The figure lines ask for no figure that repeats a table or a list
+for tb_t in "규칙 표를 그림으로 다시 그리지 않는다" "비교표를 그림으로 다시 그리지 않는다" "버전과 날짜는 표로 쓴다" \
+            "단계 사이의 의존 관계가 목록만으로 보이지 않을 때만 넣는다" "날짜순 목록만으로 흐름이 보이지 않을 때만 넣는다"; do
+    assert_contains "storylines.md figure lines: '$tb_t'" "$TB_STORYDOC" "$tb_t"
+done
+for tb_t in "예외마다 작은 그림" "나란히 놓은 비교 그림" "버전별 타임라인"; do
+    assert_not_contains "storylines.md: no storyline asks for '$tb_t'" "$TB_STORYDOC" "$tb_t"
+done
 # One value in the documents and in the checker
 TB_RULEVALS=$("${TB_PY[@]}" - "$TB_CHECK" "$TB_BUILD" "$TB_DIR/references/writing-rules.md" 2>&1 <<'PY' || true
 import importlib.util, pathlib, re, sys
@@ -1412,6 +1447,25 @@ if [ -f "$TB_OUT/$TB_SLUG-report.html" ]; then
             '같은 측정값이 여러 챕터에 있습니다(1,200초: 챕터 1, 2). 같은 수치는 요약과 해당 챕터 두 곳에만 둡니다. 서로 다른 것을 잰 값이면 둡니다.' 0
     assert_not_contains "check_post: a two-digit value in two sections (40분 in the fixture) is not reported" \
         "$("${TB_PY[@]}" "$TB_CHECK" "$TB_OUT/$TB_SLUG-report.html" 2>&1)" "같은 측정값"
+    # An analogy: no fixed opening sentence, and none in a measure post (the fixture is one)
+    TB_LINE='<p>단계별로 시간을 재면 읽기 단계가 전체의 절반을 차지합니다.</p>'
+    tb_case anafixed && tb_edit "$TB_R" "$TB_LINE" '<p>공장에 비유하면 이해하기 쉽습니다. 읽기는 원료를 들이는 창구입니다.</p>' 'data-storyline="measure"' 'data-storyline="qa"' \
+        && tb_check "an analogy that opens with the fixed sentence warns" \
+            '비유를 정해진 문장으로 엽니다: 공장에 비유하면 이해하기 쉽습니다. 비유의 내용부터 씁니다. 이전에 올린 글은 사용자가 요청할 때 고칩니다.' 0 \
+        && tb_check "the fixed sentence is one finding" '결과: ERROR 0 / WARN 1' 0
+    tb_case anaeasy && tb_edit "$TB_R" "$TB_LINE" '<p>읽기 단계가 느립니다. 쉽게 말해 창구가 하나인 공장입니다.</p>' \
+        && tb_check "'쉽게 말해' is a fixed opening too" '비유를 정해진 문장으로 엽니다: 쉽게 말해 창구가 하나인 공장입니다.' 0
+    tb_case anafree && tb_edit "$TB_R" "$TB_LINE" '<p>공장으로 보면 읽기는 원료를 들이는 창구입니다. 더 쉽게 말해야 하는 곳은 없습니다.</p>' 'data-storyline="measure"' 'data-storyline="qa"' \
+        && tb_check "an analogy that starts with its content passes" '결과: ERROR 0 / WARN 0' 0
+    tb_case anameasure && tb_edit "$TB_R" "$TB_LINE" '<p>읽기 단계는 창구가 하나인 공장이라는 비유가 맞습니다.</p>' \
+        && tb_check "an analogy in a measure post warns" \
+            '측정 글(measure)의 본문에 비유가 있습니다: 읽기 단계는 창구가 하나인 공장이라는 비유가 맞습니다. 측정 글은 조건과 수치로 설명합니다.' 0
+    tb_case anaword && tb_edit "$TB_R" "$TB_LINE" '<p>설비유지 비용과 비유동 자산은 소비유형에 넣지 않았습니다.</p>' \
+        && tb_check "words that only contain the two syllables are not an analogy" '결과: ERROR 0 / WARN 0' 0
+    tb_case anaqa && tb_edit "$TB_R" "$TB_LINE" '<p>읽기 단계는 창구가 하나인 공장이라는 비유가 맞습니다.</p>' 'data-storyline="measure"' 'data-storyline="qa"' \
+        && tb_check "the same sentence in a post of another storyline passes" '결과: ERROR 0 / WARN 0' 0
+    tb_case anacode && tb_edit "$TB_R" "$TB_LINE" '<p>주석은 <code>비유하면 이해하기 쉽습니다</code>입니다.</p>' \
+        && tb_check "the words inside inline code are not an analogy" '결과: ERROR 0 / WARN 0' 0
     # Paragraphs that open or close on a question, and emphasis words
     tb_case ask && tb_edit "$TB_R" '<p>읽기 단계를 네 개로 나누어' '<p>왜 읽기 단계가 느릴까요? 읽기 단계를 네 개로 나누어' \
         && tb_check "a paragraph that opens on a question warns" '문단을 물음으로 열거나 닫는 곳이 1곳 있습니다: 왜 읽기 단계가 느릴까요?' 0
@@ -1592,6 +1646,19 @@ tb_work basis-docs && tb_meta '.basis = {"type": "docs", "ko": "예시 안내서
 TB_MSG=$("${TB_PY[@]}" "$TB_BUILD" "$TB_WK" 2>&1)
 assert_contains "build_post: a post written from documents says so in both languages" "$(cat "$TB_WK/out/$TB_SLUG-report.html" 2>/dev/null)" \
     '<span class="l-ko">문서 정리: 예시 안내서, 2026-01-15 확인</span><span class="l-en">From the documentation: the example guide, read on 2026-01-15</span>'
+# build_post.py: the reader key: one sentence for the writer, not shown on the page (2026-12-26)
+assert_not_contains "build_post: the reader is not printed on the page" "$(cat "$TB_OUT/$TB_SLUG-report.html" 2>/dev/null)" "야간 배치의 실행 시간을 줄이려는 데이터 엔지니어"
+tb_work reader-empty && tb_meta '.reader = " "' \
+    && tb_build_fails "an empty reader stops the build" 'meta.json: reader는 대상 독자 한 사람을 적은 한 문장입니다.'
+tb_work reader-pair && tb_meta '.reader = {"ko": "운영자", "en": "operator"}' \
+    && tb_build_fails "a reader that is not one sentence stops the build" 'meta.json: reader는 대상 독자 한 사람을 적은 한 문장입니다.'
+tb_work reader-none && tb_meta 'del(.reader)'
+TB_MSG=$("${TB_PY[@]}" "$TB_BUILD" "$TB_WK" 2>&1); TB_RC=$?
+assert_eq "build_post: a new post without reader still builds (exit 0)" "0" "$TB_RC"
+assert_contains "build_post: a new post without reader gets a warning" "$TB_MSG" \
+    'WARN  meta.json에 reader가 없습니다. 새 글은 대상 독자 한 사람을 한 문장으로 적습니다.'
+tb_meta '.origin = {name: {ko: "예시 블로그", en: "Example blog"}, url: "https://example.com/blog/original-post/", date: "2026-01-10"}'
+assert_not_contains "build_post: a republished post is not asked for its reader" "$("${TB_PY[@]}" "$TB_BUILD" "$TB_WK" 2>&1)" "reader가 없습니다"
 # build_post.py: the kind key (2026-12-04)
 tb_work kind-bad && tb_meta '.kind = "essay"' \
     && tb_build_fails "an unknown kind stops the build" 'meta.json: kind는 "feature"(기능 테스트 글)만 쓰거나 비워 둡니다: essay'
@@ -1886,6 +1953,10 @@ for tb_k in qa troubleshoot measure compare build anatomy change retro scenario;
         "$(jq -c .basis "$TB_W/np-$tb_k/meta.json" 2>/dev/null)"
     assert_contains "new_post $tb_k: the output names the basis line and the writing rules" "$TB_NP" \
         "meta.json의 basis에 글의 유형(type: test는 직접 테스트, docs는 문서 정리)과 환경, 반복 횟수를 한 줄로 씁니다. 문장, 구조, 근거, 분량, 발행 규칙은 references/writing-rules.md에 있습니다."
+    assert_eq "new_post $tb_k: meta.json asks for the reader, after the basis line" "TODO true" \
+        "$(jq -r '"\(.reader) \(keys_unsorted | index("reader") == index("basis") + 1)"' "$TB_W/np-$tb_k/meta.json" 2>/dev/null)"
+    assert_contains "new_post $tb_k: the output asks for one reader" "$TB_NP" \
+        "대상 독자 한 사람을 meta.json의 reader에 한 문장으로 적습니다. 페이지에는 보이지 않고 무엇을 풀이하고 무엇을 뺄지 정하는 기준입니다."
     assert_contains "new_post $tb_k: the output states the form of chapter titles and small titles" "$TB_NP" \
         '챕터 제목(h2)과 작은 제목(h3)은 문장이 아니라 명사로 끝나는 구로 씁니다(함축형). "~합니다", "~는가"로 끝내지 않고 내용이 남게 줄입니다.'
     # Storyline by topic (2026-12-04): the chapters are divided by a criterion of the topic; no kind without --feature

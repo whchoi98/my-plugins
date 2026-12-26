@@ -272,7 +272,10 @@ a plugin component there. Everything under `.claude/` is only active when this r
     `measure` post, no fixed lead-in sentence); a figure only for what a table or a list cannot show; one value in
     the summary and in one section; a `basis` line at the top (`meta.json` `basis`, put into the date row by
     `build_post.py`); and before publishing the post is set next to the three most recent posts of the blog
-    (`check_post.py --blog` prints `INFO` rows and warns). A rule changes in `writing-rules.md`, the SKILL.md step
+    (`check_post.py --blog` prints `INFO` rows and warns). `meta.json` names the one reader of a new post (`reader`,
+    a sentence for the writer that `build_post.py` checks and never prints on the page), and `check_post.py` warns
+    about a fixed lead-in sentence and about an analogy in a `measure` post (`ANALOGY_LEAD`, `ANALOGY`,
+    `NO_ANALOGY`). A rule changes in `writing-rules.md`, the SKILL.md step
     that applies it, `references/storylines.md`, `references/design-spec.md` and the WARN of `check_post.py` together
     (`TITLE_NUM_MAX`, `RECENT`, `EMPHASIS`, and `BASIS_KO` equal to `BASIS` of `build_post.py`). No rule puts the same
     step or element into every post: that is what the rules of 2026-11-29 took out.
