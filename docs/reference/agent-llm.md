@@ -28,8 +28,8 @@ one fires, and reference files only when a step asks for them. Skills chain thro
 | techblogs | `skills/techblogs/SKILL.md` | Fix the material and scope (a new post with a storyline chosen by the question of its topic, a feature-test post among them, or a published AWS blog post brought in with `import_aws_post.py`), verify facts and links, write the Korean fragment, remove AI tells, write the English fragment, put a reference video into `meta.json` (`video_thumb.py`; the build writes its part right above the references), build with `build_post.py`, run `check_post.py`, `lint_prose.py` and `check_urls.py`, show the review screen with `review_post.py --serve` before the user is asked for a review (a revision next to the version shown before), place into the blog repository with `place_post.py --build`, look at the previews | `references/writing-rules.md` (when fixing the scope), `references/design-spec.md` (before writing), `references/publish.md` (for the review screen and when placing); aws-blog-skills `references/style.md`, `humanize-checklist.md`, `verification.md` |
 | aws-infographic | `skills/aws-infographic/SKILL.md` | Fix the scope in one round of questions (sizes, sources, AWS mapping, deck theme and audience), verify every number against primary sources, design sections around one visual each, write the page modules, build with `buildkit.py` until the QA report is empty, write the PowerPoint of the same layout with `pptkit.py` (nothing left out, `check_editable.py` clean), then rebuild the content as an editable deck through aws-ppt-skills and run `check_editable.py`. A request with the wording "상세 아키텍처" gets one detailed architecture figure started from `assets/detail_arch_template.py` (no series, overview or deck question; the deck on request only) | `references/ppt-deck.md` (before the deck), `references/detailed-architecture.md` (before a detailed architecture figure) |
 | hands-on-workshop | `skills/hands-on-workshop/SKILL.md` | Read the repository and fix the scope (participants, result, time; 120 minutes when none is given), create the course folder with `create_workshop.py`, write the chapters, prompt cards and facilitator notes from the writing templates, edit `course.json`, remove AI slop from the text (`lint_prose.py` with `hard_findings=0`, then kor-deslop check-only), then run `npm ci`, `npm run check` and `npm run package` in that folder and report the paths, the checks that ran and what was not verified | `references/authoring.md`, `references/reader.md`, `references/verification.md`, `assets/chapter.md`, `assets/prompt.md`, `assets/facilitator.md` |
-| ui-deslop | `skills/ui-deslop/SKILL.md` | Audit the screen against the signs, decide how much to change, write a five-line direction and wait for the user, fix in ordered passes (spacing, color, icons, copy, type, layout, details, visuals, motion), check and report; a story video on request | `references/signs.md`, `tokens.md`, `visuals.md`, `effects.md`, `rtl.md`, `refs.md` |
-| eng-deslop | `skills/eng-deslop/SKILL.md` | Mark the tells, draft the rewrite, check that no fact changed, write the final text; pasted-text, file and embedded modes | none (the patterns are in the body) |
+| ui-deslop | `skills/ui-deslop/SKILL.md` | Audit the screen against the signs (a Korean, Japanese or Chinese screen with the rules of `cjk.md` first), decide how much to change, write a five-line direction and wait for the user, who also agrees to a generated image, fix in ordered passes (spacing, color, icons, copy, type, layout, details, visuals, motion), check and report; a story video on request | `references/signs.md`, `tokens.md`, `visuals.md`, `effects.md`, `rtl.md`, `cjk.md`, `refs.md` |
+| eng-deslop | `skills/eng-deslop/SKILL.md` | Read the whole piece, rewrite the affected passages, read the result aloud, compare it with the original so that no fact changed; pasted text and text inside another task get the finished text only, a named file is edited | none (the patterns are in the body) |
 | setup | `skills/setup/SKILL.md` | Check, install user-level items, ask before the sudo step, re-check and report `missing:` | none |
 | commands | `commands/*.md` | `export-diagram`, `import-drawio`, `import-excalidraw`, `import-mermaid`, `import-plantuml` follow the aws-diagram-design references instead of restating them; the sync writes them from the source's commands | `skills/aws-diagram-design/references/export.md`, `import-*.md`, `output-spec.md` |
 
@@ -69,8 +69,8 @@ which reads icons and fonts from `../aws-diagram-design/assets` (see [architectu
 | techblogs | ~480 | ~13.3k |
 | aws-infographic | ~540 | ~8k |
 | hands-on-workshop | ~450 | ~3.7k |
-| ui-deslop | ~420 | ~16.7k |
-| eng-deslop | ~380 | ~17.7k |
+| ui-deslop (2026-12-26) | ~490 | ~18.1k |
+| eng-deslop (2026-12-26) | ~380 | ~11.8k |
 | setup | ~410 | ~1.8k |
 | export-diagram, import-drawio, import-excalidraw, import-mermaid, import-plantuml (2026-12-26) | ~80, ~70, ~80, ~70, ~90 | ~2.3k, ~1.7k, ~1.8k, ~2.6k, ~1.7k |
 | **Total always-on** | **~8.2k** | |
@@ -191,8 +191,8 @@ a structure diagram loads aws-blog-skills, aws-diagram-design and kor-deslop bod
 | techblogs | `skills/techblogs/SKILL.md` | 소재와 범위를 정하고(주제의 질문으로 스토리라인을 고른 새 글과 그 가운데 기능 테스트 글, 또는 `import_aws_post.py`로 가져온 게시된 AWS 블로그 글) 사실과 링크를 검증한 뒤 한국어 조각을 쓰고 AI 티를 없앤 다음 영어 조각을 쓰고 참조 동영상이 있으면 `video_thumb.py`로 받아 `meta.json`에 쓴 뒤(빌드가 참고 자료 바로 위에 파트를 만듦) `build_post.py`로 빌드해 `check_post.py`, `lint_prose.py`, `check_urls.py`를 실행하고 사용자에게 리뷰를 요청하기 전에 `review_post.py --serve`로 리뷰 화면을 열고(고친 버전은 이전에 보여 준 버전과 나란히) `place_post.py --build`로 블로그 저장소에 배치한 뒤 미리보기 화면을 확인 | `references/writing-rules.md`(범위를 정할 때), `references/design-spec.md`(본문을 쓰기 전), `references/publish.md`(리뷰 화면을 열 때와 배치할 때), aws-blog-skills의 `references/style.md`, `humanize-checklist.md`, `verification.md` |
 | aws-infographic | `skills/aws-infographic/SKILL.md` | 범위를 한 번에 확인하고(크기, 원본, AWS 연계, 덱 테마와 청중 규모) 모든 수치를 1차 출처로 검증한 뒤 섹션마다 시각 표현 하나를 정해 장 모듈을 쓰고 `buildkit.py`로 QA 이슈가 0건이 될 때까지 빌드. `pptkit.py`로 같은 배치의 PowerPoint를 쓰고(옮기지 못한 요소 0, `check_editable.py` 통과), 이어서 같은 내용을 aws-ppt-skills로 편집 가능한 덱으로 다시 만들고 `check_editable.py` 실행. 요청에 "상세 아키텍처"라는 말이 있으면 `assets/detail_arch_template.py`에서 시작해 상세 아키텍처 그림 한 장을 만듦(시리즈, 통합 개요, 덱은 묻지 않고 덱은 요청할 때만) | `references/ppt-deck.md`(덱을 만들기 전), `references/detailed-architecture.md`(상세 아키텍처 그림을 만들기 전) |
 | hands-on-workshop | `skills/hands-on-workshop/SKILL.md` | 저장소를 읽고 범위를 정한 뒤(참가자, 결과, 시간. 시간을 주지 않으면 120분) `create_workshop.py`로 교재 폴더를 만들고, 작성 템플릿으로 장과 프롬프트 카드, 진행자 안내를 쓰고 `course.json`을 편집한 뒤 문장의 AI 슬롭을 빼고(`lint_prose.py`의 `hard_findings=0`, 이어서 kor-deslop 점검만) 그 폴더에서 `npm ci`, `npm run check`, `npm run package`를 실행하고 경로, 실행한 검사, 검증하지 못한 범위를 보고 | `references/authoring.md`, `references/reader.md`, `references/verification.md`, `assets/chapter.md`, `assets/prompt.md`, `assets/facilitator.md` |
-| ui-deslop | `skills/ui-deslop/SKILL.md` | 화면을 흔적 목록과 대조해 점검하고, 수정 범위를 정하고, 다섯 줄 방향을 써서 사용자 답을 기다린 뒤, 정해진 순서(간격, 색, 아이콘, 문구, 글꼴, 레이아웃, 세부, 그림, 모션)로 수정하고 확인해 보고. 요청하면 스토리 영상 | `references/signs.md`, `tokens.md`, `visuals.md`, `effects.md`, `rtl.md`, `refs.md` |
-| eng-deslop | `skills/eng-deslop/SKILL.md` | 흔적 표시, 다시 쓴 초안, 사실이 바뀌지 않았는지 확인, 최종본 작성. 붙여 넣은 글, 파일, 다른 작업에 포함된 글의 세 방식 | 없음(패턴이 본문에 있음) |
+| ui-deslop | `skills/ui-deslop/SKILL.md` | 화면을 흔적 목록과 대조해 점검하고(한국어, 일본어, 중국어 화면은 `cjk.md`의 규칙을 먼저 읽음), 수정 범위를 정하고, 다섯 줄 방향을 써서 사용자 답을 기다린 뒤(이미지 생성도 이때 동의를 받음), 정해진 순서(간격, 색, 아이콘, 문구, 글꼴, 레이아웃, 세부, 그림, 모션)로 수정하고 확인해 보고. 요청하면 스토리 영상 | `references/signs.md`, `tokens.md`, `visuals.md`, `effects.md`, `rtl.md`, `cjk.md`, `refs.md` |
+| eng-deslop | `skills/eng-deslop/SKILL.md` | 글 전체를 읽고 해당하는 부분을 다시 쓴 뒤 소리 내어 읽고 원문과 대조해 사실이 바뀌지 않았는지 확인. 붙여 넣은 글과 다른 작업에 포함된 글은 완성된 글만 돌려주고 지정한 파일은 그 파일을 수정 | 없음(패턴이 본문에 있음) |
 | setup | `skills/setup/SKILL.md` | 점검, 사용자 영역 설치, sudo 단계 전에 허락받기, 재점검과 `missing:` 보고 | 없음 |
 | command | `commands/*.md` | `export-diagram`, `import-drawio`, `import-excalidraw`, `import-mermaid`, `import-plantuml`은 aws-diagram-design 참조를 다시 적지 않고 따름. 동기화가 원본의 command에서 만듦 | `skills/aws-diagram-design/references/export.md`, `import-*.md`, `output-spec.md` |
 
@@ -231,8 +231,8 @@ a structure diagram loads aws-blog-skills, aws-diagram-design and kor-deslop bod
 | techblogs | ~480 | ~13.3k |
 | aws-infographic | ~540 | ~8k |
 | hands-on-workshop | ~450 | ~3.7k |
-| ui-deslop | ~420 | ~16.7k |
-| eng-deslop | ~380 | ~17.7k |
+| ui-deslop (2026-12-26) | ~490 | ~18.1k |
+| eng-deslop (2026-12-26) | ~380 | ~11.8k |
 | setup | ~410 | ~1.8k |
 | export-diagram, import-drawio, import-excalidraw, import-mermaid, import-plantuml (2026-12-26) | ~80, ~70, ~80, ~70, ~90 | ~2.3k, ~1.7k, ~1.8k, ~2.6k, ~1.7k |
 | **항상 로드 합계** | **~8.2k** | |

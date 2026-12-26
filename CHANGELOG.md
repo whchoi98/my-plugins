@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- `ui-deslop`: synced with upstream heydamir/unslop `7b01aa9` (2026-12-18), 8 files changed. New rules for Korean, Japanese and Chinese screens (`references/cjk.md`); an image is generated only after the user agreed to the prompt, the model and the size; no made-up customer numbers, ratings or quotes on a marketing page; `snapshot.mjs` keeps the styles of a local page.
+- `eng-deslop`: synced with upstream blader/humanizer `772ddef` (2026-12-20), 1 file changed. Shorter by a third, and pasted text gets the finished text only, without the drafts and the list of changes.
+
 ## [1.26.0] - 2026-12-26
 
 ### Added
@@ -487,6 +491,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+### Changed
+- `ui-deslop`: upstream heydamir/unslop `7b01aa9`(2026-12-18)와 동기화, 파일 8개 변경. 한국어, 일본어, 중국어 화면의 규칙(`references/cjk.md`)이 생겼습니다. 이미지는 사용자가 프롬프트, 모델, 크기에 동의한 뒤에만 생성합니다. 마케팅 페이지에 고객 수, 평점, 인용을 지어내지 않습니다. `snapshot.mjs`가 로컬 페이지의 스타일을 유지합니다.
+- `eng-deslop`: upstream blader/humanizer `772ddef`(2026-12-20)와 동기화, 파일 1개 변경. 분량이 3분의 1 줄었고, 붙여 넣은 글에는 초안과 변경 목록 없이 완성된 글만 돌려줍니다.
 
 ## [1.26.0] - 2026-12-26
 
