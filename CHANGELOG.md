@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.27.0] - 2026-12-26
+
 ### Added
 - `techblogs`: a new post names its one reader in `meta.json` (`reader`, one sentence that is not shown on the page). `new_post.py` writes the key as a TODO, `build_post.py` stops on an empty value and warns when a new post has none.
 - `techblogs`: `check_post.py` warns when an analogy opens with a fixed sentence ("~에 비유하면 이해하기 쉽습니다", "쉽게 말해") and when a post of the storyline `measure` holds an analogy.
@@ -448,7 +450,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The aws-diagram-design references named the export and import commands `/aws-diagram-design:...`, which never existed; they are now `/my-plugins:...`
 - aws-ppt-skills called `/aws-diagram` and `/aws-diagram-design` without a plugin namespace
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.26.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.27.0...HEAD
+[1.27.0]: https://github.com/whchoi98/my-plugins/compare/v1.26.0...v1.27.0
 [1.26.0]: https://github.com/whchoi98/my-plugins/compare/v1.25.1...v1.26.0
 [1.25.1]: https://github.com/whchoi98/my-plugins/compare/v1.25.0...v1.25.1
 [1.25.0]: https://github.com/whchoi98/my-plugins/compare/v1.24.0...v1.25.0
@@ -496,6 +499,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+## [1.27.0] - 2026-12-26
 
 ### Added
 - `techblogs`: 새 글은 대상 독자 한 사람을 `meta.json`의 `reader`에 한 문장으로 적습니다. 페이지에는 나오지 않습니다. `new_post.py`가 이 키를 TODO로 쓰고, `build_post.py`는 값이 비어 있으면 멈추고 새 글에 없으면 경고합니다.
@@ -930,7 +935,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - aws-diagram-design references가 내보내기와 가져오기 command를 존재한 적 없는 `/aws-diagram-design:...`으로 적던 것을 `/my-plugins:...`로 수정
 - aws-ppt-skills가 `/aws-diagram`, `/aws-diagram-design`을 플러그인 이름 공간 없이 부르던 것을 수정
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.26.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.27.0...HEAD
+[1.27.0]: https://github.com/whchoi98/my-plugins/compare/v1.26.0...v1.27.0
 [1.26.0]: https://github.com/whchoi98/my-plugins/compare/v1.25.1...v1.26.0
 [1.25.1]: https://github.com/whchoi98/my-plugins/compare/v1.25.0...v1.25.1
 [1.25.0]: https://github.com/whchoi98/my-plugins/compare/v1.24.0...v1.25.0
