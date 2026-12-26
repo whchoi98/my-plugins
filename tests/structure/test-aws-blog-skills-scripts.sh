@@ -176,6 +176,42 @@ REVIEW
 SCR_OUT=$(python3 -I "$SCR/lint_prose.py" "$TEST_TMP/lint-sql-statement-kept.md")
 assert_not_contains "lint_prose context (SQL 문): a sentence of prose, the corrected sentence, code and a quotation get no suggestion" "$SCR_OUT" "[검토]"
 assert_eq "lint_prose.py: one context pattern carries the hint 'SQL 문을 가리키는 말이면 ‘SQL 문’ 검토'" "1" "$(grep -cF "\"SQL 문을 가리키는 말이면 ‘SQL 문’ 검토\")," "$SCR/lint_prose.py")"
+# The context corrections of 2026-12-26: 수집한 for 모은 said of records, 인력 where people for a job are short, a numeral
+# for a count of Regions, 남은 과제 for what is still to be checked. Suggestions again: the four are ordinary Korean
+cat > "$TEST_TMP/lint-post-wording.md" <<'REVIEW'
+모은 이력에서도 변화율은 비슷했습니다.
+시계열마다 모델을 학습하고 관리할 사람은 많지 않습니다.
+이 서비스는 네 리전의 가격을 보여 줍니다.
+남은 질문은 비용을 낼 만큼인지 확인하는 것입니다.
+REVIEW
+SCR_OUT=$(python3 -I "$SCR/lint_prose.py" "$TEST_TMP/lint-post-wording.md"); SCR_RC=$?
+assert_eq "lint_prose context (2026-12-26): four suggestions leave the exit code at 0" "0" "$SCR_RC"
+assert_contains "lint_prose context (2026-12-26): a suggestion is no HARD finding" "$SCR_OUT" "hard_findings=0"
+assert_eq "lint_prose context (2026-12-26): one suggestion for each sentence" "4" "$(grep -cF '[검토]' <<< "$SCR_OUT")"
+for scr_t in "'모은 이력'|‘수집한’ 검토" "'관리할 사람은 많지'|‘인력’ 검토" "'네 리전'|‘4개 리전’처럼 숫자와 ‘개’ 검토" "'남은 질문'|‘남은 과제’ 검토"; do
+    assert_contains "lint_prose context (2026-12-26): names ${scr_t%%|*}" "$(grep -F "[검토] ${scr_t%%|*}" <<< "$SCR_OUT")" "${scr_t##*|}"
+    assert_eq "lint_prose.py: one context pattern carries the hint '${scr_t##*|}'" "1" "$(grep -cF "${scr_t##*|}\")," "$SCR/lint_prose.py")"
+done
+cat > "$TEST_TMP/lint-post-wording-kept.md" <<'REVIEW'
+수집한 이력에서도 변화율은 비슷했습니다. 힘을 모은 팀이 가격을 모으고 있습니다.
+관리할 인력은 많지 않습니다. 담당할 사람을 정하고 그 사람에게 알립니다.
+4개 리전의 가격을 보여 줍니다. 두 리전 사이의 지연 시간을 잽니다.
+남은 과제는 비용을 확인하는 것입니다. 원문은 “남은 질문”이고 명령은 `네 리전`입니다.
+REVIEW
+SCR_OUT=$(python3 -I "$SCR/lint_prose.py" "$TEST_TMP/lint-post-wording-kept.md")
+assert_not_contains "lint_prose context (2026-12-26): the corrected sentences, a named person, two Regions, a quotation and code get no suggestion" "$SCR_OUT" "[검토]"
+for scr_f in skills/html-report/SKILL.md skills/aws-reports/SKILL.md skills/hands-on-workshop/SKILL.md; do
+    assert_contains "$scr_f: the four context corrections of 2026-12-26" "$(cat "$scr_f")" \
+        '이력이나 데이터를 "모은"은 "수집한"으로, 일을 맡을 "사람"이 부족하다는 말은 "인력"으로, "네 리전"은 "4개 리전"으로, 더 확인할 일을 가리키는 "남은 질문"은 "남은 과제"로 고친다(2026-12-26 교정).'
+done
+assert_contains "aws-blog-skills SKILL.md: the four context corrections of 2026-12-26" "$(cat skills/aws-blog-skills/SKILL.md)" \
+    '이력이나 데이터를 "모은"은 "수집한"으로, 일을 맡을 "사람"이 부족하다는 말은 "인력"으로, "네 리전"은 "4개 리전"으로, 더 확인할 일을 가리키는 "남은 질문"은 "남은 과제"로 쓴다(2026-12-26 교정).'
+assert_contains "techblogs SKILL.md step 3: the four context corrections of 2026-12-26" "$(cat skills/techblogs/SKILL.md)" \
+    '- 문맥을 읽고 정하는 표현 네 가지를 더했다 (2026-12-26 교정). 이력이나 데이터를 "모은"은 "수집한"으로, 일을 맡을 "사람"이 부족하다는 말은 "인력"으로, "네 리전"은 "4개 리전"으로, 더 확인할 일을 가리키는 "남은 질문"은 "남은 과제"로 쓴다.'
+SCR_T=$(sed -n '/^## 출처 서술/,/^## /p' skills/aws-blog-skills/references/style.md)
+for scr_t in '“모은 이력”은 “수집한 이력”으로' '“관리할 사람은 많지 않습니다”는 “관리할 인력은 많지 않습니다”로' '“네 리전”은 “4개 리전”으로' '“남은 질문”은 “남은 과제”로' '“~므로”는 금지어가 아니다'; do
+    assert_contains "style.md 출처 서술 (2026-12-26): $scr_t" "$SCR_T" "$scr_t"
+done
 # How a [검토] line is handled is said where the lint is run, and the examples are in style.md (2026-12-16)
 for scr_f in skills/html-report/SKILL.md skills/aws-reports/SKILL.md skills/hands-on-workshop/SKILL.md; do
     assert_contains "$scr_f: a [검토] line is a suggestion, fixed only in the three contexts" "$(cat "$scr_f")" \
@@ -247,6 +283,15 @@ assert_eq "lint_prose: 견주다 exits 1" "1" "$SCR_RC"
 assert_contains "lint_prose: flags every form of 견주다 and names 비교하다" "$SCR_OUT" "×5 → 비교하다 (2026-11-18 확정)"
 scr_lint_line '두 방식을 비교해 봅니다. 의견 주시면 반영하고, 의견주신 내용도 봅니다.'
 assert_contains "lint_prose: 비교하다 and 의견 주시면 are not flagged" "$SCR_OUT" "hard_findings=0"
+# Word rule of 2026-12-26. "이득" is written 장점 or 이점, "까닭" is written 이유
+scr_lint_line '모델의 이득은 작습니다. 사용할 만한 이득인지 봅니다.'
+assert_eq "lint_prose: 이득 exits 1" "1" "$SCR_RC"
+assert_contains "lint_prose: flags 이득 and names 장점 and 이점" "$SCR_OUT" "×2 → 장점, 이점 (2026-12-26 확정)"
+scr_lint_line '결과가 다른 까닭은 이력에 있습니다. 까닭을 확인합니다.'
+assert_eq "lint_prose: 까닭 exits 1" "1" "$SCR_RC"
+assert_contains "lint_prose: flags 까닭 and names 이유" "$SCR_OUT" "×2 → 이유 (2026-12-26 확정)"
+scr_lint_line '부당이득과 부당 이득을 돌려줍니다. 안테나 이득과 증폭기 이득을 잽니다. 장점과 이유를 까닭 없이 줄이지 않습니다.'
+assert_contains "lint_prose: 부당이득, the gain of an antenna or an amplifier and 까닭 없이 are left alone" "$SCR_OUT" "hard_findings=0"
 # Word rule of 2026-11-22. "대가가 있다" (something gained comes with something lost) is written 트레이드 오프가 있다
 scr_lint_line '이 방식에는 대가가 있습니다. 대가가 있고 대가가있는 구성입니다.'
 assert_eq "lint_prose: 대가가 있다 exits 1" "1" "$SCR_RC"

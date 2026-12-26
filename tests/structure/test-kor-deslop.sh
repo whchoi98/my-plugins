@@ -82,6 +82,11 @@ for kd_w in '공개된 모델 파일을 가리키는 "가중치"' '가중치는 
             '라우팅 가중치와 채점 가중치처럼 모델 파일이 아닌 가중치는 대상 아님'; do
     assert_contains "patterns.md D-9 names $kd_w" "$KD_D9" "$kd_w"
 done
+# Added 2026-12-26: 장점 or 이점 for 이득, 이유 for 까닭
+for kd_w in '얻는 점을 가리키는 "이득"' '"이유" 대신 쓴 "까닭"' '이득은 "장점"이나 "이점"으로' '까닭은 "이유"로' '부당이득과 안테나나 증폭기의 이득, "까닭 없이"도 대상 아님'; do
+    assert_contains "patterns.md D-9 names $kd_w" "$KD_D9" "$kd_w"
+done
+assert_contains "kor-deslop: 이득 and 까닭 are no content anchors" "$(cat "$KD_SKILL")" '2026-12-26에 더한 "이득"과 "까닭"도 앵커로 잡지 않는다.'
 KD_ANCHOR=$(grep -m1 -F -- '- **내용 앵커**' "$KD_SKILL" || true)
 assert_contains "kor-deslop: the D-9 words are not content anchors" "$KD_ANCHOR" 'D-9 낱말("절", "견주다", "대가가 있다", "제어 평면", 공개된 모델 파일을 가리키는 "가중치")'
 # AI-slop words of the author's writing rules (2026-11-29): D-4 names 강력한 and 완벽한, K-1 the stock openings and closings
@@ -360,6 +365,12 @@ assert_contains "patterns.md context table: 문서끼리 값이 다른 곳 becom
 assert_contains "patterns.md context table: 고르는 일 becomes 선택하는 일" "$KD_CTX" "GPU 인스턴스를 선택하는 일"
 assert_contains "patterns.md context table: SQL 문장 becomes SQL 문 (2026-12-18)" "$KD_CTX" \
     "| 라우팅 계층이 SQL 문장을 받아 전달합니다 / 같은 문장을 실행하면 | 라우팅 계층이 SQL 문을 받아 전달합니다 / 같은 SQL 문을 실행하면 |"
+# The corrections of 2026-12-26 on a post about a forecast model
+for kd_w in '| 모은 이력에서도 | 수집한 이력에서도 |' '| 시계열마다 모델을 학습하고 관리할 사람은 많지 않습니다 | 시계열마다 모델을 학습하고 관리할 인력은 많지 않습니다 |' \
+            '| 네 리전의 가격 | 4개 리전의 가격 |' '| 남은 질문은 비용을 낼 만큼인지 확인하는 것이었습니다 | 남은 과제는 비용을 낼 만큼인지 확인하는 것이었습니다 |' \
+            '| 비교 대상에 따라 크게 달라 보이므로 / 예측을 돌려주므로 | 비교 대상에 따라 크게 차이가 생기기 때문에 / 예측을 돌려주기 때문에 |'; do
+    assert_contains "patterns.md context table (2026-12-26): $kd_w" "$KD_CTX" "$kd_w"
+done
 assert_contains "patterns.md context table: a sentence of prose keeps 문장" "$KD_CTX" "글을 이루는 문장은 그대로 둔다."
 assert_contains "patterns.md context table: a stacked 층 keeps its word" "$KD_CTX" "실제로 쌓은 층의 수는 “세 층”으로 둔다."
 assert_contains "patterns.md context table: a word is not counted as an error by itself" "$KD_CTX" "낱말 자체를 오류로 세지 않는다."

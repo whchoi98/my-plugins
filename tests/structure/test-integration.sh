@@ -217,6 +217,11 @@ assert_eq "word rule: no 견주다 in the writing skills" "" "$IT_OUT"
 IT_OUT=$(printf '%s\n' "$IT_WORD_FILES" | xargs grep -nP '(?<![가-힣])대가가\s?있' 2>/dev/null \
     | grep -vE '"대가가 있다"|^[^:]+:[0-9]+:\| 대가가 있다 |re\.compile\(' || true)
 assert_eq "word rule: no 대가가 있다 in the writing skills" "" "$IT_OUT"
+# Word rule of 2026-12-26: 장점 or 이점, not 이득, and 이유, not 까닭. Left out: lines that state the rule, the style.md
+# rows, row WEB-024 of lexicon.md (its headword is 까닭) and regex definitions
+IT_OUT=$(printf '%s\n' "$IT_WORD_FILES" | xargs grep -nP '이득|까닭' 2>/dev/null \
+    | grep -vE '"이득"|"까닭"|^[^:]+:[0-9]+:\| (이득|까닭) |\| WEB-024 \||re\.compile\(' || true)
+assert_eq "word rule: no 이득 and no 까닭 in the writing skills" "" "$IT_OUT"
 [ "$(printf '%s\n' "$IT_WORD_FILES" | grep -c .)" -ge 20 ] && pass "word rule: the five skills' documents and scripts were read" \
     || fail "word rule: the five skills' documents and scripts were read" "found only $(printf '%s\n' "$IT_WORD_FILES" | grep -c .) files"
 

@@ -325,6 +325,27 @@ assert_contains "techblogs SKILL.md step 3: 절 is written 챕터 or 장" "$TB_S
 assert_contains "techblogs SKILL.md step 3: 견주다 is written 비교하다" "$TB_STEP3" '"견주다"는 "비교하다"로'
 assert_contains "techblogs design-spec.md: the text rules name the 절 check" "$TB_SPEC_TEXT" '"절"은 "챕터"나 "장"으로 쓴다(WARN)'
 assert_contains "techblogs design-spec.md: the text rules name the 견주다 check" "$TB_SPEC_TEXT" '"견주다"는 "비교하다"로 쓴다(WARN)'
+# Word rule of 2026-12-26: 장점 or 이점 for 이득, 이유 for 까닭
+assert_contains "techblogs SKILL.md step 3: 이득 is written 장점 or 이점, 까닭 이유" "$TB_STEP3" '얻는 점을 가리키는 "이득"은 "장점"이나 "이점"으로, "까닭"은 "이유"로 쓴다 (2026-12-26 확정).'
+assert_contains "techblogs design-spec.md: the text rules name the 이득 and 까닭 check" "$TB_SPEC_TEXT" '"이득"은 "장점"이나 "이점"으로, "까닭"은 "이유"로 쓴다(WARN)'
+TB_OUT=$(python3 -I -X pycache_prefix="$TEST_TMP/tb-pycache" - <<'PY' 2>&1
+import sys
+sys.path[:0] = ["skills/aws-blog-skills/scripts", "skills/techblogs/scripts"]
+import check_post, lint_prose
+lint = [p for p, hint in lint_prose.HARD_RE if hint.endswith("(2026-12-26 확정)")]
+page = {rx.pattern for rx, word, _ in check_post.WORDING if word in ("이득", "까닭")}
+print("lint %d equal %s" % (len(lint), set(lint) == page))
+PY
+)
+assert_eq "techblogs: check_post.py and lint_prose.py hold the same two patterns of 2026-12-26" "lint 2 equal True" "$TB_OUT"
+# Posts about a site the author runs (user request of 2026-12-26): both addresses, and the figure of its structure screen
+TB_DOC=$(cat skills/techblogs/SKILL.md)
+for tb_w in '- 글쓴이가 만들어 공개로 운영하는 웹사이트를 다룬 글은 첫 챕터에서 웹사이트와 소스 저장소를 함께 소개하고 둘 다 링크한다 (2026-12-26 확정).' \
+            '웹사이트를 다루지 않는 글에는 넣지 않고 저장소가 비공개이면 웹사이트만 소개한다.' \
+            '- 글쓴이가 운영하는 웹사이트에 구조를 설명하는 화면이 있으면 그 화면의 그림을 웹사이트를 소개하는 챕터에 넣고 캡션에서 그 화면을 링크한다 (2026-12-26 확정).' \
+            '화면이 두 언어를 지원하면 한국어 화면과 영어 화면을 따로 캡처한다.'; do
+    assert_contains "techblogs SKILL.md, a site the author runs: ${tb_w:0:60}" "$TB_DOC" "$tb_w"
+done
 # Word rule of 2026-11-22: 트레이드 오프가 있다 for 대가가 있다
 assert_contains "techblogs SKILL.md step 3: 대가가 있다 is written 트레이드 오프가 있다" "$TB_STEP3" '"대가가 있다"는 "트레이드 오프가 있다"로'
 assert_contains "techblogs design-spec.md: the text rules name the 대가가 있다 check" "$TB_SPEC_TEXT" '"대가가 있다"는 "트레이드 오프가 있다"로 쓴다(WARN)'
@@ -701,6 +722,11 @@ if [ "$TB_RC" -eq 0 ] && [ -f "$TB_OUT/$TB_SLUG-report.html" ]; then
         && tb_check "절차, 절반 and an SQL clause are not flagged" '결과: ERROR 0 / WARN 0' 0
     tb_case wordcmp && tb_edit "$TB_R" '<h3>단계별 시간</h3>' '<h3>단계를 견주어 본 시간</h3>' \
         && tb_check "견주다 warns and names 비교하다" "'견주다'는 비교하다로 씁니다" 0
+    # Word rule of 2026-12-26: 이득 is written 장점 or 이점, 까닭 이유; 부당이득 and 까닭 없이 are left alone
+    tb_case wordgain && tb_edit "$TB_R" '웹 문서' '모델의 이득' \
+        && tb_check "이득 warns and names 장점 and 이점" "'이득'은 장점이나 이점으로 씁니다" 0
+    tb_case wordwhy && tb_edit "$TB_R" '웹 문서' '결과가 다른 까닭' \
+        && tb_check "까닭 warns and names 이유" "'까닭'은 이유로 씁니다" 0
     # Word rule of 2026-11-22: 대가가 있다 is written 트레이드 오프가 있다; 대가 at the end of another word is left alone
     tb_case wordtrade && tb_edit "$TB_R" '웹 문서' '대가가 있습니다' \
         && tb_check "대가가 있다 warns and names 트레이드 오프가 있다" "'대가가 있다'는 트레이드 오프가 있다로 씁니다" 0

@@ -141,6 +141,12 @@ a plugin component there. Everything under `.claude/` is only active when this r
     The correction of 2026-12-18 (SQL 문 for 문장 said of an SQL statement) is a fourth pattern of the same kind
     with a hint of its own: 문장 is read only right after SQL, 쿼리 or a statement keyword, or as what is run,
     committed or rolled back, and a sentence of prose (첫 문장, 긴 문장을 나눈다) is left alone.
+    The corrections of 2026-12-26 are of both kinds. 이득 (장점 or 이점) and 까닭 (이유) are a word rule: row D-9, the
+    six places, the hint `(2026-12-26 확정)`. 모은 이력 (수집한), 관리할 사람은 많지 (인력), 네 리전 (4개 리전) and 남은 질문
+    (남은 과제) are context corrections with one pattern and one hint each, which read only the shape of the corrected
+    sentences. ~므로 is an example in the two tables and no pattern: the author changed two of them and kept twelve.
+    A post about a website the author runs links the website and its repository in the first and the last chapter and
+    carries the figure of its structure screen (techblogs SKILL.md steps 2 and 4); a post about anything else has neither.
     A paragraph holds four sentences at most (user rule of 2026-12-08): K-10 and the bound in E-3 of `patterns.md`,
     the 문장 원칙 bullet of `style.md` and a soft finding of `lint_prose.py` (`PARA_MAX`), and for techblogs
     `PARA_MAX` of `check_post.py` (a WARN on a new post), `writing-rules.md`, `design-spec.md` and SKILL.md step 2.

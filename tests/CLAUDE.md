@@ -129,6 +129,10 @@ it was not given); the reference-source checker is pointed at git repositories m
   lines with exit 0 and `hard_findings=0`, each named (`SQL 문장`, `문장을 실행하면`, `실행한 문장`, `UPDATE 문장`);
   a sentence of prose, the corrected sentence, code and a quotation give none; one pattern carries the hint; the
   sentence of the six documents (SKILL.md of the five skills, `style.md`) and the row of kor-deslop `patterns.md`.
+  The corrections of 2026-12-26: `이득` and `까닭` flagged with the hint, `부당이득`, the gain of an antenna or an
+  amplifier and `까닭 없이` left alone; four sentences give four `[검토]` lines, each named with its hint, and the
+  corrected sentences, a named person, `두 리전`, a quotation and code give none. `test-techblogs.sh` compares the
+  two patterns of both scripts, `test-integration.sh` looks for both words in the text of the writing skills.
 - `structure/test-kor-deslop.sh` — kor-deslop: pattern table integrity (A-J severities, K without,
   unique IDs, A-17 reserved, category placement, cited IDs exist), one pattern count (A-J + K rows of
   `patterns.md`) in README (both languages), `skills/CLAUDE.md`, CLAUDE.md, SKILL.md and the

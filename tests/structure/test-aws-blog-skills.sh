@@ -114,6 +114,13 @@ assert_eq "style.md: the 절 row says to write 챕터, 장" "1" \
     "$(printf '%s\n' "$AB_STYLE" | grep -cE '^\| 절 \([^|]*\| 챕터, 장 \|' || true)"
 assert_eq "style.md: the 견주다 row says to write 비교하다" "1" \
     "$(printf '%s\n' "$AB_STYLE" | grep -cE '^\| 견주다 [^|]*\| 비교하다 \|' || true)"
+# Word rule of 2026-12-26: 장점 or 이점 for 이득, 이유 for 까닭
+assert_eq "style.md: the 이득 row says to write 장점 or 이점" "1" \
+    "$(printf '%s\n' "$AB_STYLE" | grep -cE '^\| 이득 [^|]*\| 장점, 이점 \|.*\(2026-12-26 확정\) \|$' || true)"
+assert_eq "style.md: the 까닭 row says to write 이유" "1" \
+    "$(printf '%s\n' "$AB_STYLE" | grep -cE '^\| 까닭 [^|]*\| 이유 \|.*\(2026-12-26 확정\) \|$' || true)"
+assert_contains "aws-blog-skills SKILL.md: 이득 and 까닭 are HARD" "$(cat "$SKILL_DIR/SKILL.md")" \
+    '얻는 점을 가리키는 "이득"은 "장점"이나 "이점"으로, "까닭"은 "이유"로 쓴다. 두 낱말도 HARD이고'
 # Word rule of 2026-11-22: 트레이드 오프가 있다 for 대가가 있다 (something gained comes with something lost)
 assert_eq "style.md: the 대가가 있다 row says to write 트레이드 오프가 있다" "1" \
     "$(printf '%s\n' "$AB_STYLE" | grep -cE '^\| 대가가 있다 [^|]*\| 트레이드 오프가 있다 \|' || true)"
