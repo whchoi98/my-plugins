@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- `ui-deslop`: synced with upstream heydamir/unslop `86c7e48` (2026-12-26), 4 files changed
+
 ## [1.27.0] - 2026-12-26
 
 ### Added
@@ -499,6 +502,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+### Changed
+- `ui-deslop`: upstream heydamir/unslop `86c7e48`(2026-12-26)와 동기화, 파일 4개 변경
 
 ## [1.27.0] - 2026-12-26
 

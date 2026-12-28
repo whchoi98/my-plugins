@@ -18,8 +18,8 @@
       "license_file": "LICENSE",
       "changes": "frontmatter name and description replaced by my-plugins, agents folder left out",
       "description": "UI의 AI 슬롭을 제거한다. AI가 만든 티가 나는 화면을 제품에 맞게 디자인된 화면으로 수정한다. 보라색 그라데이션, 글로우, 그라데이션 글자, 이모지 레이블, \"New\" 배지, 광택 블롭, 자간을 벌린 대문자 레이블, 깜박이는 요소, 고르지 않은 간격 같은 흔적을 먼저 찾아 보여 주고, 방향을 정한 뒤 간격, 색, 아이콘, 문구, 글꼴, 레이아웃, 세부, 그림, 모션 순서로 수정한다. React, Tailwind, HTML, CSS로 만든 대시보드, 앱 화면, 랜딩 페이지가 대상이다. \"UI 슬롭 제거\", \"UI AI 티 제거\", \"AI가 만든 것 같은 화면 수정\", \"이 대시보드 다듬어줘\", \"unslop this dashboard\", \"unslop\", \"deslop this UI\", \"vibecoded UI 정리\" 요청에 사용한다. 화면을 수정할 때 그 안의 문구도 함께 수정한다. 한국어 메뉴는 목적지를 ‘하이라이트’, 편집 작업을 ‘하이라이트 편집’처럼 구분한다. 사람을 가리키는 ‘편집자’와 안내문에서 인용한 시스템 메뉴 이름은 그대로 둔다. 디자인은 두고 글만 다듬는 요청과 문서, 블로그 같은 글은 대상이 아니다. 한국어 글은 my-plugins:kor-deslop을, 영어 글은 my-plugins:eng-deslop을 쓴다. 새 화면을 처음부터 디자인하는 요청과 다이어그램도 대상이 아니다. 원본은 heydamir/unslop(CC BY 4.0)이다.",
-      "commit": "7b01aa91a3f0074dadc00d6d4b3d098ab12dcbfd",
-      "commit_date": "2026-12-18",
+      "commit": "86c7e48a902b3ebab404a79489efdf16ae068773",
+      "commit_date": "2026-12-26",
       "files": {
         "SKILL.md": "fba6d17aefcc4035d883821f02766e01063b46d40ac7e5a492c1d5e97c4e3daf",
         "references/cjk.md": "065f9a4efea41580ff4ab5aebfdf591ed8b8ed66f0c266b2e354170127789bcc",
@@ -34,11 +34,12 @@
         "references/signs.md": "ed051b2ed17758145ff5563a3b20fbc9203380f882130b1f25bf6c2e22b69120",
         "references/tokens.md": "97d932a6a8908cd820f6c56479e9dc12a05b2bf5e61c4db069a80cbb4adb30fc",
         "references/visuals.md": "7247da579d2d95ace1e051b867c757bd1e05aa02f3ab8dea0ead4cd4bf14d7d7",
-        "scripts/snapshot.mjs": "5c4d91c49fc6d1c2e2a877a7172888dfc565d9e5183e7ebb819739c8f9c11d02",
-        "scripts/story-path.mjs": "9929d89fcf1df5c10bdc6576e74f55cf39ec60f01c3f076736fe0305092c3927",
-        "scripts/story.mjs": "66c8b21c2a7004fd7aafc2330ac6fd2e5447afc99e7aed7db77a2946cf268c2e"
+        "scripts/snapshot.mjs": "81741fbbdeb67669c1d3b58eb1d350f546210974f232ab17a222c182ea21f461",
+        "scripts/story-letters.mjs": "29703bb3149403948f9e8eaa7c8d95519adf08c9796383cbbe6cba2d982d677c",
+        "scripts/story-path.mjs": "8da27d67ccc95d4aab5988e392a1a9877714dfd2347954205b37615760ded8ed",
+        "scripts/story.mjs": "6c4b12de8acef2936aa088dcd53f1a8ebd876f172200bf867749a4e158ba51f4"
       },
-      "skill_md_sha256": "e3eb5e164bd41b80da3d471047d1a5c805a969274d24ccacd41541ac4698807a",
+      "skill_md_sha256": "7dff7106dc1ab7732e50e9636f0308967eb97fcec6c43103ea8f333b84793352",
       "license_sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
       "upstream_description_sha256": "4c78f95195d2e59fe4090a76cf50c93b98929dce46805f42ce16bfba43f5625b"
     },

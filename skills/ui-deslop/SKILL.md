@@ -7,7 +7,7 @@ metadata:
   x: https://x.com/heydamir
   site: https://heydamir.design/unslop
   upstream: https://github.com/heydamir/unslop
-  upstream-commit: 7b01aa91a3f0074dadc00d6d4b3d098ab12dcbfd
+  upstream-commit: 86c7e48a902b3ebab404a79489efdf16ae068773
   modified: frontmatter name and description replaced by my-plugins, agents folder left out
 ---
 
