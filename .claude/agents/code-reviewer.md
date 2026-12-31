@@ -43,7 +43,8 @@ as `my-plugins@my-plugins` and call `/my-plugins:<skill>`.
      nothing into the skill folder, `import_aws_post.py` fetches only from the AWS blog hosts and `place_post.py`
      never runs git; `video_thumb.py` fetches only YouTube's oEmbed answer (`www.youtube.com`) and the thumbnail
      (`i.ytimg.com`), follows no redirect to another host and writes one image into the work folder; `review_post.py` writes only `review/` in the work folder, binds `127.0.0.1` only with `--serve`
-     and keeps every link of the screen relative; the reading time leaves the folding boxes (`details.more`) out in
+     and keeps every link of the screen relative; `final_review.py` writes only `final-review/` in the work folder, fetches no private address, never
+     evaluates text of a report as code, and `place_post.py` places nothing without a passed review of the page in `out/`; the reading time leaves the folding boxes (`details.more`) out in
      `build_post.py` and `check_post.py` alike.
    - aws-infographic: the scripts are files under `scripts/`, not code pasted into SKILL.md; `infokit.py` and
      `icon_png.py` write nothing into the skill folder; the deck step never places the infographic, an SVG or any

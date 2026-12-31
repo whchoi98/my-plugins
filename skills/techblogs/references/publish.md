@@ -37,6 +37,8 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/review_post.py" "$W" --blog <블로그 저�
 
 ## 배치와 빌드
 
+최종 검수(SKILL.md 6단계)를 통과한 페이지만 배치한다 (2026-12-31 확정). `place_post.py`가 작업 폴더의 `final-review/`를 읽고, 검수 기록이 없거나 차단 지적이 남았거나 검수한 뒤에 글이 바뀌었으면 아무것도 복사하지 않고 멈춘다. `--no-review`는 사용자가 최종 검수를 빼라고 한 때에만 붙인다.
+
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/scripts/place_post.py" "$W/out" <블로그 저장소> --build
 ```
@@ -76,6 +78,7 @@ PNG를 Read 도구로 열어 본다. 이 캡처는 Claude가 화면을 직접 �
 - `git add -A`를 쓰지 않는다. `place_post.py`가 출력한 파일을 하나씩 스테이징한다.
 - 커밋 메시지는 Conventional Commits(`docs:`, `feat:`, `fix:`)다. 저장소의 기존 메시지 언어를 따른다.
 - **main에 push하면 곧 배포다.** 커밋과 push는 사용자가 하라고 한 때에만 한다. push 전에 빌드 결과와 올라갈 파일 목록을 보여 준다.
+- 커밋하기 전에 `final_review.py "$W"`를 한 번 더 실행한다. 종료 코드가 0이 아니면 커밋하지 않는다. 검수 통과는 발행 승인이 아니므로 사용자의 말을 따로 기다린다.
 - 배포 뒤에는 글 주소(`https://whchoi98.github.io/docs/techblog/<분류 폴더>/<slug>/`)가 200으로 응답하는지 확인하고 알린다.
 
 ## 글을 내리거나 지울 때

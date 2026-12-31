@@ -22,7 +22,7 @@ Public repo `github.com/whchoi98/my-plugins`, MIT (bundled third-party files kee
 - **Content** — Markdown skills (`skills/<name>/SKILL.md`) with on-demand references, templates and assets
 - **Shipped scripts** — Python 3 (blog lint, structure, URL, diagram generation, pre-check metrics and report check, WordPress HTML conversion; icon lookup and embedding;
   diagram self-checks; python-pptx template tools and the deck-to-HTML converter; HTML report checks and image embedding; personal blog post import,
-  build, check, review screen and placement; infographic SVG builder, render QA, the same-layout PowerPoint writer and the editable-deck check), Playwright for Python (`uv run --no-project --with playwright`),
+  build, check, review screen, final review and placement; infographic SVG builder, render QA, the same-layout PowerPoint writer and the editable-deck check), Playwright for Python (`uv run --no-project --with playwright`),
   Node.js + pptxgenjs v4 (deck builds), Node.js + docx 9 + marked 18 (report builds, `report.mjs`),
   Bash (`package_blog.sh`, `install_fonts.sh`, `setup.sh`), the ES modules of ui-deslop (Node Playwright and ffmpeg,
   both optional and left to the user); the course generator, the reader build (Node.js 24 with unified, remark and
@@ -244,7 +244,7 @@ a plugin component there. Everything under `.claude/` is only active when this r
     each part holds depends on the storyline and on what the chapter is about, and a part the material lacks is
     left out: no frame is filled for its own sake. The rule lives in `references/storylines.md` (the `전개`
     section: one row per storyline for the three parts, one row per kind of chapter), SKILL.md steps 0, 2, 3, 5
-    and 6 with the follow-up for a post from before the rule, `references/writing-rules.md`,
+    and 7 with the follow-up for a post from before the rule, `references/writing-rules.md`,
     `references/design-spec.md`, the line `scripts/new_post.py` prints and the WARNs of `scripts/check_post.py`
     (`THESIS_PARAS`, `PARA_MAX`, a key point that repeats a measured value of the summary paragraph) together.
     Facts, values and conditions never change with the development; what leaves the main layer moves into a
@@ -265,8 +265,19 @@ a plugin component there. Everything under `.claude/` is only active when this r
     Before the user is asked for a review, the built page is shown on a review screen (user rule of 2026-12-05):
     `scripts/review_post.py` writes `<work-dir>/review/`, keeps every version it showed and sets a revision next to the
     version before it, or next to the published post of the blog repository; `--serve` binds `127.0.0.1` only and
-    prints the local address and the code-server proxy path. SKILL.md step 6, `references/publish.md` and the script
+    prints the local address and the code-server proxy path. SKILL.md step 7, `references/publish.md` and the script
     change together, and every link of the screen stays relative.
+    The last step before a post is placed is a final review by a new agent (user rule of 2026-12-31): the rules, the
+    numbers and the test material against the evidence, the sources against what the post says, and errors
+    ([ADR-015](docs/decisions/ADR-015-techblogs-final-review-by-a-new-agent.md)). SKILL.md step 6 starts one new
+    `general-purpose` agent (no `fork`, no model named, no opinion about the post in the message; the plugin root
+    stays without `agents/`) that reads `references/final-review.md` and fills in `report.json` of a round under
+    `<work-dir>/final-review/NN/`. `scripts/final_review.py` makes the round (`--prepare`: every table, code box,
+    figure, link and paragraph with a number gets an id) and checks the report: a quotation is looked up in its file,
+    a calculation is computed again, the post is no evidence for itself, and the verdict comes from the findings and
+    not from the report. `scripts/place_post.py` places only a page whose review passed and that did not change since;
+    `--no-review` is for the user's explicit request. The table of the reference and `READINGS`, the result words and
+    the form of the report change together with the script, and a passed review is no approval to commit or push.
     A new post follows the writing rules of `references/writing-rules.md` (user rules of 2026-11-29: sentences,
     structure, evidence, length, publishing). An analogy is a condition, no longer a step of every post (none in a
     `measure` post, no fixed lead-in sentence); a figure only for what a table or a list cannot show; one value in
@@ -305,7 +316,7 @@ a plugin component there. Everything under `.claude/` is only active when this r
     the reader wants to know about the topic, never because a tested post has numbers (`measure` only when the number
     is the answer), and a feature-test post by the topic of the feature (the table "주제에 따라 고르는 스토리라인").
     The rule lives in `references/storylines.md` (the section "기능 테스트 글", the question table with one row per
-    storyline, the ninth storyline `scenario`), SKILL.md steps 0, 2, 3, 5, 6 and 7, `references/writing-rules.md`,
+    storyline, the ninth storyline `scenario`), SKILL.md steps 0, 2, 3, 5, 7 and 8, `references/writing-rules.md`,
     `references/design-spec.md` (the `kind` key), `scripts/new_post.py` (the two guides), `scripts/build_post.py`
     (`KINDS`; `data-storyline` and `data-kind` on the basis line) and the WARNs of `scripts/check_post.py` (`FEATURE`,
     `USE_CASE`: no table with "사례" in a header of the last chapter; with `--blog`, the three most recent posts all
@@ -326,7 +337,7 @@ a plugin component there. Everything under `.claude/` is only active when this r
     title, the channel name and the thumbnail (YouTube's oEmbed answer on `www.youtube.com` and `i.ytimg.com` only,
     no redirect to another host, nothing fetched with `--file` and `--title`) and prints the block, and
     `scripts/check_post.py` knows the part by its linked thumbnail (`video_links`) and does not count it as a
-    chapter (`chapters`, which `scripts/review_post.py` uses too). SKILL.md (step 4 "참조 동영상", steps 5 and 6, the
+    chapter (`chapters`, which `scripts/review_post.py` uses too). SKILL.md (step 4 "참조 동영상", steps 5 and 7, the
     follow-up), `references/design-spec.md` (the `video` key, the section "참조 동영상", three text rules) and these
     scripts change together. The page embeds no player and no remote picture, and the template is unchanged.
   - aws-infographic: the code lives in `scripts/` and is copied into the work folder, never pasted into SKILL.md;
@@ -453,6 +464,7 @@ After exiting Plan mode (`/plan`), before starting implementation:
 - Changed `skills/aws-diagram/assets/icons.json` or `scripts/build_bundle.py` -> Write the bundle only with `build_bundle.py` (`--official`, or `--kit <folder>` with the kit), keep the set counts equal in aws-diagram SKILL.md, `references/diagram_guide.md`, `primitive-aws-icons.md`, the aws-ppt-skills SKILL.md, ADR-014 and the third-party notice, then run `bash tests/run-all.sh aws-diagram`, `aws-infographic` and `aws-ppt-skills`
 - A skill that has a source is changed (any rule, pattern, word or design rule) -> First run `python3 scripts/sync_upstream_skills.py check` and `python3 scripts/check_reference_sources.py`, read what moved in the source of that skill, bring over what applies in the same change and set `reviewed` and `reviewed_on` in `scripts/reference-sources.json` (user rule of 2026-12-08; `docs/runbooks/sync-upstream-skills.md`, section 8). A rule of the author stays where it differs from the source, and the difference is written down
 - New word rule of the author -> kor-deslop row D-8, D-9 or D-10 and the content-anchor line of its SKILL.md, `style.md` and SKILL.md of aws-blog-skills, `lint_prose.py`, techblogs `check_post.py` (`WORDING`), `design-spec.md` and SKILL.md step 3, then fix the skills' own text and run `bash tests/run-all.sh scripts`, `kor-deslop`, `techblogs` and `integration`. A later batch of the same day gets its own marker in the hints (as `둘째 묶음` does) and leaves the pinned sentences of the earlier batch alone
+- Changed the final review of techblogs (an item kind, a reading, a result word, the form of `report.json`, the gate) -> Keep `scripts/final_review.py`, the table and the example of `references/final-review.md`, SKILL.md step 6 and `references/publish.md` equal, then run `bash tests/run-all.sh techblogs` (both test files) and try the step once with a real agent on a copy of a post
 - New context correction of the author (a wording that depends on what is compared or decided, not a forbidden word) -> one more alternative in `CONTEXT_WORDING` of `lint_prose.py` (a pattern with a hint of its own when the correction is a new one, as SQL 문 of 2026-12-18) with a sentence that is found and a look-alike that is left alone in `tests/structure/test-aws-blog-skills-scripts.sh`, an example row in the table "문맥에 따라 달라지는 교정 예" of kor-deslop `patterns.md` and a bullet of "출처 서술" in `style.md`; no `HARD` entry and no rename of the skills' own text, then run `bash tests/run-all.sh scripts`, `kor-deslop` and `techblogs`
 - Changed the paragraph bound (four sentences) -> K-10 and E-3 of kor-deslop `patterns.md`, the 문장 원칙 bullet of `style.md` and `PARA_MAX` of `lint_prose.py`, `PARA_MAX` of techblogs `check_post.py`, `writing-rules.md`, `design-spec.md` and SKILL.md step 2, then run `bash tests/run-all.sh scripts`, `kor-deslop`, `aws-blog-skills` and `techblogs`
 - Changed `side_bars()` or its sizes in `skills/aws-infographic/scripts/buildkit.py` -> Keep steps 5 and 8 of SKILL.md equal, run `bash tests/run-all.sh aws-infographic`, and try the new sizes on figures already built (a stacked bar must not be reported)

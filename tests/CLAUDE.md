@@ -219,13 +219,13 @@ it was not given); the reference-source checker is pointed at git repositories m
   first, then overlap cut, then a series): SKILL.md steps 0, 2 and 5, storylines.md, design-spec.md and the line
   `new_post.py` prints.
   The opening rule of 2026-11-28 (a new post opens with the meaning or the insight of its content, results from the
-  second section on): SKILL.md steps 0, 2, 3, 5 and 6, the `서두` section of storylines.md with its two example
+  second section on): SKILL.md steps 0, 2, 3, 5 and 7, the `서두` section of storylines.md with its two example
   paragraphs counted by `check_post.py` (the one to follow passes, the one to avoid warns, the count the text names is
   the count of the checker), the `서두의 의미` line of every storyline between its background line and its opening
   line, every opening line starting with the meaning, design-spec.md, and the guide and the line `new_post.py` writes.
   The development rule of 2026-12-19 (the summary paragraph as an introduction, an insight and a conclusion, key points
   that are findings it does not state, a chapter as reason, explanation, result, cause and judgement, all of it fitted
-  to the topic): the statements of SKILL.md steps 0, 2, 3, 5 and 6 and of the follow-up, the `전개` section of
+  to the topic): the statements of SKILL.md steps 0, 2, 3, 5 and 7 and of the follow-up, the `전개` section of
   storylines.md held against `STORYLINES` of `build_post.py` (one row per storyline, the five parts of a chapter, the
   six kinds of chapter), the example to follow in three paragraphs (`THESIS_PARAS`, `PARA_MAX`), design-spec.md, the
   line `new_post.py` prints, `build_post.py` on a summary paragraph with blank lines (one `p.thesis`, both languages,
@@ -250,7 +250,8 @@ it was not given); the reference-source checker is pointed at git repositories m
   `--blog`). `build_post.py` stops on unfinished input and on an `--out` inside the skill folder (tried on a copy of
   the skill); `import_aws_post.py` reads the saved page `fixtures/techblogs/aws-post.html` (sections, table, code box,
   references; an image on another host is warned about, not fetched); `place_post.py` runs on a fake blog repository
-  with `git` and `bundle` stubbed (existing slug, `--replace`, category and icon checks). `preview.py` and `--build`
+  with `git` and `bundle` stubbed (existing slug, `--replace`, category and icon checks), always with `--no-review`:
+  the gate of the final review has its own file. `preview.py` and `--build`
   are not run.
   The writing rules of 2026-11-29: `references/writing-rules.md` (five groups, the twenty rules word for word, not for
   republished posts), the SKILL.md statements that apply them (scope, body, polishing, figures, checks, report, rule
@@ -308,7 +309,7 @@ it was not given); the reference-source checker is pointed at git repositories m
   12,000 characters inside a box are no reading time and the same text in the main layer is, a finding left as
   `TODO`, a note split by a blank line, in one language only (stops) and not at all. `new_post.py`: the place of the
   finding in every section after the first, its guide, the markup of the box once and the line it prints.
-  `review_post.py` (the review screen): the statements in SKILL.md step 6 and `publish.md`; an unbuilt folder, the
+  `review_post.py` (the review screen): the statements in SKILL.md step 7 and `publish.md`; an unbuilt folder, the
   first screen (one frame, the counts, relative addresses, the kept version with its figure and digest), an unchanged
   run, a revision (the earlier version left, the new one right, both heads), a second revision with the link to the
   first, a figure changed under its name, a published post that equals the build and one that differs on a fake blog
@@ -352,7 +353,7 @@ it was not given); the reference-source checker is pointed at git repositories m
   step 2, and `check_post.py` on copies of the built fixture: a `pre` outside a code box (now an ERROR), a box
   without its language name, and a changed button color (the `<style>` differs from the template).
   The reference video of 2026-12-15 (a part of its own right above the references, with the thumbnail and the link
-  under the video's title): the statements in SKILL.md (the table row, the part of step 4, steps 5 and 6, the
+  under the video's title): the statements in SKILL.md (the table row, the part of step 4, steps 5 and 7, the
   follow-up, the description) and in `design-spec.md` (the `video` key, the section, three text rules); one Python
   block that imports `build_post.py` and `video_thumb.py` and holds the documents against them (the two titles, the
   size 640 by 360, the default site, the two hosts in `docs/reference/security.md`, no other address in
@@ -376,6 +377,22 @@ it was not given); the reference-source checker is pointed at git repositories m
   the video's title (not held against the post), the table of use cases of a feature-test post in the chapter in
   front of the part. `place_post.py` places the thumbnail with the post. Four older checks of this file read a long
   document from a here-string instead of a pipe into `grep -q`, which failed at random under `pipefail`.
+- `structure/test-techblogs-final-review.sh` — step 6 of techblogs (user rule of 2026-12-31), on the fixture of
+  `test-techblogs.sh` and without an agent: `final_review.py --prepare` (the ten items of the fixture, the files of a
+  round, several paths after one `--evidence`, a page that fails `check_post.py`, numbers that differ between the
+  languages); one complete report that passes, and 50 checks of it with one thing wrong or different each
+  (`cases.py`, one Python process: quotations, files of the post as evidence, calculations, items that only point at
+  each other, results without a finding, readings, findings, a page, a front matter file or a figure changed after the
+  review); `fetch` against a server on 127.0.0.1 in the same process (title and text, 404, a redirect, a redirect into a
+  private network, names that resolve to a private address, a name fetched from the address that was checked, a proxy, a post shown in a
+  frame of its own site) and
+  the addresses that are not public; the gate of `place_post.py` with the number of files in the
+  fake blog repository; the second round (only the changed paragraph, its text per language, a change at the
+  end of a long block, the old finding with each status), three rounds
+  with an open finding, a decision of the user that stays, `--changes-only`; nothing written into the skill. The
+  statements of SKILL.md step 6, the table and the example report of `references/final-review.md` against
+  `READINGS`, the result words and `wrong_sum` of the script. Each rule was broken once in a copy of the tree: 43
+  mutations, 43 failing runs.
 - `structure/test-aws-infographic.sh` — aws-infographic: skill files, description routing, sections, the script
   calls in SKILL.md and no claude.ai-only paths, the PPT step (deck through `my-plugins:aws-ppt-skills`, no picture of
   the infographic, `addIcon()`, `check_editable.py`) and the same rule in `references/ppt-deck.md`, whose code blocks

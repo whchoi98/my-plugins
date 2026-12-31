@@ -71,6 +71,10 @@ Everything in the repo root ships to users (`marketplace.json` has `"source": ".
   no redirect to another host and writes one image into the work folder;
   `place_post.py` never runs git; `review_post.py` writes only `review/` in the work folder, and its `--serve` binds
   `127.0.0.1` only
+- The final review (step 6): `READINGS`, the result words and the form of the report in `scripts/final_review.py` are the
+  table and the example of `references/final-review.md`; every quotation is looked up, the post is no evidence for
+  itself, the verdict is computed; `place_post.py` stops without a passed review of exactly this page; the agent is new
+  (no `fork`) and nothing is added under `agents/`
 - The two layers: a one-line finding (`p.lede`) and a folding box (`details.more`, the title in `summary > span`) change
   in `references/writing-rules.md`, `references/design-spec.md`, `assets/template.html`, `scripts/new_post.py` and
   `scripts/check_post.py` together; `build_post.py` and `check_post.py` leave the same box out of the reading time

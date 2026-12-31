@@ -15,6 +15,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `techblogs`: a final review by a new agent before a post is placed (user rule of 2026-12-31, step 6 of SKILL.md). The agent did not write the post. It checks the rules, every number, table, code box and figure against the test material, every linked page against what the post says it says, and looks for errors. Its instructions are `references/final-review.md`.
+- `techblogs`: `scripts/final_review.py`. `--prepare` writes a round into `<work-dir>/final-review/NN/`: the page in both languages with an id for each item to verify, the text of the linked pages, the output of the checkers and the form of the report. Without `--prepare` it checks the report: each quotation is looked up in its file, each calculation is computed again, the post is no evidence for itself, and the verdict is computed from the findings (exit 0 passed, 3 to be corrected, 1 no complete review of this page). A linked page is fetched from public addresses only: a name is checked and connected to in one step, for every redirect as well. A second round holds only what changed and shows it per language; `--changes-only` reviews a correction against the published page.
+- Tests: `test-techblogs-final-review.sh` (246 checks). Each rule was broken once in a copy of the tree: 43 mutations, 43 failing runs.
+
+### Changed
+- `techblogs`: `place_post.py` places a post only when the final review of exactly this page has passed. `--no-review` leaves the review out and says so in the output. A work folder from before this version has no review and needs one, or `--no-review`, at its next placement.
+- `techblogs`: the steps after the review have new numbers. Placing and looking at the post is step 7, registering a rule is step 8. The last response shows the result table of the review.
+
 ## [1.27.0] - 2026-12-26
 
 ### Added
@@ -499,6 +508,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+### Added
+- `techblogs`: 글을 배치하기 전에 새 에이전트가 최종 검수를 합니다(2026-12-31 사용자 규칙, SKILL.md 6단계). 글을 쓰지 않은 에이전트가 규칙을 따르는지 보고, 수치와 표, 코드 상자, 그림을 테스트 자료와 하나씩 대조하고, 링크한 문서에 글이 말하는 내용이 있는지 확인하고, 오류를 찾습니다. 지시서는 `references/final-review.md`입니다.
+- `techblogs`: `scripts/final_review.py`를 추가했습니다. `--prepare`는 `<작업 폴더>/final-review/NN/`에 회차를 만듭니다. 확인할 항목마다 번호를 붙인 두 언어의 페이지, 링크한 문서의 글, 검사기의 출력, 보고서 양식이 들어갑니다. 옵션 없이 실행하면 보고서를 검사합니다. 인용을 파일에서 찾고, 계산식을 다시 계산하고, 글 자체를 근거로 적으면 거절하고, 판정을 지적에서 계산합니다(종료 코드 0 통과, 3 수정 필요, 1 이 페이지의 완성된 검수 없음). 링크한 문서는 공개 주소에서만 받습니다. 이름을 조회해 검사한 주소로 바로 연결하고 리다이렉트에도 똑같이 적용합니다. 두 번째 회차에는 바뀐 것만 남고 바뀐 자리를 언어별로 보여 주며, `--changes-only`는 수정한 부분을 게시본과 비교해 검수합니다.
+- 테스트: `test-techblogs-final-review.sh`(검사 246개). 규칙마다 저장소 사본에서 한 번씩 일부러 어겼고 변경 43건 모두 테스트가 실패했습니다.
+
+### Changed
+- `techblogs`: `place_post.py`는 지금 페이지의 최종 검수가 통과했을 때만 글을 배치합니다. `--no-review`는 검수를 빼고 그 사실을 출력합니다. 이 버전 전에 만든 작업 폴더에는 검수 기록이 없으므로 다음에 배치할 때 검수를 하거나 `--no-review`를 주어야 합니다.
+- `techblogs`: 검수 뒤 단계의 번호가 바뀌었습니다. 배치하고 확인하는 단계는 7단계, 규칙을 등록하는 단계는 8단계입니다. 마지막 응답에 검수 결과 표가 들어갑니다.
 
 ## [1.27.0] - 2026-12-26
 

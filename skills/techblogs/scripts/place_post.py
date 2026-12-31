@@ -2,12 +2,14 @@
 # -*- coding: utf-8 -*-
 """Copy a built techblogs post into the blog repository and build the site.
 
-Usage: python3 place_post.py <work-dir>/out <blog-repo> [--replace] [--build]
+Usage: python3 place_post.py <work-dir>/out <blog-repo> [--replace] [--build] [--no-review]
 
+Stops unless the final review of exactly this page has passed (final_review.py, <work-dir>/final-review/).
 Copies <slug>.md, <slug>-report.html and <slug>-assets/ into <blog-repo>/docs/techblog/<category folder>/,
 runs check_post.py on the placed files and, with --build, `bundle exec jekyll build`.
 It never runs git: the last lines list the files to stage one by one. Commit and push are the user's call.
---replace  overwrite a post with the same slug (without it an existing post stops the script)
+--replace    overwrite a post with the same slug (without it an existing post stops the script)
+--no-review  place without the final review; only when the user asked to leave it out
 """
 import glob
 import os
@@ -17,6 +19,9 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.dont_write_bytecode = True  # importing final_review.py must not leave a __pycache__ in the skill folder
+sys.path.insert(0, HERE)
+import final_review  # noqa: E402
 
 
 def die(msg):
@@ -53,6 +58,13 @@ def main():
         die("리포트 파일이 없습니다: %s" % os.path.join(out, report))
     if os.path.exists(os.path.join(dest, slug + ".md")) and "--replace" not in sys.argv:
         die("같은 slug의 글이 이미 있습니다: %s (덮어쓰려면 --replace)" % os.path.join(dest, slug + ".md"))
+    if "--no-review" in sys.argv:
+        print("WARN  최종 검수 없이 배치합니다(--no-review).")
+    else:
+        code, lines = final_review.check(os.path.dirname(out), out)
+        print("\n".join(lines))
+        if code:
+            die("최종 검수를 통과한 글만 배치합니다. SKILL.md의 6단계(최종 검수)를 먼저 끝냅니다.")
     placed = []
     for name in (slug + ".md", report):
         shutil.copyfile(os.path.join(out, name), os.path.join(dest, name))
