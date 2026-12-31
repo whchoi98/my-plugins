@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.28.0] - 2026-12-31
+
 ### Added
 - `techblogs`: a final review by a new agent before a post is placed (user rule of 2026-12-31, step 6 of SKILL.md). The agent did not write the post. It checks the rules, every number, table, code box and figure against the test material, every linked page against what the post says it says, and looks for errors. Its instructions are `references/final-review.md`.
 - `techblogs`: `scripts/final_review.py`. `--prepare` writes a round into `<work-dir>/final-review/NN/`: the page in both languages with an id for each item to verify, the text of the linked pages, the output of the checkers and the form of the report. Without `--prepare` it checks the report: each quotation is looked up in its file, each calculation is computed again, the post is no evidence for itself, and the verdict is computed from the findings (exit 0 passed, 3 to be corrected, 1 no complete review of this page). A linked page is fetched from public addresses only: a name is checked and connected to in one step, for every redirect as well. A second round holds only what changed and shows it per language; `--changes-only` reviews a correction against the published page.
@@ -459,7 +461,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The aws-diagram-design references named the export and import commands `/aws-diagram-design:...`, which never existed; they are now `/my-plugins:...`
 - aws-ppt-skills called `/aws-diagram` and `/aws-diagram-design` without a plugin namespace
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.27.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.28.0...HEAD
+[1.28.0]: https://github.com/whchoi98/my-plugins/compare/v1.27.0...v1.28.0
 [1.27.0]: https://github.com/whchoi98/my-plugins/compare/v1.26.0...v1.27.0
 [1.26.0]: https://github.com/whchoi98/my-plugins/compare/v1.25.1...v1.26.0
 [1.25.1]: https://github.com/whchoi98/my-plugins/compare/v1.25.0...v1.25.1
@@ -508,6 +511,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+## [1.28.0] - 2026-12-31
 
 ### Added
 - `techblogs`: 글을 배치하기 전에 새 에이전트가 최종 검수를 합니다(2026-12-31 사용자 규칙, SKILL.md 6단계). 글을 쓰지 않은 에이전트가 규칙을 따르는지 보고, 수치와 표, 코드 상자, 그림을 테스트 자료와 하나씩 대조하고, 링크한 문서에 글이 말하는 내용이 있는지 확인하고, 오류를 찾습니다. 지시서는 `references/final-review.md`입니다.
@@ -953,7 +958,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - aws-diagram-design references가 내보내기와 가져오기 command를 존재한 적 없는 `/aws-diagram-design:...`으로 적던 것을 `/my-plugins:...`로 수정
 - aws-ppt-skills가 `/aws-diagram`, `/aws-diagram-design`을 플러그인 이름 공간 없이 부르던 것을 수정
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.27.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.28.0...HEAD
+[1.28.0]: https://github.com/whchoi98/my-plugins/compare/v1.27.0...v1.28.0
 [1.27.0]: https://github.com/whchoi98/my-plugins/compare/v1.26.0...v1.27.0
 [1.26.0]: https://github.com/whchoi98/my-plugins/compare/v1.25.1...v1.26.0
 [1.25.1]: https://github.com/whchoi98/my-plugins/compare/v1.25.0...v1.25.1
