@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.29.0] - 2027-01-02
+
 ### Added
 - `techblogs`: the contents follow the reader on the right of the page, with the chapter being read, the progress and the minutes left (user rule of 2027-01-02). `build_post.py` writes `rail: true` into the front matter, and the blog's `_layouts/report.html` paints the contents outside the report's iframe. On a phone they are one line at the top with the chapter title and a button. `place_post.py` stops at a blog whose layout does not support it.
 - `techblogs`: posts to read next. `related` in `meta.json` names up to three posts of this blog with a reason each, and `series` names the parts of a series. `build_post.py` puts them between the last chapter and the references. `check_post.py --blog` looks up whether each post exists and whether its title is the published one.
@@ -470,7 +472,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The aws-diagram-design references named the export and import commands `/aws-diagram-design:...`, which never existed; they are now `/my-plugins:...`
 - aws-ppt-skills called `/aws-diagram` and `/aws-diagram-design` without a plugin namespace
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.28.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.29.0...HEAD
+[1.29.0]: https://github.com/whchoi98/my-plugins/compare/v1.28.0...v1.29.0
 [1.28.0]: https://github.com/whchoi98/my-plugins/compare/v1.27.0...v1.28.0
 [1.27.0]: https://github.com/whchoi98/my-plugins/compare/v1.26.0...v1.27.0
 [1.26.0]: https://github.com/whchoi98/my-plugins/compare/v1.25.1...v1.26.0
@@ -520,6 +523,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+## [1.29.0] - 2027-01-02
 
 ### Added
 - `techblogs`: 목차가 글 오른쪽에서 화면을 따라옵니다(2027-01-02 사용자 규칙). 지금 읽는 챕터, 진행 정도, 남은 시간을 보여 줍니다. `build_post.py`가 front matter에 `rail: true`를 쓰고 블로그의 `_layouts/report.html`이 리포트의 iframe 밖에 목차를 그립니다. 휴대폰에서는 화면 위쪽의 한 줄에 챕터 제목과 목차 버튼이 나옵니다. 레이아웃이 이 목차를 지원하지 않는 블로그에는 `place_post.py`가 배치하지 않고 멈춥니다.
@@ -976,7 +981,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - aws-diagram-design references가 내보내기와 가져오기 command를 존재한 적 없는 `/aws-diagram-design:...`으로 적던 것을 `/my-plugins:...`로 수정
 - aws-ppt-skills가 `/aws-diagram`, `/aws-diagram-design`을 플러그인 이름 공간 없이 부르던 것을 수정
 
-[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.28.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-plugins/compare/v1.29.0...HEAD
+[1.29.0]: https://github.com/whchoi98/my-plugins/compare/v1.28.0...v1.29.0
 [1.28.0]: https://github.com/whchoi98/my-plugins/compare/v1.27.0...v1.28.0
 [1.27.0]: https://github.com/whchoi98/my-plugins/compare/v1.26.0...v1.27.0
 [1.26.0]: https://github.com/whchoi98/my-plugins/compare/v1.25.1...v1.26.0
