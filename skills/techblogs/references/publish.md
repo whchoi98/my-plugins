@@ -6,12 +6,13 @@
 
 ```
 docs/techblog/<분류 폴더>/
-  <slug>.md               front matter만 있는 파일 (layout: report)
+  <slug>.md               front matter만 있는 파일 (layout: report, rail: true)
   <slug>-report.html      한영 리포트 페이지. report 레이아웃이 iframe으로 넣는다
   <slug>-assets/          리포트가 가리키는 그림
 ```
 
 - `<slug>.md`에는 본문을 쓰지 않는다. `report_src`가 리포트 주소를 가리킨다.
+- `rail: true`는 레이아웃이 따라오는 목차를 그리게 하는 값이다 (2027-01-02 확정). `build_post.py`가 쓴다. 저장소의 `_layouts/report.html`에 `page.rail` 부분이 없으면 `place_post.py`가 아무것도 복사하지 않고 멈춘다. 레이아웃을 먼저 올린 뒤 배치한다([design-spec.md](design-spec.md)의 "블로그 레이아웃과 맞물리는 부분").
 - 분류는 `_config.yml`의 `blog_categories`에 있는 이름만 쓴다. 새 분류는 폴더, `index.md`, `_config.yml` 등록, 아이콘이 함께 필요하므로 사용자에게 먼저 묻는다.
 - 목록(홈, 분류, 태그)은 `date` 최신순으로 5개씩 보인다. 옮겨 싣는 글은 원문 게시일을 `date`로 쓴다.
 
@@ -69,6 +70,8 @@ PNG를 Read 도구로 열어 본다. 이 캡처는 Claude가 화면을 직접 �
 - 다크에서 표 머리, 코드 상자, 알약의 글자가 읽히는가
 - 휴대폰 폭에서 페이지가 옆으로 밀리지 않고 넓은 그림만 상자 안에서 밀리는가
 - 임베드 화면에서 리포트의 상단 막대가 숨겨지고 높이가 본문에 맞는가
+- 임베드 화면에서 스크롤하면 오른쪽 목차(휴대폰 폭에서는 위쪽 줄)가 따라오고 지금 읽는 챕터가 표시되는가. 목차의 링크를 누르면 그 챕터로 가는가
+- 이어서 읽을 글의 링크가 블로그 화면 전체에서 열리는가
 - 접는 상자가 닫힌 상태로 보이고 제목만으로 안에 든 것을 알 수 있는가
 
 끝나면 로컬 서버를 내린다. Playwright나 Chromium이 없으면 `my-plugins:setup`을 불러 설치한다.

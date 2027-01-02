@@ -15,6 +15,8 @@
   var lang=(q==='en'||q==='ko')?q:(l==='en'?'en':'ko');
   r.setAttribute('data-lang',lang); r.setAttribute('lang',lang);
   if(t==='dark'||t==='light')r.setAttribute('data-theme',t);
+  /* 블로그의 report 레이아웃이 목차를 직접 그릴 때 붙이는 값. 그때 이 문서는 목차 자리만 비워 둔다 */
+  if(/[?&]embed=rail(&|$)/.test(location.search))r.setAttribute('data-embed','rail');
 })();
 </script>
 <style>
@@ -22,7 +24,7 @@
 @font-face{font-family:"NanumSquareOTF_ac";src:local("NanumSquareOTF_acR"),local("NanumSquareOTF_ac Regular"),local("NanumSquare_acR"),url("/assets/fonts/NanumSquare_acR.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"NanumSquareOTF_ac";src:local("NanumSquareOTF_acB"),local("NanumSquareOTF_ac Bold"),local("NanumSquare_acB"),url("/assets/fonts/NanumSquare_acB.woff2") format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"D2Coding";src:local("D2Coding"),url("/assets/fonts/D2Coding.woff2") format("woff2");font-weight:400;font-display:swap}
-/* 디자인: 한 컬럼. .wrap은 좌우 여백을 포함해 최대 1440px이고 가운데에 놓인다. 본문, 그림, 표가 모두 같은 폭을 쓴다. */
+/* 디자인: 본문 한 컬럼과 오른쪽의 따라오는 목차. .wrap은 좌우 여백을 포함해 최대 1440px이고 가운데에 놓인다. 본문, 그림, 표가 모두 같은 폭을 쓴다. */
 :root{
   --bg:#f3f5f8; --surface:#ffffff; --ink:#15202b; --muted:#5a6774; --line:#d9e0e7; --soft:#eaf0f7; --code:#eef2f6;
   --accent:#1d5bb8;
@@ -49,14 +51,19 @@
 
 *{box-sizing:border-box}
 html{background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:break-word}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.75;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:break-word}
 a{color:var(--accent);text-decoration:none;text-underline-offset:3px}
 a:hover{text-decoration:underline}
 a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+p,li,figcaption{text-wrap:pretty}
 .num,.mono{font-family:var(--f-data);font-variant-numeric:tabular-nums}
 
 .wrap{width:100%;max-width:1440px;margin:0 auto;padding-left:max(clamp(16px,4vw,64px),env(safe-area-inset-left,0px));padding-right:max(clamp(16px,4vw,64px),env(safe-area-inset-right,0px));padding-block:24px 72px;display:grid;grid-template-columns:minmax(0,1fr);gap:56px}
 .wrap>*{min-width:0}
+/* 본문과 목차의 두 칸. 1100px 이상에서 목차가 본문 오른쪽에 놓인다(아래 '따라오는 목차') */
+.cols{display:grid;grid-template-columns:minmax(0,1fr);min-width:0}
+.main{display:grid;grid-template-columns:minmax(0,1fr);gap:56px;min-width:0}
+.main>*{min-width:0}
 
 /* 상단 막대: 목록 링크와 언어, 테마 전환. 블로그에 임베드되면 레이아웃이 .theme-bar를 숨긴다. */
 nav.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
@@ -68,18 +75,20 @@ nav.top .home{font-size:12.5px;font-weight:700;letter-spacing:.04em;color:var(--
 
 /* 머리 */
 .masthead{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
-.meta-top{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:12.5px;color:var(--muted);letter-spacing:.04em}
+.meta-top{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13.5px;color:var(--muted);letter-spacing:.02em}
 .meta-top span{white-space:nowrap}
 .meta-top .wide,.meta-top .wide span{white-space:normal}
 /* 고지: 게시일 줄 아래에 한 줄을 통째로 쓴다. 옮겨 싣는 글에는 없다 */
 .meta-top .notice{flex-basis:100%}
 h1{font-family:var(--f-display);font-weight:700;font-size:clamp(30px,5vw,44px);line-height:1.2;margin:0;text-wrap:balance;letter-spacing:-.01em}
 h1.one{white-space:nowrap}
-.thesis{font-size:17px;line-height:1.75;margin:0}
-.tags{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted)}
+/* 요약 문단과 요점: 본문과 같은 폭. 태그는 글 끝에 둔다 */
+.summary{display:grid;gap:20px}
+.thesis{font-size:20px;line-height:1.75;margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted)}
 
 /* 핵심 요점: 상자 없이 목록으로 */
-.facts{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14.5px;line-height:1.6;color:var(--ink)}
+.facts{margin:0;padding-left:20px;display:grid;gap:8px;font-size:17px;line-height:1.7;color:var(--ink)}
 .facts li::marker{color:var(--muted)}
 .facts b{font-weight:700;color:var(--ink)}
 
@@ -87,17 +96,17 @@ h1.one{white-space:nowrap}
 .col{display:grid;gap:56px;min-width:0}
 .sec{display:grid;gap:20px;min-width:0}
 .sec-head{display:grid;gap:6px;padding-top:20px;border-top:2px solid var(--ink)}
-h2{font-family:var(--f-display);font-weight:700;font-size:26px;line-height:1.3;margin:0;text-wrap:balance}
-.lede{margin:4px 0 0;font-size:17px;line-height:1.6;color:var(--ink)}
+h2{font-family:var(--f-display);font-weight:700;font-size:28px;line-height:1.3;margin:0;text-wrap:balance}
+.lede{margin:4px 0 0;font-size:20px;line-height:1.6;color:var(--ink)}
 
 /* 본문: 그림과 표도 같은 폭 */
 .prose{min-width:0}
 .prose>*{margin:0}
-.prose>*+*{margin-top:14px}
-.prose h3{font-size:17px;font-weight:700;margin-top:30px;letter-spacing:-.005em}
+.prose>*+*{margin-top:18px}
+.prose h3{font-size:20px;font-weight:700;margin-top:38px;letter-spacing:-.005em}
 .prose h3+*{margin-top:10px}
 .prose ul,.prose ol{padding-left:22px}
-.prose li+li{margin-top:6px}
+.prose li+li{margin-top:10px}
 .prose blockquote{background:var(--soft);border-radius:10px;padding:14px 18px}
 .prose blockquote p{margin:0}
 .prose blockquote p+p{margin-top:6px}
@@ -121,17 +130,19 @@ button.copy.done .i{display:none}
 button.copy.done{border-color:#7fd6a1;color:#7fd6a1}
 /* 접는 상자: 명령, 로그, 전체 결과처럼 따라 하거나 검증하려는 독자가 펼쳐 보는 내용 */
 details.more{border:1px solid var(--line);border-radius:10px;background:var(--surface);min-width:0}
-details.more>summary{display:flex;align-items:center;gap:10px;padding:9px 14px;font-size:13.5px;font-weight:700;color:var(--ink);cursor:pointer;list-style:none;border-radius:10px}
+details.more>summary{display:flex;align-items:center;gap:10px;padding:12px 16px;font-size:15.5px;font-weight:700;color:var(--ink);cursor:pointer;list-style:none;border-radius:10px}
 details.more>summary::-webkit-details-marker{display:none}
 details.more>summary::before{content:"";flex:none;width:6px;height:6px;margin-left:2px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
 details.more[open]>summary::before{transform:rotate(45deg)}
-details.more>summary::after{content:"펼치기";margin-left:auto;font-size:12px;font-weight:400;color:var(--muted);white-space:nowrap}
+details.more>summary::after{content:"펼치기";margin-left:auto;font-size:13px;font-weight:400;color:var(--muted);white-space:nowrap}
 details.more[open]>summary::after{content:"접기"}
 html[data-lang="en"] details.more>summary::after{content:"Show"}
 html[data-lang="en"] details.more[open]>summary::after{content:"Hide"}
 details.more>summary:hover{color:var(--accent)}
 details.more[open]>summary{background:var(--soft);border-bottom:1px solid var(--line);border-radius:10px 10px 0 0}
-.more-body{padding:16px 16px 18px}
+.more-body{padding:16px 16px 18px;font-size:16.5px;line-height:1.7}
+/* 상자 하나에 묶은 내용의 작은 제목 */
+.more-body>.sub{margin-top:30px}
 .more-body>:first-child{margin-top:0}
 .prose>details.more{margin-top:20px}
 .prose>details.more+*{margin-top:20px}
@@ -141,12 +152,12 @@ sup.cite a{font-weight:700}
 
 /* 표 */
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
-table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.55}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.55}
 th,td{padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
 tr:last-child td{border-bottom:0}
-th{font-size:12px;font-weight:600;color:var(--muted);background:var(--soft);white-space:nowrap}
+th{font-size:14px;font-weight:600;color:var(--muted);background:var(--soft);white-space:nowrap}
 td.nowrap,.nowrap{white-space:nowrap}
-.cap{margin:0;font-size:13px;color:var(--muted)}
+.cap{margin:0;font-size:14.5px;color:var(--muted)}
 .cap b{color:var(--ink);font-weight:700}
 .prose>.scroll+.cap{margin-top:10px}
 
@@ -154,9 +165,11 @@ td.nowrap,.nowrap{white-space:nowrap}
 figure.fig{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 20px 14px;min-width:0}
 figure.fig .canvas{background:#ffffff;border-radius:6px;overflow-x:auto;-webkit-overflow-scrolling:touch}
 figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto}
-figure.fig .canvas.wide img{width:100%;max-width:1280px}
-figure.fig figcaption{font-size:13px;color:var(--muted);margin-top:10px}
+figure.fig .canvas.wide img{width:100%;max-width:1280px;cursor:zoom-in}
+figure.fig figcaption{font-size:14.5px;color:var(--muted);margin-top:10px}
 figure.fig figcaption b{color:var(--ink);font-weight:700}
+figure.fig .canvas.wide+figcaption::after{content:" (그림을 누르면 원본 크기로 열림)"}
+html[data-lang="en"] figure.fig .canvas.wide+figcaption::after{content:" (click the figure to open it in full size)"}
 
 /* 참고 자료 표 */
 .src-t td.t{min-width:240px}
@@ -168,7 +181,7 @@ figure.fig figcaption b{color:var(--ink);font-weight:700}
 .pill.info{color:var(--muted)}
 
 /* 끝: 글쓴이와 고지 */
-.foot{font-size:13px;color:var(--muted);display:grid;gap:10px;border-top:1px solid var(--line);padding-top:20px}
+.foot{font-size:15px;color:var(--muted);display:grid;gap:10px;border-top:1px solid var(--line);padding-top:20px}
 .foot h2{font-size:18px;color:var(--ink)}
 .foot p{margin:0;line-height:1.75}
 .foot ul{margin:0;padding-left:20px;line-height:1.75}
@@ -183,21 +196,56 @@ nav.toc a:hover{border-color:var(--accent);color:var(--accent)}
 nav.toc a.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .sec{scroll-margin-top:68px}
 
+/* 이어서 읽을 글과 연재: 참고 자료 위에 둔다 */
+.next-list{list-style:none;margin:0;display:grid}
+.prose .next-list{padding:0}
+.prose .next-list li{margin:0;padding:16px 0;border-top:1px solid var(--line)}
+.prose .next-list li:first-child{border-top:0;padding-top:0}
+.next-list a{font-weight:700}
+.next-list p{margin:4px 0 0;color:var(--muted);font-size:16.5px}
+.series .now{font-weight:700}
+
+/* 따라오는 목차: 1100px 이상에서 본문 오른쪽에 붙어 있고 위의 이동 메뉴를 대신한다 */
+.rail{display:none}
+.rail-box{position:sticky;top:28px;display:grid;gap:12px;font-size:15px;line-height:1.5}
+.rail-h{margin:0;font-size:13.5px;font-weight:700;color:var(--muted)}
+.rail-prog{height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+.rail-prog i{display:block;width:0;height:100%;background:var(--accent)}
+.rail-links{display:grid;gap:10px}
+.rail-links a{color:var(--muted);text-decoration:none}
+.rail-links a:hover{color:var(--accent)}
+.rail-links a.on{color:var(--ink);font-weight:700}
+.rail-left{margin:0;min-height:1.5em;font-size:13.5px;color:var(--muted)}
+@media (min-width:1100px){
+  .cols{grid-template-columns:minmax(0,1fr) 248px;column-gap:52px}
+  .rail{display:block}
+  nav.toc{display:none}
+}
+/* 블로그 페이지 안에서는 부모 화면이 목차를 그린다. 이 문서는 자리만 비워 둔다 */
+html[data-embed="rail"] nav.toc{display:none}
+html[data-embed="rail"] .rail-box{visibility:hidden}
+
 html[data-lang="ko"] .l-en{display:none!important}
 html[data-lang="en"] .l-ko{display:none!important}
 
 @media (max-width:640px){
   .wrap{padding-block:20px 56px;gap:44px}
-  h2{font-size:22px}
-  .thesis{font-size:16px}
+  .main{gap:44px}
+  body{font-size:17px}
+  h2{font-size:23px}
+  .thesis,.lede{font-size:18px}
+  .more-body{font-size:16px}
   figure.fig{padding:12px 12px 10px}
   figure.fig .canvas.wide img{width:760px;max-width:none}
-  figure.fig .canvas.wide+figcaption::after{content:" (가로로 밀어서 보기)"}
-  html[data-lang="en"] figure.fig .canvas.wide+figcaption::after{content:" (scroll sideways)"}
+  figure.fig .canvas.wide+figcaption::after{content:" (가로로 밀어서 보고, 누르면 원본 크기로 열림)"}
+  html[data-lang="en"] figure.fig .canvas.wide+figcaption::after{content:" (scroll sideways, or tap to open it in full size)"}
 }
 @media print{
   nav.top,nav.toc,button.copy,details.more>summary::after{display:none}
   .wrap{max-width:none;padding:0;gap:36px}
+  .cols{display:block}
+  .main{gap:36px}
+  .rail,figure.fig .canvas.wide+figcaption::after{display:none}
   .sec,figure.fig,.scroll,.snippet{break-inside:avoid-page}
   .snippet{background:#ffffff;color:#15202b;border-color:#d9e0e7}
   .snippet-bar{background:none;border-bottom-color:#d9e0e7}
@@ -220,10 +268,13 @@ html[data-lang="en"] .l-ko{display:none!important}
 <header class="masthead">
 <div class="meta-top">[[meta_top]]</div>
 <h1><span class="l-ko">[[title_ko]]</span><span class="l-en">[[title_en]]</span></h1>
-<p class="thesis"><span class="l-ko">[[thesis_ko]]</span><span class="l-en">[[thesis_en]]</span></p>
-<div class="tags">[[tags]]</div>
-[[facts]]
 </header>
+<div class="cols">
+<div class="main">
+<div class="summary">
+<p class="thesis"><span class="l-ko">[[thesis_ko]]</span><span class="l-en">[[thesis_en]]</span></p>
+[[facts]]
+</div>
 <nav class="toc l-ko" aria-label="목차"><span class="toc-label">목차</span>[[toc_ko]]</nav>
 <nav class="toc l-en" aria-label="Contents"><span class="toc-label">Contents</span>[[toc_en]]</nav>
 <div class="col l-ko" lang="ko">
@@ -232,11 +283,16 @@ html[data-lang="en"] .l-ko{display:none!important}
 <div class="col l-en" lang="en">
 [[body_en]]
 </div>
+[[related]]
 [[sources]]
 <footer class="foot">
 [[foot]]
+<div class="tags">[[tags]]</div>
 </footer>
 [[colophon]]
+</div>
+<aside class="rail">[[rail]]</aside>
+</div>
 </div>
 <script>
 (function(){
@@ -277,6 +333,27 @@ html[data-lang="en"] .l-ko{display:none!important}
       for(var m=0;m<navs.length;m++){var on=navs[m].querySelectorAll('a.on');for(var q=0;q<on.length;q++)on[q].classList.remove('on')}
       for(var r=0;r<ls.length;r++){ls[r].classList.add('on');var p=ls[r].parentNode;p.scrollLeft=Math.max(0,ls[r].offsetLeft-p.clientWidth/3)}}},{rootMargin:'-72px 0px -65% 0px'});
     for(var id2 in links){var el=document.getElementById(id2);if(el)io.observe(el)}})();
+  /* 따라오는 목차: 읽는 위치를 계산하고 목차에 칠한다. top은 화면 위쪽의 문서 좌표, vh는 화면 높이다. 문서만 열면 아래에서
+     부르고, 블로그 페이지 안이면 부모 화면(_layouts/report.html)이 같은 함수를 부른다. 이름을 바꾸면 그 레이아웃도 바꾼다 */
+  window.readingState=function(top,vh){
+    var en=root.getAttribute('data-lang')==='en',col=document.querySelector(en?'.col.l-en':'.col.l-ko'),sy=window.pageYOffset||0;
+    var r=col.getBoundingClientRect(),a=r.top+sy,b=r.bottom+sy,p=Math.min(1,Math.max(0,(top+vh*.35-a)/(b-a)));
+    var as=document.querySelectorAll('.rail-links.'+(en?'l-en':'l-ko')+' a'),on=-1;
+    for(var i=0;i<as.length;i++){var el=document.getElementById(as[i].getAttribute('href').slice(1));if(el&&el.getBoundingClientRect().top+sy<=top+140)on=i}
+    var m=Math.ceil((1-p)*Number(document.querySelector('.rail-box').getAttribute('data-min')));
+    return {on:on,progress:p,left:top+vh*.35<a||m<1?'':(en?'About '+m+' min left':'약 '+m+'분 남음')}};
+  window.paintRail=function(box,s,en){
+    var as=box.querySelectorAll('.rail-links.'+(en?'l-en':'l-ko')+' a');
+    for(var i=0;i<as.length;i++){as[i].classList.toggle('on',i===s.on);if(i===s.on)as[i].setAttribute('aria-current','true');else as[i].removeAttribute('aria-current')}
+    box.querySelector('.rail-prog i').style.width=(s.progress*100).toFixed(1)+'%';box.querySelector('.rail-left').textContent=s.left};
+  if(root.getAttribute('data-embed')!=='rail'){var rf=0,go=function(){cancelAnimationFrame(rf);rf=requestAnimationFrame(function(){
+      window.paintRail(document.querySelector('.rail-box'),window.readingState(window.pageYOffset||0,window.innerHeight),root.getAttribute('data-lang')==='en')})};
+    window.addEventListener('scroll',go,{passive:true});window.addEventListener('resize',go);
+    if('MutationObserver' in window)new MutationObserver(go).observe(root,{attributes:true,attributeFilter:['data-lang']});go()}
+  /* 넓은 그림을 누르면 원본 파일을 새 탭으로 연다 */
+  Array.prototype.forEach.call(document.querySelectorAll('figure.fig .canvas.wide img'),function(im){
+    im.tabIndex=0;im.setAttribute('role','link');function open(){window.open(im.currentSrc||im.src,'_blank','noopener')}
+    im.addEventListener('click',open);im.addEventListener('keydown',function(e){if(e.key==='Enter')open()})});
   /* 접는 상자: 인쇄할 때는 모두 펼친다 */
   window.addEventListener('beforeprint',function(){var ds=document.querySelectorAll('details.more');for(var i=0;i<ds.length;i++){ds[i].setAttribute('open','')}});
   function fallbackCopy(t){var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.top='-1000px';document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy')}catch(x){}document.body.removeChild(a);return ok}

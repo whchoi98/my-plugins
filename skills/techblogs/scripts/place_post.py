@@ -56,6 +56,11 @@ def main():
     report, assets = slug + "-report.html", slug + "-assets"
     if not os.path.isfile(os.path.join(out, report)):
         die("리포트 파일이 없습니다: %s" % os.path.join(out, report))
+    # 따라오는 목차는 블로그의 레이아웃이 그린다. 레이아웃이 모르면 목차가 화면을 따라오지 않고 글 위쪽에만 남는다
+    layout = os.path.join(blog, "_layouts", "report.html")
+    if kv.get("rail") == "true" and not (os.path.isfile(layout) and "page.rail" in open(layout, encoding="utf-8").read()):
+        die("블로그의 _layouts/report.html이 따라오는 목차(front matter의 rail)를 지원하지 않습니다. 레이아웃을 먼저 고칩니다"
+            "(references/design-spec.md의 \"블로그 레이아웃과 맞물리는 부분\").")
     if os.path.exists(os.path.join(dest, slug + ".md")) and "--replace" not in sys.argv:
         die("같은 slug의 글이 이미 있습니다: %s (덮어쓰려면 --replace)" % os.path.join(dest, slug + ".md"))
     if "--no-review" in sys.argv:

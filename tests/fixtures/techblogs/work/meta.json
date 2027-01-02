@@ -15,5 +15,6 @@
   "facts": [{"ko": "<b>나머지 단계</b> 집계와 쓰기 단계의 시간은 그대로", "en": "<b>Other stages</b> the aggregate and write stages take as long as before"}],
   "author": {"ko": "예시 글쓴이", "en": "Example Author"},
   "note": {"ko": "이 글의 수치는 검사용으로 지어낸 값입니다.", "en": "Every number in this post is made up for testing."},
+  "related": [{"url": "/docs/techblog/guides/sample-read-stage/", "title": {"ko": "예시 읽기 단계의 동시 실행", "en": "Running an example read stage in parallel"}, "why": {"ko": "읽기 단계를 나눈 뒤 쓰기 단계에서 생기는 대기를 다룹니다.", "en": "It covers the waiting that the write stage shows after the read stage is split."}}],
   "sources": [{"title": "Example batch guide", "url": "https://example.com/docs/batch", "kind": {"ko": "웹 문서", "en": "Web"}, "accessed": "2026-01-15"}]
 }

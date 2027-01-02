@@ -15,6 +15,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `techblogs`: the contents follow the reader on the right of the page, with the chapter being read, the progress and the minutes left (user rule of 2027-01-02). `build_post.py` writes `rail: true` into the front matter, and the blog's `_layouts/report.html` paints the contents outside the report's iframe. On a phone they are one line at the top with the chapter title and a button. `place_post.py` stops at a blog whose layout does not support it.
+- `techblogs`: posts to read next. `related` in `meta.json` names up to three posts of this blog with a reason each, and `series` names the parts of a series. `build_post.py` puts them between the last chapter and the references. `check_post.py --blog` looks up whether each post exists and whether its title is the published one.
+
+### Changed
+- `techblogs`: the structure of a new post (user rule of 2027-01-02). The summary is one paragraph of up to four sentences, where it was three short paragraphs, and there are three key points at most. The first chapter does not explain the summary again and opens with the one example that the whole post uses. A chapter starts from the result of the one before it and holds one or two folding boxes, where up to five were allowed. The target is 6 to 7 minutes of reading. The limit stays 10 minutes, and accuracy is not cut for the target.
+- `techblogs`: body text is 18px and 84 Korean characters a line on a wide screen, where it was 15px and up to 130. Click a wide figure to open the original file.
+- `techblogs`: a post from before this version gets the new page frame at its next build, also when its text does not change, and `check_post.py` can warn about its summary, key points and folding boxes. The published pages stay as they are until then.
+
 ## [1.28.0] - 2026-12-31
 
 ### Added
@@ -511,6 +520,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 버전은 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
 
 ## [Unreleased]
+
+### Added
+- `techblogs`: 목차가 글 오른쪽에서 화면을 따라옵니다(2027-01-02 사용자 규칙). 지금 읽는 챕터, 진행 정도, 남은 시간을 보여 줍니다. `build_post.py`가 front matter에 `rail: true`를 쓰고 블로그의 `_layouts/report.html`이 리포트의 iframe 밖에 목차를 그립니다. 휴대폰에서는 화면 위쪽의 한 줄에 챕터 제목과 목차 버튼이 나옵니다. 레이아웃이 이 목차를 지원하지 않는 블로그에는 `place_post.py`가 배치하지 않고 멈춥니다.
+- `techblogs`: 이어서 읽을 글을 추가했습니다. `meta.json`의 `related`에 이 블로그의 글을 세 편까지 읽을 이유와 함께 적고 `series`에는 연재의 편을 적습니다. `build_post.py`가 마지막 챕터와 참고 자료 사이에 둡니다. `check_post.py --blog`는 링크한 글이 있는지와 제목이 게시한 제목과 같은지 확인합니다.
+
+### Changed
+- `techblogs`: 새 글의 구조를 바꿨습니다(2027-01-02 사용자 규칙). 요약은 짧은 문단 셋에서 네 문장 안의 한 문단으로 바뀌었고 요점은 셋까지입니다. 첫 챕터는 요약의 설명을 되풀이하지 않고 글 끝까지 쓸 예 하나로 시작합니다. 챕터는 앞 챕터의 결과에서 출발합니다. 접는 상자는 한 챕터에 다섯 개까지에서 하나나 둘로 줄었습니다. 읽는 시간은 6~7분이 목표입니다. 한도는 10분 그대로이고 목표를 맞추려고 정확성을 낮추지 않습니다.
+- `techblogs`: 넓은 화면에서 본문 글자가 18px이고 한 줄이 한글 84자입니다. 이전에는 15px에 130자까지였습니다. 넓은 그림을 누르면 원본 파일이 열립니다.
+- `techblogs`: 이 버전 전에 만든 글은 내용을 바꾸지 않아도 다음에 빌드할 때 새 화면 틀이 됩니다. `check_post.py`가 그 글의 요약, 요점, 접는 상자에 경고를 낼 수 있습니다. 이미 올린 페이지는 그때까지 그대로입니다.
 
 ## [1.28.0] - 2026-12-31
 

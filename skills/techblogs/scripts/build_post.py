@@ -7,6 +7,8 @@ Usage: python3 build_post.py <work-dir> [--out DIR]
 Reads <work-dir>/meta.json, ko.body.html, en.body.html and images/, fills ../assets/template.html and
 writes, under --out (default <work-dir>/out). A "video" in meta.json becomes the reference video part: the last
 chapter of both bodies, right above the references (the thumbnail as a link, and the link under the video's title).
+A "related" list (two or three posts of this blog to read next) and a "series" (the parts of a series) become parts
+of their own between the last chapter and the references.
 Deliverables:
   <slug>-report.html   the bilingual report page (style and script copied from the template unchanged)
   <slug>.md            the front matter file of the blog's report layout
@@ -71,11 +73,19 @@ VIDEO_SITE = "YouTube"
 VIDEO_THUMB = re.compile(r'<div class="canvas[^"]*">\s*<a\b')  # a thumbnail that a body already holds
 SENTENCE_END = "?!.…"  # a video title that ends in one of these closes its own sentence
 HANGUL = re.compile(r"[가-힣]")
-# The summary paragraph (meta.json "thesis") is written as an introduction, an insight and a conclusion, each a short
-# paragraph (user rule of 2026-12-19). A blank line inside thesis.ko and thesis.en is a paragraph break. The page keeps
-# the single p.thesis that the template and check_post.py know: each break becomes THESIS_BREAK inside the language
-# span. The newlines keep a space between the sentences when a checker reads the text.
+# The summary paragraph (meta.json "thesis") is one paragraph: the introduction, the insight and the conclusion in up to
+# four sentences (user rule of 2027-01-02; it was three short paragraphs from 2026-12-19 on, and a post of that time still
+# builds). A blank line inside thesis.ko and thesis.en is a paragraph break. The page keeps the single p.thesis that the
+# template and check_post.py know: each break becomes THESIS_BREAK inside the language span. The newlines keep a space
+# between the sentences when a checker reads the text.
 THESIS_BREAK = "\n<br><br>\n"
+# The end of a post (user rule of 2027-01-02): the parts of its series and the posts of this blog to read next, each with a
+# sentence on why it follows from this post. check_post.py knows the two parts by their ids and, with --blog, looks the
+# addresses and the titles up in the blog repository.
+NEXT_TITLE = {"ko": "이어서 읽을 글", "en": "Read next"}
+NEXT_MAX = 3
+SERIES_TITLE = {"ko": "연재", "en": "Series"}
+POST_PATH = re.compile(r"^/docs/techblog/[a-z0-9-]+/[a-z0-9][a-z0-9-]*/$")  # a post of this blog, by its path
 
 
 def pair(ko, en):
@@ -87,6 +97,47 @@ def both(d, key, name=None):
     if not isinstance(v, dict) or not str(v.get("ko", "")).strip() or not str(v.get("en", "")).strip():
         die("meta.json: %s 에 ko와 en 값이 모두 있어야 합니다." % (name or key))
     return v["ko"], v["en"]
+
+
+def post_path(url, name):
+    if not POST_PATH.match(str(url or "")):
+        die("meta.json: %s는 이 블로그의 글 주소입니다(/docs/techblog/<분류 폴더>/<slug>/ 꼴): %s" % (name, url))
+    return attr(url)
+
+
+def series_part(meta):
+    """The parts of a series in reading order, the post itself marked, or "" when the post belongs to none."""
+    s = meta.get("series")
+    if not s:
+        return ""
+    if not isinstance(s, dict) or not isinstance(s.get("parts"), list) or len(s["parts"]) < 2:
+        die('meta.json: series는 {"name": {...}, "parts": [{"title": {...}, "url": ...}, {"title": {...}, "now": true}]} 꼴이고 편이 둘 이상입니다.')
+    if len([p for p in s["parts"] if isinstance(p, dict) and p.get("now") is True]) != 1:
+        die('meta.json: series.parts에서 이 글 하나에만 "now": true를 씁니다.')
+    name_ko, name_en = both(s, "name", "series.name")
+    rows = []
+    for n, p in enumerate(s["parts"]):
+        t = pair(*map(esc, both(p, "title", "series.parts[%d].title" % n)))
+        rows.append('<li class="now">%s %s</li>' % (t, pair("(지금 읽는 글)", "(this post)")) if p.get("now") is True
+                    else '<li><a href="%s" target="_top">%s</a></li>' % (post_path(p.get("url"), "series.parts[%d].url" % n), t))
+    return ('<section class="sec series" id="series"><header class="sec-head"><h2>%s</h2></header><div class="prose">\n<ol>\n%s\n</ol>\n</div></section>\n'
+            % (pair("%s: %s" % (SERIES_TITLE["ko"], esc(name_ko)), "%s: %s" % (SERIES_TITLE["en"], esc(name_en))), "\n".join(rows)))
+
+
+def related_part(meta):
+    """Two or three posts of this blog to read next, or "" when meta.json names none."""
+    posts = meta.get("related")
+    if not posts:
+        return ""
+    if not isinstance(posts, list) or len(posts) > NEXT_MAX or not all(isinstance(p, dict) for p in posts):
+        die('meta.json: related는 {"url": ..., "title": {...}, "why": {...}}의 목록이고 %d편까지입니다.' % NEXT_MAX)
+    rows = []
+    for n, p in enumerate(posts):
+        rows.append('<li><a href="%s" target="_top">%s</a><p>%s</p></li>'
+                    % (post_path(p.get("url"), "related[%d].url" % n), pair(*map(esc, both(p, "title", "related[%d].title" % n))),
+                       pair(*map(esc, both(p, "why", "related[%d].why" % n)))))
+    return ('<section class="sec" id="next"><header class="sec-head"><h2>%s</h2></header><div class="prose">\n<ul class="next-list">\n%s\n</ul>\n</div></section>\n'
+            % (pair(NEXT_TITLE["ko"], NEXT_TITLE["en"]), "\n".join(rows)))
 
 
 def paragraphs(text):
@@ -289,12 +340,20 @@ def main():
         facts = '<ul class="facts">%s</ul>' % "".join("<li>%s</li>" % pair(f["ko"], f["en"]) for f in meta["facts"])
 
     srcs = meta.get("sources") or []
+    related = series_part(meta) + related_part(meta)
     toc = {}
     for lang, label in (("ko", "참고 자료"), ("en", "References")):
         links = ['<a href="#%s">%s</a>' % (sid, re.sub(r"<[^>]+>", "", t).strip()) for sid, t in secs[lang]]
+        if 'id="next"' in related:
+            links.append('<a href="#next">%s</a>' % NEXT_TITLE[lang])
         if srcs:
             links.append('<a href="#sources">%s</a>' % label)
         toc[lang] = "".join(links)
+    # The contents that follow the reader on the right: the template's script paints them, and the blog's report layout
+    # copies them out of the page (front matter "rail: true"), because a page inside an iframe cannot follow the scroll
+    rail = ('<div class="rail-box" data-min="%d"><p class="rail-h">%s</p><div class="rail-prog"><i></i></div>'
+            '<nav class="rail-links l-ko" aria-label="목차">%s</nav><nav class="rail-links l-en" aria-label="Contents">%s</nav>'
+            '<p class="rail-left"></p></div>' % (minutes, pair("목차", "Contents"), toc["ko"], toc["en"]))
     sources = ""
     if srcs:
         rows = []
@@ -342,7 +401,7 @@ def main():
         "home_url": attr(site.get("url", "/")), "home_ko": esc(site.get("ko", "기술 블로그 홈")), "home_en": esc(site.get("en", "Tech blog home")),
         "meta_top": "".join(meta_top), "thesis_ko": thesis_ko, "thesis_en": thesis_en, "tags": tags, "facts": facts,
         "toc_ko": toc["ko"], "toc_en": toc["en"], "body_ko": bodies["ko"], "body_en": bodies["en"],
-        "sources": sources, "foot": "\n".join(foot), "colophon": colophon,
+        "related": related.strip(), "rail": rail, "sources": sources, "foot": "\n".join(foot), "colophon": colophon,
     }
     page = open(TEMPLATE, encoding="utf-8").read()
     page = re.sub(r"\[\[([a-z_]+)\]\]", lambda m: fill[m.group(1)] if m.group(1) in fill else die("템플릿 토큰을 채우지 못했습니다: " + m.group(1)), page)
@@ -352,7 +411,7 @@ def main():
     def q(s):
         return json.dumps(str(s), ensure_ascii=False)
 
-    front = ["---", "title: " + q(title_ko), "title_en: " + q(title_en), "layout: report", "report_src: " + report_src,
+    front = ["---", "title: " + q(title_ko), "title_en: " + q(title_en), "layout: report", "rail: true", "report_src: " + report_src,
              "date: " + meta["date"], "category: " + meta["category"], "tags: " + json.dumps(meta.get("tags") or [], ensure_ascii=False),
              "icon: " + meta["icon"], "minutes: %d" % minutes, "excerpt: " + q(excerpt_ko), "excerpt_en: " + q(excerpt_en), "---", ""]
     md = os.path.join(out, slug + ".md")
@@ -365,6 +424,8 @@ def main():
         print("kind: %s (기능 테스트 글: 기능 소개로 시작하고 마지막 챕터에 사용 사례 표를 둡니다)" % post_kind)
     if meta.get("video"):
         print("video: %s (참조 동영상 파트를 참고 자료 바로 위에 만들었습니다)" % video["url"])
+    if not related and not origin.get("url"):
+        print("WARN  meta.json에 related가 없습니다. 새 글은 이어서 읽을 글 두세 편을 이유 한 문장과 함께 적습니다.")
     if not basis and not origin.get("url"):
         print("WARN  meta.json에 basis가 없습니다. 새 글은 머리에 유형(직접 테스트, 문서 정리)과 환경, 반복 횟수를 한 줄로 밝힙니다.")
     if reader is None and not origin.get("url"):

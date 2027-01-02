@@ -73,8 +73,8 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/final_review.py" "$W"
 | 이름 | 보는 것 | 기준 |
 |---|---|---|
 | 검사기 결과 | `check_post.txt`의 `ERROR` 0개와 `lint_prose.txt`의 `hard_findings=0`. 남은 `WARN`과 `[검토]` 줄을 하나씩 읽고 남겨도 되는지 판단한다 | [writing-rules.md](writing-rules.md)의 "검사기가 알려 주는 것" |
-| 서두와 전개 | 배경 문단, 의미로 여는 서두, 소개와 인사이트와 결론으로 쓴 요약 문단, 요점, 챕터의 이유와 풀이와 결과와 원인과 판단. 서두가 결과 수치로 시작하지 않는가 | [storylines.md](storylines.md)의 "서두", "배경 문단", "전개" |
-| 두 층과 분량 | 한 줄 요지, 본문 층의 표와 그림, 접는 상자에 둔 세부, 읽는 시간 10분, 같은 수치의 반복, 한 문단의 문장 수 | [writing-rules.md](writing-rules.md)의 "2층 구조", "구조", "분량" |
+| 서두와 전개 | 배경 문단, 의미로 여는 서두, 소개와 인사이트와 결론으로 쓴 요약 문단, 요점, 챕터의 이유와 풀이와 결과와 원인과 판단. 서두가 결과 수치로 시작하지 않는가. 첫 챕터가 요약 문단의 설명을 되풀이하지 않는가. 챕터가 앞 챕터의 결과에서 출발하는가 | [storylines.md](storylines.md)의 "서두", "배경 문단", "전개" |
+| 두 층과 분량 | 한 줄 요지, 본문 층의 표와 그림, 접는 상자에 둔 세부와 한 챕터의 상자 수, 읽는 시간(목표 6~7분, 한도 10분), 글 끝의 이어서 읽을 글, 같은 수치의 반복, 한 문단의 문장 수 | [writing-rules.md](writing-rules.md)의 "2층 구조", "구조", "분량" |
 | 제목과 번호 | 명사로 끝나는 챕터 제목과 작은 제목, 제목 앞의 번호, 캡션 번호와 본문에서 가리키는 번호 | [writing-rules.md](writing-rules.md)의 "챕터 제목과 작은 제목", [design-spec.md](design-spec.md)의 "챕터" |
 | 문장과 용어 | 금지어와 대체 표현, AI 티, 번역투, 근거 없는 과장, 처음 나오는 용어의 풀이, 같은 것을 부르는 이름의 통일 | `../aws-blog-skills/references/style.md`, `../aws-blog-skills/references/humanize-checklist.md` |
 | 그림과 코드 상자 | 표를 되풀이하지 않는 그림, 테두리 한쪽의 색 막대가 없는 상자, 읽히는 글자, 언어 이름이 맞는 코드 상자 | [design-spec.md](design-spec.md)의 "그림", "코드 상자", [writing-rules.md](writing-rules.md) |

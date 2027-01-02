@@ -232,14 +232,13 @@ a plugin component there. Everything under `.claude/` is only active when this r
     A new post opens with the meaning or the insight of its content, not with test results (user rule of
     2026-11-28): the opening is the summary paragraph and key points of the head and the first section, and each
     of its places holds two measured values at most. The rule lives in `references/storylines.md` (the `서두`
-    section, one `서두의 의미` line per storyline, which `scripts/new_post.py` reads, and every `여는 방식` line
-    starting with the meaning), SKILL.md steps 0, 2, 3 and 5, `references/design-spec.md` and the WARN of
+    section and one `서두의 의미` line per storyline, which `scripts/new_post.py` reads), SKILL.md steps 0, 2, 3 and 5, `references/design-spec.md` and the WARN of
     `scripts/check_post.py` (`OPEN_MAX`, `MEASURE`) together; the two example paragraphs of the `서두` section
     are what the checker says they are.
     A new post is developed for a reader who sees the topic for the first time (user rule of 2026-12-19): the
-    summary paragraph is an introduction, an insight and a conclusion in up to three short paragraphs (a blank
-    line in `thesis` of `meta.json`; `scripts/build_post.py` joins them with `THESIS_BREAK` inside the one
-    `p.thesis`), the key points are findings it does not state, and a chapter after the first goes reason,
+    summary paragraph is an introduction, an insight and a conclusion (since 2027-01-02 in one paragraph of up to
+    four sentences; a blank line in `thesis` of `meta.json` still builds, `scripts/build_post.py` joins the parts
+    with `THESIS_BREAK` inside the one `p.thesis`), the key points are findings it does not state, and a chapter after the first goes reason,
     explanation of terms, result as a small table, cause, judgement, with the full table in a folding box. What
     each part holds depends on the storyline and on what the chapter is about, and a part the material lacks is
     left out: no frame is filled for its own sake. The rule lives in `references/storylines.md` (the `전개`
@@ -249,6 +248,19 @@ a plugin component there. Everything under `.claude/` is only active when this r
     (`THESIS_PARAS`, `PARA_MAX`, a key point that repeats a measured value of the summary paragraph) together.
     Facts, values and conditions never change with the development; what leaves the main layer moves into a
     folding box.
+    A new post keeps the reader to the end (user rule of 2027-01-02): a short opening (one summary paragraph, up to
+    three key points, a first section that does not explain the summary again), one example for the whole post, a
+    chapter that starts from the result of the one before it, one or two folding boxes per chapter, 6 to 7 minutes
+    as the target (an INFO line; 10 minutes stays the limit, and accuracy is never cut for it), and at the end two
+    or three posts of this blog to read next with the reason (`related` of `meta.json`) and the parts of a series
+    (`series`). On the page the contents follow the reader on the right. The rule lives in SKILL.md steps 0, 2, 3, 5
+    and 7 with the follow-up for a post from before the rule, `references/storylines.md`,
+    `references/writing-rules.md`, `references/design-spec.md`, `assets/template.html`, `scripts/build_post.py`
+    (`NEXT_MAX`, `series_part`, `related_part`, `rail: true` in the front matter), the lines `scripts/new_post.py`
+    prints and `scripts/check_post.py` (`TARGET_MINUTES`, `FACTS_MAX`, `FOLD_MAX`, `onward`) together.
+    The blog's `_layouts/report.html` paints those contents outside the report's iframe and uses names of the
+    template: `.rail-box`, `readingState`, `paintRail` and the address `?embed=rail`. Change a name in both
+    repositories; `scripts/place_post.py` stops at a blog whose layout has no `page.rail`.
     A new post is written in two layers (user rule of 2026-12-05): the main layer, which is read without opening
     anything, holds a one-line finding under each chapter title after the first (`p.lede`), the table or figure that
     carries it and the verdict; commands, logs, full results and the detail of the method go into folding boxes

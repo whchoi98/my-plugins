@@ -168,7 +168,7 @@ def read_page(out, slug):
         if m.attrs.get("name") == "description":
             add("P", "목록 카드의 요약", "p", squash(m.attrs.get("content", "")), "")
     for where, tag, cls in (("제목", "h1", None), ("유형 줄", "span", "basis"), ("요약 문단", "p", "thesis"), ("요점", "ul", "facts"),
-                            ("끝의 글", "footer", "foot")):
+                            ("연재", "section", "series"), ("이어서 읽을 글", "ul", "next-list"), ("끝의 글", "footer", "foot")):
         for box in root.find(tag, cls):
             pairs = [[squash(s.text()) for s in box.find("span", c)] for c in ("l-ko", "l-en")]
             for i, ko in enumerate(pairs[0]):

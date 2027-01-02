@@ -127,8 +127,9 @@ def body(lang, item, feature=False):
     for n, step in enumerate(item["flow"], 1):
         extra = ""
         if n == 1:
-            # The first section is the opening: the meaning of the content first, results in later sections.
-            extra = " 서두의 의미: " + item["meaning"] + " 여는 방식: " + item["opening"]
+            # The first section leads in with one example; the meaning is stated by the summary paragraph above it.
+            extra = (" 여는 방식: " + item["opening"] + " 여기서 보여 준 예 하나를 글 끝까지 이어 씁니다. 서두의 의미는 요약 문단에 "
+                     "쓰고 첫 챕터에서 그 설명을 되풀이하지 않습니다: " + item["meaning"])
         elif n == total:
             extra = " 닫는 방식: " + item["closing"]
         parts.append(section(lang, n, total, step, extra, item["background"] if n == 1 else "",
@@ -186,7 +187,7 @@ def main():
     meta.update({
         "basis": {"type": "test" if feature else "TODO", "ko": "TODO", "en": "TODO"}, "reader": "TODO", "tags": [],
         "title": dict(pair), "excerpt": dict(pair), "thesis": dict(pair), "facts": [],
-        "author": dict(pair), "note": dict(pair), "sources": [],
+        "author": dict(pair), "note": dict(pair), "related": [], "sources": [],
     })
     open(os.path.join(work, "meta.json"), "w", encoding="utf-8").write(json.dumps(meta, ensure_ascii=False, indent=2) + "\n")
     for lang in ("ko", "en"):
@@ -198,13 +199,16 @@ def main():
     print("첫 챕터는 배경 문단(주제의 배경이나 필요, 한두 문장)으로 시작합니다: " + item["background"])
     print("서두(요약 문단, 요점, 첫 챕터)는 테스트 결과가 아니라 의미로 엽니다. 측정값은 한 곳에 둘까지 쓰고 나머지는 결과를 다루는 "
           "챕터에 둡니다: " + item["meaning"])
-    print("요약 문단(thesis)은 소개, 인사이트, 결론의 순서로 쓰고 meta.json에서 빈 줄로 문단을 나눕니다. 요점(facts)에는 요약 문단이 "
-          "말하지 않은 발견을 씁니다. 챕터는 요지 다음에 이유, 풀이, 결과, 원인, 판단의 순서로 쓰고 소재에 없는 부분은 건너뜁니다"
-          "(references/storylines.md의 \"전개\").")
+    print("요약 문단(thesis)은 한 문단, 네 문장까지이고 소개, 인사이트, 결론의 순서로 씁니다. 요점(facts)은 요약 문단이 말하지 않은 "
+          "발견으로 셋까지 씁니다. 첫 챕터는 요약 문단의 설명을 되풀이하지 않고 글 끝까지 쓸 예 하나로 들어갑니다.")
+    print("챕터는 앞 챕터의 결과에서 출발합니다. 요지 다음에 이유, 풀이, 결과, 원인, 판단의 순서로 쓰고 소재에 없는 부분은 "
+          "건너뜁니다(references/storylines.md의 \"전개\").")
     print("첫 챕터가 아닌 챕터는 제목 아래에 한 줄 요지(p.lede)를 둡니다. 본문 층에는 요지, 핵심 표나 그림, 판단을 두고 명령과 출력, "
-          "전체 결과, 측정 방법은 접는 상자(details.more)에 둡니다.")
-    print("본문 층의 읽는 시간은 10분 이하로 씁니다(한국어 본문 약 7,000자, 코드 상자와 접는 상자 제외). 넘으면 세부를 접는 상자로 "
-          "옮기고 그래도 넘으면 줄이거나 연재로 나눕니다.")
+          "전체 결과, 측정 방법은 접는 상자(details.more)에 둡니다. 접는 상자는 한 챕터에 하나나 둘입니다.")
+    print("본문 층의 읽는 시간은 6~7분을 목표로 하고 10분을 넘기지 않습니다(한국어 본문 약 4,900자와 약 7,000자, 코드 상자와 "
+          "접는 상자 제외). 넘으면 세부를 접는 상자로 옮기고 그래도 넘으면 줄이거나 연재로 나눕니다.")
+    print("글 끝에는 이어서 읽을 글 두세 편을 둡니다(meta.json의 related: 이 블로그의 글 주소, 제목, 읽을 이유 한 문장). 연재이면 "
+          "series에 편마다 제목과 주소를 적습니다.")
     print("meta.json의 basis에 글의 유형(type: test는 직접 테스트, docs는 문서 정리)과 환경, 반복 횟수를 한 줄로 씁니다. "
           "문장, 구조, 근거, 분량, 발행 규칙은 references/writing-rules.md에 있습니다.")
     print("대상 독자 한 사람을 meta.json의 reader에 한 문장으로 적습니다. 페이지에는 보이지 않고 무엇을 풀이하고 무엇을 뺄지 정하는 "

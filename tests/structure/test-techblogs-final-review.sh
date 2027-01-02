@@ -289,6 +289,9 @@ mkdir -p "$FR_BLOG/docs/techblog/sample" "$FR_BLOG/assets/icons"
 printf '%s\n' 'title: Sample blog' '' 'blog_categories:' '  - name: Sample' '    icon: sample' '    desc: Example posts' \
     '    url: /docs/techblog/sample/' > "$FR_BLOG/_config.yml"
 printf '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"/>\n' > "$FR_BLOG/assets/icons/sample.svg"
+mkdir -p "$FR_BLOG/docs/techblog/guides" "$FR_BLOG/_layouts"
+printf '%s\n' '---' 'title: "예시 읽기 단계의 동시 실행"' 'title_en: "Running an example read stage in parallel"' '---' > "$FR_BLOG/docs/techblog/guides/sample-read-stage.md"
+printf '{%% if page.rail %%}<div id="report-rail"></div>{%% endif %%}\n' > "$FR_BLOG/_layouts/report.html"
 # fr_place DESC RC NEEDLE FILES WORK [args ...]: place the post of WORK, expect FILES files in the category folder
 fr_place() {
     local desc="$1" want="$2" needle="$3" files="$4" work="$5" rc; shift 5

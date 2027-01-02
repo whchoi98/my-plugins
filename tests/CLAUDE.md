@@ -222,16 +222,23 @@ it was not given); the reference-source checker is pointed at git repositories m
   second section on): SKILL.md steps 0, 2, 3, 5 and 7, the `서두` section of storylines.md with its two example
   paragraphs counted by `check_post.py` (the one to follow passes, the one to avoid warns, the count the text names is
   the count of the checker), the `서두의 의미` line of every storyline between its background line and its opening
-  line, every opening line starting with the meaning, design-spec.md, and the guide and the line `new_post.py` writes.
+  line, design-spec.md, and the guide and the line `new_post.py` writes.
   The development rule of 2026-12-19 (the summary paragraph as an introduction, an insight and a conclusion, key points
   that are findings it does not state, a chapter as reason, explanation, result, cause and judgement, all of it fitted
   to the topic): the statements of SKILL.md steps 0, 2, 3, 5 and 7 and of the follow-up, the `전개` section of
   storylines.md held against `STORYLINES` of `build_post.py` (one row per storyline, the five parts of a chapter, the
-  six kinds of chapter), the example to follow in three paragraphs (`THESIS_PARAS`, `PARA_MAX`), design-spec.md, the
+  six kinds of chapter), the example to follow in one paragraph (`THESIS_PARAS`, `PARA_MAX`), design-spec.md, the
   line `new_post.py` prints, `build_post.py` on a summary paragraph with blank lines (one `p.thesis`, both languages,
   a different paragraph count stops the build, one paragraph is left as it was), and `check_post.py` on changed copies
-  (four paragraphs, five sentences in one paragraph, a key point that repeats a measured value, the Korean side only,
+  (three paragraphs, five sentences in one paragraph, four key points, a key point that repeats a measured value, the Korean side only,
   `--dump-ko` with one paragraph per part). The key point of the fixture is a finding of its own for that reason.
+  The reading-flow rule of 2027-01-02 (a short opening, one example for the whole post, a chapter that starts from the
+  result of the one before it, one or two folding boxes, 6 to 7 minutes as the target, posts to read next): the
+  statements of SKILL.md, the limits held as one value in the scripts and the documents (`TARGET_MINUTES`, `FACTS_MAX`,
+  `FOLD_MAX`, `NEXT_MAX`), the names in the template that the blog's report layout uses (`.cols`, `.main`, `.rail-box`,
+  `readingState`, `paintRail`, `data-embed`), `rail: true` in the front matter, the two parts `#next` and `#series` with
+  every value that stops the build, the addresses and titles looked up with `--blog`, and `place_post.py` stopping at a
+  blog whose layout has no `page.rail`. The fake blogs hold that layout and the post the fixture leads to.
   The fixture `fixtures/techblogs/work/` is built in `$TEST_TMP` and passes `check_post.py` (ERROR 0, WARN 0) and
   `lint_prose.py`; then one edit of the built copy per `check_post.py` rule (`<style>`, `<script>`, leftover token, TODO,
   inline `style`, layout hooks, section ids, menu links, component and section counts, caption numbers, image file,

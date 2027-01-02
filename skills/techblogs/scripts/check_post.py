@@ -8,8 +8,9 @@ Usage: python3 check_post.py <slug>-report.html [--front <slug>.md] [--blog <blo
 
 ERROR lines are rule violations and make the exit code 1. WARN lines need a human decision.
 --front   front matter file to check (default: <slug>.md next to the report, when it exists)
---blog    blog repository; the category and icon are checked against its _config.yml and assets/icons, and a new
-          post is set next to the three most recent posts there (opening sentence, chapters, figures, date)
+--blog    blog repository; the category and icon are checked against its _config.yml and assets/icons, the posts to
+          read next and the parts of a series are looked up there, and a new post is set next to the three most recent
+          posts (opening sentence, chapters, figures, date)
 --dump-ko write the Korean text as Markdown for lint_prose.py (tables and code are left out)
 --urls    write every outside link of the page (not the canonical link), one per line, for check_urls.py
 --recent  no check: print the date, the storyline and the chapter titles of the three most recent posts of the blog
@@ -29,13 +30,17 @@ LEAD_MAX = 2  # 배경 문단의 문장 수 (references/storylines.md의 "배경
 PARA_MAX = 4  # 한 문단의 문장 수 (references/writing-rules.md의 "문단 길이", 2026-12-08 확정)
 READ_CHARS_PER_MIN = 700  # 읽는 시간: 한국어 본문의 글자 수를 이 값으로 나눈다 (build_post.py와 같은 값)
 MAX_MINUTES = 10  # 새 글 하나의 본문 층 읽는 시간 한도 (SKILL.md의 "본문 층의 읽는 시간 10분 이하로 쓰기")
+TARGET_MINUTES = 7  # 목표로 하는 읽는 시간: 6~7분 (2027-01-02 확정). 넘으면 INFO로만 알린다
 # 2층 구조(references/writing-rules.md의 "2층 구조", 2026-12-05 확정): 본문 층은 접는 상자(details.more)를 펼치지 않고 읽는
 # 부분이다. 읽는 시간과 표 캡션 번호는 본문 층만 세고, 첫 챕터가 아닌 챕터는 제목 아래에 한 줄 요지(p.lede)를 둔다.
 FOLD = ("details", "more")
 LEDE_SENTENCES = 1  # 한 줄 요지의 문장 수
 LEDE_MEASURES = 2  # 한 줄 요지에 쓰는 측정값의 수
 LEDE_CHARS = 110  # 한 줄 요지의 길이(공백 포함 글자 수)
-THESIS_PARAS = 3  # 요약 문단의 문단 수: 소개, 인사이트, 결론 (references/storylines.md의 "전개", 2026-12-19 확정)
+# 읽는 흐름(2027-01-02 확정): 서두는 짧게, 접는 상자는 적게, 글 끝에는 이어서 읽을 글을 둔다
+THESIS_PARAS = 1  # 요약 문단의 문단 수: 소개, 인사이트, 결론을 한 문단에 쓴다 (references/storylines.md의 "전개")
+FACTS_MAX = 3  # 요점(facts)의 수
+FOLD_MAX = 2  # 한 챕터에 두는 접는 상자의 수 (references/writing-rules.md의 "접는 상자에 두는 것")
 OPEN_MAX = 2  # 서두의 한 곳(요약 문단, 요점 하나, 목록 카드의 요약, 첫 챕터)에 쓰는 측정값의 수 (references/storylines.md의 "서두")
 # 측정값: 시간, 비율, 토큰 수, 요청 수, 금액, 용량의 단위가 붙은 숫자. "5분 28초"처럼 이어진 것은 하나로 센다.
 # 날짜(년, 월, 일), 버전(2.1.7), 물건의 개수(개, 대, 가지)는 단위 목록에 없어서 세지 않는다.
@@ -353,6 +358,17 @@ def thesis_paragraphs(root):
     return out
 
 
+def onward(root):
+    """The posts a page leads to in its series part and its "read next" part: [(address, Korean title, English title)]."""
+    out = []
+    for s in root.find("section", "sec"):
+        if s.attrs.get("id") in ("series", "next"):
+            for a in s.find("a"):
+                names = [squash(" ".join(sp.text() for sp in a.find("span", c))) for c in ("l-ko", "l-en")]
+                out.append((a.attrs.get("href", ""), *names))
+    return out
+
+
 def main_layer(node):
     """Tables, code boxes and folding boxes of a body column: (tables outside a folding box, code boxes outside, boxes)."""
     out = lambda found: len([n for n in found if not n.inside(*FOLD)])
@@ -370,11 +386,11 @@ def dump_ko(root, path):
         ko = [s for s in h.find("span", "l-ko")]
         lines.append("# " + squash((ko[0] if ko else h).text()))
     lines.extend(thesis_paragraphs(root))  # 요약 문단은 문단마다 따로 문장 검사를 받는다
-    # 목록 카드에 보이는 요약, 머리의 요점, 끝의 글도 문장 검사를 받는다.
+    # 목록 카드에 보이는 요약, 머리의 요점, 이어서 읽을 글의 이유, 끝의 글도 문장 검사를 받는다.
     for m in root.find("meta"):
         if m.attrs.get("name") == "description" and m.attrs.get("content", "").strip():
             lines.append(squash(m.attrs["content"]))
-    for box in root.find("ul", "facts") + root.find("footer", "foot"):
+    for box in root.find("ul", "facts") + root.find("ul", "next-list") + root.find("footer", "foot"):
         for sp in box.find("span", "l-ko"):
             if squash(sp.text()):
                 lines.append(squash(sp.markdown_text()))
@@ -475,6 +491,9 @@ def main():
     need("header.masthead", root.find("header", "masthead"), 1)
     need("h1", root.find("h1"), 1)
     need("p.thesis", root.find("p", "thesis"), 1)
+    need("div.main (본문 칸)", [n for n in root.find("div", "main") if n.inside("div", "cols")], 1)
+    need("aside.rail 안의 div.rail-box (블로그 레이아웃이 옮겨 그리는 목차)",
+         [n for n in root.find("div", "rail-box") if n.inside("aside", "rail") and n.attrs.get("data-min", "").isdigit()], 1)
     need("footer.foot", root.find("footer", "foot"), 1)
     if not re.search(r'<link rel="canonical" href="https?://[^"]+">', src):
         E("canonical 링크가 없습니다.")
@@ -590,16 +609,20 @@ def main():
         if many:
             W("요점(facts) %s번에 측정값이 %d개 넘게 있습니다. 요점 하나에는 발견 하나를 한 문장으로 씁니다. %s."
               % (", ".join(many), OPEN_MAX, tail))
-        # 전개(2026-12-19): 요약 문단은 소개, 인사이트, 결론의 순서로 THESIS_PARAS문단까지 쓰고 한 문단은 PARA_MAX문장까지다.
+        # 전개: 요약 문단은 소개, 인사이트, 결론의 순서로 THESIS_PARAS문단에 쓰고 한 문단은 PARA_MAX문장까지다(2027-01-02).
         # 요점은 요약 문단이 말하지 않은 발견이므로 요약 문단의 측정값을 다시 쓰지 않는다. 발견이 주목할 만한지는 쓰는 사람이 본다.
         old = "이전에 올린 글은 사용자가 요청할 때 고칩니다"
         paras = thesis_paragraphs(root)
         if len(paras) > THESIS_PARAS:
-            W("요약 문단(thesis)이 %d문단입니다. 소개, 인사이트, 결론의 순서로 %d문단까지 씁니다. %s." % (len(paras), THESIS_PARAS, old))
+            W("요약 문단(thesis)이 %d문단입니다. 소개, 인사이트, 결론을 %d문단, %d문장 안에 씁니다. 넘는 설명은 본문에 둡니다. %s."
+              % (len(paras), THESIS_PARAS, PARA_MAX, old))
         for n, para in enumerate(paras, 1):
             if sentences(para) > PARA_MAX:
-                W("요약 문단(thesis)의 %d번째 문단이 %d문장입니다. 한 문단은 %d문장까지 쓰고 소개, 인사이트, 결론이 바뀌는 자리에서 "
-                  "meta.json의 thesis를 빈 줄로 나눕니다. %s." % (n, sentences(para), PARA_MAX, old))
+                W("요약 문단(thesis)의 %d번째 문단이 %d문장입니다. %d문장까지 쓰고 나누지 않습니다. 본문에 있는 설명을 뺍니다. %s."
+                  % (n, sentences(para), PARA_MAX, old))
+        points = [li for ul in root.find("ul", "facts") for li in ul.find("li")]
+        if len(points) > FACTS_MAX:
+            W("요점(facts)이 %d개입니다. 요점은 %d개까지 쓰고 나머지 발견은 그 결과를 다루는 챕터에 둡니다. %s." % (len(points), FACTS_MAX, old))
         said = set(measures(" ".join(paras)))
         again = []
         for n, li in enumerate([li for ul in root.find("ul", "facts") for li in ul.find("li")], 1):
@@ -651,6 +674,13 @@ def main():
                 if bad:
                     W("챕터 %d의 한 줄 요지가 %s입니다. 요지는 한 문장으로 쓰고 측정값은 %d개까지, 길이는 %d자까지 씁니다. 범위와 "
                       "회차별 값은 표에 둡니다: %s" % (n, ", ".join(bad), LEDE_MEASURES, LEDE_CHARS, t[:50]))
+        # 접는 상자: 한 챕터에 하나나 둘. 상자가 줄지어 있으면 독자는 무엇을 펼쳐야 하는지 상자마다 판단하게 된다
+        crowded = ["%d(%d개)" % (n, len(s.find(*FOLD))) for n, s in enumerate(ko_sections(root), 1) if len(s.find(*FOLD)) > FOLD_MAX]
+        if crowded:
+            W("챕터 %s에 접는 상자가 많습니다. 한 챕터에 %d개까지 두고 같은 독자가 함께 펼칠 상자를 하나로 합칩니다(내용은 지우지 않음). "
+              "이전에 올린 글은 사용자가 요청할 때 고칩니다." % (", ".join(crowded), FOLD_MAX))
+        if not root.find("ul", "next-list"):
+            W("이어서 읽을 글이 없습니다. 새 글은 끝에 같은 주제의 글 두세 편을 읽을 이유 한 문장과 함께 둡니다(meta.json의 related).")
     # 제목의 형식: 한국어 챕터 제목(h2)과 작은 제목(h3)은 문장이 아니라 명사로 끝나는 구로 쓴다(함축형). 블로그의 모든 글에
     # 적용하는 규칙이므로 옮겨 싣는 글도 본다.
     spoken = [(chapter(h)[1] if h.tag == "h2" else squash(h.text()))[:30]  # 챕터 번호는 제목의 일부로 보이지 않게 뺀다
@@ -901,6 +931,21 @@ def main():
             W("바깥 링크는 target=\"_blank\" rel=\"noopener\"로 엽니다: %s" % h[:70])
             break
 
+    # 연재와 이어서 읽을 글: 이 블로그의 글을 가리키므로 check_urls.py가 보지 않는다. 저장소에서 글이 있는지와 제목이 같은지 본다
+    for href, ko, en in onward(root):
+        if os.path.basename(path) == href.rstrip("/").rsplit("/", 1)[-1] + "-report.html":
+            E("이어서 읽을 글이나 연재의 링크가 이 글을 가리킵니다: %s" % href)
+        elif "--blog" in opts:
+            post = os.path.join(opts["--blog"], href.strip("/") + ".md")
+            if not os.path.isfile(post):
+                E("이어서 읽을 글이나 연재의 링크가 가리키는 글이 블로그에 없습니다: %s" % href)
+                continue
+            names = dict(re.findall(r'^(title|title_en):\s*"?(.*?)"?\s*$', open(post, encoding="utf-8").read(), re.M))
+            for key, shown in (("title", ko), ("title_en", en)):
+                real = squash(names.get(key, "").replace('\\"', '"'))
+                if real and real != shown:
+                    W("링크한 글의 제목이 게시한 제목과 다릅니다: %s (게시한 제목: %s)" % (shown, real))
+
     # 6. front matter
     front = opts.get("--front") or re.sub(r"-report\.html$", ".md", path)
     if os.path.isfile(front) and front != path:
@@ -915,6 +960,8 @@ def main():
                     E("front matter에 %s 값이 없습니다." % k)
             if kv.get("layout") != "report":
                 E("front matter의 layout은 report여야 합니다.")
+            if kv.get("rail") != "true":
+                E("front matter에 rail: true가 없습니다. 블로그의 레이아웃이 이 값을 보고 따라오는 목차를 그립니다.")
             if not kv.get("report_src", "").endswith("/" + os.path.basename(path)):
                 E("front matter의 report_src가 이 파일을 가리키지 않습니다: %s" % kv.get("report_src"))
             if not re.match(r"^\d{4}-\d{2}-\d{2}$", kv.get("date", "")):
@@ -945,6 +992,8 @@ def main():
     print("INFO  본문 층(ko): 읽는 시간 %d분, 표 %d개, 코드 상자 %d개, 접는 상자 %d개(안에 표 %d개, 코드 상자 %d개)"
           % (read_minutes(cols["ko"]), tables, code, folds, len(cols["ko"].find("table")) - tables,
              len(cols["ko"].find("div", "snippet")) - code))
+    if not republished and read_minutes(cols["ko"]) > TARGET_MINUTES:
+        print("INFO  읽는 시간의 목표는 6~%d분입니다. 정확성에 필요한 설명이 아니면 줄이거나 접는 상자로 옮깁니다." % TARGET_MINUTES)
     print("결과: ERROR %d / WARN %d" % (len(errors), len(warns)))
     return 1 if errors else 0
 
